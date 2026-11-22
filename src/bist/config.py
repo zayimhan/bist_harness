@@ -24,6 +24,7 @@ PROCESSED_DIR = DATA_DIR / "processed"  # Kalite raporları, türetilmiş tablol
 PRICE_DIR = RAW_DIR / "prices"
 MACRO_DIR = RAW_DIR / "macro"
 ACTIONS_DIR = RAW_DIR / "actions"  # Yahoo temettü/bölünme listeleri
+KAP_DIR = RAW_DIR / "kap"  # KAP mali tablo dosyaları (elle indirilir) + statements.parquet
 LOG_DIR = ROOT_DIR / "logs"
 
 # --- Çalışma evreni (PDF Bölüm 5) -------------------------------------------
