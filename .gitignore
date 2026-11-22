@@ -1,0 +1,27 @@
+# Gizli anahtarlar (EVDS, Hugging Face) - ASLA repoya girmez
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Veri ve büyük dosyalar (manifest.json ve elle hazırlanan referans CSV'leri hariç)
+data/raw/**
+!data/raw/**/
+!data/raw/**/manifest.json
+data/processed/
+logs/
+
+# Model dosyaları
+*.gguf
+*.safetensors
+*.bin
+finetune/outputs/
+
+# Editör / işletim sistemi
+.vscode/
+desktop.ini
+Thumbs.db
