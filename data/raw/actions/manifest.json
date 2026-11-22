@@ -109,6 +109,15 @@
       "sha256": "e5d9ef158328abb35e91c1156e8d34b8455cdcd546732dc09fb32ce72c8a47a6",
       "source": "Yahoo Finance (FROTO.IS) via yfinance 1.8.0"
     },
+    "GARAN": {
+      "downloaded_at_utc": "2026-11-22T12:46:02+00:00",
+      "extra": {},
+      "first_date": "2024-03-29",
+      "last_date": "2026-04-07",
+      "rows": 3,
+      "sha256": "3fb95743052ac9238f2cf994a102a0867c0f92ed4cd60c4bb7cb617f69e5701e",
+      "source": "Yahoo Finance (GARAN.IS) via yfinance 1.8.0"
+    },
     "GUBRF": {
       "downloaded_at_utc": "2026-11-22T12:28:33+00:00",
       "extra": {},
@@ -117,6 +126,15 @@
       "rows": 1,
       "sha256": "e46587115cd3ad64b15e3993d30faa5b6d058443aeb9726d794795834460d13a",
       "source": "Yahoo Finance (GUBRF.IS) via yfinance 1.8.0"
+    },
+    "ISCTR": {
+      "downloaded_at_utc": "2026-11-22T12:46:03+00:00",
+      "extra": {},
+      "first_date": "2024-02-27",
+      "last_date": "2026-04-01",
+      "rows": 4,
+      "sha256": "0fd293db140b09ce4c0f51b22f74930e9807dd97459fd7edaed2528fd3cf2d60",
+      "source": "Yahoo Finance (ISCTR.IS) via yfinance 1.8.0"
     },
     "ISMEN": {
       "downloaded_at_utc": "2026-11-22T12:28:39+00:00",
@@ -199,6 +217,15 @@
       "sha256": "4bf29871c10ae403aa9927c8ba7877e36ed9a829d12a053b8e59a2ec30c1e230",
       "source": "Yahoo Finance (PGSUS.IS) via yfinance 1.8.0"
     },
+    "SAHOL": {
+      "downloaded_at_utc": "2026-11-22T12:46:05+00:00",
+      "extra": {},
+      "first_date": "2024-05-02",
+      "last_date": "2026-04-01",
+      "rows": 3,
+      "sha256": "899efe65b8d70e95f0fc195926bc604a80040ab6c27eb761eb1c8f77dd459031",
+      "source": "Yahoo Finance (SAHOL.IS) via yfinance 1.8.0"
+    },
     "SASA": {
       "downloaded_at_utc": "2026-11-22T12:28:26+00:00",
       "extra": {},
@@ -270,6 +297,15 @@
       "rows": 6,
       "sha256": "d1dcb89b4cc0b45ff75b41fd83225179a0e22786fe446a5dd24b56a8ec0181e9",
       "source": "Yahoo Finance (TURSG.IS) via yfinance 1.8.0"
+    },
+    "YKBNK": {
+      "downloaded_at_utc": "2026-11-22T12:46:04+00:00",
+      "extra": {},
+      "first_date": "2024-04-03",
+      "last_date": "2024-04-03",
+      "rows": 1,
+      "sha256": "37c993ed7ea3403ef480097cc764fe9693b5dad5ec8ead3f5fe1e3910aab6c16",
+      "source": "Yahoo Finance (YKBNK.IS) via yfinance 1.8.0"
     }
   }
 }
