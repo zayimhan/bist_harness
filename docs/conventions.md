@@ -2,7 +2,7 @@
 
 ## Kod
 
-- **Python ≥ 3.11**, her dosyada `from __future__ import annotations`, tip ipuçları zorunlu.
+- **Python ≥ 3.11**, kod içeren her modülde `from __future__ import annotations`, tip ipuçları zorunlu.
 - **Adlandırma:** kod tanımlayıcıları İngilizce (`load_prices`), docstring ve yorumlar Türkçe.
 - **Biçim ve lint:** `ruff format .` ve `ruff check .` temiz olmadan commit yapılmaz
   (satır uzunluğu 100).
@@ -29,7 +29,18 @@
   Örnek: `feat(pipeline): fiyat verisi indirme ve dondurma`
 - Bir yol haritası adımı = bir (veya birkaç küçük) commit.
 - Commit mesajlarına yapay zekâ ortak yazar satırı eklenmez.
-- Commit öncesi: `ruff format . ; ruff check . ; pytest` hepsi temiz.
+- Commit öncesi: `ruff format . ; ruff check . ; pytest` hepsi temiz ve
+  `git diff --stat` ile yalnızca beklenen dosyaların değiştiği kontrol edilir
+  (editörde açık kalan eski bir sürümün kaydedilmesine karşı).
+- Bağımlılık değiştiğinde kilit dosyası yenilenir:
+  `pip freeze --exclude-editable | Out-File -Encoding ascii requirements-lock.txt`
+  (PowerShell'in `>` yönlendirmesi UTF-16 yazar; kullanmayın)
+
+## Sabitler ve durumlar
+
+- Kapı çıktıları `config.Gate`, model eylemleri `config.Action` (StrEnum) üzerinden
+  kullanılır; metin olarak tekrar yazılmaz.
+- Makro serinin kaynağı, kodu ve yayın kuralı yalnızca `config.MACRO_SERIES` içinde tanımlanır.
 
 ## Veri
 

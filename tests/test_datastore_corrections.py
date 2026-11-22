@@ -53,3 +53,36 @@ def test_correction_log_reports_what_was_done(messy_prices):
     assert fixes.placeholder_rows_dropped == [pd.Timestamp("2024-01-10")]
     assert fixes.volume_set_missing == 1
     assert len(fixes.corporate_actions) == 1
+
+
+def _write_actions(rows: dict[str, tuple[float, float]]) -> None:
+    frame = pd.DataFrame.from_dict(rows, orient="index", columns=["dividend", "split"])
+    frame.index = pd.to_datetime(frame.index)
+    frame.to_parquet(config.ACTIONS_DIR / "THYAO.parquet")
+
+
+@pytest.fixture
+def yahoo_adjusted_after_analysis(price_dir):
+    """Yahoo'nun analiz tarihinden sonraki 1'e 2 bölünmeyi ve temettüyü geçmişe uyguladığı seri."""
+    frame = make_prices("2026-08-01", config.ANALYSIS_DATE)
+    true_close = frame["close"].copy()
+    frame[["open", "high", "low", "close", "adj_close"]] /= 2  # sonradan gelen bölünme
+    frame["adj_close"] *= 0.98  # sonradan gelen temettü
+    frame.to_parquet(price_dir / "THYAO.parquet")
+    _write_actions({"2026-10-01": (0.0, 2.0), "2026-10-15": (1.5, 0.0)})
+    return true_close
+
+
+def test_post_analysis_split_and_dividend_are_undone(yahoo_adjusted_after_analysis):
+    frame = load_prices("THYAO")
+    pd.testing.assert_series_equal(
+        frame["close"], yahoo_adjusted_after_analysis, check_names=False, check_freq=False
+    )
+    assert frame["adj_close"].iloc[-1] == pytest.approx(frame["close"].iloc[-1])
+    fixes = correction_log("THYAO")
+    assert fixes.post_analysis_split_factor == 2.0
+    assert fixes.adj_rebase_factor == pytest.approx(1 / 0.98)
+
+
+def test_missing_actions_file_is_reported(frozen_prices):
+    assert correction_log("THYAO").actions_available is False

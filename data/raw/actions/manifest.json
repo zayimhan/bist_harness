@@ -1,0 +1,275 @@
+{
+  "data_start": "2024-01-01",
+  "files": {
+    "AKBNK": {
+      "downloaded_at_utc": "2026-11-22T12:28:20+00:00",
+      "extra": {},
+      "first_date": "2024-03-26",
+      "last_date": "2026-03-26",
+      "rows": 3,
+      "sha256": "6a16de883cdb680b14ede7f1f6abe1d4755c475b6d1b8d2a3ea87b9af32948fb",
+      "source": "Yahoo Finance (AKBNK.IS) via yfinance 1.8.0"
+    },
+    "AKSEN": {
+      "downloaded_at_utc": "2026-11-22T12:28:38+00:00",
+      "extra": {},
+      "first_date": "2024-06-06",
+      "last_date": "2024-06-06",
+      "rows": 1,
+      "sha256": "6aa8074009fc58f54f9e0fb84f15af5f8423e18b3fd3d2a5e2486e308ae106ce",
+      "source": "Yahoo Finance (AKSEN.IS) via yfinance 1.8.0"
+    },
+    "ARCLK": {
+      "downloaded_at_utc": "2026-11-22T12:28:41+00:00",
+      "extra": {},
+      "first_date": "",
+      "last_date": "",
+      "rows": 0,
+      "sha256": "420b7e60789de91c04ec82823d91ef1dbd8e72d650fb9e67b49a5fabc79f98aa",
+      "source": "Yahoo Finance (ARCLK.IS) via yfinance 1.8.0"
+    },
+    "ASELS": {
+      "downloaded_at_utc": "2026-11-22T12:28:15+00:00",
+      "extra": {},
+      "first_date": "2024-11-25",
+      "last_date": "2025-11-25",
+      "rows": 2,
+      "sha256": "1b9e1a00d8f6116833e638193a9d3f37ffa5924f89aedaf7b3456c8efe3d788d",
+      "source": "Yahoo Finance (ASELS.IS) via yfinance 1.8.0"
+    },
+    "BIMAS": {
+      "downloaded_at_utc": "2026-11-22T12:28:18+00:00",
+      "extra": {},
+      "first_date": "2024-07-17",
+      "last_date": "2026-09-16",
+      "rows": 9,
+      "sha256": "a3c650d4a2210890d7bf7c4439cc750220e510f51688a94bfabaad70292718c5",
+      "source": "Yahoo Finance (BIMAS.IS) via yfinance 1.8.0"
+    },
+    "CCOLA": {
+      "downloaded_at_utc": "2026-11-22T12:28:24+00:00",
+      "extra": {},
+      "first_date": "2024-05-27",
+      "last_date": "2026-05-12",
+      "rows": 4,
+      "sha256": "f3da5c8f90bca0b53fcaad1f69ef5415925af1b747f6c09d7b8640d55acd5a9a",
+      "source": "Yahoo Finance (CCOLA.IS) via yfinance 1.8.0"
+    },
+    "ECILC": {
+      "downloaded_at_utc": "2026-11-22T12:28:42+00:00",
+      "extra": {},
+      "first_date": "2024-06-05",
+      "last_date": "2026-05-06",
+      "rows": 3,
+      "sha256": "a31c30b070be87fd30cac6aab17d9bdcfb418c76d1f91f6a624cfc005b28f0f4",
+      "source": "Yahoo Finance (ECILC.IS) via yfinance 1.8.0"
+    },
+    "EKGYO": {
+      "downloaded_at_utc": "2026-11-22T12:28:32+00:00",
+      "extra": {},
+      "first_date": "2025-06-16",
+      "last_date": "2026-06-24",
+      "rows": 2,
+      "sha256": "fc4eb169ca4ca4453fc21b07bbf82dd20fdf68fe46c2b6b7fcc52fa97a06cabf",
+      "source": "Yahoo Finance (EKGYO.IS) via yfinance 1.8.0"
+    },
+    "ENJSA": {
+      "downloaded_at_utc": "2026-11-22T12:28:35+00:00",
+      "extra": {},
+      "first_date": "2024-05-02",
+      "last_date": "2026-04-13",
+      "rows": 3,
+      "sha256": "6109d86e226c61812e16eaf5b72155a4359dbd8f84c693a3e8786d495a7e1da2",
+      "source": "Yahoo Finance (ENJSA.IS) via yfinance 1.8.0"
+    },
+    "ENKAI": {
+      "downloaded_at_utc": "2026-11-22T12:28:29+00:00",
+      "extra": {},
+      "first_date": "2024-01-03",
+      "last_date": "2026-04-08",
+      "rows": 7,
+      "sha256": "55b514a81b0d088afb4fb7ec0c8737712a157a5dfa18b8b03af51f934bea8c19",
+      "source": "Yahoo Finance (ENKAI.IS) via yfinance 1.8.0"
+    },
+    "EREGL": {
+      "downloaded_at_utc": "2026-11-22T12:28:22+00:00",
+      "extra": {},
+      "first_date": "2024-04-16",
+      "last_date": "2026-06-03",
+      "rows": 4,
+      "sha256": "ce1cfaa9d5b015df6ff7f0ebe10e08dc06e8ed6ac3dc26b9f250483ffae3a5a2",
+      "source": "Yahoo Finance (EREGL.IS) via yfinance 1.8.0"
+    },
+    "FROTO": {
+      "downloaded_at_utc": "2026-11-22T12:28:28+00:00",
+      "extra": {},
+      "first_date": "2024-04-08",
+      "last_date": "2026-03-16",
+      "rows": 6,
+      "sha256": "e5d9ef158328abb35e91c1156e8d34b8455cdcd546732dc09fb32ce72c8a47a6",
+      "source": "Yahoo Finance (FROTO.IS) via yfinance 1.8.0"
+    },
+    "GUBRF": {
+      "downloaded_at_utc": "2026-11-22T12:28:33+00:00",
+      "extra": {},
+      "first_date": "2026-10-14",
+      "last_date": "2026-10-14",
+      "rows": 1,
+      "sha256": "e46587115cd3ad64b15e3993d30faa5b6d058443aeb9726d794795834460d13a",
+      "source": "Yahoo Finance (GUBRF.IS) via yfinance 1.8.0"
+    },
+    "ISMEN": {
+      "downloaded_at_utc": "2026-11-22T12:28:39+00:00",
+      "extra": {},
+      "first_date": "2024-05-29",
+      "last_date": "2026-04-01",
+      "rows": 3,
+      "sha256": "f319e2caa3d1b99c598163429c83dc2ab82706b1cffaf44670a29f21ff8fa333",
+      "source": "Yahoo Finance (ISMEN.IS) via yfinance 1.8.0"
+    },
+    "KCHOL": {
+      "downloaded_at_utc": "2026-11-22T12:28:21+00:00",
+      "extra": {},
+      "first_date": "2024-04-24",
+      "last_date": "2026-03-25",
+      "rows": 3,
+      "sha256": "56d155b3c9bf5db4b25ae6b79e7477cea5a9de356fb8fedcdde84730236607e2",
+      "source": "Yahoo Finance (KCHOL.IS) via yfinance 1.8.0"
+    },
+    "KRDMD": {
+      "downloaded_at_utc": "2026-11-22T12:28:46+00:00",
+      "extra": {},
+      "first_date": "",
+      "last_date": "",
+      "rows": 0,
+      "sha256": "420b7e60789de91c04ec82823d91ef1dbd8e72d650fb9e67b49a5fabc79f98aa",
+      "source": "Yahoo Finance (KRDMD.IS) via yfinance 1.8.0"
+    },
+    "MAVI": {
+      "downloaded_at_utc": "2026-11-22T12:28:43+00:00",
+      "extra": {},
+      "first_date": "2024-03-19",
+      "last_date": "2026-05-06",
+      "rows": 5,
+      "sha256": "966f8a567838cfab3ed4a079decf4f2d2110acae41b5ddc6cce830b94b324a5b",
+      "source": "Yahoo Finance (MAVI.IS) via yfinance 1.8.0"
+    },
+    "MGROS": {
+      "downloaded_at_utc": "2026-11-22T12:28:25+00:00",
+      "extra": {},
+      "first_date": "2024-05-27",
+      "last_date": "2026-11-11",
+      "rows": 6,
+      "sha256": "498d645f6f5e2d50d58ebb13d3b292653c6c8df344b2ae94b7b00643858e4286",
+      "source": "Yahoo Finance (MGROS.IS) via yfinance 1.8.0"
+    },
+    "MPARK": {
+      "downloaded_at_utc": "2026-11-22T12:28:31+00:00",
+      "extra": {},
+      "first_date": "",
+      "last_date": "",
+      "rows": 0,
+      "sha256": "420b7e60789de91c04ec82823d91ef1dbd8e72d650fb9e67b49a5fabc79f98aa",
+      "source": "Yahoo Finance (MPARK.IS) via yfinance 1.8.0"
+    },
+    "OYAKC": {
+      "downloaded_at_utc": "2026-11-22T12:28:38+00:00",
+      "extra": {},
+      "first_date": "2024-12-05",
+      "last_date": "2025-10-30",
+      "rows": 2,
+      "sha256": "e3dbe93a514011b53b9d47b01ccbbe9b72c5da8eeaa20c93af12ea6ed7652fc3",
+      "source": "Yahoo Finance (OYAKC.IS) via yfinance 1.8.0"
+    },
+    "PETKM": {
+      "downloaded_at_utc": "2026-11-22T12:28:44+00:00",
+      "extra": {},
+      "first_date": "",
+      "last_date": "",
+      "rows": 0,
+      "sha256": "420b7e60789de91c04ec82823d91ef1dbd8e72d650fb9e67b49a5fabc79f98aa",
+      "source": "Yahoo Finance (PETKM.IS) via yfinance 1.8.0"
+    },
+    "PGSUS": {
+      "downloaded_at_utc": "2026-11-22T12:28:30+00:00",
+      "extra": {},
+      "first_date": "2024-05-14",
+      "last_date": "2024-05-14",
+      "rows": 1,
+      "sha256": "4bf29871c10ae403aa9927c8ba7877e36ed9a829d12a053b8e59a2ec30c1e230",
+      "source": "Yahoo Finance (PGSUS.IS) via yfinance 1.8.0"
+    },
+    "SASA": {
+      "downloaded_at_utc": "2026-11-22T12:28:26+00:00",
+      "extra": {},
+      "first_date": "2024-08-12",
+      "last_date": "2024-08-12",
+      "rows": 1,
+      "sha256": "38c20889026a31d27d1c7823c87e61794ae3c309b9dd135d7676ecd701b043fd",
+      "source": "Yahoo Finance (SASA.IS) via yfinance 1.8.0"
+    },
+    "TCELL": {
+      "downloaded_at_utc": "2026-11-22T12:28:23+00:00",
+      "extra": {},
+      "first_date": "2024-12-05",
+      "last_date": "2025-12-26",
+      "rows": 3,
+      "sha256": "8c49acbed22907b7d9bb9420aecc3e3cde6f908d73437c6aa122900f38f921d8",
+      "source": "Yahoo Finance (TCELL.IS) via yfinance 1.8.0"
+    },
+    "THYAO": {
+      "downloaded_at_utc": "2026-11-22T12:28:19+00:00",
+      "extra": {},
+      "first_date": "2025-06-16",
+      "last_date": "2025-09-02",
+      "rows": 2,
+      "sha256": "141214038d827c92cd7a327435d5be0f2c885099f89c279b2d548b6405f7ddb3",
+      "source": "Yahoo Finance (THYAO.IS) via yfinance 1.8.0"
+    },
+    "TOASO": {
+      "downloaded_at_utc": "2026-11-22T12:28:45+00:00",
+      "extra": {},
+      "first_date": "2024-04-04",
+      "last_date": "2026-03-23",
+      "rows": 3,
+      "sha256": "75bbd5af7b33ccd50203fa06f241f4ed34bb4cdf4428fe9fa9ce24d88957dd7e",
+      "source": "Yahoo Finance (TOASO.IS) via yfinance 1.8.0"
+    },
+    "TRALT": {
+      "downloaded_at_utc": "2026-11-22T12:28:27+00:00",
+      "extra": {},
+      "first_date": "2026-10-06",
+      "last_date": "2026-10-06",
+      "rows": 1,
+      "sha256": "329a983d30156741c6379d0bf4a93540a78d33f5c6e9a70a4257249b8b0450af",
+      "source": "Yahoo Finance (TRALT.IS) via yfinance 1.8.0"
+    },
+    "TTKOM": {
+      "downloaded_at_utc": "2026-11-22T12:28:36+00:00",
+      "extra": {},
+      "first_date": "",
+      "last_date": "",
+      "rows": 0,
+      "sha256": "420b7e60789de91c04ec82823d91ef1dbd8e72d650fb9e67b49a5fabc79f98aa",
+      "source": "Yahoo Finance (TTKOM.IS) via yfinance 1.8.0"
+    },
+    "TUPRS": {
+      "downloaded_at_utc": "2026-11-22T12:28:17+00:00",
+      "extra": {},
+      "first_date": "2024-04-03",
+      "last_date": "2026-09-30",
+      "rows": 6,
+      "sha256": "d90cf55dfa95a8fec9d94153d603748543ff948b8944460ed1a0423cf45dacf1",
+      "source": "Yahoo Finance (TUPRS.IS) via yfinance 1.8.0"
+    },
+    "TURSG": {
+      "downloaded_at_utc": "2026-11-22T12:28:34+00:00",
+      "extra": {},
+      "first_date": "2024-08-06",
+      "last_date": "2026-08-27",
+      "rows": 6,
+      "sha256": "d1dcb89b4cc0b45ff75b41fd83225179a0e22786fe446a5dd24b56a8ec0181e9",
+      "source": "Yahoo Finance (TURSG.IS) via yfinance 1.8.0"
+    }
+  }
+}

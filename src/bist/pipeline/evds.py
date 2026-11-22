@@ -26,13 +26,6 @@ BASE_URL = "https://evds3.tcmb.gov.tr/igmevdsms-dis"
 TIMEOUT_SECONDS = 30
 _MONTHLY_DATE = re.compile(r"^(\d{4})-(\d{1,2})$")
 
-# `check` komutunun varsayılan olarak denediği kodlar (config'deki seçimler + alternatifler).
-CANDIDATE_CODES = [
-    *config.EVDS_SERIES.values(),
-    "TP.DK.USD.S",
-    "TP.DK.EUR.S",
-]
-
 
 class EvdsError(RuntimeError):
     """EVDS'den beklenen veri alınamadı."""
@@ -84,27 +77,35 @@ def fetch_series(code: str, start: str, end: str) -> pd.Series:
     return series
 
 
-def check(codes: list[str]) -> None:
-    """Kodları dener ve her biri için kısa bir özet yazar."""
+def evds_codes() -> list[str]:
+    """config.MACRO_SERIES içindeki EVDS kodları."""
+    return [s.code for s in config.MACRO_SERIES.values() if s.source == "evds"]
+
+
+def check(codes: list[str]) -> list[str]:
+    """Kodları dener; her biri için bir özet satırı döndürür."""
+    lines = []
     for code in codes:
         try:
             series = fetch_series(code, config.MACRO_START, config.ANALYSIS_DATE)
         except (EvdsError, requests.RequestException) as exc:
-            print(f"HATA  {code}: {exc}")
+            lines.append(f"HATA  {code}: {exc}")
             continue
-        print(
+        lines.append(
             f"OK    {code}: {len(series)} gözlem, "
             f"{series.index.min():%Y-%m-%d} .. {series.index.max():%Y-%m-%d}, "
             f"son değer {series.iloc[-1]:,.4f}"
         )
+    return lines
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="EVDS3 seri kodu kontrolü")
     parser.add_argument("command", choices=["check"])
-    parser.add_argument("codes", nargs="*", help="denenecek kodlar (boşsa varsayılanlar)")
+    parser.add_argument("codes", nargs="*", help="denenecek kodlar (boşsa config.MACRO_SERIES)")
     args = parser.parse_args()
-    check(args.codes or CANDIDATE_CODES)
+    for line in check(args.codes or evds_codes()):
+        print(line)
 
 
 if __name__ == "__main__":

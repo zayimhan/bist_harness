@@ -15,11 +15,13 @@ def price_dir(tmp_path, monkeypatch):
     prices = tmp_path / "prices"
     reference = tmp_path / "reference"
     macro = tmp_path / "macro"
-    for folder in (prices, reference, macro):
+    actions = tmp_path / "actions"
+    for folder in (prices, reference, macro, actions):
         folder.mkdir()
     monkeypatch.setattr(config, "PRICE_DIR", prices)
     monkeypatch.setattr(config, "REFERENCE_DIR", reference)
     monkeypatch.setattr(config, "MACRO_DIR", macro)
+    monkeypatch.setattr(config, "ACTIONS_DIR", actions)
     monkeypatch.setattr(config, "UNIVERSE", {"THYAO": "Transportation / Airlines"})
     clear_cache()
     yield prices

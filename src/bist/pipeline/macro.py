@@ -47,20 +47,13 @@ def _freeze(name: str, series: pd.Series, source: str) -> None:
     )
 
 
-def _sources() -> dict[str, tuple[str, str]]:
-    """Kısa ad -> (kaynak, kod)."""
-    return {
-        **{name: ("evds", code) for name, code in config.EVDS_SERIES.items()},
-        **{name: ("fred", code) for name, code in config.FRED_SERIES.items()},
-    }
-
-
 def run(force: bool = False) -> list[str]:
     """Tüm makro serileri indirir. İndirilemeyenlerin adlarını döndürür."""
     fetchers = {"evds": evds.fetch_series, "fred": fred.fetch_series}
     labels = {"evds": "TCMB EVDS3", "fred": "FRED (St. Louis Fed)"}
     failed: list[str] = []
-    for name, (source, code) in _sources().items():
+    for name, spec in config.MACRO_SERIES.items():
+        source, code = spec.source, spec.code
         if (config.MACRO_DIR / f"{name}.parquet").exists() and not force:
             log.info("atlandı (zaten var): %s", name)
             continue

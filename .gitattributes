@@ -1,0 +1,3 @@
+# Satır sonları repoda ve çalışma kopyasında LF (Windows'ta CRLF uyarılarını önler)
+* text=auto eol=lf
+*.parquet binary

@@ -4,13 +4,12 @@ Her gözlemin bir `available_from` tarihi vardır: o tarihten önce bu bilgi
 piyasada bilinmiyordu. `as_of` verilen sorgular yalnızca o tarihte bilinen
 gözlemleri döndürür.
 
-Yayın zamanı kuralları:
-    usdtry, eurtry   TCMB gösterge kuru aynı gün 15:30'da ilan edilir -> aynı gün
-    fed_upper/lower  FRED hedef aralığı karar sonrası güncellenir       -> aynı gün
-    cpi_*            TÜİK her ayın 3'ünde bir önceki ayı açıklar;
-                     3'ü hafta sonuna denk gelirse sonraki pazartesi.
-                     (Resmî tatil kaymaları modellenmez; bkz. data_dictionary.md)
-    politika faizi   data/reference/policy_rate_decisions.csv, yürürlük tarihi
+Her serinin yayın kuralı config.MACRO_SERIES içinde tanımlıdır:
+    SAME_DAY     gözlem günü ilan edilir (TCMB kuru 15:30, Fed hedef aralığı)
+    MONTHLY_CPI  TÜİK her ayın 3'ünde bir önceki ayı açıklar; 3'ü hafta sonuna
+                 denk gelirse sonraki pazartesi. Resmî tatil kaymaları
+                 modellenmez (bkz. docs/data_dictionary.md).
+Politika faizi: data/reference/policy_rate_decisions.csv, yürürlük tarihi.
 """
 
 from __future__ import annotations
@@ -26,8 +25,6 @@ CPI_RELEASE_DAY = 3
 # TÜİK 2026 Ocak verisinden itibaren TÜFE'yi 2025=100 bazında yayımlıyor.
 CPI_NEW_BASE_FROM = pd.Timestamp("2026-01-01")
 POLICY_RATE_FILE = "policy_rate_decisions.csv"
-SAME_DAY_SERIES = {"usdtry", "eurtry", "fed_upper", "fed_lower"}
-CPI_SERIES = {"cpi_2003", "cpi_2025"}
 
 
 def cpi_release_date(period: pd.Timestamp) -> pd.Timestamp:
@@ -39,11 +36,12 @@ def cpi_release_date(period: pd.Timestamp) -> pd.Timestamp:
 
 
 def _available_from(name: str, dates: pd.DatetimeIndex) -> pd.DatetimeIndex:
-    if name in SAME_DAY_SERIES:
+    publication = config.MACRO_SERIES[name].publication
+    if publication is config.Publication.SAME_DAY:
         return dates
-    if name in CPI_SERIES:
+    if publication is config.Publication.MONTHLY_CPI:
         return pd.DatetimeIndex([cpi_release_date(d) for d in dates])
-    raise KeyError(f"{name} için yayın kuralı tanımlı değil")
+    raise ValueError(f"{name}: bilinmeyen yayın kuralı {publication}")
 
 
 @lru_cache(maxsize=16)

@@ -17,6 +17,9 @@ python -m pip install --upgrade pip
 pip install -e ".[pipeline,llm,dev]"
 ```
 
+Sonuçları birebir tekrarlamak için kilitli sürümler: `pip install -r requirements-lock.txt`
+ardından `pip install -e . --no-deps`.
+
 Proje kökünde bir `.env` dosyası oluşturun (repoya girmez):
 
 ```
@@ -28,6 +31,7 @@ EVDS_API_KEY=...
 
 ```powershell
 python -m bist.pipeline.prices     # fiyatlar: 30 hisse + XU100
+python -m bist.pipeline.actions    # temettü/bölünme listeleri (düzeltmeler için)
 python -m bist.pipeline.quality    # fiyat kalite raporu
 python -m bist.pipeline.evds check # EVDS3 seri kodlarını doğrula
 python -m bist.pipeline.macro      # makro: kur, TÜFE (EVDS3), Fed (FRED)

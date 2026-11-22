@@ -29,12 +29,34 @@ Ham dosyalar indirildiği gibi saklanır; düzeltmeler okuma anında uygulanır 
 | Hacmi 0 ve O=H=L=C olan satır atılır | Yahoo'nun işlem verisi olmayan güne koyduğu kopya satır | 2024-04-09 (Ramazan Bayramı arifesi, yarım gün): 9 hisse; TRALT 2025-11-24 |
 | Hacmi 0 olan gün `volume = NaN` | Yahoo çok yüksek hacimli günlerde hacmi 0 yazıyor | **SASA: 135 gün** (hacim analizi güvenilmez) |
 | `data/reference/corporate_actions.csv` | Yahoo'nun yanlış/eksik bölünme düzeltmesi | CCOLA: 2024-08-01 öncesi fiyatlar /11, hacim ×11 |
+| Analiz tarihinden sonraki bölünmeler geri alınır | Yahoo, indirme günündeki bölünmeleri tüm geçmişe uygular | `data/raw/actions/` listesine göre |
+| `adj_close`, analiz tarihinde `close`'a eşitlenir | Analiz tarihinden sonraki temettüler geçmiş `adj_close` seviyesine yansıyor (look-ahead) | BIMAS, GUBRF, MGROS, TRALT, TUPRS (%0,6–1,8) |
+
+Yeniden bazlama getirileri değiştirmez; yalnızca `adj_close` seviyesini analiz
+tarihinde bilinen fiyatla tutarlı yapar.
+
+**Benchmark notu:** XU100 bir fiyat endeksidir (temettü içermez), hisse getirileri
+ise temettü dahil `adj_close` ile hesaplanır. Hisse–endeks göreli getirisi bu
+yüzden temettü verimi kadar (yıllık birkaç puan) hisse lehine sapar; raporlarda
+belirtilmelidir.
 
 ### İşlem takvimi (`bist.datastore.trading_calendar`)
 
 Evrendeki hisselerin en az yarısının işlem gördüğü günler. XU100 serisi tek
 başına kullanılmaz: Yahoo'da 2024-12-25 ve 2025-12-25 günleri eksik (BIST açıktı).
 2024-04-09 yarım günü hisselerde veri olmadığı için takvimde yoktur.
+
+## Temettü ve bölünme listeleri — `data/raw/actions/<SEMBOL>.parquet`
+
+Kaynak: Yahoo Finance. Üretici: `python -m bist.pipeline.actions`. Yalnız hisseler.
+2024-01-01'den indirme gününe kadar **analiz tarihinden sonrasını da** içerir;
+bu kısım yalnızca Yahoo'nun geçmişe uyguladığı düzeltmeleri geri almak için kullanılır.
+
+| Alan | Açıklama |
+|---|---|
+| `date` (index) | Hak kullanım / temettü dağıtım günü |
+| `dividend` | Hisse başına temettü (TL), yoksa 0 |
+| `split` | Bölünme oranı (ör. 2.0 = 1 lot → 2 lot), yoksa 0 |
 
 ## Kurumsal işlemler — `data/reference/corporate_actions.csv`
 

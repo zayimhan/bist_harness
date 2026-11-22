@@ -63,3 +63,9 @@ def test_fred_csv_drops_missing_markers():
     series = fred.parse_csv(text, "DFEDTARU")
     assert list(series.values) == [5.50, 5.00]
     assert series.index[-1] == pd.Timestamp("2024-09-19")
+
+
+def test_evds_codes_come_from_config():
+    codes = evds.evds_codes()
+    assert "TP.DK.USD.S.YTL" in codes
+    assert "DFEDTARU" not in codes  # FRED serisi

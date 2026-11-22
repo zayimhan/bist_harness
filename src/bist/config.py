@@ -7,6 +7,8 @@ testler tek noktadan değiştirebilsin.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 # --- Tarihler ----------------------------------------------------------------
@@ -21,6 +23,7 @@ REFERENCE_DIR = DATA_DIR / "reference"  # Elle hazırlanan tablolar (KAP, PPK, F
 PROCESSED_DIR = DATA_DIR / "processed"  # Kalite raporları, türetilmiş tablolar
 PRICE_DIR = RAW_DIR / "prices"
 MACRO_DIR = RAW_DIR / "macro"
+ACTIONS_DIR = RAW_DIR / "actions"  # Yahoo temettü/bölünme listeleri
 LOG_DIR = ROOT_DIR / "logs"
 
 # --- Çalışma evreni (PDF Bölüm 5) -------------------------------------------
@@ -80,35 +83,74 @@ PEER_GROUPS: dict[str, list[str]] = {
 }
 MIN_PEER_GROUP_SIZE = 3  # Altı: "peer group too small" uyarısı
 
+
 # --- Makro seriler ----------------------------------------------------------
-# Kısa ad -> EVDS3 seri kodu. 2026-11-22'de `python -m bist.pipeline.evds check`
-# ile doğrulandı.
-EVDS_SERIES: dict[str, str] = {
-    "usdtry": "TP.DK.USD.S.YTL",  # TCMB döviz satış kuru, günlük
-    "eurtry": "TP.DK.EUR.S.YTL",
-    "cpi_2003": "TP.FG.J0",  # TÜFE (2003=100), aylık; 2025 sonuna kadar
-    "cpi_2025": "TP.TUKFIY2025.GENEL",  # TÜFE (2025=100), aylık; 2026'dan itibaren
-}
-# Kısa ad -> FRED seri kodu (anahtar gerektirmez).
-FRED_SERIES: dict[str, str] = {
-    "fed_upper": "DFEDTARU",  # Fed politika faizi hedef aralığı üst sınırı
-    "fed_lower": "DFEDTARL",  # alt sınır
+class Publication(StrEnum):
+    """Bir gözlemin piyasada bilinir hale geldiği an (bkz. bist.datastore.macro)."""
+
+    SAME_DAY = "same_day"  # Gözlem günü ilan edilir (kur, Fed hedef aralığı)
+    MONTHLY_CPI = "monthly_cpi"  # TÜİK: ertesi ayın 3'ü, hafta sonu -> pazartesi
+
+
+@dataclass(frozen=True)
+class MacroSeries:
+    source: str  # "evds" veya "fred"
+    code: str
+    publication: Publication
+    description: str
+
+
+# EVDS kodları 2026-11-22'de `python -m bist.pipeline.evds check` ile doğrulandı.
+MACRO_SERIES: dict[str, MacroSeries] = {
+    "usdtry": MacroSeries(
+        "evds", "TP.DK.USD.S.YTL", Publication.SAME_DAY, "TCMB USD/TRY döviz satış kuru"
+    ),
+    "eurtry": MacroSeries(
+        "evds", "TP.DK.EUR.S.YTL", Publication.SAME_DAY, "TCMB EUR/TRY döviz satış kuru"
+    ),
+    "cpi_2003": MacroSeries(
+        "evds", "TP.FG.J0", Publication.MONTHLY_CPI, "TÜFE (2003=100); 2025 sonuna kadar"
+    ),
+    "cpi_2025": MacroSeries(
+        "evds",
+        "TP.TUKFIY2025.GENEL",
+        Publication.MONTHLY_CPI,
+        "TÜFE (2025=100); 2026'dan itibaren resmî",
+    ),
+    "fed_upper": MacroSeries(
+        "fred", "DFEDTARU", Publication.SAME_DAY, "Fed hedef aralığı üst sınırı (%)"
+    ),
+    "fed_lower": MacroSeries(
+        "fred", "DFEDTARL", Publication.SAME_DAY, "Fed hedef aralığı alt sınırı (%)"
+    ),
 }
 # Makro verilerin indirme başlangıcı: dönem başındaki değeri bilmek için 1 yıl öncesi.
 MACRO_START = "2023-01-01"
 
+
 # --- Kurallar ----------------------------------------------------------------
-ALLOWED_ACTIONS = (
-    "HOLD",
-    "WATCH",
-    "INVESTIGATE",
-    "POTENTIAL_CATCH_UP_CANDIDATE",
-    "TECHNICAL_REVERSAL_CANDIDATE",
-    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE",
-    "REJECT_SIGNAL",
-    "ANALYSIS_UNSAFE",
-)
-GATE_OUTPUTS = ("PASS", "PASS_WITH_WARNINGS", "INVESTIGATE", "ANALYSIS_UNSAFE", "HARD_BLOCK")
+class Action(StrEnum):
+    """Modelin verebileceği eğitim amaçlı analitik durumlar (PDF Bölüm 17)."""
+
+    HOLD = "HOLD"
+    WATCH = "WATCH"
+    INVESTIGATE = "INVESTIGATE"
+    POTENTIAL_CATCH_UP_CANDIDATE = "POTENTIAL_CATCH_UP_CANDIDATE"
+    TECHNICAL_REVERSAL_CANDIDATE = "TECHNICAL_REVERSAL_CANDIDATE"
+    FUNDAMENTAL_IMPROVEMENT_CANDIDATE = "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+    REJECT_SIGNAL = "REJECT_SIGNAL"
+    ANALYSIS_UNSAFE = "ANALYSIS_UNSAFE"
+
+
+class Gate(StrEnum):
+    """Veri kalitesi / risk kapısı çıktıları (PDF Bölüm 26)."""
+
+    PASS = "PASS"
+    PASS_WITH_WARNINGS = "PASS_WITH_WARNINGS"
+    INVESTIGATE = "INVESTIGATE"
+    ANALYSIS_UNSAFE = "ANALYSIS_UNSAFE"
+    HARD_BLOCK = "HARD_BLOCK"
+
 
 BIST_DAILY_LIMIT = 0.10  # Günlük fiyat marjı ±%10; üstü bölünme/veri hatası şüphesi
 TRANSACTION_COST = 0.002  # Tek yön komisyon + kayma varsayımı (%0,2)

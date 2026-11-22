@@ -38,7 +38,8 @@ config  <-  datastore  <-  tools  <-  harness
 ## Ham veri ve düzeltmeler
 
 Ham dosyalar indirildiği gibi saklanır ve manifestteki SHA-256 özeti değişmez.
-Veri hataları (yer tutucu satırlar, eksik hacim, hatalı bölünme düzeltmesi)
+Veri hataları (yer tutucu satırlar, eksik hacim, hatalı bölünme düzeltmesi,
+analiz tarihinden sonraki temettü/bölünmelerin geçmişe yansıması)
 `bist.datastore.corrections` içinde, okuma anında ve belgelenmiş kurallarla
 düzeltilir; elle doğrulanan olaylar `data/reference/` altındaki tablolardan okunur.
 Ayrıntılar: [data_dictionary.md](data_dictionary.md).

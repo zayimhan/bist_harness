@@ -11,7 +11,8 @@ Kontroller (sembol başına, işlem takvimine göre):
     - OHLC tutarsızlığı
     - |günlük getiri| > BIST ±%10 marjı (düzeltme sonrası kalırsa veri hatası şüphesi)
     - Son tarihin analiz tarihine eşitliği
-Uygulanan düzeltmeler (yer tutucu satır, kurumsal işlem) ayrı sütunda raporlanır.
+    - Hisseler için temettü/bölünme listesinin varlığı
+Uygulanan düzeltmeler (bkz. bist.datastore.corrections) ayrı sütunda raporlanır.
 
 Durum kuralları:
     HARD_BLOCK         > MAX_MISSING_DAYS eksik gün veya tutarsız OHLC
@@ -36,6 +37,7 @@ MAX_MISSING_DAYS = 20  # Bunun üstü veriyi kullanılamaz kılar.
 VOLUME_UNRELIABLE_DAYS = 20  # Bunun üstünde eksik hacim: hacim analizi güvenilmez.
 LIMIT_TOLERANCE = 0.005  # Marj kontrolünde yuvarlama payı.
 MAX_LISTED_DATES = 5  # Raporda tek tek yazılacak en fazla tarih.
+REBASE_REPORT_THRESHOLD = 1e-6  # Bundan küçük yeniden bazlama raporlanmaz.
 
 
 @dataclass(frozen=True)
@@ -94,24 +96,32 @@ def assess(symbol: str, calendar: pd.DatetimeIndex) -> PriceQuality:
         issues.append(f"marj üstü hareket: {moves}")
     if last != pd.Timestamp(config.ANALYSIS_DATE):
         issues.append(f"son tarih {last:%Y-%m-%d}, analiz tarihi değil")
+    if symbol in config.UNIVERSE and not fixes.actions_available:
+        issues.append("temettü/bölünme listesi yok: python -m bist.pipeline.actions")
 
     corrections = list(fixes.corporate_actions)
+    if fixes.post_analysis_split_factor != 1.0:
+        corrections.append(
+            f"analiz sonrası bölünme geri alındı (x{fixes.post_analysis_split_factor:g})"
+        )
+    if abs(fixes.adj_rebase_factor - 1) > REBASE_REPORT_THRESHOLD:
+        corrections.append(f"adj_close yeniden bazlandı (x{fixes.adj_rebase_factor:.4f})")
     if fixes.placeholder_rows_dropped:
         dropped = pd.DatetimeIndex(fixes.placeholder_rows_dropped)
         corrections.append(f"yer tutucu satır atıldı: {_format_dates(dropped)}")
 
     if len(missing) > MAX_MISSING_DAYS or bad_ohlc:
-        status = "HARD_BLOCK"
+        status = config.Gate.HARD_BLOCK
     elif len(breaches):
-        status = "INVESTIGATE"
+        status = config.Gate.INVESTIGATE
     elif issues:
-        status = "PASS_WITH_WARNINGS"
+        status = config.Gate.PASS_WITH_WARNINGS
     else:
-        status = "PASS"
+        status = config.Gate.PASS
 
     return PriceQuality(
         symbol=symbol,
-        status=status,
+        status=str(status),
         rows=len(frame),
         first_date=f"{frame.index.min():%Y-%m-%d}",
         last_date=f"{last:%Y-%m-%d}",

@@ -40,8 +40,19 @@ def _read_raw(symbol: str) -> pd.DataFrame:
 
 
 @lru_cache(maxsize=64)
+def _read_actions(symbol: str) -> pd.DataFrame | None:
+    """Temettü/bölünme listesi; dosya yoksa None (endeksler için hep None)."""
+    path = config.ACTIONS_DIR / f"{symbol}.parquet"
+    if not path.exists():
+        return None
+    actions = pd.read_parquet(path)
+    actions.index = pd.to_datetime(actions.index)
+    return actions
+
+
+@lru_cache(maxsize=64)
 def _read_clean(symbol: str) -> tuple[pd.DataFrame, CorrectionLog]:
-    return clean(symbol, _read_raw(symbol))
+    return clean(symbol, _read_raw(symbol), _read_actions(symbol))
 
 
 def load_prices(symbol: str, start: str | None = None, end: str | None = None) -> pd.DataFrame:
@@ -97,5 +108,5 @@ def trading_calendar() -> pd.DatetimeIndex:
 
 def clear_cache() -> None:
     """Önbellekleri temizler (veri yeniden indirildiğinde veya testlerde)."""
-    for cached in (_read_raw, _read_clean, trading_calendar, corporate_actions):
+    for cached in (_read_raw, _read_actions, _read_clean, trading_calendar, corporate_actions):
         cached.cache_clear()
