@@ -29,6 +29,8 @@ EVDS_API_KEY=...
 ```powershell
 python -m bist.pipeline.prices     # fiyatlar: 30 hisse + XU100
 python -m bist.pipeline.quality    # fiyat kalite raporu
+python -m bist.pipeline.evds check # EVDS3 seri kodlarını doğrula
+python -m bist.pipeline.macro      # makro: kur, TÜFE (EVDS3), Fed (FRED)
 ```
 
 ## Geliştirme

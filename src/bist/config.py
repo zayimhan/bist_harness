@@ -20,6 +20,7 @@ RAW_DIR = DATA_DIR / "raw"  # İndirilen, dondurulmuş ham veri
 REFERENCE_DIR = DATA_DIR / "reference"  # Elle hazırlanan tablolar (KAP, PPK, FOMC)
 PROCESSED_DIR = DATA_DIR / "processed"  # Kalite raporları, türetilmiş tablolar
 PRICE_DIR = RAW_DIR / "prices"
+MACRO_DIR = RAW_DIR / "macro"
 LOG_DIR = ROOT_DIR / "logs"
 
 # --- Çalışma evreni (PDF Bölüm 5) -------------------------------------------
@@ -78,6 +79,23 @@ PEER_GROUPS: dict[str, list[str]] = {
     "CONSUMER_HOLDING": ["KCHOL", "CCOLA", "EKGYO", "TRALT"],
 }
 MIN_PEER_GROUP_SIZE = 3  # Altı: "peer group too small" uyarısı
+
+# --- Makro seriler ----------------------------------------------------------
+# Kısa ad -> EVDS3 seri kodu. 2026-11-22'de `python -m bist.pipeline.evds check`
+# ile doğrulandı.
+EVDS_SERIES: dict[str, str] = {
+    "usdtry": "TP.DK.USD.S.YTL",  # TCMB döviz satış kuru, günlük
+    "eurtry": "TP.DK.EUR.S.YTL",
+    "cpi_2003": "TP.FG.J0",  # TÜFE (2003=100), aylık; 2025 sonuna kadar
+    "cpi_2025": "TP.TUKFIY2025.GENEL",  # TÜFE (2025=100), aylık; 2026'dan itibaren
+}
+# Kısa ad -> FRED seri kodu (anahtar gerektirmez).
+FRED_SERIES: dict[str, str] = {
+    "fed_upper": "DFEDTARU",  # Fed politika faizi hedef aralığı üst sınırı
+    "fed_lower": "DFEDTARL",  # alt sınır
+}
+# Makro verilerin indirme başlangıcı: dönem başındaki değeri bilmek için 1 yıl öncesi.
+MACRO_START = "2023-01-01"
 
 # --- Kurallar ----------------------------------------------------------------
 ALLOWED_ACTIONS = (

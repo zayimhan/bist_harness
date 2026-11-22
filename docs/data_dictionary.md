@@ -49,3 +49,45 @@ Elle doğrulanmış düzeltme tablosu (Git'te tutulur).
 | `official_date` | Resmî bölünme/hak kullanım tarihi |
 | `note` | Neden `apply_before` ile `official_date` farklı olabilir |
 | `source` | Doğrulama kaynağı |
+
+## Makro seriler — `data/raw/macro/<ad>.parquet`
+
+Üretici: `python -m bist.pipeline.macro`. Okuyucu: `bist.datastore.macro`.
+Dosyada tek kolon (`value`) vardır; `available_from` (bilginin piyasada
+bilindiği ilk gün) okuma sırasında hesaplanır ve `as_of` sorguları buna göre süzülür.
+
+| Ad | Kaynak / kod | Sıklık | Birim | `available_from` |
+|---|---|---|---|---|
+| `usdtry` | EVDS3 `TP.DK.USD.S.YTL` | Günlük | TL | Aynı gün (TCMB 15:30) |
+| `eurtry` | EVDS3 `TP.DK.EUR.S.YTL` | Günlük | TL | Aynı gün |
+| `cpi_2003` | EVDS3 `TP.FG.J0` | Aylık (ayın 1'i) | Endeks, 2003=100 | Ertesi ayın 3'ü (hafta sonu → pazartesi) |
+| `cpi_2025` | EVDS3 `TP.TUKFIY2025.GENEL` | Aylık | Endeks, 2025=100 | Aynı kural |
+| `fed_upper`, `fed_lower` | FRED `DFEDTARU`, `DFEDTARL` | Günlük | Yüzde | Aynı gün |
+
+`bist.datastore.cpi_inflation()` aylık ve yıllık TÜFE değişimini verir:
+2025 Aralık'a kadar 2003=100, 2026 Ocak'tan itibaren 2025=100 serisinin aylık
+değişimleri zincirlenir.
+
+Doğrulama: hesaplanan yıllık TÜFE resmî açıklamalarla aynı (Ocak 2024 %64,86;
+Aralık 2024 %44,38; Aralık 2025 %30,89).
+
+Notlar:
+- EVDS günlük kur serileri 2023-01-01 istenmesine rağmen 2023-12-18'den başlıyor;
+  analiz dönemi (2024-01-01 sonrası) tam kapsanıyor.
+- Ham dosyalarda analiz tarihinden sonra açıklanan gözlemler bulunabilir
+  (ör. Eylül 2026 TÜFE, 2026-10'da açıklandı); `available_from` kuralı bunları gizler.
+
+Bilinen sınırlama: TÜFE yayın günü kural ile hesaplanır; resmî tatil
+kaymaları modellenmez (en fazla birkaç günlük sapma).
+
+## TCMB politika faizi — `data/reference/policy_rate_decisions.csv`
+
+Kaynak: TCMB "1 Hafta Repo" sayfası (elle aktarıldı, Git'te tutulur).
+Okuyucu: `bist.datastore.policy_rate_decisions(as_of)`.
+
+| Alan | Açıklama |
+|---|---|
+| `effective_date` | Kararın yürürlük tarihi (PPK toplantısının ertesi iş günü; karar bir önceki gün 14:00'te açıklanır, yani bu tarih temkinli bir yayın zamanıdır) |
+| `rate` | Bir hafta vadeli repo ihale faiz oranı (%) |
+| `note` | Açıklama |
+| `source` | Kaynak sayfa |

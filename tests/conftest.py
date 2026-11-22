@@ -11,13 +11,15 @@ from tests.factories import make_prices
 
 @pytest.fixture
 def price_dir(tmp_path, monkeypatch):
-    """Veri klasörlerini geçici klasöre yönlendirir, evreni THYAO'ya indirger."""
+    """Tüm veri klasörlerini geçici klasöre yönlendirir, evreni THYAO'ya indirger."""
     prices = tmp_path / "prices"
     reference = tmp_path / "reference"
-    prices.mkdir()
-    reference.mkdir()
+    macro = tmp_path / "macro"
+    for folder in (prices, reference, macro):
+        folder.mkdir()
     monkeypatch.setattr(config, "PRICE_DIR", prices)
     monkeypatch.setattr(config, "REFERENCE_DIR", reference)
+    monkeypatch.setattr(config, "MACRO_DIR", macro)
     monkeypatch.setattr(config, "UNIVERSE", {"THYAO": "Transportation / Airlines"})
     clear_cache()
     yield prices
@@ -32,3 +34,9 @@ def frozen_prices(price_dir):
             price_dir / f"{symbol}.parquet"
         )
     return price_dir
+
+
+@pytest.fixture
+def macro_dir(price_dir):
+    """Makro verilerin yazılacağı geçici klasör."""
+    return config.MACRO_DIR
