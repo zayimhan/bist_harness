@@ -205,3 +205,28 @@ TÜFE ile taşınıp taşınmayacağını belirler.
 | `evidence` | Yıllık raporların karşılaştırma oranları ve TÜFE oranı |
 
 Yöntem ve kanıt tablosu: [fundamentals.md](fundamentals.md#ums-29-kanıtı-datareferenceias29csv).
+
+## Kalite raporları — `data/processed/`
+
+Üretici: `python -m bist.pipeline.quality` (yeniden üretilebilir, Git'e girmez).
+Genel durum `config.Gate`: PASS < PASS_WITH_WARNINGS < INVESTIGATE < ANALYSIS_UNSAFE < HARD_BLOCK.
+
+| Dosya | İçerik |
+|---|---|
+| `quality_summary.csv` | Kontrol başına `status`, uyarı sayısı ve uyarı metinleri |
+| `price_quality_report.csv` | Sembol başına fiyat kalitesi ve uygulanan düzeltmeler |
+| `integrity_report.csv` | `dataset`, `key`, `state` (`ok` / `missing` / `mismatch`): manifest SHA-256 kontrolü |
+| `macro_quality_report.csv` | Seri başına ilk/son ham gözlem, analiz tarihinde bilinen son gözlem, boşluklar, `stale` |
+| `fundamentals_coverage.csv` | Hisse x dönem: dosya sayısı, nitelikler, kullanılan bildirim, `available_from`, `visible_at_analysis`, `quality_flags`, `title_mismatches` |
+| `reference_checks.csv` | Referans tablosu başına şema/değer kontrolleri (`ok`, `detail`) |
+| `kap_title_mismatches.csv` | `title` niteliği görünen değerle uyuşmayan KAP hücreleri (`kap_import` yazar) |
+| `ias29_evidence.csv` | UMS 29 kanıt oranları (1.3c analizi; karar `data/reference/ias29.csv`'de) |
+
+Kalite durumu (2026-11-22): **PASS_WITH_WARNINGS**, HARD_BLOCK yok. Uyarılar:
+- **Fiyat:**
+  - SASA hacmi güvenilmez.
+  - TRALT 2025-11-24 eksik.
+  - Endekslerde Yahoo kaynaklı eksik günler.
+- **KAP:**
+  - GUBRF ve MAVI 2026_2 raporları analiz tarihinde görünmüyor.
+  - GUBRF'nin UMS 29 durumu belirsiz.

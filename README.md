@@ -32,7 +32,7 @@ EVDS_API_KEY=...
 ```powershell
 python -m bist.pipeline.prices     # fiyatlar: 30 hisse + 4 sepet hissesi + XU100, XBANK, XUSIN
 python -m bist.pipeline.actions    # temettü/bölünme listeleri (düzeltmeler için)
-python -m bist.pipeline.quality    # fiyat kalite raporu
+python -m bist.pipeline.quality    # Faz 1 kalite raporu (fiyat, bütünlük, makro, KAP, referans)
 python -m bist.pipeline.evds check # EVDS3 seri kodlarını doğrula
 python -m bist.pipeline.macro      # makro: kur, TÜFE (EVDS3), Fed (FRED)
 ```
@@ -44,6 +44,7 @@ alt klasör, ör. `FinancialTable\2024_1\`; ayrıntı: [docs/fundamentals.md](do
 ```powershell
 python -m bist.pipeline.kap_import C:\Users\<kullanıcı>\Downloads\FinancialTable   # <kullanıcı>'yı değiştir
 python -m bist.pipeline.kap_import   # yalnız data/raw/kap'ı yeniden ayrıştır
+python -m bist.pipeline.quality      # içe aktarmadan sonra kalite raporunu yenile
 ```
 
 ## Geliştirme

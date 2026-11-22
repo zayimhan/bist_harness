@@ -44,6 +44,27 @@ analiz tarihinden sonraki temettü/bölünmelerin geçmişe yansıması)
 düzeltilir; elle doğrulanan olaylar `data/reference/` altındaki tablolardan okunur.
 Ayrıntılar: [data_dictionary.md](data_dictionary.md).
 
+## Kalite katmanı
+
+`python -m bist.pipeline.quality` tüm Faz 1 veri setlerini denetler ve her kontrol için
+bir `config.Gate` durumu üretir. Genel durum, kontrollerin en ağırıdır.
+
+| Kontrol | Modül | Ne denetler | Ağır sonuç |
+|---|---|---|---|
+| Fiyat | `pipeline.quality` | Eksik/fazla gün, OHLC, marj üstü hareket, düzeltmeler | HARD_BLOCK (>20 eksik gün, tutarsız OHLC) |
+| Bütünlük | `pipeline.checks.integrity` | Manifestteki SHA-256 diskteki dosyayla aynı mı | HARD_BLOCK |
+| Makro | `pipeline.checks.macro` | Son gözlem, analiz tarihinde bilinen son gözlem, boşluklar | uyarı |
+| Temel veri | `pipeline.checks.fundamentals_coverage` | Hisse x dönem KAP kapsamı, görünürlük, kalite bayrakları | ANALYSIS_UNSAFE (görünür rapor yok) |
+| Referans | `pipeline.checks.reference_tables` | `data/reference` şema ve değerleri | HARD_BLOCK |
+
+Raporlar `data/processed/` altına yazılır (bkz. [data_dictionary.md](data_dictionary.md)).
+Faz 1 "bitti sayılır" ölçütleri `tests/test_phase1_done.py` ile denetlenir:
+- HARD_BLOCK yok.
+- Her evren hissesinin analiz tarihinde görünür bir mali tablosu var.
+- Hiçbir okuyucu analiz tarihinden sonrasını döndürmüyor.
+
+Harness (Faz 4) bu durumları kapı kararlarında kullanacak.
+
 ## Veri klasörleri
 
 | Klasör | İçerik | Git'te |
