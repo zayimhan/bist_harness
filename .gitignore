@@ -24,6 +24,10 @@ logs/
 *.bin
 finetune/outputs/
 
+# Yapay zekâ asistanı çalışma notları ve yerel ayarları (yalnız yerelde)
+CLAUDE.md
+.claude/
+
 # Editör / işletim sistemi
 .vscode/
 desktop.ini
