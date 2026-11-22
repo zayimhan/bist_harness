@@ -5,17 +5,23 @@ from __future__ import annotations
 import pytest
 
 from bist import config
-from bist.datastore import prices
+from bist.datastore import clear_cache
 from tests.factories import make_prices
 
 
 @pytest.fixture
 def price_dir(tmp_path, monkeypatch):
-    """config.PRICE_DIR'i geçici klasöre yönlendirir; önbelleği temizler."""
-    monkeypatch.setattr(config, "PRICE_DIR", tmp_path)
-    prices.clear_cache()
-    yield tmp_path
-    prices.clear_cache()
+    """Veri klasörlerini geçici klasöre yönlendirir, evreni THYAO'ya indirger."""
+    prices = tmp_path / "prices"
+    reference = tmp_path / "reference"
+    prices.mkdir()
+    reference.mkdir()
+    monkeypatch.setattr(config, "PRICE_DIR", prices)
+    monkeypatch.setattr(config, "REFERENCE_DIR", reference)
+    monkeypatch.setattr(config, "UNIVERSE", {"THYAO": "Transportation / Airlines"})
+    clear_cache()
+    yield prices
+    clear_cache()
 
 
 @pytest.fixture

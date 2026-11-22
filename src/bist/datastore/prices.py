@@ -1,4 +1,9 @@
-"""Dondurulmuş günlük fiyat verisini okur (OHLCV)."""
+"""Dondurulmuş günlük fiyat verisini okur (OHLCV).
+
+Okunan veri `corrections.clean` kurallarından geçmiş ve analiz tarihinde
+kesilmiş haldedir. Ham hali yalnızca kalite denetimi için `load_raw_prices`
+ile alınabilir.
+"""
 
 from __future__ import annotations
 
@@ -7,9 +12,11 @@ from functools import lru_cache
 import pandas as pd
 
 from bist import config
+from bist.datastore.corrections import CorrectionLog, clean, corporate_actions
 from bist.datastore.guard import check_as_of
 
-PRICE_COLUMNS = ("open", "high", "low", "close", "adj_close", "volume")
+# Takvime girmesi için bir günde işlem görmüş olması gereken hisse oranı.
+CALENDAR_MIN_SHARE = 0.5
 
 
 def _normalize_symbol(symbol: str) -> str:
@@ -20,7 +27,7 @@ def _normalize_symbol(symbol: str) -> str:
 
 
 @lru_cache(maxsize=64)
-def _read_frozen(symbol: str) -> pd.DataFrame:
+def _read_raw(symbol: str) -> pd.DataFrame:
     path = config.PRICE_DIR / f"{symbol}.parquet"
     if not path.exists():
         raise FileNotFoundError(
@@ -28,11 +35,17 @@ def _read_frozen(symbol: str) -> pd.DataFrame:
         )
     frame = pd.read_parquet(path)
     frame.index = pd.to_datetime(frame.index)
+    frame.columns.name = None
     return frame.loc[: config.ANALYSIS_DATE]
 
 
+@lru_cache(maxsize=64)
+def _read_clean(symbol: str) -> tuple[pd.DataFrame, CorrectionLog]:
+    return clean(symbol, _read_raw(symbol))
+
+
 def load_prices(symbol: str, start: str | None = None, end: str | None = None) -> pd.DataFrame:
-    """[start, end] aralığındaki (iki uç dahil) günlük OHLCV tablosu.
+    """[start, end] aralığındaki (iki uç dahil) temizlenmiş günlük OHLCV tablosu.
 
     Args:
         symbol: Hisse veya endeks kısa adı (ör. "THYAO", "XU100").
@@ -46,7 +59,18 @@ def load_prices(symbol: str, start: str | None = None, end: str | None = None) -
     symbol = _normalize_symbol(symbol)
     start_ts = pd.Timestamp(start or config.DATA_START)
     end_ts = check_as_of(end or config.ANALYSIS_DATE)
-    return _read_frozen(symbol).loc[start_ts:end_ts].copy()
+    frame, _ = _read_clean(symbol)
+    return frame.loc[start_ts:end_ts].copy()
+
+
+def load_raw_prices(symbol: str) -> pd.DataFrame:
+    """Düzeltme uygulanmamış ham tablo. Yalnızca kalite denetimi içindir."""
+    return _read_raw(_normalize_symbol(symbol)).copy()
+
+
+def correction_log(symbol: str) -> CorrectionLog:
+    """Sembole okuma sırasında uygulanan düzeltmelerin özeti."""
+    return _read_clean(_normalize_symbol(symbol))[1]
 
 
 def load_close_panel(
@@ -59,11 +83,19 @@ def load_close_panel(
     return pd.DataFrame({s: load_prices(s, start, end)[column] for s in symbols})
 
 
+@lru_cache(maxsize=1)
 def trading_calendar() -> pd.DatetimeIndex:
-    """İşlem günleri takvimi: XU100'ün işlem gördüğü günler."""
-    return load_prices("XU100").index
+    """İşlem günleri: evrendeki hisselerin en az yarısının işlem gördüğü günler.
+
+    Endeks serisi tek başına kullanılmaz; Yahoo'nun XU100 serisinde bazı işlem
+    günleri eksik (ör. 25 Aralık).
+    """
+    counts = pd.concat([load_prices(s).index.to_series() for s in config.UNIVERSE]).value_counts()
+    days = counts[counts >= CALENDAR_MIN_SHARE * len(config.UNIVERSE)].index
+    return pd.DatetimeIndex(sorted(days), name="date")
 
 
 def clear_cache() -> None:
-    """Okuma önbelleğini temizler (veri yeniden indirildiğinde veya testlerde)."""
-    _read_frozen.cache_clear()
+    """Önbellekleri temizler (veri yeniden indirildiğinde veya testlerde)."""
+    for cached in (_read_raw, _read_clean, trading_calendar, corporate_actions):
+        cached.cache_clear()

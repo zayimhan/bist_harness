@@ -9,7 +9,7 @@ backtest doğrular, model yerel çalışır, insan karar verir.**
 |---|---|---|---|
 | Ayarlar | `bist.config` | Tarihler, evren, peer grupları, yollar, izinli etiketler | — |
 | Veri indirme | `bist.pipeline` | Kaynaklardan bir kez indirir, `data/raw/` altına dondurur, manifest yazar | **Evet** (yalnız veri hazırlığında) |
-| Çevrimdışı veri | `bist.datastore` | Dondurulmuş veriyi okur, analiz tarihinden sonrasını engeller | Hayır |
+| Çevrimdışı veri | `bist.datastore` | Dondurulmuş veriyi okur, belgelenmiş düzeltmeleri uygular, analiz tarihinden sonrasını engeller | Hayır |
 | Araçlar | `bist.tools` | Deterministik hesaplar (indikatör, backtest, sektör sıralaması…) | Hayır |
 | Harness | `bist.harness` | Durum makinesi, araç izinleri, kalite/risk kapısı, karar günlüğü | Hayır |
 
@@ -34,6 +34,14 @@ config  <-  datastore  <-  tools  <-  harness
   - okuma sırasında istenemez (`datastore.check_as_of` → `LookAheadError`).
 - Mali tablolar ve makro veriler dönem sonu tarihiyle değil **yayımlandıkları an**
   ile hizalanır (KAP / TÜİK / TCMB yayın zamanı).
+
+## Ham veri ve düzeltmeler
+
+Ham dosyalar indirildiği gibi saklanır ve manifestteki SHA-256 özeti değişmez.
+Veri hataları (yer tutucu satırlar, eksik hacim, hatalı bölünme düzeltmesi)
+`bist.datastore.corrections` içinde, okuma anında ve belgelenmiş kurallarla
+düzeltilir; elle doğrulanan olaylar `data/reference/` altındaki tablolardan okunur.
+Ayrıntılar: [data_dictionary.md](data_dictionary.md).
 
 ## Veri klasörleri
 
