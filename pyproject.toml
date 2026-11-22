@@ -9,6 +9,8 @@ description = "CSE-481 BIST 100 Agentic Financial Analytics Harness (eğitim ama
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "beautifulsoup4>=4.12",  # KAP mali tablo dosyalarının ayrıştırılması (HTML)
+    "lxml>=5",
     "numpy>=1.26",
     "pandas>=2.1",
     "pyarrow>=14",
