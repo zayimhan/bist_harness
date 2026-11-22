@@ -11,7 +11,7 @@ from tests.factories import make_prices
 
 @pytest.fixture
 def price_dir(tmp_path, monkeypatch):
-    """Tüm veri klasörlerini geçici klasöre yönlendirir, evreni THYAO'ya indirger."""
+    """Tüm veri klasörlerini geçici klasöre yönlendirir; evren THYAO, endeks XU100, sepet yok."""
     prices = tmp_path / "prices"
     reference = tmp_path / "reference"
     macro = tmp_path / "macro"
@@ -23,6 +23,8 @@ def price_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "MACRO_DIR", macro)
     monkeypatch.setattr(config, "ACTIONS_DIR", actions)
     monkeypatch.setattr(config, "UNIVERSE", {"THYAO": "Transportation / Airlines"})
+    monkeypatch.setattr(config, "PEER_ONLY", {})
+    monkeypatch.setattr(config, "INDICES", {"XU100": "XU100.IS"})
     clear_cache()
     yield prices
     clear_cache()

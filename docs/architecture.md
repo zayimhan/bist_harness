@@ -7,7 +7,7 @@ backtest doğrular, model yerel çalışır, insan karar verir.**
 
 | Katman | Paket | Görevi | İnternet |
 |---|---|---|---|
-| Ayarlar | `bist.config` | Tarihler, evren, peer grupları, yollar, izinli etiketler | — |
+| Ayarlar | `bist.config` | Tarihler, evren, sepet hisseleri, peer grupları, benchmark kuralı, yollar, izinli etiketler | — |
 | Veri indirme | `bist.pipeline` | Kaynaklardan bir kez indirir, `data/raw/` altına dondurur, manifest yazar | **Evet** (yalnız veri hazırlığında) |
 | Çevrimdışı veri | `bist.datastore` | Dondurulmuş veriyi okur, belgelenmiş düzeltmeleri uygular, analiz tarihinden sonrasını engeller | Hayır |
 | Araçlar | `bist.tools` | Deterministik hesaplar (indikatör, backtest, sektör sıralaması…) | Hayır |

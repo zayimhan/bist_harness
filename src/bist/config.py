@@ -61,27 +61,57 @@ UNIVERSE: dict[str, str] = {
     "KRDMD": "Basic Metals / Steel",
 }
 
-# Endeks kısa adı -> Yahoo sembolü
-INDICES: dict[str, str] = {"XU100": "XU100.IS"}
+# Yalnızca sektör sepeti için fiyatı indirilen, evren DIŞI hisseler.
+# Analiz evreni değildir: model bunlar hakkında soru cevaplamaz; yalnız peer
+# grubunun medyanına katkı verirler.
+PEER_ONLY: dict[str, str] = {
+    "GARAN": "Banking",
+    "ISCTR": "Banking",
+    "YKBNK": "Banking",
+    "SAHOL": "Holding / Investment",
+}
+
+# Endeks kısa adı -> Yahoo sembolü (XBANK, XUSIN Yahoo'da doğrulandı; diğer
+# sektör endeksleri Yahoo'da yok).
+INDICES: dict[str, str] = {
+    "XU100": "XU100.IS",
+    "XBANK": "XBANK.IS",
+    "XUSIN": "XUSIN.IS",
+}
 
 # --- Karşılaştırma (peer) grupları ------------------------------------------
-# PDF etiketlerinde çoğu sektörde tek hisse var; sektör-göreli analiz için
-# benzer sektörler birleştirildi. Soruda hisse listesi verilirse o öncelikli.
+# Gruplar evrendeki sektör etiketlerine göre kurulur; her UNIVERSE hissesi en
+# fazla bir gruptadır. Grup benchmark'ı: grubun (hisse hariç) medyan getirisi.
+# Grubu olmayan hisseler (ASELS, CCOLA, ENKAI, EKGYO, OYAKC, TRALT, TURSG,
+# ISMEN) için sektör-göreli analiz yapılmaz. Soruda liste verilirse o öncelikli.
 PEER_GROUPS: dict[str, list[str]] = {
-    "RETAIL": ["BIMAS", "MGROS", "MAVI"],
-    "AIRLINES": ["THYAO", "PGSUS"],
-    "STEEL": ["EREGL", "KRDMD"],
-    "TELECOM": ["TCELL", "TTKOM"],
-    "AUTOMOTIVE": ["FROTO", "TOASO"],
-    "ELECTRIC": ["ENJSA", "AKSEN"],
-    "CHEMICALS": ["SASA", "GUBRF", "PETKM"],
-    "ENERGY_REFINING": ["TUPRS", "PETKM"],
-    "HEALTHCARE": ["MPARK", "ECILC"],
-    "FINANCIALS": ["AKBNK", "TURSG", "ISMEN"],
-    "INDUSTRIAL": ["ASELS", "ARCLK", "ENKAI", "OYAKC"],
-    "CONSUMER_HOLDING": ["KCHOL", "CCOLA", "EKGYO", "TRALT"],
+    # Mevduat bankaları; evrende yalnız AKBNK var, sepet PDF örneğindeki bankalarla.
+    "BANKA": ["AKBNK", "GARAN", "ISCTR", "YKBNK"],
+    # Çok sektörlü büyük holdingler; SAHOL yalnız sepet için.
+    "HOLDING": ["KCHOL", "SAHOL"],
+    # Gıda ve giyim perakendesi: aynı tüketici talebi ve enflasyon geçişi.
+    "PERAKENDE": ["BIMAS", "MGROS", "MAVI"],
+    # Petrol türevi girdiye dayalı rafineri, petrokimya, elyaf ve gübre.
+    "KIMYA_PETROKIMYA": ["TUPRS", "PETKM", "SASA", "GUBRF"],
+    # Otomotiv ve beyaz eşya: ihracat ağırlıklı dayanıklı tüketim üreticileri.
+    "OTOMOTIV_DAYANIKLI": ["FROTO", "TOASO", "ARCLK"],
+    # Havayolu taşımacılığı: yakıt ve döviz duyarlılığı ortak.
+    "HAVAYOLU": ["THYAO", "PGSUS"],
+    # Yassı ve uzun çelik üreticileri.
+    "DEMIR_CELIK": ["EREGL", "KRDMD"],
+    # Mobil ve sabit hat telekom operatörleri.
+    "TELEKOM": ["TCELL", "TTKOM"],
+    # Elektrik dağıtım/perakende ve üretim şirketleri.
+    "ELEKTRIK": ["ENJSA", "AKSEN"],
+    # Hastane işletmeciliği ve ilaç.
+    "SAGLIK": ["MPARK", "ECILC"],
 }
 MIN_PEER_GROUP_SIZE = 3  # Altı: "peer group too small" uyarısı
+
+# Grubun sektör endeksi (Yahoo'da varsa); olmayan gruplar ve grubu olmayan
+# hisseler DEFAULT_BENCHMARK ile karşılaştırılır.
+GROUP_BENCHMARKS: dict[str, str] = {"BANKA": "XBANK"}
+DEFAULT_BENCHMARK = "XU100"
 
 
 # --- Makro seriler ----------------------------------------------------------
@@ -157,8 +187,13 @@ TRANSACTION_COST = 0.002  # Tek yön komisyon + kayma varsayımı (%0,2)
 
 
 def all_symbols() -> list[str]:
-    """Evrendeki hisseler ve endeksler (indirme sırasıyla)."""
-    return [*UNIVERSE, *INDICES]
+    """Fiyatı indirilen tüm semboller: evren, sepet hisseleri ve endeksler."""
+    return [*UNIVERSE, *PEER_ONLY, *INDICES]
+
+
+def all_stocks() -> list[str]:
+    """Fiyatı indirilen hisseler (evren + sepet hisseleri), endeksler hariç."""
+    return [*UNIVERSE, *PEER_ONLY]
 
 
 def yahoo_symbol(symbol: str) -> str:
@@ -166,6 +201,12 @@ def yahoo_symbol(symbol: str) -> str:
     return INDICES.get(symbol, f"{symbol}.IS")
 
 
-def peer_groups_of(ticker: str) -> list[str]:
-    """Hissenin üye olduğu peer gruplarının adları."""
-    return [name for name, members in PEER_GROUPS.items() if ticker in members]
+def peer_group_of(ticker: str) -> str | None:
+    """Hissenin peer grubunun adı; grubu yoksa None."""
+    return next((name for name, members in PEER_GROUPS.items() if ticker in members), None)
+
+
+def benchmark_of(ticker: str) -> str:
+    """Hissenin karşılaştırılacağı endeks: grubun sektör endeksi veya DEFAULT_BENCHMARK."""
+    group = peer_group_of(ticker)
+    return GROUP_BENCHMARKS.get(group, DEFAULT_BENCHMARK) if group else DEFAULT_BENCHMARK

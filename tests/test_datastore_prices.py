@@ -5,6 +5,7 @@ import pytest
 
 from bist import config
 from bist.datastore import LookAheadError, load_close_panel, load_prices, trading_calendar
+from tests.factories import make_prices
 
 
 def test_data_never_extends_past_analysis_date(frozen_prices):
@@ -41,3 +42,12 @@ def test_close_panel_and_calendar(frozen_prices):
     panel = load_close_panel(["THYAO", "XU100"], end="2024-03-29")
     assert list(panel.columns) == ["THYAO", "XU100"]
     assert panel.index.equals(trading_calendar()[: len(panel)])
+
+
+def test_peer_only_stock_is_readable_but_not_in_calendar(price_dir, monkeypatch):
+    monkeypatch.setattr(config, "PEER_ONLY", {"GARAN": "Banking"})
+    base = make_prices("2026-09-01", config.ANALYSIS_DATE)
+    base.drop(pd.Timestamp("2026-09-08")).to_parquet(price_dir / "THYAO.parquet")
+    base.to_parquet(price_dir / "GARAN.parquet")
+    assert pd.Timestamp("2026-09-08") in load_prices("GARAN").index
+    assert pd.Timestamp("2026-09-08") not in trading_calendar()  # yalnız evren sayılır

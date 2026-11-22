@@ -64,9 +64,9 @@ def freeze(symbol: str, frame: pd.DataFrame) -> None:
 
 
 def run(force: bool = False) -> list[str]:
-    """Evrendeki hisseler için listeleri indirir. İndirilemeyenleri döndürür."""
+    """Evren ve sepet hisseleri için listeleri indirir. İndirilemeyenleri döndürür."""
     failed: list[str] = []
-    for symbol in config.UNIVERSE:
+    for symbol in config.all_stocks():
         if (config.ACTIONS_DIR / f"{symbol}.parquet").exists() and not force:
             log.info("atlandı (zaten var): %s", symbol)
             continue

@@ -41,6 +41,8 @@
 - Kapı çıktıları `config.Gate`, model eylemleri `config.Action` (StrEnum) üzerinden
   kullanılır; metin olarak tekrar yazılmaz.
 - Makro serinin kaynağı, kodu ve yayın kuralı yalnızca `config.MACRO_SERIES` içinde tanımlanır.
+- Peer grubu ve benchmark sorusu `config.peer_group_of` / `config.benchmark_of` ile cevaplanır;
+  grup üyeliği başka yerde kopyalanmaz (`tests/test_config.py` tutarlılığı denetler).
 
 ## Veri
 

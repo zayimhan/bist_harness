@@ -30,7 +30,7 @@ EVDS_API_KEY=...
 ## Veri hazırlığı (internet gerekir, bir kez)
 
 ```powershell
-python -m bist.pipeline.prices     # fiyatlar: 30 hisse + XU100
+python -m bist.pipeline.prices     # fiyatlar: 30 hisse + 4 sepet hissesi + XU100, XBANK, XUSIN
 python -m bist.pipeline.actions    # temettü/bölünme listeleri (düzeltmeler için)
 python -m bist.pipeline.quality    # fiyat kalite raporu
 python -m bist.pipeline.evds check # EVDS3 seri kodlarını doğrula
@@ -47,7 +47,7 @@ ruff format . ; ruff check . ; pytest
 
 ```
 src/bist/
-  config.py      tarihler, evren, peer grupları, kurallar
+  config.py      tarihler, evren, sepet hisseleri, peer grupları, benchmark, kurallar
   pipeline/      internetten indirme ve dondurma (yalnız veri hazırlığı)
   datastore/     çevrimdışı okuma + analiz tarihi kilidi
   tools/         deterministik analiz araçları (Faz 2)

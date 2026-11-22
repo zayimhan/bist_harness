@@ -21,8 +21,8 @@ CALENDAR_MIN_SHARE = 0.5
 
 def _normalize_symbol(symbol: str) -> str:
     symbol = symbol.upper().removesuffix(".IS")
-    if symbol not in config.UNIVERSE and symbol not in config.INDICES:
-        raise KeyError(f"{symbol} çalışma evreninde değil")
+    if symbol not in config.all_symbols():
+        raise KeyError(f"{symbol} çalışma evreninde, sepet hisselerinde veya endekslerde değil")
     return symbol
 
 
@@ -59,12 +59,12 @@ def load_prices(symbol: str, start: str | None = None, end: str | None = None) -
     """[start, end] aralığındaki (iki uç dahil) temizlenmiş günlük OHLCV tablosu.
 
     Args:
-        symbol: Hisse veya endeks kısa adı (ör. "THYAO", "XU100").
+        symbol: Hisse, sepet hissesi veya endeks kısa adı (ör. "THYAO", "GARAN", "XU100").
         start: Başlangıç tarihi; verilmezse config.DATA_START.
         end: Bitiş tarihi; verilmezse config.ANALYSIS_DATE.
 
     Raises:
-        KeyError: Sembol evrende değilse.
+        KeyError: Sembol config.all_symbols() içinde değilse.
         LookAheadError: end analiz tarihinden sonraysa.
     """
     symbol = _normalize_symbol(symbol)
@@ -97,6 +97,8 @@ def load_close_panel(
 @lru_cache(maxsize=1)
 def trading_calendar() -> pd.DatetimeIndex:
     """İşlem günleri: evrendeki hisselerin en az yarısının işlem gördüğü günler.
+
+    Yalnız UNIVERSE kullanılır; sepet hisseleri (PEER_ONLY) takvimi etkilemez.
 
     Endeks serisi tek başına kullanılmaz; Yahoo'nun XU100 serisinde bazı işlem
     günleri eksik (ör. 25 Aralık).

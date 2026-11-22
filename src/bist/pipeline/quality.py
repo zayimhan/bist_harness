@@ -96,7 +96,7 @@ def assess(symbol: str, calendar: pd.DatetimeIndex) -> PriceQuality:
         issues.append(f"marj üstü hareket: {moves}")
     if last != pd.Timestamp(config.ANALYSIS_DATE):
         issues.append(f"son tarih {last:%Y-%m-%d}, analiz tarihi değil")
-    if symbol in config.UNIVERSE and not fixes.actions_available:
+    if symbol not in config.INDICES and not fixes.actions_available:
         issues.append("temettü/bölünme listesi yok: python -m bist.pipeline.actions")
 
     corrections = list(fixes.corporate_actions)

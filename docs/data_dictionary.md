@@ -6,8 +6,40 @@ saat dilimi yok (İstanbul işlem günü).
 ## Fiyatlar — `data/raw/prices/<SEMBOL>.parquet`
 
 Kaynak: Yahoo Finance (`yfinance`). Üretici: `python -m bist.pipeline.prices`.
-Okuyucu: `bist.datastore.load_prices`. Kapsam: 30 hisse + XU100,
-2024-01-01 – 2026-09-10 (672 işlem günü).
+Okuyucu: `bist.datastore.load_prices`. Kapsam: 30 hisse (`UNIVERSE`), 4 sepet hissesi
+(`PEER_ONLY`) ve 3 endeks (XU100, XBANK, XUSIN), 2024-01-01 – 2026-09-10 (672 işlem günü).
+
+### Sepet hisseleri (`config.PEER_ONLY`)
+
+GARAN, ISCTR, YKBNK (banka) ve SAHOL (holding) **analiz evreni değildir**: model bunlar
+hakkında soru cevaplamaz. Yalnızca peer grubunun medyan getirisine katkı vermeleri için
+fiyatları ve temettü/bölünme listeleri indirilir; aynı okuma düzeltmeleri uygulanır.
+İşlem takvimini etkilemezler. Kalite raporu (2026-11-22): dördü de PASS, düzeltme yok.
+ISCTR'nin 2024-02-27 bedelsiz bölünmesi (x2,5) Yahoo'da zaten düzeltilmiş, marj üstü hareket yok.
+
+### Peer grupları ve benchmark kuralı (`config.PEER_GROUPS`, `config.benchmark_of`)
+
+| Grup | Üyeler (*sepet*) | Benchmark |
+|---|---|---|
+| BANKA | AKBNK, *GARAN*, *ISCTR*, *YKBNK* | XBANK |
+| HOLDING | KCHOL, *SAHOL* | XU100 |
+| PERAKENDE | BIMAS, MGROS, MAVI | XU100 |
+| KIMYA_PETROKIMYA | TUPRS, PETKM, SASA, GUBRF | XU100 |
+| OTOMOTIV_DAYANIKLI | FROTO, TOASO, ARCLK | XU100 |
+| HAVAYOLU | THYAO, PGSUS | XU100 |
+| DEMIR_CELIK | EREGL, KRDMD | XU100 |
+| TELEKOM | TCELL, TTKOM | XU100 |
+| ELEKTRIK | ENJSA, AKSEN | XU100 |
+| SAGLIK | MPARK, ECILC | XU100 |
+
+- Sektör-göreli karşılaştırma: grubun **hisse hariç** medyan getirisi.
+- Endeks karşılaştırması: `GROUP_BENCHMARKS` (yalnız BANKA → XBANK), diğerleri `DEFAULT_BENCHMARK` = XU100.
+- Grubu olmayan hisseler (ASELS, CCOLA, ENKAI, EKGYO, OYAKC, TRALT, TURSG, ISMEN):
+  sektör-göreli analiz yapılmaz, yalnız XU100 ile karşılaştırılır.
+- `MIN_PEER_GROUP_SIZE` = 3; 2 üyeli gruplar Faz 2'de "peer group too small" uyarısı alır.
+- XUSIN (BIST Sınai) indirilir fakat şimdilik hiçbir grubun benchmark'ı değildir
+  (sanayi grupları dar sektörler; ileride bağlam göstergesi olarak kullanılabilir).
+- Yahoo'da diğer sektör endeksleri (XHOLD, XGIDA, XTCRT, XULAS, XKMYA, XMANA ...) yok.
 
 | Alan | Tür | Açıklama |
 |---|---|---|
@@ -44,11 +76,15 @@ belirtilmelidir.
 
 Evrendeki hisselerin en az yarısının işlem gördüğü günler. XU100 serisi tek
 başına kullanılmaz: Yahoo'da 2024-12-25 ve 2025-12-25 günleri eksik (BIST açıktı).
+XBANK ve XUSIN'de bunlara ek olarak 2024-02-19 eksik (XU100'de ve hisselerde var);
+üç endekste de 2024-04-09 yarım günü takvim dışı satır olarak bulunur.
+Takvim yalnız `UNIVERSE` hisselerinden hesaplanır.
 2024-04-09 yarım günü hisselerde veri olmadığı için takvimde yoktur.
 
 ## Temettü ve bölünme listeleri — `data/raw/actions/<SEMBOL>.parquet`
 
-Kaynak: Yahoo Finance. Üretici: `python -m bist.pipeline.actions`. Yalnız hisseler.
+Kaynak: Yahoo Finance. Üretici: `python -m bist.pipeline.actions`. Yalnız hisseler
+(evren + sepet hisseleri).
 2024-01-01'den indirme gününe kadar **analiz tarihinden sonrasını da** içerir;
 bu kısım yalnızca Yahoo'nun geçmişe uyguladığı düzeltmeleri geri almak için kullanılır.
 
