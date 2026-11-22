@@ -1,29 +1,52 @@
 # BIST 100 Agentic Financial Analytics Harness (CSE-481)
 
-## Kurulum (Windows, proje klasöründe)
-```
+30 BIST 100 hissesi üzerinde çalışan, deterministik araçları çağıran ve yalnızca
+araç çıktısındaki kanıtla konuşan, ince ayarlı ve tamamen yerel çalışan bir
+finansal analiz asistanı. Eğitim amaçlıdır; yatırım tavsiyesi vermez.
+
+- Mimari ve katman kuralları: [docs/architecture.md](docs/architecture.md)
+- Kod ve commit kuralları: [docs/conventions.md](docs/conventions.md)
+- Veri sözlüğü: [docs/data_dictionary.md](docs/data_dictionary.md)
+
+## Kurulum (Windows PowerShell)
+
+```powershell
 python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -e ".[pipeline,llm,dev]"
 ```
 
-## Adım 1 – Piyasa verisi
-```
-python -m data_pipeline.fetch_market          # 30 hisse + XU100 indir, dondur
-python -m data_pipeline.check_market_quality  # kalite raporu
-```
-Çıktılar: `data/raw/prices/*.parquet`, `data/raw/prices/manifest.json`,
-`data/processed/market_quality_report.csv`
+Proje kökünde bir `.env` dosyası oluşturun (repoya girmez):
 
-## Klasör yapısı
 ```
-config.py              evren, peer grupları, tarihler, izinli eylemler
-data_pipeline/         veri indirme, okuma (look-ahead korumalı), kalite
-tools/                 (adım 2) MCP araçları – deterministik hesaplar
-harness/               (adım 3) durum makinesi, risk gate, log/replay
-finetune/              (adım 4-5) eğitim verisi üretimi, Colab QLoRA notebook
+HF_TOKEN=...
+EVDS_API_KEY=...
 ```
 
-## Kurallar
-- Analiz tarihi `config.ANALYSIS_DATE` (10.09.2026). Sonrası hiçbir modülde okunamaz.
-- Fiyat verisine yalnızca `data_pipeline.market_data.load_prices` ile erişilir.
+## Veri hazırlığı (internet gerekir, bir kez)
+
+```powershell
+python -m bist.pipeline.prices     # fiyatlar: 30 hisse + XU100
+python -m bist.pipeline.quality    # fiyat kalite raporu
+```
+
+## Geliştirme
+
+```powershell
+ruff format . ; ruff check . ; pytest
+```
+
+## Klasörler
+
+```
+src/bist/
+  config.py      tarihler, evren, peer grupları, kurallar
+  pipeline/      internetten indirme ve dondurma (yalnız veri hazırlığı)
+  datastore/     çevrimdışı okuma + analiz tarihi kilidi
+  tools/         deterministik analiz araçları (Faz 2)
+  harness/       durum makinesi, kapılar, karar günlüğü (Faz 4)
+data/            raw/ (dondurulmuş), reference/ (elle), processed/ (türetilmiş)
+docs/            mimari, kurallar, veri sözlüğü
+tests/           pytest testleri (mimari kuralı dahil)
+```

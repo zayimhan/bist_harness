@@ -1,0 +1,37 @@
+"""Mimari kural: çevrimdışı katmanlar internete çıkan koda bağımlı olamaz.
+
+docs/architecture.md'deki bağımlılık kuralının otomatik denetimi.
+"""
+
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+
+import pytest
+
+SRC = Path(__file__).resolve().parents[1] / "src" / "bist"
+OFFLINE_PACKAGES = ["datastore", "tools", "harness"]
+FORBIDDEN_PREFIXES = ("bist.pipeline", "yfinance", "requests", "urllib", "httpx", "socket")
+
+
+def _imported_modules(path: Path) -> set[str]:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    modules: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            modules.add(node.module)
+    return modules
+
+
+@pytest.mark.parametrize("package", OFFLINE_PACKAGES)
+def test_offline_packages_do_not_import_network_code(package):
+    violations = [
+        f"{path.relative_to(SRC)}: {module}"
+        for path in (SRC / package).rglob("*.py")
+        for module in _imported_modules(path)
+        if module.startswith(FORBIDDEN_PREFIXES)
+    ]
+    assert not violations, "Çevrimdışı katman ağ koduna bağımlı:\n" + "\n".join(violations)

@@ -1,14 +1,17 @@
-# Gizli anahtarlar (EVDS, Hugging Face) - ASLA repoya girmez
+# Gizli anahtarlar (EVDS, Hugging Face) - asla repoya girmez
 .env
 
 # Python
 .venv/
 __pycache__/
 *.pyc
-.ipynb_checkpoints/
+*.egg-info/
+build/
 .pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
 
-# Veri ve büyük dosyalar (manifest.json ve elle hazırlanan referans CSV'leri hariç)
+# Veri: ham dosyalar girmez, manifestler girer; processed yeniden üretilebilir
 data/raw/**
 !data/raw/**/
 !data/raw/**/manifest.json

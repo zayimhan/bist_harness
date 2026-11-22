@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bist-harness"
+version = "0.1.0"
+description = "CSE-481 BIST 100 Agentic Financial Analytics Harness (eğitim amaçlı)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "pyarrow>=14",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+# İnternetten veri indiren katman (yalnız veri hazırlığında gerekir).
+pipeline = ["yfinance>=0.2.54", "requests>=2.31"]
+# Yerel model istemcisi.
+llm = ["ollama>=0.4"]
+# Geliştirme araçları.
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bist"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
