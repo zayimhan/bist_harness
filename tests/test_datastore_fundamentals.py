@@ -192,6 +192,8 @@ def test_q4_is_annual_minus_nine_months_and_flagged(kap):
     assert rows.loc["2024_4", "revenue_q"] == 420 - 300
     assert rows.loc["2024_4", "revenue_growth_q"] == pytest.approx(120 / 80 - 1)
     assert rows.loc["2024_4", "q4_approx"]
+    assert rows.loc["2024_4", "quality_flags"] == "q4_approx"
+    assert rows.loc["2024_3", "quality_flags"] == ""
 
 
 def test_unknown_ias29_status_leaves_ttm_empty(kap):
@@ -203,4 +205,18 @@ def test_unknown_ias29_status_leaves_ttm_empty(kap):
     rows = fundamental_metrics("AAA").set_index("period")
     assert math.isnan(rows.loc["2024_1", "revenue_ttm"])
     assert rows.loc["2024_1", "revenue_growth_ytd"] == pytest.approx(100 / 80 - 1)
-    assert rows.loc["2023_4", "revenue_ttm"] == 400  # yıllık raporda TÜFE gerekmez
+    assert math.isnan(rows.loc["2023_4", "roe_ttm"])  # belirsizse tüm TTM'ler NaN
+    assert rows.loc["2024_1", "ebitda_margin"] == pytest.approx(0.15)  # aynı rapor: hesaplanır
+    assert rows.loc["2024_1", "quality_flags"] == "ias29_uncertain"
+
+
+def test_lease_items_are_summed_and_missing_breakdown_is_nan(kap):
+    lease = "Kiralama İşlemlerinden Borçlar"
+    rows = _report("2024_1", "2", "2024-05-22 18:30", Q1_2024 | _item("balance", lease, cari=7))
+    second = dict(rows[-1], occurrence=6, value_tl=5.0)
+    kap(rows + [second] + _report("2024_3", "3", "2024-11-01 18:00", Q1_2024))
+    out = fundamental_metrics("AAA").set_index("period")
+    assert out.loc["2024_1", "lease_liabilities"] == 12
+    assert out.loc["2024_1", "net_debt_ex_leases"] == 40 - 12
+    assert math.isnan(out.loc["2024_3", "lease_liabilities"])
+    assert math.isnan(out.loc["2024_3", "net_debt_ex_leases"])

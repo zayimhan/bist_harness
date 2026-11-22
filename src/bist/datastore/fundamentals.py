@@ -30,10 +30,10 @@ ITEMS_FILE = "kap_items.csv"
 IAS29_FILE = "ias29.csv"
 MARKET_OPEN = pd.Timedelta(hours=10)  # BIST pay piyasası açılışı
 FILE_KEYS = ["period", "notification_id"]
-HOLDING_EBITDA_NOTE = (
-    "Holding: konsolide FAVÖK sanayi, finans ve enerji iştiraklerini birlikte içerir; "
-    "sektör şirketleriyle doğrudan karşılaştırılmamalı."
-)
+# quality_flags değerleri (docs/fundamentals.md)
+FLAG_IAS29_UNCERTAIN = "ias29_uncertain"  # UMS 29 durumu belirsiz: TTM'ye dayananlar NaN
+FLAG_Q4_APPROX = "q4_approx"  # 4. çeyrek = yıllık - 9 aylık (farklı satın alma gücü)
+FLAG_HOLDING_EBITDA = "holding_ebitda_limited"  # Konsolide FAVÖK farklı sektörleri içerir
 
 
 @lru_cache(maxsize=1)
@@ -133,10 +133,13 @@ def item_values(statements: pd.DataFrame) -> pd.DataFrame:
 
 
 def _wide(values: pd.DataFrame) -> pd.DataFrame:
-    """(dönem) x (metrik, sütun) tablosu."""
-    return values.pivot_table(
-        index="period", columns=["metric", "column"], values="value", aggfunc="first"
-    )
+    """(dönem) x (metrik, sütun) tablosu.
+
+    Birden fazla kalemden oluşan metrikler (ör. kiralama borçları) toplanır;
+    kalemlerin hepsi boşsa sonuç NaN'dır (raporlanmamış, sıfır değil).
+    """
+    grouped = values.groupby(["period", "metric", "column"])["value"].sum(min_count=1)
+    return grouped.unstack(["metric", "column"])
 
 
 def _growth(current: pd.Series, previous: pd.Series) -> pd.Series:
@@ -148,8 +151,8 @@ def fundamental_metrics(symbol: str, as_of: str | None = None) -> pd.DataFrame:
     """`as_of` tarihinde bilinen raporlardan dönem başına temel metrikler.
 
     Kolonlar: period, period_end, published_at, available_from, notification_id,
-    consolidated, template, q4_approx ve şablona göre metrikler
-    (tanımlar: docs/fundamentals.md).
+    consolidated, template, q4_approx, quality_flags (";" ile ayrılmış FLAG_* değerleri)
+    ve şablona göre metrikler (tanımlar: docs/fundamentals.md).
 
     Raises:
         LookAheadError: as_of analiz tarihinden sonraysa.
@@ -170,7 +173,7 @@ def fundamental_metrics(symbol: str, as_of: str | None = None) -> pd.DataFrame:
     }.get(template, calc.industrial)()
     out = reports.set_index("period").join(metrics).reset_index()
     first = ["period", "period_end", "published_at", "available_from", "notification_id"]
-    rest = ["consolidated", "template", "q4_approx"]
+    rest = ["consolidated", "template", "q4_approx", "quality_flags"]
     return out[first + rest + [c for c in out.columns if c not in first + rest]]
 
 
@@ -215,7 +218,8 @@ class _Calculator:
             index=current.index,
         )
         ttm = current + prior_full * factor - self.col(metric, "onceki")
-        return ttm.where(self.quarter != 4, current)
+        # UMS 29 durumu belirsizse karşılaştırma rakamlarına güvenilmez: tüm TTM'ler NaN.
+        return ttm.where(self.quarter != 4, current).where(applies.notna())
 
     def _nine_months(self) -> pd.Index:
         return pd.Index([f"{y}_3" for y in self.year])
@@ -248,7 +252,23 @@ class _Calculator:
         return income_ttm / average.where(average > 0)
 
     def _base(self) -> dict[str, pd.Series]:
-        return {"q4_approx": pd.Series(self.quarter == 4, index=self.wide.index)}
+        q4 = pd.Series(self.quarter == 4, index=self.wide.index)
+        holding = self.reports["template"].eq("holding")
+        flags = [
+            ";".join(
+                flag
+                for flag, on in [
+                    (FLAG_IAS29_UNCERTAIN, uncertain),
+                    (FLAG_Q4_APPROX, is_q4),
+                    (FLAG_HOLDING_EBITDA, is_holding),
+                ]
+                if on
+            )
+            for uncertain, is_q4, is_holding in zip(
+                self.inflation_adjusted.isna(), q4, holding, strict=True
+            )
+        ]
+        return {"q4_approx": q4, "quality_flags": pd.Series(flags, index=self.wide.index)}
 
     def industrial(self) -> pd.DataFrame:
         out = self._base()
@@ -266,9 +286,10 @@ class _Calculator:
             pd.concat([out[p] for p in debt_parts], axis=1).sum(axis=1, min_count=1) - out["cash"]
         )
         out["net_debt_to_ebitda"] = out["net_debt"] / out["ebitda_ttm"].where(out["ebitda_ttm"] > 0)
+        # Kiralama alt kalemi doldurulmamışsa NaN (borçlanmalar içinde ama ayrıştırılmamış).
+        out["lease_liabilities"] = self.col("lease_liabilities", "cari")
+        out["net_debt_ex_leases"] = out["net_debt"] - out["lease_liabilities"]
         out["roe_ttm"] = self._roe(out["net_income_ttm"], "equity_parent")
-        holding = self.reports["template"].eq("holding")
-        out["ebitda_note"] = pd.Series(np.where(holding, HOLDING_EBITDA_NOTE, None), holding.index)
         return pd.DataFrame(out)
 
     def banks(self) -> pd.DataFrame:

@@ -109,9 +109,14 @@ Sonuçlar:
 - **Bir kalemde sapma olan hisseler:** KCHOL 2024, ISMEN 2024, ARCLK 2024, MGROS 2024,
   SASA 2024, PETKM 2025 ve KRDMD 2025'te bir kalem karşılaştırmada yeniden sınıflandırılmış;
   diğer iki oran TÜFE ile birebir.
-- **GUBRF belirsiz.** Üç oran da ne TÜFE'ye ne 1'e uyuyor; 2025'te durdurulan faaliyet var.
-  `applies` boş bırakıldı. TTM metrikleri (ve bunlara dayanan ROE, net borç/FAVÖK)
-  karar verilene kadar NaN.
+- **GUBRF belirsiz (kullanıcı kararı).** Üç oran da ne TÜFE'ye ne 1'e uyuyor.
+  - 2025/06'dan itibaren İran'daki bağlı ortaklık Razi Petrochemical durdurulan faaliyet.
+  - İran da yüksek enflasyonlu bir ekonomi.
+  - 2025 yıllık raporunda denetçi sınırlı olumlu görüş verdi (KAP bildirim 1590412).
+  - `applies` boş. Bu yüzden tüm TTM metrikleri (yıllık dahil), `roe_ttm` ve
+    `net_debt_to_ebitda` NaN; `quality_flags` = `ias29_uncertain`.
+  - Aynı raporun sütunlarından gelenler hesaplanmaya devam eder: yıl başından marjlar,
+    büyümeler, bilanço seviyeleri, net borç.
 - Ham kanıt: `data/processed/ias29_evidence.csv`.
 
 
@@ -126,7 +131,9 @@ ttm(x) = cari(x) + önceki_yıl_yıllık(x) × TÜFE[dönem sonu] / TÜFE[öncek
 - `önceki_yıl_yıllık`: Önceki yıllık raporun `cari` değeri.
 - `onceki(x)`: Aynı raporun önceki dönem sütunu (zaten raporlama tarihinin TL'si).
 - Yıllık raporda `ttm = cari`.
-- UMS 29 uygulamayan şirketlerde TÜFE oranı 1'dir; durumu belirsiz olanlarda (GUBRF) TTM NaN olur.
+- UMS 29 uygulamayan şirketlerde TÜFE oranı 1'dir.
+- Durumu belirsiz olanlarda (GUBRF) yıllık dahil tüm TTM'ler NaN olur: karşılaştırma
+  rakamlarına güvenilmez.
 - TÜFE: `bist.datastore.cpi_index` (zincirlenmiş endeks, ay başı).
 
 ### 4. çeyrek (yaklaşık)
@@ -147,9 +154,10 @@ ttm(x) = cari(x) + önceki_yıl_yıllık(x) × TÜFE[dönem sonu] / TÜFE[öncek
 | | `ebitda_margin` | `ebitda_ytd / revenue_ytd` |
 | | `net_income_*` | Ana ortaklık payları net kârı |
 | | `net_debt` | Kısa vadeli borçlanmalar + uzun vadeli borçlanmaların kısa vadeli kısımları + uzun vadeli borçlanmalar − nakit ve nakit benzerleri |
-| | `net_debt_to_ebitda` | `net_debt / ebitda_ttm` (FAVÖK ≤ 0 ise NaN) |
+| | `net_debt_to_ebitda` | `net_debt / ebitda_ttm` (FAVÖK ≤ 0 ise NaN; kiralama dahil) |
+| | `lease_liabilities` | Borçlanmaların altındaki "Kiralama İşlemlerinden Borçlar" kalemlerinin toplamı (6 geçiş) |
+| | `net_debt_ex_leases` | `net_debt − lease_liabilities` (yalnız seviye; oranı yok) |
 | | `roe_ttm` | `net_income_ttm / ortalama(ana ortaklık özkaynağı: cari, önceki yıl sonu)` |
-| | `ebitda_note` | Yalnız holding: konsolide FAVÖK farklı sektörleri içerir |
 | Banka | `nii_*`, `net_income_*` | Net faiz geliri; grubun kârı (ana ortaklık) |
 | | `equity`, `loans`, `deposits` | Bilanço Toplam (TP+YP) sütunu; krediler ilk "Krediler" kalemi |
 | | `loan_to_deposit`, `roe_ttm` | `loans / deposits`; ROE yukarıdaki gibi |
@@ -172,10 +180,37 @@ alt kalemini içerir** (TFRS 16). Net borç bu yüzden kiralama dahildir.
 | BIMAS | UV borçlanmalar | 39.682 | — | 39.682 | — |
 | MGROS | UV borçlanmalar | 25.679 | 677 | 25.001 | — |
 
-Havayolu ve perakende şirketlerinde kiralama borcun büyük kısmıdır; net borç/FAVÖK
-bunu içerir. Kiralama hariç bir metrik gerekirse alt kalemler
-("Kiralama İşlemlerinden Borçlar", tüm geçişleri) ayrıca toplanabilir.
+Havayolu ve perakende şirketlerinde kiralama borcun büyük kısmıdır.
+Örnek: THYAO 2026_2'de net borç 833,9 mlr TL, bunun 742,9 mlr TL'si kiralama.
 
+**Oran neden kiralama dahil?** TFRS 16'da kira ödemeleri faaliyet gideri değildir:
+- Kira gideri yerine amortisman (kullanım hakkı varlığı) ve faiz gideri yazılır.
+- FAVÖK bu yüzden kira maliyetini içermez.
+- Tutarlı oran, borçta da kiralamayı tutan `net_debt / ebitda_ttm`'dir.
+- `net_debt_ex_leases` yalnız seviye olarak verilir; kiralama hariç bir FAVÖK
+  hesaplanamadığından ona karşılık gelen bir oran yoktur.
+
+**Alt kalem boşsa NaN, sıfır değil.**
+- Kiralama kalemi her sanayi/holding dosyasında 6 geçişle bulunur: kısa vadeli, uzun
+  vadelinin kısa vadeli kısmı ve uzun vadeli; her biri ilişkili / ilişkili olmayan taraflar.
+- 10 şirket (ARCLK, ASELS, EKGYO, ENJSA, ENKAI, GUBRF, KCHOL, KRDMD, TOASO, TUPRS)
+  bu alt kalemi hiçbir dönemde doldurmuyor.
+- Bu, kiralamaları olmadığı anlamına gelmiyor. Örnek: ASELS 2025 yıl sonunda 14,0 mlr TL
+  kullanım hakkı varlığı raporluyor; kira borcu borçlanmaların içinde, ayrıştırılmadan duruyor.
+- Bu yüzden boş kalemler toplanmaz: hepsi boşsa `lease_liabilities` ve
+  `net_debt_ex_leases` NaN olur. En az bir geçiş doluysa boş geçişler sıfır sayılır.
+
+
+## Kalite bayrakları (`quality_flags`)
+
+`fundamental_metrics` her dönem için `;` ile ayrılmış bir bayrak metni döndürür
+(boş = bayrak yok). Araçlar ve harness bu bayrakları yanıtta uyarı olarak taşımalıdır.
+
+| Bayrak | Anlamı | Etkisi |
+|---|---|---|
+| `ias29_uncertain` | Hissenin UMS 29 durumu belirsiz (`ias29.csv`'de `applies` boş; şu an GUBRF) | TTM metrikleri, `roe_ttm`, `net_debt_to_ebitda` NaN |
+| `q4_approx` | 4. çeyrek değeri `yıllık − 9 aylık` (farklı satın alma gücü) | `*_q` ve `*_growth_q` yaklaşık |
+| `holding_ebitda_limited` | Holding şablonu (KCHOL, TCELL): konsolide FAVÖK farklı sektörleri içerir | Sektör şirketleriyle FAVÖK karşılaştırması anlamlı değil |
 
 ## Yayın zamanı (`available_from`)
 

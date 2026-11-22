@@ -29,16 +29,18 @@ def test_every_universe_stock_has_a_report_each_period(statements):
     assert (periods == PERIODS).all(), periods[periods != PERIODS]
 
 
-def test_each_metric_matches_exactly_once_per_file(statements):
+def test_each_item_matches_exactly_once_per_file(statements):
+    """kap_items.csv'deki her satır (kiralama alt kalemleri dahil) her dosyada tam bir kez."""
     current = statements[statements["column"] == "cari"]
     values = fundamentals.item_values(current)
-    counts = values.groupby(["notification_id", "metric"]).size()
+    keys = ["metric", "statement", "label", "occurrence"]
+    counts = values.groupby(["notification_id", *keys]).size()
     files = current.drop_duplicates("notification_id")[["notification_id", "template"]]
-    expected = files.merge(fundamentals.kap_items()[["template", "metric"]], on="template")
-    expected = expected.set_index(["notification_id", "metric"]).index
+    expected = files.merge(fundamentals.kap_items()[["template", *keys]], on="template")
+    expected = expected.set_index(["notification_id", *keys]).index
     observed = counts.reindex(expected, fill_value=0)
     wrong = observed[observed != 1]
-    assert wrong.empty, f"eşleşmeyen veya çok eşleşen (dosya, metrik):\n{wrong}"
+    assert wrong.empty, f"eşleşmeyen veya çok eşleşen (dosya, kalem): {wrong.to_dict()}"
 
 
 def test_industrial_balance_sheets_balance(statements):
