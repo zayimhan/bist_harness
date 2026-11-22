@@ -1,0 +1,72 @@
+{
+  "analysis_date": "2026-09-10",
+  "files": {
+    "cpi_2003": {
+      "downloaded_at_utc": "2026-11-22T12:05:02+00:00",
+      "extra": {
+        "code": "TP.FG.J0"
+      },
+      "first_date": "2023-01-01",
+      "last_date": "2026-01-01",
+      "rows": 37,
+      "sha256": "4135acce4725d8d1c6fc9aa68558fd4fd2535a6efbd5d7289a156876b6d7db9f",
+      "source": "TCMB EVDS3 TP.FG.J0"
+    },
+    "cpi_2025": {
+      "downloaded_at_utc": "2026-11-22T12:05:03+00:00",
+      "extra": {
+        "code": "TP.TUKFIY2025.GENEL"
+      },
+      "first_date": "2023-01-01",
+      "last_date": "2026-09-01",
+      "rows": 45,
+      "sha256": "b79823f188366578d070a7467e9b8443d279b7a857d36767495c9e8c3aa52d0f",
+      "source": "TCMB EVDS3 TP.TUKFIY2025.GENEL"
+    },
+    "eurtry": {
+      "downloaded_at_utc": "2026-11-22T12:05:02+00:00",
+      "extra": {
+        "code": "TP.DK.EUR.S.YTL"
+      },
+      "first_date": "2023-12-18",
+      "last_date": "2026-09-10",
+      "rows": 683,
+      "sha256": "5367a016eaa09207289654b2bf7bdddaaf6fa0985a682f66d80bdd1d48e4d351",
+      "source": "TCMB EVDS3 TP.DK.EUR.S.YTL"
+    },
+    "fed_lower": {
+      "downloaded_at_utc": "2026-11-22T12:05:05+00:00",
+      "extra": {
+        "code": "DFEDTARL"
+      },
+      "first_date": "2023-01-01",
+      "last_date": "2026-09-10",
+      "rows": 1349,
+      "sha256": "9783060d20c1ae0a64d093f5145e14663246ca0b1a265edbddba20714613f529",
+      "source": "FRED (St. Louis Fed) DFEDTARL"
+    },
+    "fed_upper": {
+      "downloaded_at_utc": "2026-11-22T12:05:04+00:00",
+      "extra": {
+        "code": "DFEDTARU"
+      },
+      "first_date": "2023-01-01",
+      "last_date": "2026-09-10",
+      "rows": 1349,
+      "sha256": "b5c5716963fa23ebeddbdb01fd848f764ddf8e4810c76c52b0c83541685612e7",
+      "source": "FRED (St. Louis Fed) DFEDTARU"
+    },
+    "usdtry": {
+      "downloaded_at_utc": "2026-11-22T12:05:02+00:00",
+      "extra": {
+        "code": "TP.DK.USD.S.YTL"
+      },
+      "first_date": "2023-12-18",
+      "last_date": "2026-09-10",
+      "rows": 683,
+      "sha256": "f74b26fe05fc74fcfd940ba531ffde904eb05073711cff4ebfab3cf71f3d334f",
+      "source": "TCMB EVDS3 TP.DK.USD.S.YTL"
+    }
+  },
+  "macro_start": "2023-01-01"
+}
