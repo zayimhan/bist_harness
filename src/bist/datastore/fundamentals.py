@@ -27,6 +27,7 @@ from bist.datastore.prices import trading_calendar
 
 STATEMENTS_FILE = "statements.parquet"
 ITEMS_FILE = "kap_items.csv"
+IAS29_FILE = "ias29.csv"
 MARKET_OPEN = pd.Timedelta(hours=10)  # BIST pay piyasası açılışı
 FILE_KEYS = ["period", "notification_id"]
 HOLDING_EBITDA_NOTE = (
@@ -50,6 +51,27 @@ def load_statements() -> pd.DataFrame:
 def kap_items() -> pd.DataFrame:
     """Metrik -> (şablon, tablo, etiket, sıra) eşlemesi."""
     return pd.read_csv(config.REFERENCE_DIR / ITEMS_FILE, dtype={"note": str})
+
+
+@lru_cache(maxsize=1)
+def ias29_table() -> pd.DataFrame:
+    """Hisse bazında UMS 29 uygulaması (veriyle doğrulanmış; docs/fundamentals.md)."""
+    table = pd.read_csv(
+        config.REFERENCE_DIR / IAS29_FILE, dtype=str, keep_default_na=False
+    ).set_index("symbol")
+    table["applies"] = table["applies"].map({"True": True, "False": False, "": None})
+    return table
+
+
+def ias29_applies(symbol: str, periods: pd.Index) -> pd.Series:
+    """Dönem başına UMS 29 uygulanıyor mu: True, False veya None (belirsiz).
+
+    Raises:
+        KeyError: Hisse data/reference/ias29.csv içinde yoksa.
+    """
+    row = ias29_table().loc[symbol]
+    values = [row["applies"] if period >= row["from_period"] else False for period in periods]
+    return pd.Series(values, index=periods, dtype=object)
 
 
 def available_from(published_at: pd.Timestamp, calendar: pd.DatetimeIndex) -> pd.Timestamp:
@@ -141,7 +163,7 @@ def fundamental_metrics(symbol: str, as_of: str | None = None) -> pd.DataFrame:
     statements = load_statements()
     chosen = statements.merge(reports[FILE_KEYS], on=FILE_KEYS)
     wide = _wide(item_values(chosen)).reindex(reports["period"])
-    calc = _Calculator(reports.set_index("period"), wide, as_of_ts)
+    calc = _Calculator(symbol, reports.set_index("period"), wide, as_of_ts)
     metrics = {
         "banks": calc.banks,
         "insurance": calc.insurance,
@@ -155,12 +177,14 @@ def fundamental_metrics(symbol: str, as_of: str | None = None) -> pd.DataFrame:
 class _Calculator:
     """Seçilmiş raporların kalem değerlerinden metrikleri hesaplar."""
 
-    def __init__(self, reports: pd.DataFrame, wide: pd.DataFrame, as_of: pd.Timestamp) -> None:
+    def __init__(
+        self, symbol: str, reports: pd.DataFrame, wide: pd.DataFrame, as_of: pd.Timestamp
+    ) -> None:
         self.reports = reports
         self.wide = wide
         self.year = reports.index.str[:4].astype(int)
         self.quarter = reports.index.str[-1].astype(int)
-        self.inflation_adjusted = reports["template"].iloc[0] in config.IAS29_TEMPLATES
+        self.inflation_adjusted = ias29_applies(symbol, reports.index)
         self.cpi = cpi_index(as_of.strftime("%Y-%m-%d"))
 
     def col(self, metric: str, column: str) -> pd.Series:
@@ -181,11 +205,15 @@ class _Calculator:
         current = self.col(metric, "cari")
         prior_periods = self._prior_annual()
         prior_full = self.col(metric, "cari").reindex(prior_periods).to_numpy()
-        factor = pd.Series(1.0, index=current.index)
-        if self.inflation_adjusted:
-            ends = self.reports["period_end"]
-            prior_ends = ends.reindex(prior_periods).set_axis(ends.index)
-            factor = self._cpi_at(ends) / self._cpi_at(prior_ends)
+        ends = self.reports["period_end"]
+        prior_ends = ends.reindex(prior_periods).set_axis(ends.index)
+        cpi_factor = self._cpi_at(ends) / self._cpi_at(prior_ends)
+        # UMS 29 uygulanıyorsa TÜFE oranı, uygulanmıyorsa 1, bilinmiyorsa NaN.
+        applies = self.inflation_adjusted
+        factor = pd.Series(
+            np.where(applies.eq(True), cpi_factor, np.where(applies.eq(False), 1.0, np.nan)),
+            index=current.index,
+        )
         ttm = current + prior_full * factor - self.col(metric, "onceki")
         return ttm.where(self.quarter != 4, current)
 
@@ -264,5 +292,5 @@ class _Calculator:
 
 
 def clear_cache() -> None:
-    for cached in (load_statements, kap_items):
+    for cached in (load_statements, kap_items, ias29_table):
         cached.cache_clear()

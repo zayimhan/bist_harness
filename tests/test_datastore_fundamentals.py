@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import shutil
 
 import pandas as pd
 import pytest
@@ -77,14 +78,20 @@ Q1_2024 = _industrial(
 
 @pytest.fixture
 def kap(tmp_path, monkeypatch):
-    """Sentetik statements.parquet yazan fonksiyon; takvim ve TÜFE sabit."""
+    """Sentetik statements.parquet ve ias29.csv yazan fonksiyon; takvim ve TÜFE sabit."""
+    reference = tmp_path / "reference"
+    reference.mkdir()
+    shutil.copy(config.REFERENCE_DIR / fundamentals.ITEMS_FILE, reference)
     monkeypatch.setattr(config, "KAP_DIR", tmp_path)
+    monkeypatch.setattr(config, "REFERENCE_DIR", reference)
     monkeypatch.setattr(fundamentals, "trading_calendar", lambda: CALENDAR)
     monkeypatch.setattr(fundamentals, "cpi_index", lambda as_of=None: CPI)
-    fundamentals.clear_cache()
 
-    def write(rows):
+    def write(rows, ias29="True"):
         pd.DataFrame(rows).to_parquet(tmp_path / "statements.parquet")
+        (reference / fundamentals.IAS29_FILE).write_text(
+            f"symbol,from_period,applies,evidence\nAAA,2023_4,{ias29},test\n", encoding="utf-8"
+        )
         fundamentals.clear_cache()
 
     yield write
@@ -144,7 +151,8 @@ def test_banks_are_not_inflation_adjusted(kap):
     )
     kap(
         _report("2023_4", "1", "2024-02-01 18:00", annual, template="banks")
-        + _report("2024_1", "2", "2024-04-30 18:15", q1, template="banks")
+        + _report("2024_1", "2", "2024-04-30 18:15", q1, template="banks"),
+        ias29="False",
     )
     row = fundamental_metrics("AAA").set_index("period").loc["2024_1"]
     assert row["nii_ttm"] == 100 + 400 - 80
@@ -184,3 +192,15 @@ def test_q4_is_annual_minus_nine_months_and_flagged(kap):
     assert rows.loc["2024_4", "revenue_q"] == 420 - 300
     assert rows.loc["2024_4", "revenue_growth_q"] == pytest.approx(120 / 80 - 1)
     assert rows.loc["2024_4", "q4_approx"]
+
+
+def test_unknown_ias29_status_leaves_ttm_empty(kap):
+    kap(
+        _report("2023_4", "1", "2024-02-20 18:30", ANNUAL_2023)
+        + _report("2024_1", "2", "2024-05-22 18:30", Q1_2024),
+        ias29="",
+    )
+    rows = fundamental_metrics("AAA").set_index("period")
+    assert math.isnan(rows.loc["2024_1", "revenue_ttm"])
+    assert rows.loc["2024_1", "revenue_growth_ytd"] == pytest.approx(100 / 80 - 1)
+    assert rows.loc["2023_4", "revenue_ttm"] == 400  # yıllık raporda TÜFE gerekmez

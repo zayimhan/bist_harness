@@ -82,3 +82,8 @@ def test_reports_published_after_analysis_date_are_hidden():
         visible = fundamentals.fundamental_metrics(symbol)
         assert "2026_2" not in set(visible["period"]), symbol
         assert (visible["available_from"] <= pd.Timestamp(config.ANALYSIS_DATE)).all()
+
+
+def test_ias29_table_covers_universe():
+    table = fundamentals.ias29_table()
+    assert set(table.index) == set(config.UNIVERSE)
