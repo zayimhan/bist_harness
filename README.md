@@ -37,6 +37,15 @@ python -m bist.pipeline.evds check # EVDS3 seri kodlarını doğrula
 python -m bist.pipeline.macro      # makro: kur, TÜFE (EVDS3), Fed (FRED)
 ```
 
+Mali tablolar KAP'ın "Finansal Tablolar" sekmesinden **elle** indirilir (her dönem bir
+alt klasör, ör. `FinancialTable\2024_1\`; ayrıntı: [docs/fundamentals.md](docs/fundamentals.md)).
+İçe aktarma ağ kullanmaz:
+
+```powershell
+python -m bist.pipeline.kap_import C:\Users\<kullanıcı>\Downloads\FinancialTable   # <kullanıcı>'yı değiştir
+python -m bist.pipeline.kap_import   # yalnız data/raw/kap'ı yeniden ayrıştır
+```
+
 ## Geliştirme
 
 ```powershell

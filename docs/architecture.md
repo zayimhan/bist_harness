@@ -49,7 +49,7 @@ Ayrıntılar: [data_dictionary.md](data_dictionary.md).
 | Klasör | İçerik | Git'te |
 |---|---|---|
 | `data/raw/<kaynak>/` | İndirilen ham dosyalar + `manifest.json` | Yalnız manifest |
-| `data/reference/` | Elle hazırlanan tablolar (KAP zamanları, PPK, FOMC) | Evet |
+| `data/reference/` | Elle hazırlanan veya doğrulanan tablolar (kurumsal işlemler, PPK, KAP kalem eşleme, UMS 29) | Evet |
 | `data/processed/` | Kalite raporları, türetilmiş tablolar | Hayır (yeniden üretilebilir) |
 
 ## İleride eklenecek klasörler

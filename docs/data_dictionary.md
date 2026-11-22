@@ -149,3 +149,59 @@ Okuyucu: `bist.datastore.policy_rate_decisions(as_of)`.
 | `rate` | Bir hafta vadeli repo ihale faiz oranı (%) |
 | `note` | Açıklama |
 | `source` | Kaynak sayfa |
+
+## KAP mali tabloları — `data/raw/kap/`
+
+Kaynak: KAP "Finansal Tablolar" sekmesi, **elle indirilir** (gerekçe ve kurallar:
+[fundamentals.md](fundamentals.md)). Üretici: `python -m bist.pipeline.kap_import`.
+Okuyucu: `bist.datastore.fundamental_metrics`. Kapsam: 30 hisse × 11 dönem
+(2023_4 … 2026_2), konsolide + solo = 363 dosya.
+
+| Dosya | İçerik | Git'te |
+|---|---|---|
+| `<dönem>/<KODLAR>_<bildirim>_<yıl>_<periyot>.xls` | KAP'tan indirilen dosya (HTML), adı değiştirilmeden | Hayır |
+| `statements.parquet` | Tüm dosyaların ayrıştırılmış uzun tablosu | Hayır (yeniden üretilebilir) |
+| `manifest.json` | Dosya başına SHA-256 ve başlık bilgileri | Evet |
+
+Manifest `extra` alanları: `symbol`, `codes` (dosya adındaki tüm kodlar, ör. KRDMA-KRDMB-KRDMD),
+`notification_id`, `published_at` (KAP gönderim zamanı, İstanbul saati), `consolidated`,
+`unit` (sunum para birimi), `template`, `period_end` (bilançonun cari tarihi; MAVI'de 31 Ocak),
+`title_mismatches`. `downloaded_at_utc` dosyanın indirme (değiştirilme) zamanıdır.
+
+### `statements.parquet` kolonları
+
+| Alan | Açıklama |
+|---|---|
+| `symbol`, `period` | Evren hissesi; KAP dönem kodu `yıl_periyot` (4 = yıllık) |
+| `notification_id`, `published_at` | KAP bildirim no ve gönderim zamanı |
+| `consolidated`, `template` | Konsolide mi; şablon: `general`, `holding`, `banks`, `insurance` |
+| `period_end` | Raporun dönem sonu |
+| `section_role`, `statement` | KAP bölüm kodu; tablo türü: `balance`, `off_balance`, `income`, `oci`, `cash_flow` |
+| `row`, `label`, `occurrence` | Şablon satırı (taksonomi sürümüyle kayar), Türkçe etiket, aynı etiketin bölüm içindeki sırası |
+| `column` | `cari`, `onceki`: akım tablolarında yıl başından kümülatif, bilançoda dönem sonu (onceki = önceki yıl sonu); `cari_3a`, `onceki_3a`: son 3 ay (6/9 aylık K/Z); `bir_onceki`: geçmişe dönük düzeltmede iki yıl önceki bilanço |
+| `part` | Bankalarda `TP`, `YP`, `Toplam`; diğerlerinde boş |
+| `column_start_date`, `column_end_date` | Sütunun tarih aralığı |
+| `value_tl` | Görünen değer × birim ölçeği (TL). Boş hücre `NaN`, "0" = 0 |
+| `title_mismatch` | HTML `title` niteliği görünen değerle uyuşmuyor (14 hücre; liste `data/processed/kap_title_mismatches.csv`) |
+
+## Kalem eşleme — `data/reference/kap_items.csv`
+
+Metrik → KAP kalemi eşlemesi (Git'te). Kolonlar: `metric`, `template`, `statement`,
+`label`, `occurrence`, `column_kind` (`flow`: K/Z ve nakit akışı; `stock`: bilanço;
+`stock_total`: banka bilançosu, `Toplam` alt sütunu), `sign`, `note`. Her metriğin her
+dosyada tam bir kez eşleştiği `tests/test_kap_real_data.py` ile denetlenir.
+
+## UMS 29 uygulaması — `data/reference/ias29.csv`
+
+Hisse bazında enflasyon muhasebesi (UMS 29) bilgisi (Git'te). Okuyucu:
+`bist.datastore.fundamentals.ias29_applies`. TTM hesabında önceki yılın yıllık değerinin
+TÜFE ile taşınıp taşınmayacağını belirler.
+
+| Alan | Açıklama |
+|---|---|
+| `symbol` | Evren hissesi (30 hissenin hepsi bulunmalı; test denetler) |
+| `from_period` | Kuralın geçerli olduğu ilk KAP dönemi (2023_4) |
+| `applies` | `True` (uyguluyor), `False` (nominal), boş (belirsiz → TTM NaN) |
+| `evidence` | Yıllık raporların karşılaştırma oranları ve TÜFE oranı |
+
+Yöntem ve kanıt tablosu: [fundamentals.md](fundamentals.md#ums-29-kanıtı-datareferenceias29csv).

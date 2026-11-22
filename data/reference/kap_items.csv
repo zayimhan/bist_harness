@@ -4,18 +4,18 @@ operating_profit,general,income,ESAS FAALİYET KARI (ZARARI),1,flow,1,
 dep_amort,general,cash_flow,Amortisman ve İtfa Gideri İle İlgili Düzeltmeler,1,flow,1,Nakit akışı düzeltmesi; 3 aylık sütun yok
 net_income_parent,general,income,Ana Ortaklık Payları,1,flow,1,İlk geçiş net kâr; ikinci geçiş (310003) toplam kapsamlı gelir
 equity_parent,general,balance,Ana Ortaklığa Ait Özkaynaklar,1,stock,1,
-st_borrowings,general,balance,Kısa Vadeli Borçlanmalar,1,stock,1,Kiralama yükümlülükleri dahil (TFRS 16)
-current_portion_lt_borrowings,general,balance,Uzun Vadeli Borçlanmaların Kısa Vadeli Kısımları,1,stock,1,Kiralama yükümlülükleri dahil (TFRS 16)
-lt_borrowings,general,balance,Uzun Vadeli Borçlanmalar,1,stock,1,Kiralama yükümlülükleri dahil (TFRS 16)
+st_borrowings,general,balance,Kısa Vadeli Borçlanmalar,1,stock,1,"Kiralama İşlemlerinden Borçlar" alt kalemi dahil (TFRS 16; veriyle doğrulandı)
+current_portion_lt_borrowings,general,balance,Uzun Vadeli Borçlanmaların Kısa Vadeli Kısımları,1,stock,1,"Kiralama İşlemlerinden Borçlar" alt kalemi dahil (TFRS 16; veriyle doğrulandı)
+lt_borrowings,general,balance,Uzun Vadeli Borçlanmalar,1,stock,1,"Kiralama İşlemlerinden Borçlar" alt kalemi dahil (TFRS 16; veriyle doğrulandı)
 cash,general,balance,Nakit ve Nakit Benzerleri,1,stock,1,
 revenue,holding,income,Hasılat,1,flow,1,
 operating_profit,holding,income,ESAS FAALİYET KARI (ZARARI),1,flow,1,
 dep_amort,holding,cash_flow,Amortisman ve İtfa Gideri İle İlgili Düzeltmeler,1,flow,1,Nakit akışı düzeltmesi; 3 aylık sütun yok
 net_income_parent,holding,income,Ana Ortaklık Payları,1,flow,1,
 equity_parent,holding,balance,Ana Ortaklığa Ait Özkaynaklar,1,stock,1,
-st_borrowings,holding,balance,Kısa Vadeli Borçlanmalar,1,stock,1,Kiralama yükümlülükleri dahil (TFRS 16)
-current_portion_lt_borrowings,holding,balance,Uzun Vadeli Borçlanmaların Kısa Vadeli Kısımları,1,stock,1,Kiralama yükümlülükleri dahil (TFRS 16)
-lt_borrowings,holding,balance,Uzun Vadeli Borçlanmalar,1,stock,1,Kiralama yükümlülükleri dahil (TFRS 16)
+st_borrowings,holding,balance,Kısa Vadeli Borçlanmalar,1,stock,1,"Kiralama İşlemlerinden Borçlar" alt kalemi dahil (TFRS 16; veriyle doğrulandı)
+current_portion_lt_borrowings,holding,balance,Uzun Vadeli Borçlanmaların Kısa Vadeli Kısımları,1,stock,1,"Kiralama İşlemlerinden Borçlar" alt kalemi dahil (TFRS 16; veriyle doğrulandı)
+lt_borrowings,holding,balance,Uzun Vadeli Borçlanmalar,1,stock,1,"Kiralama İşlemlerinden Borçlar" alt kalemi dahil (TFRS 16; veriyle doğrulandı)
 cash,holding,balance,Nakit ve Nakit Benzerleri,1,stock,1,
 net_interest_income,banks,income,NET FAİZ GELİRİ VEYA GİDERİ,1,flow,1,
 net_income,banks,income,Grubun Karı (Zararı),1,flow,1,Ana ortaklık payı (azınlık hariç)
