@@ -6,6 +6,7 @@ import pytest
 from bist import config
 from bist.datastore import (
     LookAheadError,
+    cpi_index,
     cpi_inflation,
     load_macro_series,
     policy_rate_decisions,
@@ -53,6 +54,15 @@ def test_cpi_inflation_chains_old_and_new_base(macro_dir):
     assert table.loc["2026-01-01", "monthly_pct"] == pytest.approx(1.0)
     assert table.loc["2026-02-01", "monthly_pct"] == pytest.approx(1.0)
     assert table.loc["2026-02-01", "annual_pct"] == pytest.approx((1.02**10 * 1.01**2 - 1) * 100)
+
+
+def test_cpi_index_links_new_base_to_old_scale(macro_dir):
+    _write_series("cpi_2003", {"2025-11-01": 990.0, "2025-12-01": 1000.0})
+    _write_series("cpi_2025", {"2025-12-01": 125.0, "2026-01-01": 130.0})
+    index = cpi_index(as_of="2026-02-03")
+    assert index["2025-12-01"] == 1000
+    assert index["2026-01-01"] == pytest.approx(1000 * 130 / 125)
+    assert pd.Timestamp("2026-01-01") not in cpi_index(as_of="2026-02-02").index
 
 
 def test_policy_rate_respects_as_of(price_dir):

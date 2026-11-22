@@ -85,6 +85,22 @@ def cpi_inflation(as_of: str | None = None) -> pd.DataFrame:
     return result
 
 
+def cpi_index(as_of: str | None = None) -> pd.Series:
+    """Zincirlenmiş TÜFE endeksi (2003=100 ölçeğinde), ay başı tarihli.
+
+    2026 Ocak'tan itibaren 2025=100 serisi, 2025 Aralık'taki oranla eski ölçeğe
+    taşınır; böylece iki tarih arasındaki oran (enflasyon düzeltme katsayısı)
+    doğrudan hesaplanabilir. Yalnız `as_of` tarihinde bilinen aylar döner.
+    """
+    old = load_macro_series("cpi_2003", as_of)["value"]
+    new = load_macro_series("cpi_2025", as_of)["value"]
+    link = CPI_NEW_BASE_FROM - pd.offsets.MonthBegin(1)
+    if new.loc[CPI_NEW_BASE_FROM:].empty:
+        return old.rename("cpi")
+    scale = old.loc[link] / new.loc[link]
+    return pd.concat([old.loc[:link], new.loc[CPI_NEW_BASE_FROM:] * scale]).rename("cpi")
+
+
 @lru_cache(maxsize=1)
 def _policy_decisions() -> pd.DataFrame:
     path = config.REFERENCE_DIR / POLICY_RATE_FILE

@@ -183,6 +183,10 @@ class Gate(StrEnum):
     HARD_BLOCK = "HARD_BLOCK"
 
 
+# UMS 29 (enflasyon muhasebesi) uygulayan KAP şablonları. Bankalar (BDDK kararı)
+# nominal raporlar; sigorta için bkz. docs/fundamentals.md.
+IAS29_TEMPLATES = frozenset({"general", "holding"})
+
 BIST_DAILY_LIMIT = 0.10  # Günlük fiyat marjı ±%10; üstü bölünme/veri hatası şüphesi
 TRANSACTION_COST = 0.002  # Tek yön komisyon + kayma varsayımı (%0,2)
 

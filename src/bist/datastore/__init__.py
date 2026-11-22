@@ -7,9 +7,11 @@ YALNIZCA bu paket üzerinden ulaşır. Bu paket internete çıkan hiçbir kodu
 tests/test_architecture.py ile denetlenir.
 """
 
-from bist.datastore import macro, prices
+from bist.datastore import fundamentals, macro, prices
+from bist.datastore.fundamentals import fundamental_metrics
 from bist.datastore.guard import LookAheadError, check_as_of
 from bist.datastore.macro import (
+    cpi_index,
     cpi_inflation,
     fed_target_range,
     load_macro_series,
@@ -28,6 +30,7 @@ def clear_cache() -> None:
     """Tüm okuma önbelleklerini temizler (veri yeniden indirildiğinde veya testlerde)."""
     prices.clear_cache()
     macro.clear_cache()
+    fundamentals.clear_cache()
 
 
 __all__ = [
@@ -35,8 +38,10 @@ __all__ = [
     "check_as_of",
     "clear_cache",
     "correction_log",
+    "cpi_index",
     "cpi_inflation",
     "fed_target_range",
+    "fundamental_metrics",
     "load_close_panel",
     "load_macro_series",
     "load_prices",
