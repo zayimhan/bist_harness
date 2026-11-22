@@ -15,6 +15,12 @@ Dosya yapısı (1.3a-2 keşfi, docs/fundamentals.md):
       satır kayık geldiği için yalnız uyuşmazlık sayımında kullanılır.
     - Bankalarda bilanço sütunları TP / YP / Toplam alt sütunlarına ayrılır.
     - Özkaynak değişim tabloları (6xxxxx) sütun başlığı taşımadığı için alınmaz.
+
+Sütunlar (`column`):
+    cari / onceki   akım tablolarında (K/Z, nakit akışı) yıl başından kümülatif;
+                    bilançoda dönem sonu bakiyesi (onceki = önceki yıl sonu)
+    cari_3a / onceki_3a   6 ve 9 aylık K/Z raporlarında son 3 ay
+    bir_onceki      geçmişe dönük düzeltmede bilançonun iki yıl önceki sütunu
 """
 
 from __future__ import annotations
@@ -43,8 +49,8 @@ _HEADER = re.compile(
     rf"^(?P<kind>Cari Dönem|Önceki Dönem|Bir Önceki Dönem)(?P<q> 3 Aylık)? {_DATE}(?: - {_DATE})?$"
 )
 COLUMN_KIND = {
-    ("Cari Dönem", False): "cari_ytd",
-    ("Önceki Dönem", False): "onceki_ytd",
+    ("Cari Dönem", False): "cari",
+    ("Önceki Dönem", False): "onceki",
     ("Cari Dönem", True): "cari_3a",
     ("Önceki Dönem", True): "onceki_3a",
     ("Bir Önceki Dönem", False): "bir_onceki",
@@ -252,7 +258,7 @@ def parse_kap_file(path: Path) -> tuple[KapFileMeta, pd.DataFrame]:
     if len(templates) != 1 or not templates <= set(TEMPLATES):
         raise KapFormatError(f"{path.name}: şablon belirlenemedi {sorted(templates)}")
     frame = pd.DataFrame.from_records(records, columns=LONG_COLUMNS)
-    balance = frame[(frame["statement"] == "balance") & (frame["column"] == "cari_ytd")]
+    balance = frame[(frame["statement"] == "balance") & (frame["column"] == "cari")]
     if balance.empty:
         raise KapFormatError(f"{path.name}: bilanço bulunamadı")
     meta = KapFileMeta(

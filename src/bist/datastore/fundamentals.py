@@ -177,16 +177,16 @@ class _Calculator:
         return pd.Index([f"{y - 1}_4" for y in self.year])
 
     def ttm(self, metric: str) -> pd.Series:
-        """Son 12 ay: cari_ytd + önceki tam yıl x TÜFE oranı - aynı raporun onceki_ytd'si."""
-        current = self.col(metric, "cari_ytd")
+        """Son 12 ay: cari + önceki tam yıl x TÜFE oranı - aynı raporun onceki'si."""
+        current = self.col(metric, "cari")
         prior_periods = self._prior_annual()
-        prior_full = self.col(metric, "cari_ytd").reindex(prior_periods).to_numpy()
+        prior_full = self.col(metric, "cari").reindex(prior_periods).to_numpy()
         factor = pd.Series(1.0, index=current.index)
         if self.inflation_adjusted:
             ends = self.reports["period_end"]
             prior_ends = ends.reindex(prior_periods).set_axis(ends.index)
             factor = self._cpi_at(ends) / self._cpi_at(prior_ends)
-        ttm = current + prior_full * factor - self.col(metric, "onceki_ytd")
+        ttm = current + prior_full * factor - self.col(metric, "onceki")
         return ttm.where(self.quarter != 4, current)
 
     def _nine_months(self) -> pd.Index:
@@ -194,10 +194,10 @@ class _Calculator:
 
     def quarter_values(self, metric: str) -> tuple[pd.Series, pd.Series]:
         """(çeyrek, geçen yılın aynı çeyreği). 4. çeyrek = yıllık - 9 aylık (yaklaşık)."""
-        ytd, prev = self.col(metric, "cari_ytd"), self.col(metric, "onceki_ytd")
+        ytd, prev = self.col(metric, "cari"), self.col(metric, "onceki")
         nine = self._nine_months()
-        q4 = ytd - self.col(metric, "cari_ytd").reindex(nine).to_numpy()
-        q4_prev = prev - self.col(metric, "onceki_ytd").reindex(nine).to_numpy()
+        q4 = ytd - self.col(metric, "cari").reindex(nine).to_numpy()
+        q4_prev = prev - self.col(metric, "onceki").reindex(nine).to_numpy()
         current = self.col(metric, "cari_3a").where(self.quarter.isin([2, 3]))
         previous = self.col(metric, "onceki_3a").where(self.quarter.isin([2, 3]))
         current = current.where(self.quarter != 1, ytd).where(self.quarter != 4, q4)
@@ -206,17 +206,17 @@ class _Calculator:
 
     def _flow_block(self, metric: str, name: str) -> dict[str, pd.Series]:
         quarter, previous_quarter = self.quarter_values(metric)
-        ytd = self.col(metric, "cari_ytd")
+        ytd = self.col(metric, "cari")
         return {
             f"{name}_ytd": ytd,
             f"{name}_q": quarter,
             f"{name}_ttm": self.ttm(metric),
-            f"{name}_growth_ytd": _growth(ytd, self.col(metric, "onceki_ytd")),
+            f"{name}_growth_ytd": _growth(ytd, self.col(metric, "onceki")),
             f"{name}_growth_q": _growth(quarter, previous_quarter),
         }
 
     def _roe(self, income_ttm: pd.Series, equity_metric: str) -> pd.Series:
-        average = (self.col(equity_metric, "cari_ytd") + self.col(equity_metric, "onceki_ytd")) / 2
+        average = (self.col(equity_metric, "cari") + self.col(equity_metric, "onceki")) / 2
         return income_ttm / average.where(average > 0)
 
     def _base(self) -> dict[str, pd.Series]:
@@ -225,15 +225,15 @@ class _Calculator:
     def industrial(self) -> pd.DataFrame:
         out = self._base()
         out |= self._flow_block("revenue", "revenue")
-        out["operating_profit_ytd"] = self.col("operating_profit", "cari_ytd")
-        out["dep_amort_ytd"] = self.col("dep_amort", "cari_ytd")
+        out["operating_profit_ytd"] = self.col("operating_profit", "cari")
+        out["dep_amort_ytd"] = self.col("dep_amort", "cari")
         out["ebitda_ytd"] = out["operating_profit_ytd"] + out["dep_amort_ytd"]
         out["ebitda_margin"] = out["ebitda_ytd"] / out["revenue_ytd"].where(out["revenue_ytd"] > 0)
         out["ebitda_ttm"] = self.ttm("operating_profit") + self.ttm("dep_amort")
         out |= self._flow_block("net_income_parent", "net_income")
         debt_parts = ["st_borrowings", "current_portion_lt_borrowings", "lt_borrowings"]
         for part in [*debt_parts, "cash", "equity_parent"]:
-            out[part] = self.col(part, "cari_ytd")
+            out[part] = self.col(part, "cari")
         out["net_debt"] = (
             pd.concat([out[p] for p in debt_parts], axis=1).sum(axis=1, min_count=1) - out["cash"]
         )
@@ -248,7 +248,7 @@ class _Calculator:
         out |= self._flow_block("net_interest_income", "nii")
         out |= self._flow_block("net_income", "net_income")
         for metric in ["equity", "loans", "deposits"]:
-            out[metric] = self.col(metric, "cari_ytd")
+            out[metric] = self.col(metric, "cari")
         out["loan_to_deposit"] = out["loans"] / out["deposits"]
         out["roe_ttm"] = self._roe(out["net_income_ttm"], "equity")
         return pd.DataFrame(out)
@@ -258,7 +258,7 @@ class _Calculator:
         out |= self._flow_block("gross_written_premiums", "gwp")
         out |= self._flow_block("net_income_parent", "net_income")
         for metric in ["equity", "cash"]:
-            out[metric] = self.col(metric, "cari_ytd")
+            out[metric] = self.col(metric, "cari")
         out["roe_ttm"] = self._roe(out["net_income_ttm"], "equity")
         return pd.DataFrame(out)
 

@@ -30,7 +30,7 @@ def test_every_universe_stock_has_a_report_each_period(statements):
 
 
 def test_each_metric_matches_exactly_once_per_file(statements):
-    current = statements[statements["column"] == "cari_ytd"]
+    current = statements[statements["column"] == "cari"]
     values = fundamentals.item_values(current)
     counts = values.groupby(["notification_id", "metric"]).size()
     files = current.drop_duplicates("notification_id")[["notification_id", "template"]]
@@ -45,7 +45,7 @@ def test_industrial_balance_sheets_balance(statements):
     balance = statements[
         statements["template"].isin(["general", "holding"])
         & (statements["statement"] == "balance")
-        & (statements["column"] == "cari_ytd")
+        & (statements["column"] == "cari")
         & statements["label"].isin(["TOPLAM VARLIKLAR", "TOPLAM KAYNAKLAR"])
     ]
     totals = balance.pivot_table(index="notification_id", columns="label", values="value_tl")
@@ -66,7 +66,7 @@ def _value(statements, symbol, period, label, consolidated=True):
         & (statements["consolidated"] == consolidated)
         & (statements["label"] == label)
         & (statements["occurrence"] == 1)
-        & (statements["column"] == "cari_ytd")
+        & (statements["column"] == "cari")
         & (statements["part"].isna() | (statements["part"] == "Toplam"))
     ]
     return row["value_tl"].item()

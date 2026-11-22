@@ -44,7 +44,7 @@ def test_header_and_balance_values(tmp_path):
     assert meta.consolidated and meta.template == "general"
     assert str(meta.published_at) == "2024-05-22 18:29:38"
     assert str(meta.period_end.date()) == "2024-03-31"
-    cash = frame[(frame.label == "Nakit ve Nakit Benzerleri") & (frame.column == "cari_ytd")]
+    cash = frame[(frame.label == "Nakit ve Nakit Benzerleri") & (frame.column == "cari")]
     assert cash.value_tl.item() == 86_484_782_000
     assert set(frame.statement) == {"balance"}  # özkaynak değişim tablosu alınmaz
 
@@ -52,15 +52,15 @@ def test_header_and_balance_values(tmp_path):
 def test_blank_is_nan_zero_is_zero_and_occurrence_counts_repeats(tmp_path):
     _, frame = _parse(tmp_path, make_kap_html([BALANCE]))
     loans = frame[frame.label == "Banka Kredileri"].set_index(["occurrence", "column"]).value_tl
-    assert math.isnan(loans[(1, "onceki_ytd")])
-    assert loans[(2, "cari_ytd")] == 0
-    assert loans[(2, "onceki_ytd")] == -5_000
+    assert math.isnan(loans[(1, "onceki")])
+    assert loans[(2, "cari")] == 0
+    assert loans[(2, "onceki")] == -5_000
 
 
 @pytest.mark.parametrize(("unit", "scale"), [("TL", 1), ("1.000 TL", 1e3), ("1.000.000 TL", 1e6)])
 def test_unit_scale(tmp_path, unit, scale):
     _, frame = _parse(tmp_path, make_kap_html([BALANCE], unit=unit))
-    cash = frame[(frame.label == "Nakit ve Nakit Benzerleri") & (frame.column == "cari_ytd")]
+    cash = frame[(frame.label == "Nakit ve Nakit Benzerleri") & (frame.column == "cari")]
     assert cash.value_tl.item() == 86_484_782 * scale
 
 
@@ -75,7 +75,7 @@ def test_shown_value_wins_over_title_and_mismatch_is_counted(tmp_path):
 def test_income_columns_carry_ytd_and_quarter_dates(tmp_path):
     _, frame = _parse(tmp_path, make_kap_html([BALANCE, INCOME], period=2), Q2)
     income = frame[frame.statement == "income"].set_index("column")
-    assert list(income.index) == ["cari_ytd", "onceki_ytd", "cari_3a", "onceki_3a"]
+    assert list(income.index) == ["cari", "onceki", "cari_3a", "onceki_3a"]
     assert str(income.loc["cari_3a", "column_start_date"].date()) == "2024-04-01"
 
 
@@ -88,8 +88,8 @@ def test_bank_currency_parts(tmp_path):
     meta, frame = _parse(tmp_path, make_kap_html([bank], year=2025, period=4), "AKBNK_1_2025_4.xls")
     values = frame.set_index(["column", "part"]).value_tl
     assert meta.template == "banks"
-    assert values[("cari_ytd", "Toplam")] == 3_000
-    assert values[("onceki_ytd", "Toplam")] == 9_000
+    assert values[("cari", "Toplam")] == 3_000
+    assert values[("onceki", "Toplam")] == 9_000
 
 
 def test_unknown_unit_and_period_mismatch_are_rejected(tmp_path):

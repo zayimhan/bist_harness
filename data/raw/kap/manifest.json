@@ -7665,7 +7665,7 @@
       "first_date": "2023-12-31",
       "last_date": "2026-07-31",
       "rows": 502461,
-      "sha256": "ac3b45a5fa290bcea64689496b933a7288e557b5b15026d8c441d0eefd50d107",
+      "sha256": "0af55c27a360fb85fc143567562504b5b3942459f98b5c781ef73100f093e055",
       "source": "bist.pipeline.kap_import (yukarıdaki dosyaların ayrıştırılması)"
     }
   }

@@ -47,31 +47,31 @@ def _item(statement, label, **columns):
 
 
 def _industrial(rev, ni=None, eq=None, op=None, da=None, cash=10, debt=50):
-    one = {"cari_ytd": 1}
+    one = {"cari": 1}
     return (
         _item("income", "Hasılat", **rev)
         | _item("income", "ESAS FAALİYET KARI (ZARARI)", **(op or one))
         | _item("cash_flow", "Amortisman ve İtfa Gideri İle İlgili Düzeltmeler", **(da or one))
         | _item("income", "Ana Ortaklık Payları", **(ni or one))
         | _item("balance", "Ana Ortaklığa Ait Özkaynaklar", **(eq or one))
-        | _item("balance", "Nakit ve Nakit Benzerleri", cari_ytd=cash)
-        | _item("balance", "Kısa Vadeli Borçlanmalar", cari_ytd=debt)
+        | _item("balance", "Nakit ve Nakit Benzerleri", cari=cash)
+        | _item("balance", "Kısa Vadeli Borçlanmalar", cari=debt)
     )
 
 
 ANNUAL_2023 = _industrial(
-    rev={"cari_ytd": 400, "onceki_ytd": 300},
-    op={"cari_ytd": 40, "onceki_ytd": 30},
-    da={"cari_ytd": 20, "onceki_ytd": 10},
-    ni={"cari_ytd": 30, "onceki_ytd": 20},
-    eq={"cari_ytd": 200, "onceki_ytd": 150},
+    rev={"cari": 400, "onceki": 300},
+    op={"cari": 40, "onceki": 30},
+    da={"cari": 20, "onceki": 10},
+    ni={"cari": 30, "onceki": 20},
+    eq={"cari": 200, "onceki": 150},
 )
 Q1_2024 = _industrial(
-    rev={"cari_ytd": 100, "onceki_ytd": 80},
-    op={"cari_ytd": 10, "onceki_ytd": 8},
-    da={"cari_ytd": 5, "onceki_ytd": 4},
-    ni={"cari_ytd": 6, "onceki_ytd": -2},
-    eq={"cari_ytd": 230, "onceki_ytd": 220},
+    rev={"cari": 100, "onceki": 80},
+    op={"cari": 10, "onceki": 8},
+    da={"cari": 5, "onceki": 4},
+    ni={"cari": 6, "onceki": -2},
+    eq={"cari": 230, "onceki": 220},
 )
 
 
@@ -132,15 +132,15 @@ def test_banks_are_not_inflation_adjusted(kap):
             _item("income", "NET FAİZ GELİRİ VEYA GİDERİ", **nii)
             | _item("income", "Grubun Karı (Zararı)", **ni)
             | _item("balance", "ÖZKAYNAKLAR", **eq)
-            | _item("balance", "Krediler", cari_ytd=80)
-            | _item("balance", "MEVDUAT", cari_ytd=100)
+            | _item("balance", "Krediler", cari=80)
+            | _item("balance", "MEVDUAT", cari=100)
         )
 
-    annual = bank({"cari_ytd": 400, "onceki_ytd": 300}, {"cari_ytd": 40}, {"cari_ytd": 200})
+    annual = bank({"cari": 400, "onceki": 300}, {"cari": 40}, {"cari": 200})
     q1 = bank(
-        {"cari_ytd": 100, "onceki_ytd": 80},
-        {"cari_ytd": 12, "onceki_ytd": 9},
-        {"cari_ytd": 220, "onceki_ytd": 200},
+        {"cari": 100, "onceki": 80},
+        {"cari": 12, "onceki": 9},
+        {"cari": 220, "onceki": 200},
     )
     kap(
         _report("2023_4", "1", "2024-02-01 18:00", annual, template="banks")
@@ -153,7 +153,7 @@ def test_banks_are_not_inflation_adjusted(kap):
 
 
 def test_consolidated_preferred_and_versions_respect_as_of(kap):
-    solo = _industrial(rev={"cari_ytd": 90, "onceki_ytd": 80})
+    solo = _industrial(rev={"cari": 90, "onceki": 80})
     kap(
         _report("2024_1", "10", "2024-05-02 18:00", solo, consolidated=False)
         + _report("2024_1", "11", "2024-05-06 18:00", Q1_2024)
@@ -172,8 +172,8 @@ def test_future_as_of_is_rejected(kap):
 
 
 def test_q4_is_annual_minus_nine_months_and_flagged(kap):
-    nine = _industrial(rev={"cari_ytd": 300, "onceki_ytd": 250, "cari_3a": 110, "onceki_3a": 90})
-    annual = _industrial(rev={"cari_ytd": 420, "onceki_ytd": 330})
+    nine = _industrial(rev={"cari": 300, "onceki": 250, "cari_3a": 110, "onceki_3a": 90})
+    annual = _industrial(rev={"cari": 420, "onceki": 330})
     kap(
         _report("2024_3", "3", "2024-11-01 18:00", nine)
         + _report("2024_4", "4", "2025-02-20 18:00", annual)
