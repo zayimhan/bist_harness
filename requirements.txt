@@ -2,3 +2,5 @@ pandas>=2.1
 numpy>=1.26
 pyarrow>=14
 yfinance>=0.2.54
+python-dotenv>=1.0
+ollama>=0.4
