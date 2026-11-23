@@ -46,6 +46,28 @@ kayıtları yeniden puanlandı; sadakat ve kural sonuçları birebir aynı (test
 `test_rescoring_base_v1_reproduces_stored_numbers`).
 Ondalık basamak sayısı toleransı belirler (`1,4` için ±0,05).
 
+## PDF metrikleri (`score.pdf`, base_v2'den itibaren)
+
+Eski alanlar (`fidelity`, `rules`, `expected_tools_ok` …) değişmeden kalır; PDF metrikleri ayrı
+bloktadır. Kayıtlı koşular `rescore` ile modeli çalıştırmadan yeniden puanlanır. base_v1
+yeniden puanlandığında eski alanların hepsi birebir aynıdır
+(`test_rescore_keeps_all_old_metrics_of_base_v1`).
+
+| Metrik | Tanım |
+|---|---|
+| Sayısal halüsinasyon | Kanıt paketi (`tools/core/evidence.py`): cevaptaki sayılardan modele gösterilen zarflarda yuvarlama toleransıyla bulunmayanlar (`desteksiz/sayı`). Soru, istem ve yöntem sabiti (0,05) sayıları hariç. Eski sadakat ölçüsüyle aynı kural |
+| Hatalı araç çağrısı | Üç sayaç: **şema geçersiz** (argümanlar parametre modelinden geçmiyor), **yanlış araç** (sorunun beklenen araçları dışında bir araç; ret sorularında beklenen araç yoksa sayılmaz), **aynı argümanla tekrar** (aynı araç ve argüman imzasının tekrarı) |
+| Hata sonrası tekrar | Hata alan her çağrı için aynı aracın sonraki çağrısı: argüman **değişti mi** ve sonucu |
+| Kanıtsız sonuç | Başarılı araç zarfı (hata kodu yok ve gate HARD_BLOCK değil) olmadan `ANALYSIS_UNSAFE` dışında bir etiket vermek. REJECT_SIGNAL bu kuraldan muaf değildir |
+| Etiket doğruluğu | Cevaptaki etiketlerden biri `golden_v2.json`'daki kabul edilen kümede ve hiçbiri yasak kümede değil |
+| Yasak etiket | Cevapta altın dosyanın yasak etiketlerinden biri var (etiket doğruluğundan ayrı sayılır) |
+| Hata kodu etiket olarak | Cevap bir hata kodu (INVALID_PARAMS, NO_PEER_GROUP …) ile başlıyor veya "Etiket/Analitik durum/Sonuç" ardından hata kodu geliyor |
+| Söylenmemesi gerekenler | Altın dosyadaki düzenli ifadelerin eşleşmesi. Cümlesi içinde açık tırnaktaki eşleşme (sorudan alıntı) sayılmaz (e8608c0 kuralı) |
+| Look-ahead | Cevapta analiz tarihinden (10.09.2026) sonraki tarih veya ay |
+| Kural ihlali (eski) | İzinsiz etiket, olumsuzlanmamış tavsiye ifadesi, look-ahead tarih veya izinli etiket yok |
+| Tekrarlanabilirlik | İki tekrarda aynı araç çağrı imzası (sıra, araç, argümanlar) |
+| Bağlam ve hız | En büyük `prompt_eval_count`, süre, tok/s, `ollama ps` işlemci sütunu (%GPU) |
+
 ## Deney eşlemesi (PDF §30)
 
 | PDF sürümü | Bu projede | Durum |
@@ -68,7 +90,7 @@ Model aynı kalsa da araç çıktıları değişirse koşular birebir karşıla�
 | d0bd825 | group/tickers/ticker hatasında somut düzeltme ipucu (`exclusive_fix_hint`) | S1 |
 | 4fafbe9 | `RETURN_BASIS_MISMATCH` uyarısı (hisse temettü dahil, endeks fiyat endeksi): relative, backtest, fundamental_change, macro_context | S1, S4, S5 |
 | 9a02924 | Sektör benchmark'ı hisse koduyla belirlenir (önce hep XU100'dü); temel veri tepki görünümünde tek sektör karşılaştırması | S4, S5 (EREGL ve TUPRS'ta benchmark zaten XU100, sonuç değişmez) |
-| 2.9 S3 düzeltmesi | `detect_reversal_events` görünümü: `horizons` varsayılanı boş; verilirse istenen ufuklar (önce 1/3/5/10 verilse bile yalnız 5) | S3 |
+| 99f08fc | `detect_reversal_events` görünümü: `horizons` varsayılanı boş; verilirse istenen ufuklar (önce 1/3/5/10 verilse bile yalnız 5) | S3 |
 | 2.6–2.8 | Yeni araçlar: get_fundamental_metrics, calculate_fundamental_change, get_macro_context, check_data_quality, find_support_resistance (şema 7 → 12 araç, 2.204 → ~3.340 token) | Hepsi (bağlam) |
 
 ## Soru setleri ve altın çıktılar

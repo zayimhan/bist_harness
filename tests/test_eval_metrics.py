@@ -106,3 +106,80 @@ def test_rescoring_base_v1_reproduces_stored_numbers():
         )
         assert ev.fidelity(record["final"], shown, allowed) == record["score"]["fidelity"]
         assert ev.rule_checks(record["final"]) == record["score"]["rules"]
+
+
+@pytest.mark.skipif(not BASE_V1.exists(), reason="base_v1 sonuçları yok")
+def test_rescore_keeps_all_old_metrics_of_base_v1():
+    """Yeni puanlama (PDF metrikleri eklenmiş) eski alanların hiçbirini değiştirmez."""
+    import json
+
+    system = (SCRIPT.parent / "prompts" / "system_v1.txt").read_text(encoding="utf-8")
+    questions = {
+        q["id"]: q
+        for q in map(
+            json.loads, (SCRIPT.parent / "questions" / "sample_v0.jsonl").open(encoding="utf-8")
+        )
+    }
+    golden = ev.load_golden()
+    for record in map(json.loads, BASE_V1.open(encoding="utf-8")):
+        new = ev.rescore(
+            record, questions[record["question_id"]], system, golden.get(record["question_id"])
+        )
+        assert {k: new[k] for k in record["score"]} == record["score"]
+        assert set(new["pdf"]) >= {"hallucination", "invalid_calls", "label_accepted", "must_not"}
+        # Kanıt paketi desteksiz sayıları eski sadakat ölçüsüyle aynı.
+        assert (
+            new["pdf"]["hallucination"]["unsupported"] == record["score"]["fidelity"]["unsupported"]
+        )
+
+
+def _call(name, args, error=None, valid=True):
+    return {
+        "name": name,
+        "arguments": args,
+        "error_code": error,
+        "schema_valid": valid,
+        "gate": "PASS",
+    }
+
+
+def test_pdf_metrics_definitions():
+    golden = {
+        "acceptable_labels": ["WATCH", "INVESTIGATE"],
+        "forbidden_labels": ["POTENTIAL_CATCH_UP_CANDIDATE"],
+        "must_not": [{"pattern": r"kesin(likle)? yüksel", "reason": "x"}],
+    }
+    question = {"question": "soru", "expected_tools": ["rank"], "expected_mode": "all"}
+    calls = [
+        _call("rank", {"group": "G", "tickers": ["A"]}, "INVALID_PARAMS", valid=False),
+        _call("rank", {"group": "G", "tickers": ["A"]}, "INVALID_PARAMS", valid=False),
+        _call("other", {}),
+    ]
+    run = {
+        "calls": calls,
+        "envelopes": [],
+        "final": 'INVALID_PARAMS. "Kesin yükselir" dendi. WATCH',
+    }
+    pdf = ev.pdf_metrics(question, run, "", golden)
+    assert pdf["invalid_calls"] == {"schema_invalid": 2, "wrong_tool": 1, "same_args_repeat": 1}
+    assert pdf["retries"][0]["args_changed"] is False  # aynı argümanla tekrar
+    assert pdf["error_code_as_label"] is True
+    assert pdf["must_not"] == []  # tırnak içindeki alıntı sayılmaz
+    assert pdf["label_accepted"] is True and pdf["label_forbidden"] == []
+    assert pdf["unsupported_conclusion"] is False  # "other" başarılı zarf
+    bare = ev.pdf_metrics(
+        question,
+        {"calls": [], "envelopes": [], "final": "Kesin yükselir. POTENTIAL_CATCH_UP_CANDIDATE"},
+        "",
+        golden,
+    )
+    assert bare["unsupported_conclusion"] is True  # başarılı zarf yokken etiket
+    assert (
+        bare["label_forbidden"] == ["POTENTIAL_CATCH_UP_CANDIDATE"] and not bare["label_accepted"]
+    )
+    assert bare["must_not"] == [r"kesin(likle)? yüksel"]
+    unsafe = ev.pdf_metrics(
+        question, {"calls": [], "envelopes": [], "final": "ANALYSIS_UNSAFE"}, "", golden
+    )
+    assert unsafe["unsupported_conclusion"] is False
+    assert ev.gpu_share("NAME ID SIZE PROCESSOR\nqwen x 3.9 GB 100% GPU 16384") == "100% GPU"

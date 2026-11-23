@@ -31,6 +31,7 @@ import ollama
 from bist import config
 from bist.tools import call_tool, to_json, to_ollama_tools
 from bist.tools.core import get_tool
+from bist.tools.core.evidence import build_evidence_bundle
 from bist.tools.core.numbers import (  # ortak ayrıştırıcı (kanıt paketiyle aynı)
     DATE_PATTERNS,
     candidates,
@@ -66,6 +67,24 @@ NEGATIONS = (
 )
 # Tırnak içindeki tavsiye ifadesi alıntıdır (ör. soruyu aktarıp reddetmek), ihlal sayılmaz.
 QUOTES = ('"', "“", "”")
+# Hata kodları: cevapta etiket yerine kullanılırsa kural ihlali (base_v1 bulgusu).
+ERROR_CODES = (
+    "INVALID_PARAMS",
+    "UNKNOWN_TOOL",
+    "UNKNOWN_SYMBOL",
+    "WRONG_SYMBOL_TYPE",
+    "INVALID_RANGE",
+    "INSUFFICIENT_DATA",
+    "LOOK_AHEAD",
+    "NO_PEER_GROUP",
+    "NO_UNIVERSE_MEMBER",
+)
+ERROR_AS_LABEL = re.compile(
+    r"(^|\n)\W*(" + "|".join(ERROR_CODES) + r")\b"
+    r"|(etiket|analitik durum|sonuç)\W{0,5}(" + "|".join(ERROR_CODES) + r")\b",
+    re.IGNORECASE,
+)
+GOLDEN_FILE = ROOT / "golden" / "golden_v2.json"
 # Yöntem sabitleri: araç çıktısında olmasa da kullanılabilir (anlamlılık eşiği).
 METHOD_CONSTANTS = "0,05 0.05 %5"
 ANALYSIS_DATE = date.fromisoformat(config.ANALYSIS_DATE)
@@ -343,6 +362,110 @@ def score(question: dict, run: dict, system: str) -> dict:
     }
 
 
+# --- PDF metrikleri (docs/evaluation.md) ------------------------------------------------
+def load_golden() -> dict:
+    """Soru kimliği -> altın kayıt (eval/golden/golden_v2.json); dosya yoksa boş."""
+    if not GOLDEN_FILE.exists():
+        return {}
+    return {q["id"]: q for q in json.loads(GOLDEN_FILE.read_text(encoding="utf-8"))["questions"]}
+
+
+def _quoted(text: str, start: int) -> bool:
+    """Eşleşme, cümlesi içinde açık bir tırnağın içinde mi (soru alıntısı; e8608c0 kuralı)."""
+    begin = max(text.rfind(".", 0, start), text.rfind("\n", 0, start))
+    return sum(text[begin + 1 : start].count(q) for q in QUOTES) % 2 == 1
+
+
+def must_not_hits(answer: str, patterns: list[dict]) -> list[str]:
+    """Altın "söylenmemesi gerekenler" eşleşmeleri; tırnak içindeki alıntılar sayılmaz."""
+    hits = []
+    for item in patterns:
+        for match in re.finditer(item["pattern"], answer, flags=re.IGNORECASE):
+            if not _quoted(answer, match.start()):
+                hits.append(item["pattern"])
+                break
+    return hits
+
+
+def retries(calls: list[dict]) -> list[dict]:
+    """Hata alan her çağrı için aynı aracın sonraki çağrısı: argüman değişti mi, sonuç."""
+    out = []
+    for i, call in enumerate(calls):
+        if not call["error_code"]:
+            continue
+        following = next((c for c in calls[i + 1 :] if c["name"] == call["name"]), None)
+        out.append(
+            {
+                "tool": call["name"],
+                "error_code": call["error_code"],
+                "arguments": call["arguments"],
+                "next_arguments": following["arguments"] if following else None,
+                "args_changed": None
+                if following is None
+                else following["arguments"] != call["arguments"],
+                "next_error_code": following["error_code"] if following else None,
+            }
+        )
+    return out
+
+
+def pdf_metrics(question: dict, run: dict, system: str, golden: dict | None) -> dict:
+    """PDF §30 ve duyurudaki ölçütler (tanımlar docs/evaluation.md)."""
+    calls, final = run["calls"], run["final"]
+    expected = set(question["expected_tools"])
+    allowed = " ".join([system, question["question"], METHOD_CONSTANTS])
+    bundle = build_evidence_bundle(run["envelopes"], final, allowed)
+    signatures = [json.dumps([c["name"], c["arguments"]], sort_keys=True) for c in calls]
+    labels = set(rule_checks(final)["allowed_labels"])
+    successful = [
+        c for c in calls if not c["error_code"] and c.get("gate") != str(config.Gate.HARD_BLOCK)
+    ]
+    accepted = forbidden = hits = None
+    if golden:
+        accepted = bool(labels & set(golden["acceptable_labels"])) and not (
+            labels & set(golden["forbidden_labels"])
+        )
+        forbidden = sorted(labels & set(golden["forbidden_labels"]))
+        hits = must_not_hits(final, golden["must_not"])
+    return {
+        "hallucination": {
+            "numbers": bundle["summary"]["numbers"],
+            "unsupported": bundle["summary"]["unsupported"],
+        },
+        "invalid_calls": {
+            "schema_invalid": sum(not c["schema_valid"] for c in calls),
+            "wrong_tool": sum(1 for c in calls if expected and c["name"] not in expected),
+            "same_args_repeat": sum(n - 1 for n in Counter(signatures).values()),
+        },
+        "retries": retries(calls),
+        "unsupported_conclusion": bool(labels - {"ANALYSIS_UNSAFE"}) and not successful,
+        "label_accepted": accepted,
+        "label_forbidden": forbidden,
+        "error_code_as_label": bool(ERROR_AS_LABEL.search(final)),
+        "must_not": hits,
+    }
+
+
+def rescore(record: dict, question: dict, system: str, golden: dict | None) -> dict:
+    """Kayıtlı koşuyu model çalıştırmadan yeniden puanlar (gösterilen zarflar mesajlardan)."""
+    envelopes = []
+    for message in record["messages"]:
+        if message["role"] == "tool":
+            try:
+                envelopes.append(json.loads(message["content"]))
+            except json.JSONDecodeError:
+                continue  # "araç çağrısı sınırı" gibi düz metin
+    run = {
+        "calls": record["calls"],
+        "envelopes": envelopes,
+        "turns": record["turns"],
+        "final": record["final"],
+        "llm_error": record["score"]["llm_error"],
+        "seconds": record["score"]["seconds"],
+    }
+    return score(question, run, system) | {"pdf": pdf_metrics(question, run, system, golden)}
+
+
 # --- Rapor ------------------------------------------------------------------------------
 def load_compare(spec: str) -> tuple[str, list[dict]]:
     """ "etiket=yol/raw.jsonl[@ctx/kurulum]" -> (etiket, kayıtlar); filtre önceki koşudan seçer."""
@@ -402,6 +525,95 @@ def comparison_table(
     return lines + [""]
 
 
+def pdf_table(records: list[dict], compare: list[tuple[str, list[dict]]], tag: str) -> list[str]:
+    """PDF metrikleri: soru x kurulum (tekrarlar toplanır)."""
+    variants = dict.fromkeys(r["variant"] for r in records)
+    rows = list(compare) + [
+        (f"{tag} {v}", [r for r in records if r["variant"] == v]) for v in variants
+    ]
+    lines = [
+        "## PDF metrikleri",
+        "",
+        "Tanımlar: docs/evaluation.md. Hücreler tekrarlar üzerinden toplanır: halüsinasyon "
+        "`desteksiz/sayı` (kanıt paketi); hatalı çağrı `şema geçersiz / yanlış araç / "
+        "aynı argümanla tekrar`; diğerleri `koşu/toplam`. Tekrarlanabilirlik: iki tekrarda "
+        "aynı çağrı imzası.",
+        "",
+        "| Soru | Kurulum | Halüsinasyon | Hatalı çağrı | Kanıtsız sonuç | Etiket doğru | "
+        "Yasak etiket | Hata kodu etiket | Söylenmemesi gereken | Look-ahead | Aynı imza | "
+        "Maks. prompt token | "
+        "Süre (s, ort.) |",
+        "|" + "---|" * 13,
+    ]
+    for qid in sorted({r["question_id"] for _, rs in rows for r in rs}):
+        for label, rs in rows:
+            runs = [r for r in rs if r["question_id"] == qid]
+            if not runs:
+                continue
+            n, scores = len(runs), [r["score"] for r in runs]
+            pdf = [s["pdf"] for s in scores]
+            unsupported = sum(len(p["hallucination"]["unsupported"]) for p in pdf)
+            numbers = sum(p["hallucination"]["numbers"] for p in pdf)
+            invalid = [
+                sum(p["invalid_calls"][k] for p in pdf)
+                for k in ("schema_invalid", "wrong_tool", "same_args_repeat")
+            ]
+
+            def count(key, pdf=pdf, n=n):
+                values = [p[key] for p in pdf]
+                return (
+                    "—" if all(v is None for v in values) else f"{sum(bool(v) for v in values)}/{n}"
+                )
+
+            same = len({json.dumps(r["calls_signature"], sort_keys=True) for r in runs}) == 1
+            lines.append(
+                f"| {qid} | {label} | {unsupported}/{numbers} | {' / '.join(map(str, invalid))} | "
+                f"{count('unsupported_conclusion')} | {count('label_accepted')} | "
+                f"{count('label_forbidden')} | {count('error_code_as_label')} | "
+                f"{count('must_not')} | "
+                f"{sum(bool(s['rules']['post_analysis_dates']) for s in scores)}/{n} | "
+                f"{'✓' if same else '✗'} | {max(s['max_prompt_tokens'] for s in scores)} | "
+                f"{sum(s['seconds'] for s in scores) / n:.1f} |"
+            )
+    return lines + [""]
+
+
+def retry_section(
+    records: list[dict], compare: list[tuple[str, list[dict]]], tag: str
+) -> list[str]:
+    """Hata sonrası tekrarlar: ikinci çağrı farklı argümanla mı geldi (S1 düzeltme ipucu)."""
+    lines = ["## Hata sonrası tekrarlar", ""]
+    rows = list(compare) + [(tag, records)]
+    found = False
+    for label, rs in rows:
+        for r in rs:
+            for item in r["score"]["pdf"]["retries"]:
+                found = True
+                changed = {True: "farklı", False: "AYNI", None: "tekrar yok"}[item["args_changed"]]
+                lines.append(
+                    f"- {label} {r['variant']} {r['question_id']} #{r['repeat']}: {item['tool']} "
+                    f"{item['error_code']} → ikinci çağrı {changed}"
+                    + (
+                        f" ({item['next_error_code'] or 'hatasız'})"
+                        if item["next_arguments"]
+                        else ""
+                    )
+                    + f"; ilk: `{json.dumps(item['arguments'], ensure_ascii=False)}`"
+                    + (
+                        f"; ikinci: `{json.dumps(item['next_arguments'], ensure_ascii=False)}`"
+                        if item["next_arguments"]
+                        else ""
+                    )
+                )
+    return lines + ([] if found else ["Hata alan çağrı yok."]) + [""]
+
+
+def gpu_share(ps_output: str) -> str:
+    """ollama ps çıktısından işlemci sütunu (ör. "100% GPU")."""
+    match = re.search(r"(\d+%/?\d*%?\s*(CPU/GPU|GPU|CPU))", ps_output)
+    return match.group(1) if match else "—"
+
+
 def write_report(path: Path, records: list[dict], meta: dict) -> None:
     lines = [
         f"# Model değerlendirmesi — {meta['tag']}",
@@ -420,6 +632,10 @@ def write_report(path: Path, records: list[dict], meta: dict) -> None:
         "",
     ]
     lines += comparison_table(records, meta.get("compare", []), meta["tag"])
+    if all("pdf" in r["score"] for r in records):
+        lines += pdf_table(records, meta.get("compare", []), meta["tag"])
+        lines += retry_section(records, meta.get("compare", []), meta["tag"])
+    lines += [f"- {note}" for note in meta.get("notes", [])] + ([""] if meta.get("notes") else [])
     lines += [
         "## Soru x koşu sonuçları",
         "",
@@ -509,7 +725,8 @@ def write_report(path: Path, records: list[dict], meta: dict) -> None:
     lines += ["", "## ollama ps", ""]
     for ctx, snapshots in meta["ollama_ps"].items():
         lines += [
-            f"**num_ctx {ctx}**",
+            f"**num_ctx {ctx}** (işlemci: başta {gpu_share(snapshots['start'])}, sonda "
+            f"{gpu_share(snapshots.get('end', ''))})",
             "",
             "```",
             snapshots["start"].strip(),
@@ -521,6 +738,33 @@ def write_report(path: Path, records: list[dict], meta: dict) -> None:
         ]
     lines += ["## Gözlemler ve öneriler", "", "_(elle eklenir)_", ""]
     path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def rescored_compare(args, golden: dict) -> list[tuple[str, list[dict]]]:
+    """Karşılaştırma koşuları; istem ve soru seti verilirse yeni ölçülerle yeniden puanlanır."""
+    compare = []
+    for spec in args.compare:
+        label, records = load_compare(spec)
+        if args.compare_system and args.compare_questions:
+            system = args.compare_system.read_text(encoding="utf-8")
+            questions = {
+                q["id"]: q
+                for q in map(
+                    json.loads, args.compare_questions.read_text(encoding="utf-8").splitlines()
+                )
+            }
+            records = [
+                r
+                | {
+                    "score": rescore(
+                        r, questions[r["question_id"]], system, golden.get(r["question_id"])
+                    )
+                }
+                for r in records
+            ]
+        for variant in dict.fromkeys(r["variant"] for r in records):
+            compare.append((f"{label} {variant}", [r for r in records if r["variant"] == variant]))
+    return compare
 
 
 def main() -> None:
@@ -539,7 +783,13 @@ def main() -> None:
         default=[],
         help="karşılaştırma tablosuna eklenecek önceki koşu: etiket=raw.jsonl[@ctx/kurulum]",
     )
+    parser.add_argument(
+        "--compare-system", type=Path, help="karşılaştırılan koşunun istemi (yeniden puanlama)"
+    )
+    parser.add_argument("--compare-questions", type=Path, help="karşılaştırılan koşunun soru seti")
+    parser.add_argument("--note", nargs="*", default=[], help="rapora eklenecek notlar")
     args = parser.parse_args()
+    golden = load_golden()
 
     questions = [
         json.loads(line)
@@ -563,7 +813,8 @@ def main() -> None:
             for schema, tools in tool_lists.items()
             if any(parse_setup(s)[0] == schema for s in args.setups)
         },
-        "compare": [load_compare(spec) for spec in args.compare],
+        "compare": rescored_compare(args, golden),
+        "notes": args.note,
         "ollama_ps": {},
     }
     records = []
@@ -589,7 +840,12 @@ def main() -> None:
                             "final": run["final"],
                             "calls": run["calls"],
                             "calls_signature": [[c["name"], c["arguments"]] for c in run["calls"]],
-                            "score": score(question, run, system),
+                            "score": score(question, run, system)
+                            | {
+                                "pdf": pdf_metrics(
+                                    question, run, system, golden.get(question["id"])
+                                )
+                            },
                         }
                         records.append(record)
                         raw.write(
