@@ -326,6 +326,7 @@
   "n_observations": 11,
   "result": {
    "ias29": "inflation_adjusted",
+   "margin_basis_note": "FAVÖK marjı: 1Ç çeyreklik, 2Ç–3Ç yıl başından kümülatif, 4Ç yıllık, ebitda_margin_prev_year aynı raporun önceki yılı.",
    "periods": [
     {
      "announced": "2024-03-05",
@@ -472,10 +473,6 @@
    {
     "code": "Q4_APPROX",
     "message_tr": "4. çeyrek değerleri yıllık − 9 aylık olarak hesaplandı (farklı raporlar, UMS 29 altında yaklaşık)."
-   },
-   {
-    "code": "MARGIN_BASIS",
-    "message_tr": "FAVÖK marjı yıl başından kümülatiftir (amortisman yalnız kümülatif raporlanır): 1. çeyrekte çeyrek, 2-3. çeyrekte yıl başından, 4. çeyrekte yıllık."
    },
    {
     "code": "NET_CASH",

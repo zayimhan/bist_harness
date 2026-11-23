@@ -41,11 +41,13 @@ Parametreler: `ticker`, `start`/`end` (açıklama tarihine göre süzme), `as_of
 - Şablonda olmayan metrik `INVALID_PARAMS` olur ve mesajda geçerli liste yer alır.
 - **FAVÖK marjı esası:** amortisman nakit akış tablosundan gelir ve yalnız kümülatif
   raporlanır (hiçbir şirkette 3 aylık sütun yok). Bu yüzden marj 1. çeyrekte çeyrek, 2–3.
-  çeyrekte yıl başından, 4. çeyrekte yıllıktır (`margin_basis`, `MARGIN_BASIS` uyarısı).
+  çeyrekte yıl başından, 4. çeyrekte yıllıktır. Satırda `margin_basis`, sonucun üstünde tek
+  satırlık `margin_basis_note` (model görünümünde de) bu eşlemeyi ve karşılaştırmanın aynı
+  raporun önceki yılı olduğunu söyler.
 
 Uyarılar: `IAS29_UNCERTAIN` (GUBRF: TTM, ROE, net borç/FAVÖK NaN), `IAS29_NOMINAL`
 (THYAO, PGSUS, EREGL, ENKAI, AKBNK, TURSG: nominal TL, büyüme enflasyonu içerir),
-`HOLDING_EBITDA_LIMITED`, `Q4_APPROX`, `MARGIN_BASIS`, `NET_CASH` (negatif net borç ve oran
+`HOLDING_EBITDA_LIMITED`, `Q4_APPROX`, `NET_CASH` (negatif net borç ve oran
 net nakittir), `EBITDA_NON_POSITIVE`, `LEASES_NOT_REPORTED`, `PERIOD_NOT_YET_REPORTED`.
 
 ## calculate_fundamental_change

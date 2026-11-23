@@ -106,6 +106,11 @@ DEFAULT_METRICS = {
 }
 ROUND = {"bn": (bn_try, "_bn_try"), "pct": (pct, "_pct"), "ratio": (ratio, "")}
 BASIS = {1: "quarter", 2: "ytd", 3: "ytd", 4: "annual"}
+# Amortisman yalnız kümülatif raporlanır (nakit akış tablosu); docs/fundamental_change.md.
+MARGIN_BASIS_NOTE = (
+    "FAVÖK marjı: 1Ç çeyreklik, 2Ç–3Ç yıl başından kümülatif, 4Ç yıllık, "
+    "ebitda_margin_prev_year aynı raporun önceki yılı."
+)
 # İyileşmenin neye göre ölçüldüğü (sonuçta bir kez yazılır; olaylarda basis alanı da var).
 IMPROVEMENT_BASIS = {
     "ebitda_margin": "Geçen yılın aynı dönemi, aynı raporun sütunu: 1Ç çeyrek, 2-3Ç yıl başından "
@@ -275,7 +280,7 @@ def _period_view(entry: dict) -> dict:
 def _metrics_view(result: dict, params: dict) -> dict:
     """Model görünümü: dönem satırları kısaltılmış (docs/tools.md)."""
     return {
-        **pick(result, ("ticker", "template", "ias29", "unit")),
+        **pick(result, ("ticker", "template", "ias29", "unit", "margin_basis_note")),
         "periods": [_period_view(p) for p in result["periods"]],
     }
 
@@ -331,15 +336,6 @@ def run_get_fundamental_metrics(params: MetricsParams) -> dict:
                 "altında yaklaşık).",
             )
         )
-    if "ebitda_margin" in metrics:
-        warnings.append(
-            warning(
-                "MARGIN_BASIS",
-                "FAVÖK marjı yıl başından kümülatiftir (amortisman yalnız kümülatif "
-                "raporlanır): 1. çeyrekte çeyrek, 2-3. çeyrekte yıl başından, 4. çeyrekte "
-                "yıllık. ebitda_margin_prev_year aynı raporun geçen yıl sütunudur.",
-            )
-        )
     debt = {"net_debt", "net_debt_to_ebitda"} & set(metrics)
     if debt:
         net_cash = chosen.loc[chosen["net_debt"] < 0, "period"].tolist()
@@ -375,6 +371,7 @@ def run_get_fundamental_metrics(params: MetricsParams) -> dict:
         "template": template,
         "ias29": _ias29_status(params.ticker),
         "unit": "milyar TL (_bn_try), yüzde (_pct)",
+        "margin_basis_note": MARGIN_BASIS_NOTE if "ebitda_margin" in metrics else None,
         "metrics": metrics,
         "periods": periods,
     }

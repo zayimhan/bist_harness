@@ -111,7 +111,7 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 | `PEER_ONLY_IN_GROUP` | uyarı | — | Sıralamada sepet hissesi var |
 | `SHORT_HISTORY` | uyarı | — | Lag yüzdelik dilimi/z-skoru için geçmiş yetersiz |
 | `NO_UNIVERSE_MEMBER` | hata | ANALYSIS_UNSAFE | Backtest seçiminde evren hissesi yok |
-| `PERIOD_NOT_YET_REPORTED`, `IAS29_UNCERTAIN`, `IAS29_NOMINAL`, `HOLDING_EBITDA_LIMITED`, `Q4_APPROX`, `MARGIN_BASIS`, `NET_CASH`, `EBITDA_NON_POSITIVE`, `LEASES_NOT_REPORTED`, `IMPROVEMENT_UNDEFINED` | uyarı | — | Temel veri uyarıları ([fundamental_change.md](fundamental_change.md)); temel veri araçlarında `NO_PEER_GROUP` hata değil uyarıdır |
+| `PERIOD_NOT_YET_REPORTED`, `IAS29_UNCERTAIN`, `IAS29_NOMINAL`, `HOLDING_EBITDA_LIMITED`, `Q4_APPROX`, `NET_CASH`, `EBITDA_NON_POSITIVE`, `LEASES_NOT_REPORTED`, `IMPROVEMENT_UNDEFINED` | uyarı | — | Temel veri uyarıları ([fundamental_change.md](fundamental_change.md)); temel veri araçlarında `NO_PEER_GROUP` hata değil uyarıdır |
 | `PARTIAL_WEEKS_EXCLUDED`, `COST_ERASES_EDGE` | uyarı | — | Takvim örüntüsü uyarıları ([patterns.md](patterns.md)) |
 | `INCOMPLETE_TRADES`, `OVERLAPPING_SIGNALS`, `FEW_SIGNALS_HIGH_RETURN`, `BELOW_MONEY_MARKET`, `NOT_APPLICABLE_SHORT` | uyarı | — | Backtest uyarıları ([backtest.md](backtest.md)) |
 
@@ -164,7 +164,7 @@ değerleriyle aynı büyüklükte. Bütçeler bu tahminle ölçülür.
 | `rank_sector_relative_strength` | Ana pencere üyeleri (`ticker`, `rank`, `return_pct`, `lag_pp`, `peer_only`), grup medyanı, benchmark ve piyasa getirisi, sektör gücü, lider, geride kalan, fark |
 | `run_backtest` | Ufuk başına sinyal çalışması, ilk 5 yanlış pozitif, portföy özeti ve benchmark farkı; `split` dönemlerinde yalnız `hold` ufku ve portföy özeti |
 | `test_weekday_pattern` | Dönem başına özet, gün/ufuk hücreleri (n, ortalama, yükseliş oranı, fark, Holm p, maliyetli ortalama), kararlılık; çoklu test notu kısaltılmış |
-| `get_fundamental_metrics` | Dönem satırları; TTM tutarları, `flags`, `margin_basis`, dönem sonu çıkar; büyüme 1–3Ç çeyrek, 4Ç yıllık |
+| `get_fundamental_metrics` | Dönem satırları; TTM tutarları, `flags`, `margin_basis`, dönem sonu çıkar; büyüme 1–3Ç çeyrek, 4Ç yıllık; marj esası üstte tek satır (`margin_basis_note`) |
 | `calculate_fundamental_change` | Olay başına iyileşme (`change`, `improved`) ve ufuk başına düzeltilmiş getiriler; özet; `improvement_basis` bir kez |
 
 - **Bütçe:** araç başına model görünümü ≤ **1.200 token**. `tests/test_tools_view.py` her

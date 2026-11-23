@@ -287,6 +287,16 @@ def test_metrics_params_and_errors(kap):
     assert [p["period"] for p in env["result"]["periods"]][0] == "2024_4"  # 2025-02-09'da açıklandı
     row = env["result"]["periods"][0]
     assert row["revenue_ytd_bn_try"] == 400.0 and row["margin_basis"] == "annual"
+    note = call_tool("get_fundamental_metrics", {"ticker": "AAA"}, view="model")["result"][
+        "margin_basis_note"
+    ]
+    assert "1Ç çeyreklik, 2Ç–3Ç yıl başından kümülatif, 4Ç yıllık" in note
+    assert ";" not in note and "önceki yılı" in note
+    no_margin = call_tool("get_fundamental_metrics", {"ticker": "AAA", "metrics": ["revenue"]})
+    assert (
+        "margin_basis_note" not in no_margin["result"]
+        or not no_margin["result"]["margin_basis_note"]
+    )
     view = call_tool("get_fundamental_metrics", {"ticker": "AAA"}, view="model")
     assert not any("_ttm_bn_try" in k or k == "flags" for p in view["result"]["periods"] for k in p)
 
