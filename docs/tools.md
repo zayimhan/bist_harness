@@ -15,6 +15,7 @@ src/bist/tools/
   reversal.py        detect_reversal_events (hesap: bist.analytics.events)
   relative.py        rank_sector_relative_strength (hesap: bist.analytics.relative)
   backtest.py        run_backtest (hesap: bist.analytics.backtest)
+  patterns.py        test_weekday_pattern (hesap: bist.analytics.calendar_patterns)
   core/universe.py   group | tickers | ticker seçimi ve sektör benchmark kuralı
 ```
 
@@ -105,6 +106,7 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 | `PEER_ONLY_IN_GROUP` | uyarı | — | Sıralamada sepet hissesi var |
 | `SHORT_HISTORY` | uyarı | — | Lag yüzdelik dilimi/z-skoru için geçmiş yetersiz |
 | `NO_UNIVERSE_MEMBER` | hata | ANALYSIS_UNSAFE | Backtest seçiminde evren hissesi yok |
+| `PARTIAL_WEEKS_EXCLUDED`, `COST_ERASES_EDGE` | uyarı | — | Takvim örüntüsü uyarıları ([patterns.md](patterns.md)) |
 | `INCOMPLETE_TRADES`, `OVERLAPPING_SIGNALS`, `FEW_SIGNALS_HIGH_RETURN`, `BELOW_MONEY_MARKET`, `NOT_APPLICABLE_SHORT` | uyarı | — | Backtest uyarıları ([backtest.md](backtest.md)) |
 
 **Gate kuralı:**
@@ -135,6 +137,7 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
 | `detect_reversal_events(ticker, start, end=None, as_of=None, event_type="bb_lower_touch", horizons=[1,3,5,10], conditions=None)` | 1.0 | hazır | Olay çalışması ([events.md](events.md)) |
 | `rank_sector_relative_strength(group=None, tickers=None, ticker=None, window=20, windows=[5,10,20,60], as_of=None)` | 1.0 | hazır | Grup içi göreli getiri, lag, lider/geride kalan ([relative.md](relative.md)) |
 | `run_backtest(strategy, start, end=None, as_of=None, group=None, tickers=None, ticker=None, strategy_params=None, horizons=[5,10,20], hold=10, slippage=0.0005, split_date=None)` | 1.0 | hazır | Sinyal çalışması + portföy ([backtest.md](backtest.md)) |
+| `test_weekday_pattern(ticker, pattern, in_sample, out_of_sample=None, pattern_params=None, as_of=None, slippage=0.0005)` | 1.0 | hazır | Takvim örüntüsü, örneklem içi/dışı ve kararlılık ([patterns.md](patterns.md)) |
 
 `get_*_history` sonucu (`result`):
 - **Seviyeler:** `first` ve `last` (`date`, `close`, `adj_close`), `high_close` ve `low_close`
@@ -202,3 +205,15 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
 - **`split`:** `split_date` verilirse `in_sample` ve `out_of_sample` için aynı iki bölüm.
 - **Parametre biçimi:** `strategy_params` şablona göre tiplidir
   (`{"window": 20, "threshold_pp": 5}` veya `{"event_type": "bb_lower_touch", "conditions": [...]}`).
+
+`test_weekday_pattern` sonucu (`result`):
+- **Giriş:** `pattern` bir şablon adı ya da `{"type": ..., parametreler}`. `pattern_params`
+  verilirse şablonla birleştirilir. `in_sample` / `out_of_sample` = `{start, end}`; örneklem dışı
+  dönem, içi bittikten sonra başlamalıdır.
+- **Dönem sonuçları:** `in_sample` ve `out_of_sample` için `period` ve şablona özgü tablo:
+  - `weekday_effect`: `days`, `kruskal_p`.
+  - `week_sequence`: `n_full_weeks`, `n_partial_weeks_excluded`, `n_condition`, `n_full_pattern`.
+  - Olay şablonları: `n_events`.
+  - Hepsinde `conditional` ve `unconditional` ({n, mean_pct, median_pct, up_rate_pct}),
+    `mean_diff_pp`, `welch_p`, `binomial_p`, `cost_adjusted_mean_pct`.
+- **Ortak alanlar:** `stability`, `n_tests_in_family`, `multiple_testing_note`, `cost_round_trip_pct`.
