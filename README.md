@@ -10,6 +10,7 @@ finansal analiz asistanı. Eğitim amaçlıdır; yatırım tavsiyesi vermez.
 - Mali tablo metrikleri: [docs/fundamentals.md](docs/fundamentals.md)
 - Araçlar (zarf, hata kodları, araç listesi): [docs/tools.md](docs/tools.md)
 - Teknik indikatörler (formüller, varsayılanlar): [docs/indicators.md](docs/indicators.md)
+- Dönüş olayları ve olay çalışması: [docs/events.md](docs/events.md)
 
 ## Kurulum (Windows PowerShell)
 
@@ -69,7 +70,7 @@ src/bist/
   config.py      tarihler, evren, sepet hisseleri, peer grupları, benchmark, kurallar
   pipeline/      internetten indirme ve dondurma (yalnız veri hazırlığı)
   datastore/     çevrimdışı okuma + analiz tarihi kilidi
-  analytics/     saf hesap fonksiyonları (indikatörler)
+  analytics/     saf hesap fonksiyonları (indikatörler, olaylar)
   tools/         deterministik analiz araçları (Faz 2)
   harness/       durum makinesi, kapılar, karar günlüğü (Faz 4)
 data/            raw/ (dondurulmuş), reference/ (elle), processed/ (türetilmiş)

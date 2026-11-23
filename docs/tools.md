@@ -12,6 +12,7 @@ src/bist/tools/
   core/window.py     ortak start/end/as_of parametreleri, sembol kontrolü
   market.py          get_stock_history, get_index_history
   indicators.py      calculate_indicators (hesap: bist.analytics.indicators)
+  reversal.py        detect_reversal_events (hesap: bist.analytics.events)
 ```
 
 ## Zarf
@@ -85,7 +86,7 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 | `END_CLIPPED` | uyarı | — | `end > as_of`: pencere as_of'ta kesildi |
 | `PEER_ONLY_STOCK` | uyarı | — | Sepet hissesi (GARAN, ISCTR, YKBNK, SAHOL), analiz evreni dışında |
 | `MISSING_DAYS` | uyarı | — | İşlem takviminde olup seride olmayan günler (`incomplete` alanına da yazılır) |
-| `VOLUME_UNRELIABLE` | uyarı | — | Tüm seride `config.VOLUME_UNRELIABLE_DAYS`'ten (20) fazla eksik hacim (SASA) |
+| `VOLUME_UNRELIABLE` | uyarı | — | Tüm seride `config.VOLUME_UNRELIABLE_DAYS`'ten (20) fazla eksik hacim (SASA). `detect_reversal_events`'te `high_volume` koşulu ve `volume_ratio` null olur |
 | `VOLUME_MISSING_DAYS` | uyarı | — | Pencerede eksik hacim günü var |
 | `CORPORATE_ACTION_ADJUSTED` | uyarı | — | Pencere elle düzeltilmiş bir kurumsal işlemi kapsıyor (CCOLA) |
 | `PLACEHOLDER_ROWS_DROPPED` | uyarı | — | Pencerede atılan yer tutucu satır var |
@@ -93,6 +94,9 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 | `ADJ_REBASED` | uyarı | — | `adj_close` seviyesi yeniden bazlandı; getiriler değişmez |
 | `WARMUP_INSUFFICIENT` | uyarı | — | Veri başlangıcı nedeniyle pencere başında değeri olmayan indikatörler (`result.warmup`) |
 | `INDICATOR_UNAVAILABLE` | uyarı | INVESTIGATE | `end` tarihinde değeri hesaplanamayan indikatör |
+| `NO_EVENTS` | uyarı | — | Pencerede istenen olay yok |
+| `INCOMPLETE_FORWARD` | uyarı | — | Bazı olayların ileri getirisi as_of'ta henüz tamamlanmadı; istatistiğe girmedi |
+| `LOW_SAMPLE` | uyarı | INVESTIGATE (özet n < 10 ise) | Bir hücrede h=5 için n < 10 |
 
 **Gate kuralı:**
 - Uyarı yoksa `PASS`, uyarı varsa `PASS_WITH_WARNINGS`.
@@ -118,7 +122,8 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
 |---|---|---|---|
 | `get_stock_history(ticker, start, end=None, as_of=None)` | 1.0 | hazır | Hisse fiyat özeti. `UNIVERSE ∪ PEER_ONLY` |
 | `get_index_history(index, start, end=None, as_of=None)` | 1.0 | hazır | Endeks fiyat özeti (XU100, XBANK, XUSIN) |
-| `calculate_indicators(ticker, start, end=None, as_of=None, indicators=None, params=None, tail_days=5)` | 1.0 | hazır | İndikatörlerin `end` tarihindeki durumu ([indicators.md](indicators.md)) |
+| `calculate_indicators(ticker, start, end=None, as_of=None, indicators=None, params=None, tail_days=5, tail_columns=None)` | 1.0 | hazır | İndikatörlerin `end` tarihindeki durumu ([indicators.md](indicators.md)) |
+| `detect_reversal_events(ticker, start, end=None, as_of=None, event_type="bb_lower_touch", horizons=[1,3,5,10], conditions=None)` | 1.0 | hazır | Olay çalışması ([events.md](events.md)) |
 
 `get_*_history` sonucu (`result`):
 - **Seviyeler:** `first` ve `last` (`date`, `close`, `adj_close`), `high_close` ve `low_close`
@@ -144,3 +149,21 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
 - **Parametreler:** `indicators` (varsayılan hepsi) ve `params` (varsayılanların üzerine yazılır;
   ör. `{"rsi_period": 7}`). Kullanılan değerlerin tamamı zarfın `params.params` alanında görünür.
   Tutarsız parametreler (`macd_fast >= macd_slow` gibi) `INVALID_PARAMS` olur.
+
+`detect_reversal_events` sonucu (`result`):
+- **Sayılar:** `event_type`, `expected_direction` (up/down/per_event), `n_events`
+  (`n_events_up` / `n_events_down`), `n_overlapping` (h=5 ufku önceki olayla çakışan olaylar).
+- **Hücre biçimi** (ufuk başına `"1"`, `"3"`, `"5"`, `"10"`): `n`, `n_incomplete`,
+  `success_ret` / `success_rate_ret_pct` (varsayılan başarı),
+  `success_mfe` / `success_rate_mfe_pct`, `mean_return_pct` / `median_return_pct`,
+  `mean_strength` / `median_strength`. Yalnız h=5'te ayrıca `base_rate_pct` ve `p_value`
+  (tek taraflı binom testi).
+- **Bölümler:**
+  - `summary`: tüm olaylar.
+  - `baseline`: ufuk başına tüm günlerin başarı oranı ve ortalama getirisi, olay − taban farkları.
+  - `by_condition`: her koşul tek başına; birden fazla koşul verilmişse `all` (hepsi) ve `not_all`.
+  - `by_regime`: `market_up`, `market_down`, `high_vol`, `low_vol`.
+  - `events`: son 10 olay; tarih, yön, durum kaydı, ufuk başına `ret_pct`, `mfe_pct`, `strength`,
+    `complete`.
+- **Parametreler:** `horizons` 1–20 işlem günü; 5 her zaman eklenir. `conditions` en fazla 4,
+  sözlükten. Kullanılan `event_params` ve `indicator_params` zarfın `params` alanında görünür.
