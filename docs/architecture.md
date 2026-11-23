@@ -79,8 +79,30 @@ Harness (Faz 4) bu durumları kapı kararlarında kullanacak.
 | `data/reference/` | Elle hazırlanan veya doğrulanan tablolar (kurumsal işlemler, PPK, KAP kalem eşleme, UMS 29) | Evet |
 | `data/processed/` | Kalite raporları, türetilmiş tablolar | Hayır (yeniden üretilebilir) |
 
+## Değerlendirme (`eval/`)
+
+`eval/` model değerlendirmesidir ve `src/` dışındadır. Modelin araçları uçtan uca nasıl kullandığını
+ölçer: soru → araç çağrısı → araç sonucu → cevap.
+- **Kullandığı paketler:** `bist.tools` (kayıt defteri ve `call_tool`) ve `ollama`. Sistemin bir
+  katmanı değildir; `src/bist` paketleri `eval/`'i import etmez.
+
+| Yol | İçerik |
+|---|---|
+| `eval/run_model_eval.py` | Tek script. Model adı, bağlam uzunluğu, araç sonucu görünümü (full/compact) ve tekrar sayısı parametredir |
+| `eval/prompts/` | Sistem istemi sürümleri (`system_v0.txt` …) |
+| `eval/questions/` | Soru setleri (JSONL: soru, beklenen araçlar) |
+| `eval/results/<tarih>_<etiket>/` | `raw.jsonl` (tüm mesajlar ve ölçümler) ve `report.md` (Git'te) |
+
+**Ölçümler:**
+- Araç seçimi ve şema geçerliliği.
+- Sayısal sadakat: cevaptaki sayıların araç çıktısında geçmesi.
+- Kural ihlalleri: izinli etiket, tavsiye ifadesi, analiz tarihi sonrası tarih.
+- Süre, bağlam doluluğu, tekrarlanabilirlik.
+
+Bu ölçüm Faz 7'deki "temel vs ince ayarlı model" karşılaştırmasında da kullanılır. Harness (Faz 4)
+geldiğinde, buradaki `compact` görünümü harness'e taşınır.
+
 ## İleride eklenecek klasörler
 
 Faz geldiğinde açılır: `research/` (senaryo notebook'ları, Faz 3),
-`finetune/` (eğitim verisi ve Colab, Faz 5–6), `eval/` (değerlendirme, Faz 7),
-`logs/` (karar günlükleri, Faz 4).
+`finetune/` (eğitim verisi ve Colab, Faz 5–6), `logs/` (karar günlükleri, Faz 4).
