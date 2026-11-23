@@ -43,6 +43,15 @@ def _calls(stock: str, group: str, index: str) -> dict[str, dict]:
                 "conditions": ["rsi_low", "high_volume", "supertrend_down", "below_cloud"],
             },
         ),
+        "detect_reversal_events#1_3_5_10": (
+            "detect_reversal_events",
+            {
+                "ticker": stock,
+                "start": "2024-01-01",
+                "horizons": [1, 3, 5, 10],
+                "conditions": ["rsi_low", "high_volume", "supertrend_down", "below_cloud"],
+            },
+        ),
         "rank_sector_relative_strength": ("rank_sector_relative_strength", {"group": group}),
         "run_backtest": (
             "run_backtest",

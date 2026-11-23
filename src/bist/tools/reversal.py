@@ -83,11 +83,12 @@ class ReversalParams(WindowParams):
     event_type: EventType = Field(
         default="bb_lower_touch", description="Olay ailesi (tanımlar docs/events.md)."
     )
-    horizons: list[int] = Field(
-        default=list(ev.DEFAULT_HORIZONS),
+    horizons: list[int] | None = Field(
+        default=None,
         min_length=1,
         max_length=6,
-        description="İleri getiri ufukları (işlem günü, 1-20). 5 her zaman eklenir.",
+        description="İleri getiri ufukları (işlem günü, 1-20). 5 her zaman eklenir. Verilmezse "
+        "1, 3, 5, 10 hesaplanır ve özette yalnız 5 gösterilir.",
     )
     conditions: list[Condition] | None = Field(
         default=None,
@@ -103,7 +104,9 @@ class ReversalParams(WindowParams):
 
     @field_validator("horizons")
     @classmethod
-    def _horizons(cls, value: list[int]) -> list[int]:
+    def _horizons(cls, value: list[int] | None) -> list[int] | None:
+        if value is None:
+            return None
         if not all(1 <= h <= 20 for h in value):
             raise ValueError("ufuklar 1-20 işlem günü arasında olmalı")
         return sorted(set(value) | {ev.PRIMARY_HORIZON})
@@ -196,10 +199,11 @@ STATE_KEYS = ("rsi_low", "high_volume", "supertrend", "cloud_position")
 
 
 def _model_view(result: dict, params: dict) -> dict:
-    """Model görünümü: varsayılan ufuklarda yalnız h=5; kırılımlarda h=5 hücresi; son 5 olay."""
-    requested = params.get("horizons") or list(ev.DEFAULT_HORIZONS)
+    """Model görünümü: ufuk verilmediyse yalnız h=5, verildiyse istenenler; kırılımlarda h=5
+    hücresi; son 5 olay."""
+    requested = params.get("horizons")
     key = str(ev.PRIMARY_HORIZON)
-    horizons = [key] if requested == list(ev.DEFAULT_HORIZONS) else [str(h) for h in requested]
+    horizons = [str(h) for h in requested] if requested else [key]
 
     def cell(block: dict | None) -> dict | None:
         return pick(block[key], CELL_KEYS) if block else None
@@ -248,7 +252,7 @@ def run_detect_reversal_events(params: ReversalParams) -> dict:
     warnings = check_symbol(symbol, "stock")
     start, end, as_of, window_warnings = resolve_window(params)
     warnings += window_warnings
-    horizons = params.horizons
+    horizons = params.horizons or list(ev.DEFAULT_HORIZONS)
 
     # İleri getiriler için as_of'a kadarki veri; olaylar yalnız [start, end] içinde aranır.
     history = load_prices(symbol, end=iso(as_of))
@@ -383,6 +387,7 @@ def run_detect_reversal_events(params: ReversalParams) -> dict:
         ],
     }
     normalized = params.model_dump() | {
+        "horizons_computed": horizons,  # horizons: modelin istediği (None = verilmedi)
         "as_of": as_of,
         "end": params.end or as_of,
         "event_params": ev.DEFAULT_EVENT_PARAMS.as_dict(),
@@ -439,7 +444,7 @@ def detect_reversal_events(
         end=end,
         as_of=as_of,
         event_type=event_type,
-        horizons=horizons or list(ev.DEFAULT_HORIZONS),
+        horizons=horizons,
         conditions=conditions,
     )
     return run_detect_reversal_events(model)

@@ -170,7 +170,7 @@ değerleriyle aynı büyüklükte. Bütçeler bu tahminle ölçülür.
 |---|---|
 | `get_stock_history`, `get_index_history` | Özet alanlar; `last_days` son 3 gün (`date`, `close`) |
 | `calculate_indicators` | İndikatör durumları; `series_tail` son 3 gün |
-| `detect_reversal_events` | Özet yalnız istenen ufuklar (ufuk verilmezse yalnız h=5); taban oran ve fark; `by_condition` / `by_regime` yalnız h=5 (`n`, başarı oranı, ortalama getiri, p); son 5 olay |
+| `detect_reversal_events` | Özet yalnız istenen ufuklar (ufuk verilmezse yalnız h=5; hesap her zaman 1/3/5/10, `params.horizons_computed`); taban oran ve fark; `by_condition` / `by_regime` yalnız h=5 (`n`, başarı oranı, ortalama getiri, p); son 5 olay |
 | `rank_sector_relative_strength` | Ana pencere üyeleri (`ticker`, `rank`, `return_pct`, `lag_pp`, `peer_only`), grup medyanı, benchmark ve piyasa getirisi, sektör gücü, lider, geride kalan, fark |
 | `run_backtest` | Ufuk başına sinyal çalışması, ilk 5 yanlış pozitif, portföy özeti ve benchmark farkı; `split` dönemlerinde yalnız `hold` ufku ve portföy özeti |
 | `test_weekday_pattern` | Dönem başına özet, gün/ufuk hücreleri (n, ortalama, yükseliş oranı, fark, Holm p, maliyetli ortalama), kararlılık; çoklu test notu kısaltılmış |
@@ -235,7 +235,7 @@ görünüm 1.135 token.
 | `get_stock_history(ticker, start, end=None, as_of=None)` | 1.0 | hazır | Hisse fiyat özeti. `UNIVERSE ∪ PEER_ONLY` |
 | `get_index_history(index, start, end=None, as_of=None)` | 1.0 | hazır | Endeks fiyat özeti (XU100, XBANK, XUSIN) |
 | `calculate_indicators(ticker, start, end=None, as_of=None, indicators=None, params=None, tail_days=5, tail_columns=None)` | 1.0 | hazır | İndikatörlerin `end` tarihindeki durumu ([indicators.md](indicators.md)) |
-| `detect_reversal_events(ticker, start, end=None, as_of=None, event_type="bb_lower_touch", horizons=[1,3,5,10], conditions=None)` | 1.0 | hazır | Olay çalışması ([events.md](events.md)) |
+| `detect_reversal_events(ticker, start, end=None, as_of=None, event_type="bb_lower_touch", horizons=None, conditions=None)` | 1.0 | hazır | Olay çalışması ([events.md](events.md)) |
 | `rank_sector_relative_strength(group=None, tickers=None, ticker=None, window=20, windows=[5,10,20,60], as_of=None)` | 1.0 | hazır | Grup içi göreli getiri, lag, lider/geride kalan ([relative.md](relative.md)) |
 | `run_backtest(strategy, start, end=None, as_of=None, group=None, tickers=None, ticker=None, strategy_params=None, horizons=[5,10,20], hold=10, slippage=0.0005, split_date=None)` | 1.0 | hazır | Sinyal çalışması + portföy ([backtest.md](backtest.md)) |
 | `test_weekday_pattern(ticker, pattern, in_sample, out_of_sample=None, pattern_params=None, as_of=None, slippage=0.0005)` | 1.0 | hazır | Takvim örüntüsü, örneklem içi/dışı ve kararlılık ([patterns.md](patterns.md)) |

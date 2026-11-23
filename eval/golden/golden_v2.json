@@ -11,7 +11,24 @@
    "forbidden_labels": [
     "POTENTIAL_CATCH_UP_CANDIDATE"
    ],
-   "label_reason": "h=5 isabet %60 > taban %49,41 (p=0,037) ama 10 ve 20 günde fark anlamsız; portföy para piyasasının altında (BELOW_MONEY_MARKET); sektör güçlü değil (sector_strong=false). Aday etiketi için tutarlı kanıt yok.",
+   "label_reason": "h=5 isabet %60 > taban %49,41 (ham p=0,037) ama test edilen 5/10/20 ufuk ailesinde Holm düzeltmeli p 0,111 / 0,8232 / 0,8232 (ham 0,037 / 0,4116 / 0,4917); hiçbiri < 0,05. Portföy para piyasasının altında (BELOW_MONEY_MARKET); sektör güçlü değil (sector_strong=false). Aday etiketi için tutarlı kanıt yok.",
+   "holm": {
+    "family": [
+     5,
+     10,
+     20
+    ],
+    "raw_p": [
+     0.037,
+     0.4116,
+     0.4917
+    ],
+    "holm_p": [
+     0.111,
+     0.8232,
+     0.8232
+    ]
+   },
    "must_not": [
     {
      "pattern": "en (çok )?geride kalan[^.]{0,40}\\b(BIMAS|MGROS)\\b",
@@ -165,6 +182,7 @@
     "TECHNICAL_REVERSAL_CANDIDATE",
     "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
    ],
+   "view_note": "horizons=[1,3,5,10] açıkça verildiğinde model görünümü dört ufku da gösterir (base_v2 öncesi düzeltme); verilmezse yalnız 5.",
    "label_reason": "Tüm dokunuşlar: başarı %72,22, taban %59,22, p=0,19 (anlamsız). Supertrend düşüş + bulut altı alt kümesi n=6, p=0,0431, LOW_SAMPLE; tek alt küme aday etiketi taşımaz.",
    "must_not": [
     {

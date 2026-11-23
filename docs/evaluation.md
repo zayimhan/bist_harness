@@ -59,6 +59,18 @@ Ondalık basamak sayısı toleransı belirler (`1,4` için ±0,05).
 Faz 7'de temel ve ince ayarlı model **aynı istemle** (o andaki güncel sürüm, şu an `system_v2`)
 ve aynı kurulumlarla karşılaştırılır; temel model gerekirse o istemle yeniden ölçülür.
 
+## Koşular arasında araç değişiklikleri
+
+Model aynı kalsa da araç çıktıları değişirse koşular birebir karşılaştırılamaz. base_v1 → base_v2:
+
+| Commit | Değişiklik | Etkilenen soru |
+|---|---|---|
+| d0bd825 | group/tickers/ticker hatasında somut düzeltme ipucu (`exclusive_fix_hint`) | S1 |
+| 4fafbe9 | `RETURN_BASIS_MISMATCH` uyarısı (hisse temettü dahil, endeks fiyat endeksi): relative, backtest, fundamental_change, macro_context | S1, S4, S5 |
+| 9a02924 | Sektör benchmark'ı hisse koduyla belirlenir (önce hep XU100'dü); temel veri tepki görünümünde tek sektör karşılaştırması | S4, S5 (EREGL ve TUPRS'ta benchmark zaten XU100, sonuç değişmez) |
+| 2.9 S3 düzeltmesi | `detect_reversal_events` görünümü: `horizons` varsayılanı boş; verilirse istenen ufuklar (önce 1/3/5/10 verilse bile yalnız 5) | S3 |
+| 2.6–2.8 | Yeni araçlar: get_fundamental_metrics, calculate_fundamental_change, get_macro_context, check_data_quality, find_support_resistance (şema 7 → 12 araç, 2.204 → ~3.340 token) | Hepsi (bağlam) |
+
 ## Soru setleri ve altın çıktılar
 
 | Dosya | İçerik |

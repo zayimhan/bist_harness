@@ -48,6 +48,7 @@ def test_envelope_summary_and_baseline(data):
     )
     assert env["tool"] == "detect_reversal_events"
     assert env["params"]["horizons"] == [1, 3, 5, 10]  # 5 her zaman eklenir
+    assert env["params"]["horizons_computed"] == [1, 3, 5, 10]
     assert env["params"]["event_params"]["kama_flat_slope"] == 0.005
     assert env["params"]["event_params"]["rsi_low"] == 35.0
     result = env["result"]
@@ -133,3 +134,17 @@ def test_validation_and_look_ahead(data):
         "detect_reversal_events", {"ticker": "THYAO", "start": "2025-01-01", "as_of": "2026-09-11"}
     )
     assert env["gate"] == "HARD_BLOCK"
+
+
+def test_model_view_shows_requested_horizons(data):
+    """Ufuk verilmezse görünümde yalnız h=5; 1/3/5/10 açıkça istenirse dördü (Soru 3)."""
+    from bist.tools import call_tool
+
+    args = {"ticker": "THYAO", "start": "2024-06-01", "event_type": "kama_cross_up"}
+    default = call_tool("detect_reversal_events", args, view="model")
+    assert list(default["result"]["summary"]) == ["5"]
+    full = call_tool("detect_reversal_events", args)
+    assert list(full["result"]["summary"]) == ["1", "3", "5", "10"]  # hesap aynı
+    assert full["params"]["horizons"] is None
+    asked = call_tool("detect_reversal_events", args | {"horizons": [1, 3, 5, 10]}, view="model")
+    assert list(asked["result"]["summary"]) == ["1", "3", "5", "10"]
