@@ -23,130 +23,27 @@ Kontroller (sembol başına, işlem takvimine göre):
     - Hisseler için temettü/bölünme listesinin varlığı
 Uygulanan düzeltmeler (bkz. bist.datastore.corrections) ayrı sütunda raporlanır.
 
-Durum kuralları:
-    HARD_BLOCK         > MAX_MISSING_DAYS eksik gün veya tutarsız OHLC
-    INVESTIGATE        düzeltme sonrası hâlâ marj üstü hareket var
-    PASS_WITH_WARNINGS diğer uyarılar
-    PASS               sorun yok
+Durum kuralları: bist.datastore.quality (check_data_quality aracıyla ortak).
 """
 
 from __future__ import annotations
 
 import logging
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 
 import pandas as pd
 
 from bist import config
-from bist.datastore import correction_log, load_prices, trading_calendar
+from bist.datastore import trading_calendar
+from bist.datastore.quality import assess_prices
 from bist.pipeline import checks
 
 log = logging.getLogger(__name__)
 
-MAX_MISSING_DAYS = 20  # Bunun üstü veriyi kullanılamaz kılar.
-LIMIT_TOLERANCE = 0.005  # Marj kontrolünde yuvarlama payı.
-MAX_LISTED_DATES = 5  # Raporda tek tek yazılacak en fazla tarih.
-REBASE_REPORT_THRESHOLD = 1e-6  # Bundan küçük yeniden bazlama raporlanmaz.
-
-
-@dataclass(frozen=True)
-class PriceQuality:
-    symbol: str
-    status: str
-    rows: int
-    first_date: str
-    last_date: str
-    missing_days: int
-    extra_days: int
-    missing_volume_days: int
-    bad_ohlc_rows: int
-    limit_breaches: int
-    issues: str
-    corrections: str
-
-
-def _format_dates(dates: pd.DatetimeIndex) -> str:
-    shown = ", ".join(f"{d:%Y-%m-%d}" for d in dates[:MAX_LISTED_DATES])
-    return shown + (" ..." if len(dates) > MAX_LISTED_DATES else "")
-
-
-def assess(symbol: str, calendar: pd.DatetimeIndex) -> PriceQuality:
-    """Tek sembolün temizlenmiş fiyat serisini denetler."""
-    frame = load_prices(symbol)
-    fixes = correction_log(symbol)
-    issues: list[str] = []
-
-    missing = calendar.difference(frame.index)
-    extra = frame.index.difference(calendar)
-    missing_volume = int(frame["volume"].isna().sum())
-    bad_ohlc = int(
-        (
-            (frame["high"] < frame["low"])
-            | (frame["close"] > frame["high"] * 1.001)
-            | (frame["close"] < frame["low"] * 0.999)
-        ).sum()
-    )
-    returns = frame["adj_close"].pct_change()
-    breaches = returns[returns.abs() > config.BIST_DAILY_LIMIT + LIMIT_TOLERANCE]
-    last = frame.index.max()
-
-    if len(missing):
-        issues.append(f"eksik gün: {_format_dates(missing)}")
-    if len(extra):
-        issues.append(f"takvim dışı gün: {_format_dates(extra)}")
-    if missing_volume > config.VOLUME_UNRELIABLE_DAYS:
-        issues.append(f"hacim güvenilmez ({missing_volume} gün eksik)")
-    elif missing_volume:
-        issues.append(f"{missing_volume} gün hacim eksik")
-    if bad_ohlc:
-        issues.append(f"{bad_ohlc} tutarsız OHLC satırı")
-    if len(breaches):
-        moves = ", ".join(f"{d:%Y-%m-%d} ({r:+.1%})" for d, r in breaches.items())
-        issues.append(f"marj üstü hareket: {moves}")
-    if last != pd.Timestamp(config.ANALYSIS_DATE):
-        issues.append(f"son tarih {last:%Y-%m-%d}, analiz tarihi değil")
-    if symbol not in config.INDICES and not fixes.actions_available:
-        issues.append("temettü/bölünme listesi yok: python -m bist.pipeline.actions")
-
-    corrections = list(fixes.corporate_actions)
-    if fixes.post_analysis_split_factor != 1.0:
-        corrections.append(
-            f"analiz sonrası bölünme geri alındı (x{fixes.post_analysis_split_factor:g})"
-        )
-    if abs(fixes.adj_rebase_factor - 1) > REBASE_REPORT_THRESHOLD:
-        corrections.append(f"adj_close yeniden bazlandı (x{fixes.adj_rebase_factor:.4f})")
-    if fixes.placeholder_rows_dropped:
-        dropped = pd.DatetimeIndex(fixes.placeholder_rows_dropped)
-        corrections.append(f"yer tutucu satır atıldı: {_format_dates(dropped)}")
-
-    if len(missing) > MAX_MISSING_DAYS or bad_ohlc:
-        status = config.Gate.HARD_BLOCK
-    elif len(breaches):
-        status = config.Gate.INVESTIGATE
-    elif issues:
-        status = config.Gate.PASS_WITH_WARNINGS
-    else:
-        status = config.Gate.PASS
-
-    return PriceQuality(
-        symbol=symbol,
-        status=str(status),
-        rows=len(frame),
-        first_date=f"{frame.index.min():%Y-%m-%d}",
-        last_date=f"{last:%Y-%m-%d}",
-        missing_days=len(missing),
-        extra_days=len(extra),
-        missing_volume_days=missing_volume,
-        bad_ohlc_rows=bad_ohlc,
-        limit_breaches=len(breaches),
-        issues="; ".join(issues),
-        corrections="; ".join(corrections),
-    )
-
 
 def build_report() -> pd.DataFrame:
     calendar = trading_calendar()
-    return pd.DataFrame([asdict(assess(s, calendar)) for s in config.all_symbols()])
+    return pd.DataFrame([asdict(assess_prices(s, calendar)) for s in config.all_symbols()])
 
 
 OUTPUTS = {

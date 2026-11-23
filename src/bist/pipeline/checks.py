@@ -20,14 +20,13 @@ from pathlib import Path
 import pandas as pd
 
 from bist import config
-from bist.datastore import cpi_index, fundamentals, load_macro_series
+from bist.datastore import fundamentals, load_macro_series
 from bist.datastore.kap_parser import TEMPLATES
+from bist.datastore.quality import macro_freshness
 from bist.pipeline.manifest import read_manifest, sha256_of
 
 Gate = config.Gate
 DAILY_GAP_DAYS = 10  # Günlük seride bundan uzun boşluk uyarıdır (bayram tatilleri ~9 gün).
-STALE_DAILY_DAYS = 7  # Analiz tarihinde bilinen son günlük gözlem bundan eskiyse uyarı.
-STALE_MONTHS = 2  # Aylık seride bilinen son ay bundan eskiyse uyarı.
 MANIFEST_FOLDERS = {
     "prices": lambda: config.PRICE_DIR,
     "actions": lambda: config.ACTIONS_DIR,
@@ -92,20 +91,13 @@ def _gaps(index: pd.DatetimeIndex, publication: config.Publication) -> str:
 
 def macro() -> CheckResult:
     """Seri başına: ham son gözlem, analiz tarihinde bilinen son gözlem, boşluklar."""
-    analysis = pd.Timestamp(config.ANALYSIS_DATE)
-    # TÜFE iki baz yılıyla zincirlenir (eski seri 2025 sonunda biter): güncellik zincire bakar.
-    last_cpi = cpi_index().index.max()
     rows, warnings = [], []
     for name, series in config.MACRO_SERIES.items():
         raw = pd.read_parquet(config.MACRO_DIR / f"{name}.parquet")
         raw.index = pd.to_datetime(raw.index)
         known = load_macro_series(name)
-        last_known = known.index.max()
-        monthly = series.publication is config.Publication.MONTHLY_CPI
-        if monthly:
-            stale = (analysis.to_period("M") - last_cpi.to_period("M")).n > STALE_MONTHS
-        else:
-            stale = (analysis - last_known).days > STALE_DAILY_DAYS
+        fresh = macro_freshness(name)  # tazelik kuralı: bist.datastore.quality
+        last_known, stale = fresh["last_known"], fresh["stale"]
         gaps = _gaps(known.index, series.publication)
         rows.append(
             {

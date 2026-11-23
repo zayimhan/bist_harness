@@ -4,7 +4,7 @@ import pandas as pd
 
 from bist import config
 from bist.datastore import clear_cache, trading_calendar
-from bist.pipeline.quality import assess
+from bist.datastore.quality import assess_prices as assess
 from tests.factories import make_prices
 
 
@@ -51,3 +51,15 @@ def test_calendar_needs_half_of_the_universe(price_dir, monkeypatch):
     calendar = trading_calendar()
     assert pd.Timestamp("2026-09-08") not in calendar  # yalnız 1/3 hissede var
     assert pd.Timestamp("2026-09-09") in calendar  # 2/3 hissede var
+
+
+def test_assess_respects_as_of(price_dir):
+    """as_of'ta kesilen seri: sonraki bozuk satırlar görünmez, son tarih as_of olmalıdır."""
+    _empty_actions("THYAO")
+    frame = make_prices("2026-06-01", config.ANALYSIS_DATE)
+    frame.loc["2026-08-03":, ["open", "high", "low", "close", "adj_close"]] *= 2  # sonra sıçrama
+    _write("THYAO", frame)
+    calendar = trading_calendar()
+    assert assess("THYAO", calendar).status == config.Gate.INVESTIGATE
+    early = assess("THYAO", calendar, as_of="2026-07-31")
+    assert early.status == config.Gate.PASS and early.last_date == "2026-07-31"
