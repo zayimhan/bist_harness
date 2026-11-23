@@ -156,6 +156,17 @@ def test_parameter_errors(group):
     assert env["warnings"][0]["code"] == "UNKNOWN_SYMBOL"
 
 
+def test_exclusive_error_gives_concrete_fix(group):
+    args = {"group": "G3", "tickers": ["AAA", "BBB"]}
+    env = call_tool("rank_sector_relative_strength", args, view="model")
+    message = env["warnings"][0]["message_tr"]
+    assert "yalnız group='G3' kullan, tickers çıkar" in message
+    assert "özel hisse listesi ise yalnız tickers=['AAA', 'BBB'] kullan, group çıkar" in message
+    assert "Value error" not in message
+    empty = call_tool("rank_sector_relative_strength", {})["warnings"][0]["message_tr"]
+    assert "Grup sorusu ise group" in empty and "G3" in empty
+
+
 def test_no_peer_group(group, monkeypatch):
     monkeypatch.setattr(config, "UNIVERSE", {**config.UNIVERSE, "SOLO": ""})
     group_dir = group

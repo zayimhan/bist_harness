@@ -52,9 +52,38 @@ class UniverseFields(BaseModel):
         return normalize_symbol(value) if value else value
 
     def check_exactly_one(self) -> None:
-        given = [n for n in ("group", "tickers", "ticker") if getattr(self, n) is not None]
-        if len(given) != 1:
-            raise ValueError("group, tickers ve ticker'dan tam olarak biri verilmeli")
+        values = {n: getattr(self, n) for n in ("group", "tickers", "ticker")}
+        if sum(v is not None for v in values.values()) != 1:
+            raise ValueError(exclusive_fix_hint(values))
+
+
+# Birden çok seçim verildiğinde tercih sırası ve ne zaman kullanılacağı (düzeltme ipucu için).
+EXCLUSIVE_USE = {
+    "group": "Grup sorusu ise",
+    "tickers": "Özel hisse listesi ise",
+    "ticker": "Tek hissenin kendi grubu ise",
+}
+
+
+def exclusive_fix_hint(values: dict[str, object]) -> str:
+    """Karşılıklı dışlayan seçim hatasında modelin uygulayabileceği somut düzeltme.
+
+    values: seçim alanı -> verilen değer (None = verilmedi); sıra tercih sırasıdır.
+    """
+    names = list(values)
+    head = f"{', '.join(names[:-1])} ve {names[-1]}'dan yalnız birini ver."
+    given = {n: v for n, v in values.items() if v is not None}
+    if not given:
+        options = "; ".join(f"{EXCLUSIVE_USE.get(n, n)} {n}" for n in names)
+        groups = ", ".join(config.PEER_GROUPS)
+        return f"{head} {options} kullan (gruplar: {groups})."
+    hints = []
+    for name, value in given.items():
+        others = " ve ".join(n for n in given if n != name)
+        use = EXCLUSIVE_USE.get(name, name)
+        use = use[0].lower() + use[1:] if hints else use
+        hints.append(f"{use} yalnız {name}={value!r} kullan, {others} çıkar")
+    return f"{head} " + "; ".join(hints) + "."
 
 
 def resolve_members(params: UniverseFields) -> tuple[str, str | None, list[str]]:

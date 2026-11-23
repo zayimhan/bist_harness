@@ -82,7 +82,7 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 
 | Kod | Tür | `call_tool` gate | Durum |
 |---|---|---|---|
-| `INVALID_PARAMS` | hata | ANALYSIS_UNSAFE | Şemaya uymayan veya fazladan parametre (pydantic) |
+| `INVALID_PARAMS` | hata | ANALYSIS_UNSAFE | Şemaya uymayan veya fazladan parametre (pydantic). Mesaj geçerli değerleri veya uygulanabilir düzeltmeyi söyler; model görünümünde kısaltılmaz |
 | `UNKNOWN_TOOL` | hata | ANALYSIS_UNSAFE | Kayıtlı olmayan araç adı |
 | `UNKNOWN_SYMBOL` | hata | ANALYSIS_UNSAFE | Evrende ve sepette olmayan hisse ya da bilinmeyen endeks |
 | `WRONG_SYMBOL_TYPE` | hata | ANALYSIS_UNSAFE | Hisse aracına endeks verilmesi veya tersi |
@@ -252,6 +252,9 @@ değerleriyle aynı büyüklükte. Bütçeler bu tahminle ölçülür.
 
 `rank_sector_relative_strength` sonucu (`result`):
 - **Giriş:** `group`, `tickers` ve `ticker`'dan tam olarak biri verilir; aksi halde `INVALID_PARAMS`.
+  Mesaj verilen değerlere göre somut düzeltme söyler (`core/universe.exclusive_fix_hint`), ör.
+  "Grup sorusu ise yalnız group='PERAKENDE' kullan, tickers çıkar; özel hisse listesi ise yalnız
+  tickers=[...] kullan, group çıkar." `run_backtest` aynı kuralı kullanır.
 - **Üst bilgi:** `mode`, `group`, `focus_ticker`, `main_window`, `date`, `return_basis` = `adj_close`.
 - **`members`** (sıralı): `ticker`, `rank`, `peer_only`, `returns_pct` ve `lags_pp` (pencere başına),
   `lag_percentile_pct` ve `lag_zscore` (ana pencere).

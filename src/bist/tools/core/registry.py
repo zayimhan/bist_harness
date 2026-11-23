@@ -128,7 +128,10 @@ def to_mcp_tools() -> list[dict]:
 
 
 def _validation_message(error: ValidationError) -> str:
-    parts = [f"{'.'.join(str(p) for p in e['loc']) or 'girdi'}: {e['msg']}" for e in error.errors()]
+    parts = [
+        f"{'.'.join(str(p) for p in e['loc']) or 'girdi'}: {e['msg'].removeprefix('Value error, ')}"
+        for e in error.errors()
+    ]
     return "Geçersiz parametre: " + "; ".join(parts)
 
 
