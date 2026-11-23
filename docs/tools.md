@@ -1,0 +1,126 @@
+# Araçlar (Faz 2)
+
+Model sayı üretmez, araç çağırır. Araçlar deterministiktir, veriye yalnız `bist.datastore`
+üzerinden erişir (ağ ve `bist.pipeline` yasak; `tests/test_architecture.py`) ve her zaman
+aynı biçimde bir **zarf** döndürür.
+
+```
+src/bist/tools/
+  core/envelope.py   zarf, yuvarlama, deterministik JSON, hata kodları
+  core/registry.py   kayıt defteri, şema çeviricileri, call_tool
+  core/quality.py    veri kalitesi -> uyarılar ve gate
+  market.py          get_stock_history, get_index_history
+```
+
+## Zarf
+
+```json
+{
+  "tool": "get_stock_history",
+  "version": "1.0",
+  "as_of": "2026-09-10",
+  "params": {"ticker": "THYAO", "start": "2026-06-01", "end": "2026-09-10", "as_of": "2026-09-10"},
+  "data_window": {"start": "2026-06-01", "end": "2026-09-10"},
+  "result": {"...": "araca özgü, birimler alan adında"},
+  "n_observations": 73,
+  "incomplete": {"count": 0, "reason": null},
+  "warnings": [{"code": "VOLUME_UNRELIABLE", "message_tr": "..."}],
+  "gate": "PASS",
+  "sources": [{"dataset": "prices", "key": "THYAO", "manifest_sha256": "..."}]
+}
+```
+
+| Alan | Anlamı |
+|---|---|
+| `params` | Doğrulanmış ve normalize edilmiş parametreler (ör. `thyao.IS` → `THYAO`, varsayılanlar dolu) |
+| `data_window` | Gerçekte kullanılan ilk ve son gözlem tarihi |
+| `result` | Sonuç; hata durumunda `null` |
+| `incomplete` | Eksik gözlem sayısı ve nedeni (ör. işlem takviminde olup seride olmayan günler) |
+| `warnings` | Kod + Türkçe açıklama. Hata zarfında hatanın kendisi de buradadır |
+| `gate` | `config.Gate`; harness kapı kararında kullanır |
+| `sources` | Kullanılan dondurulmuş dosyaların manifest SHA-256 özetleri (yoksa `null`) |
+
+## Yuvarlama ve JSON
+
+Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total_return_pct`,
+`volatility_ann_pct`, `max_drawdown_pct`; fiyat özetlerinde `currency: "TRY"`.
+
+| Tür | Ondalık | Örnek | Gerekçe |
+|---|---|---|---|
+| Yüzde (`*_pct`) | 2 | `12.35` = %12,35 | Baz puan düzeyi yeterli; daha fazlası sahte kesinlik |
+| Fiyat | 2 | `299.25` | BIST fiyat adımı kuruştur |
+| Oran (çarpan) | 4 | `0.8838` | Kredi/mevduat, net borç/FAVÖK gibi oranlar küçük farkları taşır |
+| Hacim, sayı | tam sayı | `48692450` | |
+
+- `NaN` ve sonsuz değerler `null` olur. Tarihler ISO (`YYYY-MM-DD`).
+- `to_json(zarf)` deterministik metin üretir: anahtarlar sıralı (`sort_keys`), sabit ayırıcılar
+  (`,` ve `:`, boşluksuz), Türkçe karakterler korunur (`ensure_ascii=False`). Aynı çağrı aynı
+  metni üretir; bu tekrarlanabilirlik testiyle denetlenir.
+- **JSON'da ondalık ayırıcı noktadır** (`12.35`). Model cevabında Türkçe yazımla `%12,35`
+  görülebilir. Faz 4 doğrulayıcısı, model cevabındaki sayıları araç çıktısıyla karşılaştırmadan
+  önce Türkçe biçimi (binlik `.`, ondalık `,`) normalize etmelidir.
+- Model yalnız gördüğü basamakları kullanabilir; yuvarlama burada yapıldığı için modelin
+  ek basamak "uydurması" doğrulayıcıda yakalanır.
+
+## Hatalar ve uyarılar
+
+İki çağrı yolu vardır:
+- **Doğrudan Python** (`get_stock_history(...)`): Hatalar `ToolError(code, message_tr)` olarak,
+  analiz tarihi sonrası istekler `LookAheadError` olarak fırlatılır.
+- **`call_tool(name, arguments)`** (model ve harness yolu): Hiçbir zaman istisna fırlatmaz,
+  her durumda zarf döndürür.
+
+| Kod | Tür | `call_tool` gate | Durum |
+|---|---|---|---|
+| `INVALID_PARAMS` | hata | ANALYSIS_UNSAFE | Şemaya uymayan veya fazladan parametre (pydantic) |
+| `UNKNOWN_TOOL` | hata | ANALYSIS_UNSAFE | Kayıtlı olmayan araç adı |
+| `UNKNOWN_SYMBOL` | hata | ANALYSIS_UNSAFE | Evrende ve sepette olmayan hisse ya da bilinmeyen endeks |
+| `WRONG_SYMBOL_TYPE` | hata | ANALYSIS_UNSAFE | Hisse aracına endeks verilmesi veya tersi |
+| `INVALID_RANGE` | hata | ANALYSIS_UNSAFE | Başlangıç bitişten sonra |
+| `INSUFFICIENT_DATA` | hata | ANALYSIS_UNSAFE | Pencerede 2'den az gözlem |
+| `LOOK_AHEAD` | hata | **HARD_BLOCK** | `as_of` analiz tarihinden (2026-09-10) sonra |
+| `END_CLIPPED` | uyarı | — | `end > as_of`: pencere as_of'ta kesildi |
+| `PEER_ONLY_STOCK` | uyarı | — | Sepet hissesi (GARAN, ISCTR, YKBNK, SAHOL), analiz evreni dışında |
+| `MISSING_DAYS` | uyarı | — | İşlem takviminde olup seride olmayan günler (`incomplete` alanına da yazılır) |
+| `VOLUME_UNRELIABLE` | uyarı | — | Tüm seride `config.VOLUME_UNRELIABLE_DAYS`'ten (20) fazla eksik hacim (SASA) |
+| `VOLUME_MISSING_DAYS` | uyarı | — | Pencerede eksik hacim günü var |
+| `CORPORATE_ACTION_ADJUSTED` | uyarı | — | Pencere elle düzeltilmiş bir kurumsal işlemi kapsıyor (CCOLA) |
+| `PLACEHOLDER_ROWS_DROPPED` | uyarı | — | Pencerede atılan yer tutucu satır var |
+| `POST_ANALYSIS_SPLIT_REVERSED` | uyarı | — | Analiz sonrası bölünmenin geçmişe etkisi geri alındı |
+| `ADJ_REBASED` | uyarı | — | `adj_close` seviyesi yeniden bazlandı; getiriler değişmez |
+
+**Gate kuralı:**
+- Uyarı yoksa `PASS`, uyarı varsa `PASS_WITH_WARNINGS`.
+- Eksik gün, pencerede beklenen günlerin %10'unu aşarsa `INVESTIGATE`.
+- Hatalar yukarıdaki tablodaki gibi.
+
+## Kayıt defteri
+
+Araçlar `@register(name, version, description_tr, ParamsModel)` ile kaydedilir. Parametre
+modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
+
+| Fonksiyon | Çıktı |
+|---|---|
+| `list_tools()` | Kayıtlı `ToolSpec` listesi (ada göre sıralı) |
+| `json_schemas()` | Araç adı → parametre JSON şeması |
+| `to_ollama_tools()` | `[{"type": "function", "function": {name, description, parameters}}]` (Ollama `tools`) |
+| `to_mcp_tools()` | `[{"name", "description", "inputSchema"}]` (MCP `tools/list`) |
+| `call_tool(name, arguments)` | Zarf (hiç istisna fırlatmaz) |
+
+## Araç listesi
+
+| Araç | Sürüm | Durum | Açıklama |
+|---|---|---|---|
+| `get_stock_history(ticker, start, end=None, as_of=None)` | 1.0 | hazır | Hisse fiyat özeti. `UNIVERSE ∪ PEER_ONLY` |
+| `get_index_history(index, start, end=None, as_of=None)` | 1.0 | hazır | Endeks fiyat özeti (XU100, XBANK, XUSIN) |
+
+`get_*_history` sonucu (`result`):
+- **Seviyeler:** `first` ve `last` (`date`, `close`, `adj_close`), `high_close` ve `low_close`
+  (`close` ile), `currency`.
+- **Getiri ve risk:** `total_return_pct` ve `volatility_ann_pct` (`adj_close` günlük basit
+  getirilerinin standart sapması × √252), `drawdown` (`max_drawdown_pct`, `peak_date`,
+  `trough_date`; `adj_close` ile).
+- **Hacim:** `avg_volume`, `median_volume`, `volume_days` (endekste hacim yoksa `null`).
+- **Diğer:** `trading_days`, `last_days` (son 5 günün OHLCV'si).
+- **`return_basis`:** `adj_close` (hisse: temettü ve bölünme düzeltmeli) veya `price_index`
+  (endeks: temettü içermez; hisse-endeks karşılaştırmasında hisse lehine sapma beklenir).

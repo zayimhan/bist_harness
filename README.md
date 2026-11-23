@@ -7,6 +7,8 @@ finansal analiz asistanı. Eğitim amaçlıdır; yatırım tavsiyesi vermez.
 - Mimari ve katman kuralları: [docs/architecture.md](docs/architecture.md)
 - Kod ve commit kuralları: [docs/conventions.md](docs/conventions.md)
 - Veri sözlüğü: [docs/data_dictionary.md](docs/data_dictionary.md)
+- Mali tablo metrikleri: [docs/fundamentals.md](docs/fundamentals.md)
+- Araçlar (zarf, hata kodları, araç listesi): [docs/tools.md](docs/tools.md)
 
 ## Kurulum (Windows PowerShell)
 
@@ -45,6 +47,12 @@ alt klasör, ör. `FinancialTable\2024_1\`; ayrıntı: [docs/fundamentals.md](do
 python -m bist.pipeline.kap_import C:\Users\<kullanıcı>\Downloads\FinancialTable   # <kullanıcı>'yı değiştir
 python -m bist.pipeline.kap_import   # yalnız data/raw/kap'ı yeniden ayrıştır
 python -m bist.pipeline.quality      # içe aktarmadan sonra kalite raporunu yenile
+```
+
+## Araçları denemek
+
+```powershell
+python -c "from bist.tools import call_tool, to_json; print(to_json(call_tool('get_stock_history', {'ticker': 'THYAO', 'start': '2026-06-01'})))"
 ```
 
 ## Geliştirme
