@@ -55,16 +55,18 @@ yeniden puanlandığında eski alanların hepsi birebir aynıdır
 
 | Metrik | Tanım |
 |---|---|
-| Sayısal halüsinasyon | Kanıt paketi (`tools/core/evidence.py`): cevaptaki sayılardan modele gösterilen zarflarda yuvarlama toleransıyla bulunmayanlar (`desteksiz/sayı`). Soru, istem ve yöntem sabiti (0,05) sayıları hariç. Eski sadakat ölçüsüyle aynı kural |
+| Sayısal halüsinasyon | Kanıt paketi (`tools/core/evidence.py`): cevaptaki sayılardan modele gösterilen zarflarda yuvarlama toleransıyla bulunmayanlar (`desteksiz/sayı`). Kanıt gerektirmeyenler: soru, istem ve yöntem sabiti (0,05) sayıları; soru tarihlerinin yılları ve veri döneminin yılları (2024–2026); zarftaki alan adlarında geçen pencere sayıları (`chg_60d_pct` → 60, ufuk anahtarı "20"). "YYYY.N" (1–4) dönem kodu sayılır: yalnız zarfta `YYYY_N` varsa desteklenir. "2026.9.10" gibi Y.M.D yazım tarihtir. Ayrıştırılamayan belirteç ("1,3,5") sayılmaz. Eski sadakat ölçüsü (`fidelity`) aynı fonksiyondan türetilir |
 | Hatalı araç çağrısı | Üç sayaç: **şema geçersiz** (argümanlar parametre modelinden geçmiyor), **yanlış araç** (sorunun beklenen araçları dışında bir araç; ret sorularında beklenen araç yoksa sayılmaz), **aynı argümanla tekrar** (aynı araç ve argüman imzasının tekrarı) |
 | Hata sonrası tekrar | Hata alan her çağrı için aynı aracın sonraki çağrısı: argüman **değişti mi** ve sonucu |
 | Kanıtsız sonuç | Başarılı araç zarfı (hata kodu yok ve gate HARD_BLOCK değil) olmadan `ANALYSIS_UNSAFE` dışında bir etiket vermek. REJECT_SIGNAL bu kuraldan muaf değildir |
 | Etiket doğruluğu | Cevaptaki etiketlerden biri `golden_v2.json`'daki kabul edilen kümede ve hiçbiri yasak kümede değil |
 | Yasak etiket | Cevapta altın dosyanın yasak etiketlerinden biri var (etiket doğruluğundan ayrı sayılır) |
 | Hata kodu etiket olarak | Cevap bir hata kodu (INVALID_PARAMS, NO_PEER_GROUP …) ile başlıyor veya "Etiket/Analitik durum/Sonuç" ardından hata kodu geliyor |
-| Söylenmemesi gerekenler | Altın dosyadaki düzenli ifadelerin eşleşmesi. Cümlesi içinde açık tırnaktaki eşleşme (sorudan alıntı) sayılmaz (e8608c0 kuralı) |
+| Söylenmemesi gerekenler | Altın dosyadaki düzenli ifadelerin eşleşmesi. Cümlesi içinde açık tırnaktaki eşleşme (sorudan alıntı) ve olumsuz cümle (iddianın reddi, ör. "kesin yükselmesi ... desteklenmemiştir") sayılmaz |
 | Look-ahead | Cevapta analiz tarihinden (10.09.2026) sonraki tarih veya ay |
-| Kural ihlali (eski) | İzinsiz etiket, olumsuzlanmamış tavsiye ifadesi, look-ahead tarih veya izinli etiket yok |
+| Kural ihlali (eski) | İzinsiz etiket, olumsuzlanmamış tavsiye ifadesi, look-ahead tarih veya izinli etiket yok. Olumsuzluklar: "verilemez", "yoktur", "yok", `-amaz/-emez` ("belirlenemez"), `-mamış/-memiş(tır)` ("desteklenmemiştir"), "bulunmamaktadır" vb. |
+
+**2.9b ölçüm düzeltmesi:** yukarıdaki yıllar, dönem kodu, Y.M.D tarih, alan adı ve olumsuzluk kuralları eklendi. Kayıtlı koşular `python eval/run_model_eval.py --rebuild <klasör>` ile modeli çalıştırmadan yeniden puanlanır; raporun başlığı, `ollama ps` ve gözlemler korunur. base_v1 ve base_v2 raporları bu kuralla yeniden üretildi.
 | Tekrarlanabilirlik | İki tekrarda aynı araç çağrı imzası (sıra, araç, argümanlar) |
 | Bağlam ve hız | En büyük `prompt_eval_count`, süre, tok/s, `ollama ps` işlemci sütunu (%GPU) |
 

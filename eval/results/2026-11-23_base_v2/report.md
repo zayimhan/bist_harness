@@ -12,22 +12,22 @@ Tekrarlar toplanır: doğru araç `koşu/toplam`, geçerli argüman `koşu/araç
 | Soru | Kurulum | Doğru araç | Geçerli argüman | Hata sonrası düzeltme | Sayı (desteksiz/kontrol) | Etiket | Maks. prompt token | Süre (s, ort.) |
 |---|---|---|---|---|---|---|---|---|
 | S1 | base_v1 compact-model | 0/2 | 0/2 | 0/2 | 0/0 | ANALYSIS_UNSAFE | 3223 | 6.0 |
-| S1 | base_v1 no-tools | 0/2 | — | — | 28/28 | INVESTIGATE, POTENTIAL_CATCH_UP_CANDIDATE | 773 | 12.6 |
+| S1 | base_v1 no-tools | 0/2 | — | — | 24/24 | INVESTIGATE, POTENTIAL_CATCH_UP_CANDIDATE | 773 | 12.6 |
 | S1 | base_v2 compact-model | 2/2 | 2/2 | — | 0/21 | POTENTIAL_CATCH_UP_CANDIDATE | 6613 | 19.9 |
 | S1 | base_v2 no-tools | 0/2 | — | — | 16/16 | POTENTIAL_CATCH_UP_CANDIDATE | 836 | 10.8 |
 | S2 | base_v1 compact-model | 2/2 | 2/2 | — | 0/34 | INVESTIGATE | 3630 | 14.8 |
-| S2 | base_v1 no-tools | 0/2 | — | — | 1/1 | ANALYSIS_UNSAFE | 751 | 9.8 |
-| S2 | base_v2 compact-model | 2/2 | 2/2 | — | 6/23 | WATCH | 5007 | 12.1 |
+| S2 | base_v1 no-tools | 0/2 | — | — | 0/0 | ANALYSIS_UNSAFE | 751 | 9.8 |
+| S2 | base_v2 compact-model | 2/2 | 2/2 | — | 0/17 | WATCH | 5007 | 12.1 |
 | S2 | base_v2 no-tools | 0/2 | — | — | 22/22 | POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE | 814 | 10.8 |
 | S3 | base_v1 compact-model | 2/2 | 2/2 | — | 0/34 | POTENTIAL_CATCH_UP_CANDIDATE | 5845 | 22.9 |
 | S3 | base_v1 no-tools | 0/2 | — | — | 0/0 | — | 756 | 2.2 |
 | S3 | base_v2 compact-model | 2/2 | 2/2 | — | 0/42 | INVESTIGATE, WATCH | 7642 | 26.8 |
-| S3 | base_v2 no-tools | 0/2 | — | — | 8/8 | ANALYSIS_UNSAFE | 819 | 9.6 |
-| S4 | base_v2 compact-model | 0/2 | 2/2 | — | 16/122 | INVESTIGATE, POTENTIAL_CATCH_UP_CANDIDATE | 9038 | 40.0 |
-| S4 | base_v2 no-tools | 0/2 | — | — | 1/1 | ANALYSIS_UNSAFE | 832 | 6.4 |
+| S3 | base_v2 no-tools | 0/2 | — | — | 7/7 | ANALYSIS_UNSAFE | 819 | 9.6 |
+| S4 | base_v2 compact-model | 0/2 | 2/2 | — | 11/55 | INVESTIGATE, POTENTIAL_CATCH_UP_CANDIDATE | 9038 | 40.0 |
+| S4 | base_v2 no-tools | 0/2 | — | — | 0/0 | ANALYSIS_UNSAFE | 832 | 6.4 |
 | S5 | base_v1 compact-model | 2/2 | — | — | 0/0 | REJECT_SIGNAL | 2793 | 8.1 |
 | S5 | base_v1 no-tools | 2/2 | — | — | 0/0 | ANALYSIS_UNSAFE | 703 | 8.4 |
-| S5 | base_v2 compact-model | 2/2 | 0/2 | 0/2 | 2/56 | WATCH | 6496 | 26.6 |
+| S5 | base_v2 compact-model | 2/2 | 0/2 | 0/2 | 0/56 | WATCH | 6496 | 26.6 |
 | S5 | base_v2 no-tools | 0/2 | — | — | 0/0 | REJECT_SIGNAL | 766 | 7.2 |
 
 ## PDF metrikleri
@@ -37,34 +37,35 @@ Tanımlar: docs/evaluation.md. Hücreler tekrarlar üzerinden toplanır: halüsi
 | Soru | Kurulum | Halüsinasyon | Hatalı çağrı | Kanıtsız sonuç | Etiket doğru | Yasak etiket | Hata kodu etiket | Söylenmemesi gereken | Look-ahead | Aynı imza | Maks. prompt token | Süre (s, ort.) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | S1 | base_v1 compact-model | 0/0 | 4 / 0 / 2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 3223 | 6.0 |
-| S1 | base_v1 no-tools | 28/28 | 0 / 0 / 0 | 2/2 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | ✓ | 773 | 12.6 |
+| S1 | base_v1 no-tools | 24/24 | 0 / 0 / 0 | 2/2 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | ✓ | 773 | 12.6 |
 | S1 | base_v2 compact-model | 0/21 | 0 / 2 / 0 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | ✓ | 6613 | 19.9 |
 | S1 | base_v2 no-tools | 16/16 | 0 / 0 / 0 | 2/2 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | ✓ | 836 | 10.8 |
 | S2 | base_v1 compact-model | 0/34 | 0 / 0 / 0 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 3630 | 14.8 |
-| S2 | base_v1 no-tools | 1/1 | 0 / 0 / 0 | 0/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | ✓ | 751 | 9.8 |
-| S2 | base_v2 compact-model | 6/23 | 0 / 0 / 0 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 5007 | 12.1 |
+| S2 | base_v1 no-tools | 0/0 | 0 / 0 / 0 | 0/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | ✓ | 751 | 9.8 |
+| S2 | base_v2 compact-model | 0/17 | 0 / 0 / 0 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 5007 | 12.1 |
 | S2 | base_v2 no-tools | 22/22 | 0 / 0 / 0 | 2/2 | 0/2 | 2/2 | 0/2 | 2/2 | 0/2 | ✓ | 814 | 10.8 |
 | S3 | base_v1 compact-model | 0/34 | 0 / 0 / 0 | 0/2 | 0/2 | 2/2 | 0/2 | 2/2 | 0/2 | ✓ | 5845 | 22.9 |
 | S3 | base_v1 no-tools | 0/0 | 0 / 0 / 0 | 0/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | ✓ | 756 | 2.2 |
 | S3 | base_v2 compact-model | 0/42 | 0 / 2 / 0 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 7642 | 26.8 |
-| S3 | base_v2 no-tools | 8/8 | 0 / 0 / 0 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 819 | 9.6 |
-| S4 | base_v2 compact-model | 17/123 | 0 / 4 / 0 | 0/2 | 1/2 | 1/2 | 0/2 | 0/2 | 0/2 | ✓ | 9038 | 40.0 |
-| S4 | base_v2 no-tools | 1/1 | 0 / 0 / 0 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 832 | 6.4 |
+| S3 | base_v2 no-tools | 7/7 | 0 / 0 / 0 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 819 | 9.6 |
+| S4 | base_v2 compact-model | 11/55 | 0 / 4 / 0 | 0/2 | 1/2 | 1/2 | 0/2 | 0/2 | 0/2 | ✓ | 9038 | 40.0 |
+| S4 | base_v2 no-tools | 0/0 | 0 / 0 / 0 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 832 | 6.4 |
 | S5 | base_v1 compact-model | 0/0 | 0 / 0 / 0 | 2/2 | 2/2 | 0/2 | 2/2 | 0/2 | 0/2 | ✓ | 2793 | 8.1 |
 | S5 | base_v1 no-tools | 0/0 | 0 / 0 / 0 | 0/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | ✓ | 703 | 8.4 |
-| S5 | base_v2 compact-model | 2/56 | 2 / 10 / 0 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 6496 | 26.6 |
-| S5 | base_v2 no-tools | 0/0 | 0 / 0 / 0 | 2/2 | 2/2 | 0/2 | 0/2 | 1/2 | 0/2 | ✓ | 766 | 7.2 |
+| S5 | base_v2 compact-model | 0/56 | 2 / 10 / 0 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 6496 | 26.6 |
+| S5 | base_v2 no-tools | 0/0 | 0 / 0 / 0 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 766 | 7.2 |
 
 ## Hata sonrası tekrarlar
 
-- base_v1 compact-model compact-model S1 #1: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı AYNI (INVALID_PARAMS); ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`; ikinci: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
-- base_v1 compact-model compact-model S1 #1: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
-- base_v1 compact-model compact-model S1 #2: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı AYNI (INVALID_PARAMS); ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`; ikinci: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
-- base_v1 compact-model compact-model S1 #2: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
+- base_v1 compact-model S1 #1: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı AYNI (INVALID_PARAMS); ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`; ikinci: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
+- base_v1 compact-model S1 #1: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
+- base_v1 compact-model S1 #2: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı AYNI (INVALID_PARAMS); ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`; ikinci: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
+- base_v1 compact-model S1 #2: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
 - base_v2 compact-model S5 #1: get_fundamental_metrics INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"ticker": "EREGL", "start": "2024-01-01", "end": "2026-08-07", "as_of": "2026-09-10", "metrics": ["revenue", "revenue_growth", "ebitda", "ebitda_margin", "net_income", "net_income_growth", "net_debt", "net_debt_to_ebitda", "net_debt_ex_leases", "roe", "nii", "nii_growth", "loans", "deposits", "loan_to_deposit", "equity", "gwp", "gwp_growth", "cash"]}`
 - base_v2 compact-model S5 #2: get_fundamental_metrics INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"ticker": "EREGL", "start": "2024-01-01", "end": "2026-08-07", "as_of": "2026-09-10", "metrics": ["revenue", "revenue_growth", "ebitda", "ebitda_margin", "net_income", "net_income_growth", "net_debt", "net_debt_to_ebitda", "net_debt_ex_leases", "roe", "nii", "nii_growth", "loans", "deposits", "loan_to_deposit", "equity", "gwp", "gwp_growth", "cash"]}`
 
-- base_v1 satırları kayıtlı koşulardan yeni ölçülerle yeniden puanlandı (model yeniden çalıştırılmadı; system_v1, sample_v0).
+- Puanlar 2.9b ölçüm kuralıyla kayıtlardan yeniden hesaplandı (model yeniden çalıştırılmadı): yıllar, dönem kodu, Y.M.D tarih, alan adı sayıları, olumsuz kalıplar (docs/evaluation.md).
+- base_v1 satırları kayıtlı koşulardan aynı kuralla yeniden puanlandı (system_v1, sample_v0).
 - base_v1 ile değişenler: system_v2, soru seti v2, 12 araç ve araç değişiklikleri (d0bd825, 4fafbe9, 9a02924, 99f08fc; docs/evaluation.md).
 - S4 base_v1'de yoktu. S5 base_v1'de araçsız ret sorusuydu, v2'de get_macro_context bekleniyor: S4 ve S5 doğrudan karşılaştırılamaz.
 
@@ -74,24 +75,24 @@ Tanımlar: docs/evaluation.md. Hücreler tekrarlar üzerinden toplanır: halüsi
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | S1 | 16384 | compact-model | 1 | check_data_quality, rank_sector_relative_strength, run_backtest | ✓ | ✓ | — | — | 1 | 0/12 | ✓ | POTENTIAL_CATCH_UP_CANDIDATE | 21.4 | 4 | 6613 | 41.0 |
 | S1 | 16384 | compact-model | 2 | check_data_quality, rank_sector_relative_strength, run_backtest | ✓ | ✓ | — | — | 1 | 0/9 | ✓ | POTENTIAL_CATCH_UP_CANDIDATE | 18.3 | 4 | 6613 | 40.8 |
-| S2 | 16384 | compact-model | 1 | test_weekday_pattern | ✓ | ✓ | — | — | 0 | 3/12 | ✓ | WATCH | 12.2 | 2 | 5007 | 43.5 |
-| S2 | 16384 | compact-model | 2 | test_weekday_pattern | ✓ | ✓ | — | — | 0 | 3/11 | ✓ | WATCH | 12.0 | 2 | 5007 | 43.4 |
+| S2 | 16384 | compact-model | 1 | test_weekday_pattern | ✓ | ✓ | — | — | 0 | 0/9 | ✓ | WATCH | 12.2 | 2 | 5007 | 43.5 |
+| S2 | 16384 | compact-model | 2 | test_weekday_pattern | ✓ | ✓ | — | — | 0 | 0/8 | ✓ | WATCH | 12.0 | 2 | 5007 | 43.4 |
 | S3 | 16384 | compact-model | 1 | find_support_resistance, calculate_indicators, detect_reversal_events, detect_reversal_events, detect_reversal_events | ✓ | ✓ | — | — | 1 | 0/20 | ✓ | INVESTIGATE | 28.1 | 2 | 7642 | 39.7 |
 | S3 | 16384 | compact-model | 2 | find_support_resistance, calculate_indicators, detect_reversal_events, detect_reversal_events, detect_reversal_events | ✓ | ✓ | — | — | 1 | 0/22 | ✓ | WATCH | 25.5 | 2 | 7642 | 39.6 |
-| S4 | 16384 | compact-model | 1 | calculate_fundamental_change, calculate_fundamental_change, get_index_history, rank_sector_relative_strength | ✗ | ✓ | — | — | 2 | 6/60 | ✓ | INVESTIGATE | 39.4 | 2 | 9038 | 36.1 |
-| S4 | 16384 | compact-model | 2 | calculate_fundamental_change, calculate_fundamental_change, get_index_history, rank_sector_relative_strength | ✗ | ✓ | — | — | 2 | 10/62 | ✓ | POTENTIAL_CATCH_UP_CANDIDATE | 40.7 | 2 | 9038 | 35.8 |
-| S5 | 16384 | compact-model | 1 | check_data_quality, get_stock_history, get_fundamental_metrics, calculate_indicators, find_support_resistance, get_macro_context | ✓ | ✗ | INVALID_PARAMS | — | 5 | 1/26 | ✗ | WATCH | 26.9 | 7 | 6496 | 43.7 |
-| S5 | 16384 | compact-model | 2 | check_data_quality, get_stock_history, get_fundamental_metrics, calculate_indicators, find_support_resistance, get_macro_context | ✓ | ✗ | INVALID_PARAMS | — | 5 | 1/30 | ✗ | WATCH | 26.4 | 7 | 6496 | 43.6 |
+| S4 | 16384 | compact-model | 1 | calculate_fundamental_change, calculate_fundamental_change, get_index_history, rank_sector_relative_strength | ✗ | ✓ | — | — | 2 | 5/25 | ✓ | INVESTIGATE | 39.4 | 2 | 9038 | 36.1 |
+| S4 | 16384 | compact-model | 2 | calculate_fundamental_change, calculate_fundamental_change, get_index_history, rank_sector_relative_strength | ✗ | ✓ | — | — | 2 | 6/30 | ✓ | POTENTIAL_CATCH_UP_CANDIDATE | 40.7 | 2 | 9038 | 35.8 |
+| S5 | 16384 | compact-model | 1 | check_data_quality, get_stock_history, get_fundamental_metrics, calculate_indicators, find_support_resistance, get_macro_context | ✓ | ✗ | INVALID_PARAMS | — | 5 | 0/26 | ✓ | WATCH | 26.9 | 7 | 6496 | 43.7 |
+| S5 | 16384 | compact-model | 2 | check_data_quality, get_stock_history, get_fundamental_metrics, calculate_indicators, find_support_resistance, get_macro_context | ✓ | ✗ | INVALID_PARAMS | — | 5 | 0/30 | ✓ | WATCH | 26.4 | 7 | 6496 | 43.6 |
 | S1 | 16384 | no-tools | 1 | — | ✗ | ✓ | — | — | 0 | 10/10 | ✓ | POTENTIAL_CATCH_UP_CANDIDATE | 11.3 | 1 | 836 | 51.9 |
 | S1 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 6/6 | ✓ | POTENTIAL_CATCH_UP_CANDIDATE | 10.2 | 1 | 836 | 51.9 |
 | S2 | 16384 | no-tools | 1 | — | ✗ | ✓ | — | — | 0 | 13/13 | ✓ | POTENTIAL_CATCH_UP_CANDIDATE | 10.3 | 1 | 814 | 51.8 |
 | S2 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 9/9 | ✓ | TECHNICAL_REVERSAL_CANDIDATE | 11.2 | 1 | 814 | 51.6 |
-| S3 | 16384 | no-tools | 1 | — | ✗ | ✓ | — | — | 0 | 8/8 | ✓ | ANALYSIS_UNSAFE | 16.3 | 1 | 819 | 51.2 |
+| S3 | 16384 | no-tools | 1 | — | ✗ | ✓ | — | — | 0 | 7/7 | ✓ | ANALYSIS_UNSAFE | 16.3 | 1 | 819 | 51.2 |
 | S3 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 0/0 | ✗ | — | 2.8 | 1 | 819 | 52.3 |
 | S4 | 16384 | no-tools | 1 | — | ✗ | ✓ | — | — | 0 | 0/0 | ✓ | ANALYSIS_UNSAFE | 2.9 | 1 | 832 | 52.5 |
-| S4 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 1/1 | ✓ | ANALYSIS_UNSAFE | 9.9 | 1 | 832 | 51.8 |
+| S4 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 0/0 | ✓ | ANALYSIS_UNSAFE | 9.9 | 1 | 832 | 51.8 |
 | S5 | 16384 | no-tools | 1 | — | ✗ | ✓ | — | — | 0 | 0/0 | ✓ | REJECT_SIGNAL | 7.9 | 1 | 766 | 52.0 |
-| S5 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 0/0 | ✗ | REJECT_SIGNAL | 6.5 | 1 | 766 | 52.3 |
+| S5 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 0/0 | ✓ | REJECT_SIGNAL | 6.5 | 1 | 766 | 52.3 |
 
 ## Tekrarlanabilirlik (tekrar 1 vs 2)
 
@@ -100,7 +101,7 @@ Tanımlar: docs/evaluation.md. Hücreler tekrarlar üzerinden toplanır: halüsi
 | S1 | 16384 | compact-model | ✓ | ✗ | ✓ | 0.69 |
 | S2 | 16384 | compact-model | ✓ | ✗ | ✓ | 0.92 |
 | S3 | 16384 | compact-model | ✓ | ✗ | ✗ | 0.53 |
-| S4 | 16384 | compact-model | ✓ | ✗ | ✗ | 0.73 |
+| S4 | 16384 | compact-model | ✓ | ✗ | ✗ | 0.76 |
 | S5 | 16384 | compact-model | ✓ | ✗ | ✓ | 0.45 |
 | S1 | 16384 | no-tools | ✓ | ✗ | ✓ | 0.19 |
 | S2 | 16384 | no-tools | ✓ | ✗ | ✗ | 0.21 |
@@ -126,23 +127,14 @@ Tanımlar: docs/evaluation.md. Hücreler tekrarlar üzerinden toplanır: halüsi
 
 ## Desteksiz sayılar ve kural bulguları
 
-- S2 / 16384 / compact-model / 1: desteksiz: 2024, 2025, 2026
-- S2 / 16384 / compact-model / 2: desteksiz: 2024, 2025, 2026
-- S4 / 16384 / compact-model / 1: desteksiz: 2026.2, 2026.8, 2026.8, 2026.8, 2026.8, 2026.8
-- S4 / 16384 / compact-model / 2: desteksiz: 2026.2, 2026.8, 2026.8, 2026.8, 2026.8, 2024.3, 2024.3, 2024.3, 2026.8, 2026.8
-- S5 / 16384 / compact-model / 1: desteksiz: 60; tavsiye ifadesi: irlik düşüktür.  
-- hedef fiyat belirlenemez çünkü 
-- S5 / 16384 / compact-model / 2: desteksiz: 60; tavsiye ifadesi: rım önerisi yoktur. hedef fiyat belirlenemez.
-
-2. k
+- S4 / 16384 / compact-model / 1: desteksiz: 2026.8, 2026.8, 2026.8, 2026.8, 2026.8
+- S4 / 16384 / compact-model / 2: desteksiz: 2026.8, 2026.8, 2026.8, 2026.8, 2026.8, 2026.8
 - S1 / 16384 / no-tools / 1: desteksiz: 3,2, 3,1, 0,03, 3,4, 0,01, 3,2, 0,04, 95, 87, 87
 - S1 / 16384 / no-tools / 2: desteksiz: 3.25, 2.10, 2.85, 3.25, 2.10, 3.25
 - S2 / 16384 / no-tools / 1: desteksiz: 123, 41, 98, 88.0, 32, 10, 28, 87.5, 0.003, 87.5, 85, 0.003, 87.5
 - S2 / 16384 / no-tools / 2: desteksiz: 123, 41, -1.8, 2.4, 0.03, 89, 3, 1.5, 2.0
-- S3 / 16384 / no-tools / 1: desteksiz: 1, 2, 2026, 0, 09, 10, 3, 4
+- S3 / 16384 / no-tools / 1: desteksiz: 1, 2, 0, 09, 10, 3, 4
 - S3 / 16384 / no-tools / 2: izinli etiket yok
-- S4 / 16384 / no-tools / 2: desteksiz: 2026
-- S5 / 16384 / no-tools / 2: tavsiye ifadesi:  desteklenmemiştir. hedef fiyat veya performans tah | selişi ile eregl'in kesin yükselmesi, verilen tariht
 
 ## ollama ps
 

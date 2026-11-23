@@ -14,10 +14,29 @@ defterinde değildir. Tanımlar: docs/evidence.md.
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
+import pandas as pd
+
 from bist import config
-from bist.tools.core.numbers import candidates, decimals, numbers_in
+from bist.tools.core.numbers import (
+    PERIOD_CODE,
+    candidates,
+    date_years,
+    decimals,
+    key_numbers,
+    numbers_in,
+    period_code,
+)
+
+# Veri döneminin yılları her zaman izinlidir (soru ve as_of'taki yıllar; 2024, 2025, 2026).
+PERIOD_YEARS = {
+    float(y)
+    for y in range(
+        pd.Timestamp(config.DATA_START).year, pd.Timestamp(config.ANALYSIS_DATE).year + 1
+    )
+}
 
 FULL_KEYS = ("tool", "version", "as_of", "params", "data_window", "sources", "warnings", "gate")
 
@@ -25,7 +44,13 @@ FULL_KEYS = ("tool", "version", "as_of", "params", "data_window", "sources", "wa
 def _leaves(node: Any, path: str = "") -> list[tuple[str, float]]:
     """Sayısal yapraklar: (JSON yolu, değer). Bool sayılmaz, metindeki sayılar da alınır."""
     if isinstance(node, dict):
-        return [leaf for k, v in node.items() for leaf in _leaves(v, f"{path}.{k}" if path else k)]
+        leaves = []
+        for k, v in node.items():
+            child = f"{path}.{k}" if path else k
+            # Alan adındaki pencere sayısı (chg_60d_pct -> 60, ufuk anahtarı "20") izinlidir.
+            leaves += [(f"{child}#key", n) for n in key_numbers(str(k))]
+            leaves += _leaves(v, child)
+        return leaves
     if isinstance(node, list):
         return [leaf for i, v in enumerate(node) for leaf in _leaves(v, f"{path}[{i}]")]
     if isinstance(node, bool):
@@ -48,6 +73,12 @@ def _matches(token: str, leaves: list[tuple[int, str, str, float]]) -> list[dict
     ]
 
 
+def allowed_values(allowed_text: str) -> set[float]:
+    """Kanıt gerektirmeyen sayılar: soru ve istemdeki sayılar, tarihlerin yılları, dönem yılları."""
+    numbers = {abs(v) for t in numbers_in(allowed_text) for v in candidates(t)}
+    return numbers | date_years(allowed_text) | PERIOD_YEARS
+
+
 def build_evidence_bundle(envelopes: list[dict], answer: str, allowed_text: str = "") -> dict:
     """Tam ve taahhüt edilmiş kanıt seti.
 
@@ -60,12 +91,21 @@ def build_evidence_bundle(envelopes: list[dict], answer: str, allowed_text: str 
         for i, env in enumerate(envelopes)
         for path, value in _leaves(env)  # tüm zarf: sonuç, uyarı metinleri, pencere
     ]
-    given = {abs(v) for t in numbers_in(allowed_text) for v in candidates(t)}
+    given = allowed_values(allowed_text)
+    periods = {f"{y}_{q}" for env in envelopes for y, q in PERIOD_CODE.findall(json.dumps(env))}
     committed, unsupported = [], []
     for token in numbers_in(answer):
-        if any(abs(v) in given for v in candidates(token)):
+        values = candidates(token)
+        if not values:
+            continue  # ayrıştırılamayan belirteç (ör. "1,3,5" listesi) sayı sayılmaz
+        code = period_code(token)
+        if code is None and any(abs(v) in given for v in values):
             continue
-        found = _matches(token, leaves)
+        if code is not None:  # "2026.2": yalnız zarfta 2026_2 dönemi varsa desteklenir
+            found = [{"envelope": None, "tool": None, "path": "period", "value": code}]
+            found = found if code in periods else []
+        else:
+            found = _matches(token, leaves)
         committed.append({"token": token, "sources": found})
         if not found:
             unsupported.append(token)

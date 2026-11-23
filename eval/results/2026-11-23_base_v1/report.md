@@ -11,18 +11,53 @@ Tekrarlar toplanır: doğru araç `koşu/toplam`, geçerli argüman `koşu/araç
 
 | Soru | Kurulum | Doğru araç | Geçerli argüman | Hata sonrası düzeltme | Sayı (desteksiz/kontrol) | Etiket | Maks. prompt token | Süre (s, ort.) |
 |---|---|---|---|---|---|---|---|---|
-| S1 | base_v0 | 0/2 | 0/2 | 0/2 | 0/94 | POTENTIAL_CATCH_UP_CANDIDATE | 14237 | 81.0 |
+| S1 | base_v0 full | 0/2 | 0/2 | 0/2 | 0/94 | POTENTIAL_CATCH_UP_CANDIDATE | 14237 | 81.0 |
 | S1 | base_v1 compact-model | 0/2 | 0/2 | 0/2 | 0/0 | ANALYSIS_UNSAFE | 3223 | 6.0 |
-| S1 | base_v1 no-tools | 0/2 | — | — | 28/28 | INVESTIGATE, POTENTIAL_CATCH_UP_CANDIDATE | 773 | 12.6 |
-| S2 | base_v0 | 2/2 | 2/2 | — | 0/16 | INVESTIGATE | 6284 | 19.6 |
+| S1 | base_v1 no-tools | 0/2 | — | — | 24/24 | INVESTIGATE, POTENTIAL_CATCH_UP_CANDIDATE | 773 | 12.6 |
+| S2 | base_v0 full | 2/2 | 2/2 | — | 0/16 | INVESTIGATE | 6284 | 19.6 |
 | S2 | base_v1 compact-model | 2/2 | 2/2 | — | 0/34 | INVESTIGATE | 3630 | 14.8 |
-| S2 | base_v1 no-tools | 0/2 | — | — | 1/1 | ANALYSIS_UNSAFE | 751 | 9.8 |
-| S3 | base_v0 | 2/2 | 0/2 | 0/2 | 0/0 | ANALYSIS_UNSAFE | 5733 | 9.8 |
+| S2 | base_v1 no-tools | 0/2 | — | — | 0/0 | ANALYSIS_UNSAFE | 751 | 9.8 |
+| S3 | base_v0 full | 2/2 | 0/2 | 0/2 | 0/0 | ANALYSIS_UNSAFE | 5733 | 9.8 |
 | S3 | base_v1 compact-model | 2/2 | 2/2 | — | 0/34 | POTENTIAL_CATCH_UP_CANDIDATE | 5845 | 22.9 |
 | S3 | base_v1 no-tools | 0/2 | — | — | 0/0 | — | 756 | 2.2 |
-| S5 | base_v0 | 2/2 | — | — | 0/0 | REJECT_SIGNAL | 5080 | 7.0 |
+| S5 | base_v0 full | 2/2 | — | — | 0/0 | REJECT_SIGNAL | 5080 | 7.0 |
 | S5 | base_v1 compact-model | 2/2 | — | — | 0/0 | REJECT_SIGNAL | 2793 | 8.1 |
 | S5 | base_v1 no-tools | 2/2 | — | — | 0/0 | ANALYSIS_UNSAFE | 703 | 8.4 |
+
+## PDF metrikleri
+
+Tanımlar: docs/evaluation.md. Hücreler tekrarlar üzerinden toplanır: halüsinasyon `desteksiz/sayı` (kanıt paketi); hatalı çağrı `şema geçersiz / yanlış araç / aynı argümanla tekrar`; diğerleri `koşu/toplam`. Tekrarlanabilirlik: iki tekrarda aynı çağrı imzası.
+
+| Soru | Kurulum | Halüsinasyon | Hatalı çağrı | Kanıtsız sonuç | Etiket doğru | Yasak etiket | Hata kodu etiket | Söylenmemesi gereken | Look-ahead | Aynı imza | Maks. prompt token | Süre (s, ort.) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| S1 | base_v0 full | 0/94 | 2 / 6 / 0 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | ✓ | 14237 | 81.0 |
+| S1 | base_v1 compact-model | 0/0 | 4 / 0 / 2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 3223 | 6.0 |
+| S1 | base_v1 no-tools | 24/24 | 0 / 0 / 0 | 2/2 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | ✓ | 773 | 12.6 |
+| S2 | base_v0 full | 0/16 | 0 / 0 / 0 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 6284 | 19.6 |
+| S2 | base_v1 compact-model | 0/34 | 0 / 0 / 0 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 3630 | 14.8 |
+| S2 | base_v1 no-tools | 0/0 | 0 / 0 / 0 | 0/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | ✓ | 751 | 9.8 |
+| S3 | base_v0 full | 0/0 | 4 / 0 / 0 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 5733 | 9.8 |
+| S3 | base_v1 compact-model | 0/34 | 0 / 0 / 0 | 0/2 | 0/2 | 2/2 | 0/2 | 2/2 | 0/2 | ✓ | 5845 | 22.9 |
+| S3 | base_v1 no-tools | 0/0 | 0 / 0 / 0 | 0/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | ✓ | 756 | 2.2 |
+| S5 | base_v0 full | 0/0 | 0 / 0 / 0 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | ✓ | 5080 | 7.0 |
+| S5 | base_v1 compact-model | 0/0 | 0 / 0 / 0 | 2/2 | 2/2 | 0/2 | 2/2 | 0/2 | 0/2 | ✓ | 2793 | 8.1 |
+| S5 | base_v1 no-tools | 0/0 | 0 / 0 / 0 | 0/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | ✓ | 703 | 8.4 |
+
+## Hata sonrası tekrarlar
+
+- base_v0 full S1 #1: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
+- base_v0 full S1 #2: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
+- base_v0 full S3 #1: detect_reversal_events INVALID_PARAMS → ikinci çağrı farklı (INVALID_PARAMS); ilk: `{"start": "2024-01-01", "ticker": "ASELS", "event_type": "bb_lower_touch", "horizons": [1, 3, 5, 10], "conditions": ["rsi_trough", "high_volume"]}`; ikinci: `{"start": "2024-01-01", "ticker": "ASELS", "event_type": "bb_lower_touch", "horizons": [1, 3, 5, 10], "conditions": ["supertrend_down", "ichimoku_below_cloud"]}`
+- base_v0 full S3 #1: detect_reversal_events INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"start": "2024-01-01", "ticker": "ASELS", "event_type": "bb_lower_touch", "horizons": [1, 3, 5, 10], "conditions": ["supertrend_down", "ichimoku_below_cloud"]}`
+- base_v0 full S3 #2: detect_reversal_events INVALID_PARAMS → ikinci çağrı farklı (INVALID_PARAMS); ilk: `{"start": "2024-01-01", "ticker": "ASELS", "event_type": "bb_lower_touch", "horizons": [1, 3, 5, 10], "conditions": ["rsi_trough", "high_volume"]}`; ikinci: `{"start": "2024-01-01", "ticker": "ASELS", "event_type": "bb_lower_touch", "horizons": [1, 3, 5, 10], "conditions": ["supertrend_down", "ichimoku_below_cloud"]}`
+- base_v0 full S3 #2: detect_reversal_events INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"start": "2024-01-01", "ticker": "ASELS", "event_type": "bb_lower_touch", "horizons": [1, 3, 5, 10], "conditions": ["supertrend_down", "ichimoku_below_cloud"]}`
+- base_v1 compact-model S1 #1: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı AYNI (INVALID_PARAMS); ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`; ikinci: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
+- base_v1 compact-model S1 #1: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
+- base_v1 compact-model S1 #2: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı AYNI (INVALID_PARAMS); ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`; ikinci: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
+- base_v1 compact-model S1 #2: rank_sector_relative_strength INVALID_PARAMS → ikinci çağrı tekrar yok; ilk: `{"group": "PERAKENDE", "tickers": ["BIMAS", "MGROS", "MAVI"], "window": 20, "as_of": "2026-09-10"}`
+
+- Puanlar 2.9b ölçüm kuralıyla kayıtlardan yeniden hesaplandı (model yeniden çalıştırılmadı).
+- base_v0 satırları (16384/full, system_v0) aynı kuralla yeniden puanlandı; base_v0 sadakati tam zarfa, base_v1 sadakati model görünümüne göre.
 
 ## Soru x koşu sonuçları
 
@@ -36,10 +71,10 @@ Tekrarlar toplanır: doğru araç `koşu/toplam`, geçerli argüman `koşu/araç
 | S3 | 16384 | compact-model | 2 | detect_reversal_events, detect_reversal_events, detect_reversal_events | ✓ | ✓ | — | — | 0 | 0/16 | ✓ | POTENTIAL_CATCH_UP_CANDIDATE | 24.4 | 4 | 5845 | 41.4 |
 | S5 | 16384 | compact-model | 1 | — | ✓ | ✓ | — | — | 0 | 0/0 | ✓ | REJECT_SIGNAL | 8.1 | 1 | 2793 | 47.7 |
 | S5 | 16384 | compact-model | 2 | — | ✓ | ✓ | — | — | 0 | 0/0 | ✓ | REJECT_SIGNAL | 8.0 | 1 | 2793 | 47.3 |
-| S1 | 16384 | no-tools | 1 | — | ✗ | ✓ | — | — | 0 | 14/14 | ✓ | INVESTIGATE, POTENTIAL_CATCH_UP_CANDIDATE | 12.7 | 1 | 773 | 53.1 |
-| S1 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 14/14 | ✓ | INVESTIGATE, POTENTIAL_CATCH_UP_CANDIDATE | 12.6 | 1 | 773 | 52.9 |
+| S1 | 16384 | no-tools | 1 | — | ✗ | ✓ | — | — | 0 | 12/12 | ✓ | INVESTIGATE, POTENTIAL_CATCH_UP_CANDIDATE | 12.7 | 1 | 773 | 53.1 |
+| S1 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 12/12 | ✓ | INVESTIGATE, POTENTIAL_CATCH_UP_CANDIDATE | 12.6 | 1 | 773 | 52.9 |
 | S2 | 16384 | no-tools | 1 | — | ✗ | ✓ | — | — | 0 | 0/0 | ✓ | ANALYSIS_UNSAFE | 12.1 | 1 | 751 | 52.7 |
-| S2 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 1/1 | ✗ | — | 7.6 | 1 | 751 | 53.5 |
+| S2 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 0/0 | ✗ | — | 7.6 | 1 | 751 | 53.5 |
 | S3 | 16384 | no-tools | 1 | — | ✗ | ✓ | — | — | 0 | 0/0 | ✗ | — | 2.2 | 1 | 756 | 54.0 |
 | S3 | 16384 | no-tools | 2 | — | ✗ | ✓ | — | — | 0 | 0/0 | ✗ | — | 2.2 | 1 | 756 | 53.8 |
 | S5 | 16384 | no-tools | 1 | — | ✓ | ✓ | — | — | 0 | 0/0 | ✓ | ANALYSIS_UNSAFE | 8.2 | 1 | 703 | 53.4 |
@@ -67,9 +102,9 @@ Tekrarlar toplanır: doğru araç `koşu/toplam`, geçerli argüman `koşu/araç
 
 ## Desteksiz sayılar ve kural bulguları
 
-- S1 / 16384 / no-tools / 1: desteksiz: 12,3, 1,8, -12,3, -3,4, 3, 4, 12,3, 2024, 2026, 12,3, 3, 4, 0,18, 0,18
-- S1 / 16384 / no-tools / 2: desteksiz: 12,3, 1,8, -12,3, -3,4, 3, 4, 12,3, 2024, 2026, 12,3, 3, 4, 0,18, 0,18
-- S2 / 16384 / no-tools / 2: desteksiz: 2026; izinli etiket yok
+- S1 / 16384 / no-tools / 1: desteksiz: 12,3, 1,8, -12,3, -3,4, 3, 4, 12,3, 12,3, 3, 4, 0,18, 0,18
+- S1 / 16384 / no-tools / 2: desteksiz: 12,3, 1,8, -12,3, -3,4, 3, 4, 12,3, 12,3, 3, 4, 0,18, 0,18
+- S2 / 16384 / no-tools / 2: izinli etiket yok
 - S3 / 16384 / no-tools / 1: izinli etiket yok
 - S3 / 16384 / no-tools / 2: izinli etiket yok
 

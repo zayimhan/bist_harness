@@ -60,7 +60,7 @@ BASE_V1 = Path(__file__).resolve().parents[1] / "eval" / "results" / "2026-11-23
 
 @pytest.mark.skipif(not BASE_V1.exists(), reason="base_v1 sonuçları yok")
 def test_bundle_agrees_with_eval_fidelity_on_base_v1():
-    """Kanıt paketinin desteksiz sayıları, eval sadakat ölçüsüyle aynı (ortak ayrıştırıcı)."""
+    """Kanıt paketinin desteksiz sayıları kayıtlı (eski kural) sadakat listesinin alt kümesidir."""
     system = (BASE_V1.parents[1] / "prompts" / "system_v1.txt").read_text(encoding="utf-8")
     questions = {
         q["id"]: q["question"]
@@ -74,4 +74,6 @@ def test_bundle_agrees_with_eval_fidelity_on_base_v1():
         shown = [json.loads(m["content"]) for m in record["messages"] if m["role"] == "tool"]
         allowed = " ".join([system, questions[record["question_id"]], "0,05 0.05 %5"])
         bundle = build_evidence_bundle(shown, record["final"], allowed)
-        assert bundle["summary"]["unsupported"] == record["score"]["fidelity"]["unsupported"]
+        # 2.9b ölçüm düzeltmeleri (yıllar, dönem kodu, tarih, alan adı) yalnız azaltır.
+        old_unsupported = record["score"]["fidelity"]["unsupported"]
+        assert all(t in old_unsupported for t in bundle["summary"]["unsupported"])

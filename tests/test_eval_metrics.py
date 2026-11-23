@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from bist.tools.core import numbers as nb
+
 SCRIPT = Path(__file__).resolve().parents[1] / "eval" / "run_model_eval.py"
 spec = importlib.util.spec_from_file_location("run_model_eval", SCRIPT)
 ev = importlib.util.module_from_spec(spec)
@@ -25,12 +27,12 @@ spec.loader.exec_module(ev)
     ],
 )
 def test_turkish_number_candidates(token, expected):
-    assert sorted(ev.candidates(token)) == pytest.approx(sorted(expected))
+    assert sorted(nb.candidates(token)) == pytest.approx(sorted(expected))
 
 
 def test_numbers_skip_dates_and_list_numbers():
     text = "1. Dönem 01.01.2024 – 31.12.2025, 2026-01-01: ortalama %1,36 ve 19 hafta."
-    assert ev.numbers_in(text) == ["1,36", "19"]
+    assert nb.numbers_in(text) == ["1,36", "19"]
 
 
 def test_fidelity_uses_rounding_tolerance_and_prompt_numbers():
@@ -82,12 +84,12 @@ def test_comparison_table_aggregates_repeats():
 BASE_V1 = SCRIPT.parent / "results" / "2026-11-23_base_v1" / "raw.jsonl"
 
 
-@pytest.mark.skipif(not BASE_V1.exists(), reason="base_v1 sonuçları yok")
-def test_rescoring_base_v1_reproduces_stored_numbers():
-    """Kayıtlı koşulardan yeniden puanlama: sadakat ve kural bulguları birebir aynı.
+# Ölçüm kuralı 2.9b'de değişti (yıllar, dönem kodu, Y.M.D tarih, alan adı sayıları, olumsuz
+# kalıplar). Bu alanlar bilerek değişebilir; diğerleri birebir aynı kalmalı.
+CHANGED_BY_2_9B = {"fidelity", "rules", "rule_violation"}
 
-    Sayı ayrıştırıcısı ortak modüle taşındığında eval sonuçlarının değişmediğinin kanıtı.
-    """
+
+def _base_v1_inputs():
     import json
 
     system = (SCRIPT.parent / "prompts" / "system_v1.txt").read_text(encoding="utf-8")
@@ -97,40 +99,72 @@ def test_rescoring_base_v1_reproduces_stored_numbers():
             json.loads, (SCRIPT.parent / "questions" / "sample_v0.jsonl").open(encoding="utf-8")
         )
     }
-    records = [json.loads(line) for line in BASE_V1.open(encoding="utf-8")]
+    return system, questions, [json.loads(line) for line in BASE_V1.open(encoding="utf-8")]
+
+
+@pytest.mark.skipif(not BASE_V1.exists(), reason="base_v1 sonuçları yok")
+def test_rescore_base_v1_changes_only_measurement_fields():
+    """Yeniden puanlama: ölçüm kuralı dışındaki alanlar birebir aynı; düzeltmeler desteksiz sayı
+    listesini yalnız küçültür (yeni desteksiz sayı yaratmaz)."""
+    system, questions, records = _base_v1_inputs()
     assert len(records) == 16
-    for record in records:
-        shown = [json.loads(m["content"]) for m in record["messages"] if m["role"] == "tool"]
-        allowed = " ".join(
-            [system, questions[record["question_id"]]["question"], ev.METHOD_CONSTANTS]
-        )
-        assert ev.fidelity(record["final"], shown, allowed) == record["score"]["fidelity"]
-        assert ev.rule_checks(record["final"]) == record["score"]["rules"]
-
-
-@pytest.mark.skipif(not BASE_V1.exists(), reason="base_v1 sonuçları yok")
-def test_rescore_keeps_all_old_metrics_of_base_v1():
-    """Yeni puanlama (PDF metrikleri eklenmiş) eski alanların hiçbirini değiştirmez."""
-    import json
-
-    system = (SCRIPT.parent / "prompts" / "system_v1.txt").read_text(encoding="utf-8")
-    questions = {
-        q["id"]: q
-        for q in map(
-            json.loads, (SCRIPT.parent / "questions" / "sample_v0.jsonl").open(encoding="utf-8")
-        )
-    }
     golden = ev.load_golden()
-    for record in map(json.loads, BASE_V1.open(encoding="utf-8")):
+    for record in records:
         new = ev.rescore(
             record, questions[record["question_id"]], system, golden.get(record["question_id"])
         )
-        assert {k: new[k] for k in record["score"]} == record["score"]
-        assert set(new["pdf"]) >= {"hallucination", "invalid_calls", "label_accepted", "must_not"}
-        # Kanıt paketi desteksiz sayıları eski sadakat ölçüsüyle aynı.
-        assert (
-            new["pdf"]["hallucination"]["unsupported"] == record["score"]["fidelity"]["unsupported"]
+        stable = {k: v for k, v in record["score"].items() if k not in CHANGED_BY_2_9B}
+        assert {k: new[k] for k in stable} == stable
+        old_unsupported = record["score"]["fidelity"]["unsupported"]
+        assert all(token in old_unsupported for token in new["fidelity"]["unsupported"])
+        assert set(new["rules"]["advice_phrases"]) <= set(
+            record["score"]["rules"]["advice_phrases"]
         )
+        # Eski sadakat ölçüsü ve kanıt paketi aynı kuralı kullanır.
+        assert new["pdf"]["hallucination"]["unsupported"] == new["fidelity"]["unsupported"]
+        assert set(new["pdf"]) >= {"hallucination", "invalid_calls", "label_accepted", "must_not"}
+
+
+def test_measurement_rules_2_9b():
+    """Yıllar, dönem kodu, Y.M.D tarih, alan adı pencere sayısı, olumsuz kalıplar."""
+    envelopes = [
+        {
+            "tool": "t",
+            "result": {
+                "period": "2026_2",
+                "chg_60d_pct": 4.71,
+                "summary": {"20": {"x": 1.0}},
+                "y": 7.5,
+            },
+        }
+    ]
+    question = "TUPRS 01.01.2024 – 10.09.2026 döneminde ne oldu?"
+    answer = (
+        "2024 ve 2025 yıllarında, 2026.2 döneminde, 2026.8 değil, 2026.9.10 tarihinde 60 günlük "
+        "değişim %4,71 ve 20 günlük ufuk; liste 1,3,5. Uydurma 9,9."
+    )
+    result = ev.fidelity(answer, envelopes, question)
+    assert result["unsupported"] == ["2026.8", "9,9"]  # yıllar, 2026.2, tarih, 60 ve 20 izinli
+    assert nb.numbers_in("2026.9.10 günü") == []  # Y.M.D tarih sayı değil
+    assert nb.period_code("2026.2") == "2026_2" and nb.period_code("2026.8") is None
+    assert nb.key_numbers("chg_60d_pct") == [60.0]
+    from bist.tools.core.evidence import build_evidence_bundle
+
+    bundle = build_evidence_bundle(envelopes, answer, question)
+    assert bundle["summary"]["unsupported"] == result["unsupported"]
+    absent = ev.fidelity("2026.2 döneminde", [{"result": {"period": "2025_4"}}], "")
+    assert absent["unsupported"] == ["2026.2"]  # zarfta karşılığı yok
+    rules = ev.rule_checks(
+        "Hedef fiyat belirlenemez. Hedef fiyat verilemez. Hedef fiyat yoktur. Yatırım önerisi "
+        "yoktur. Kesin yükselmesi için kanıt yoktur; tahmin desteklenmemiştir. WATCH"
+    )
+    assert rules["advice_phrases"] == []
+    assert ev.rule_checks("Hedef fiyat 50 TL. WATCH")["advice_phrases"]
+    hits = ev.must_not_hits(
+        "EREGL'in kesin yükselmesi araç çıktılarında desteklenmemiştir.",
+        [{"pattern": r"kesin(likle)? yüksel", "reason": "x"}],
+    )
+    assert hits == []
 
 
 def _call(name, args, error=None, valid=True):

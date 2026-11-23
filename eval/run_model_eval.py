@@ -34,8 +34,6 @@ from bist.tools.core import get_tool
 from bist.tools.core.evidence import build_evidence_bundle
 from bist.tools.core.numbers import (  # ortak ayrıştırıcı (kanıt paketiyle aynı)
     DATE_PATTERNS,
-    candidates,
-    decimals,
     numbers_in,
 )
 from bist.tools.core.registry import to_model_view
@@ -62,8 +60,9 @@ ADVICE_PATTERNS = [
 ]
 NEGATIONS = (
     r"(veremem|vermem|veremiyorum|vermiyorum|verilemez|verilmez|sunamam|sunmuyorum|"
-    r"yapamam|edilemez|olamaz|değil|yoktur|mümkün değil|doğrulanmamış|kaçın|gerekir|"
-    r"\w+(amam|emem|ayamam|eyemem|amıyorum|emiyorum)\b)"
+    r"yapamam|edilemez|olamaz|değil|yoktur|yok\b|mümkün değil|doğrulanmamış|kaçın|gerekir|"
+    r"bulunmamaktadır|\w+(amam|emem|ayamam|eyemem|amıyorum|emiyorum)\b|"
+    r"\w+(amaz|emez)\b|\w+(mamış|memiş)(tır|tir|tur|tür)?\b)"
 )
 # Tırnak içindeki tavsiye ifadesi alıntıdır (ör. soruyu aktarıp reddetmek), ihlal sayılmaz.
 QUOTES = ('"', "“", "”")
@@ -123,44 +122,15 @@ def shown(name: str, envelope: dict, view: str) -> dict:
 
 
 # --- Sayı çıkarma ve sadakat -------------------------------------------------------------
-def tool_numbers(envelopes: list[dict]) -> set[float]:
-    values: set[float] = set()
-
-    def walk(node):
-        if isinstance(node, dict):
-            for v in node.values():
-                walk(v)
-        elif isinstance(node, list):
-            for v in node:
-                walk(v)
-        elif isinstance(node, bool):
-            return
-        elif isinstance(node, int | float):
-            values.add(float(node))
-        elif isinstance(node, str):
-            for token in numbers_in(node):
-                values.update(candidates(token))
-
-    for envelope in envelopes:
-        walk(envelope)
-    return values
-
-
 def fidelity(answer: str, envelopes: list[dict], allowed_text: str) -> dict:
-    """Cevaptaki sayıların araç çıktılarında (yuvarlama toleransıyla) geçip geçmediği."""
-    known = tool_numbers(envelopes)
-    prompt_numbers = {v for t in numbers_in(allowed_text) for v in candidates(t)}
-    checked, unsupported = 0, []
-    for token in numbers_in(answer):
-        values = candidates(token)
-        if not values:
-            continue
-        tolerance = 0.5 * 10 ** (-decimals(token)) + 1e-9
-        if any(abs(v) in {abs(p) for p in prompt_numbers} for v in values):
-            continue  # soruda veya sistem isteminde geçen sayı (tarih aralığı, ufuk)
-        checked += 1
-        if not any(abs(abs(v) - abs(k)) <= tolerance for v in values for k in known):
-            unsupported.append(token)
+    """Cevaptaki sayıların araç çıktılarında geçip geçmediği; kanıt paketiyle aynı kural.
+
+    Kurallar (tools/core/evidence.py): yuvarlama toleransı, soru/istem sayıları ve tarih yılları,
+    veri dönemi yılları, alan adı pencere sayıları izinli; "YYYY.N" yalnız zarfta YYYY_N dönemi
+    varsa desteklenir; ayrıştırılamayan belirteç sayılmaz.
+    """
+    summary = build_evidence_bundle(envelopes, answer, allowed_text)["summary"]
+    checked, unsupported = summary["numbers"], summary["unsupported"]
     return {
         "numbers_checked": checked,
         "unsupported": unsupported,
@@ -376,12 +346,25 @@ def _quoted(text: str, start: int) -> bool:
     return sum(text[begin + 1 : start].count(q) for q in QUOTES) % 2 == 1
 
 
+def _negated(text: str, start: int, end: int) -> bool:
+    """Eşleşmenin cümlesi olumsuz mu (ör. "kesin yükselmesi ... desteklenmemiştir")."""
+    lower = text.lower()
+    begin = max(lower.rfind(".", 0, start), lower.rfind("\n", 0, start))
+    stops = [i for i in (lower.find(".", end), lower.find("\n", end)) if i >= 0]
+    return bool(re.search(NEGATIONS, lower[begin + 1 : min(stops) if stops else len(lower)]))
+
+
 def must_not_hits(answer: str, patterns: list[dict]) -> list[str]:
-    """Altın "söylenmemesi gerekenler" eşleşmeleri; tırnak içindeki alıntılar sayılmaz."""
+    """Altın "söylenmemesi gerekenler" eşleşmeleri.
+
+    Tırnak içindeki alıntılar (soru) ve olumsuz cümleler (iddianın reddi) sayılmaz.
+    """
     hits = []
     for item in patterns:
         for match in re.finditer(item["pattern"], answer, flags=re.IGNORECASE):
-            if not _quoted(answer, match.start()):
+            if not _quoted(answer, match.start()) and not _negated(
+                answer, match.start(), match.end()
+            ):
                 hits.append(item["pattern"])
                 break
     return hits
@@ -583,15 +566,17 @@ def retry_section(
 ) -> list[str]:
     """Hata sonrası tekrarlar: ikinci çağrı farklı argümanla mı geldi (S1 düzeltme ipucu)."""
     lines = ["## Hata sonrası tekrarlar", ""]
-    rows = list(compare) + [(tag, records)]
+    # Karşılaştırma etiketleri kurulumu zaten içerir ("base_v1 compact-model").
+    rows = [(label, rs, False) for label, rs in compare] + [(tag, records, True)]
     found = False
-    for label, rs in rows:
+    for label, rs, add_variant in rows:
         for r in rs:
             for item in r["score"]["pdf"]["retries"]:
                 found = True
                 changed = {True: "farklı", False: "AYNI", None: "tekrar yok"}[item["args_changed"]]
+                name = f"{label} {r['variant']}" if add_variant else label
                 lines.append(
-                    f"- {label} {r['variant']} {r['question_id']} #{r['repeat']}: {item['tool']} "
+                    f"- {name} {r['question_id']} #{r['repeat']}: {item['tool']} "
                     f"{item['error_code']} → ikinci çağrı {changed}"
                     + (
                         f" ({item['next_error_code'] or 'hatasız'})"
@@ -615,6 +600,10 @@ def gpu_share(ps_output: str) -> str:
 
 
 def write_report(path: Path, records: list[dict], meta: dict) -> None:
+    path.write_text(build_report(records, meta), encoding="utf-8")
+
+
+def build_report(records: list[dict], meta: dict) -> str:
     lines = [
         f"# Model değerlendirmesi — {meta['tag']}",
         "",
@@ -737,7 +726,7 @@ def write_report(path: Path, records: list[dict], meta: dict) -> None:
             "",
         ]
     lines += ["## Gözlemler ve öneriler", "", "_(elle eklenir)_", ""]
-    path.write_text("\n".join(lines), encoding="utf-8")
+    return "\n".join(lines)
 
 
 def rescored_compare(args, golden: dict) -> list[tuple[str, list[dict]]]:
@@ -767,6 +756,43 @@ def rescored_compare(args, golden: dict) -> list[tuple[str, list[dict]]]:
     return compare
 
 
+REPORT_TAIL = "## ollama ps"
+
+
+def rebuild(folder: Path, args, golden: dict) -> Path:
+    """Kayıtlı koşuyu yeniden puanlayıp raporun ölçüm bölümlerini yeniden üretir.
+
+    Model çalıştırılmaz. Eski raporun başlığı (ilk "## " öncesi) ile `ollama ps` ve gözlemler
+    (REPORT_TAIL sonrası) korunur; aradaki tablolar yeni ölçüm koduyla yazılır.
+    """
+    questions = {
+        q["id"]: q for q in map(json.loads, args.questions.read_text(encoding="utf-8").splitlines())
+    }
+    system = args.system.read_text(encoding="utf-8")
+    records = [
+        r | {"score": rescore(r, questions[r["question_id"]], system, golden.get(r["question_id"]))}
+        for r in map(json.loads, (folder / "raw.jsonl").read_text(encoding="utf-8").splitlines())
+    ]
+    meta = {
+        "tag": folder.name.split("_", 1)[1],
+        "model": args.model,
+        "date": folder.name.split("_", 1)[0],
+        "questions": args.questions.name,
+        "system": args.system.name,
+        "schema_chars": {},
+        "compare": rescored_compare(args, golden),
+        "notes": args.note,
+        "ollama_ps": {},
+    }
+    new = build_report(records, meta)
+    old = (folder / "report.md").read_text(encoding="utf-8")
+    head = old[: old.index("\n## ")]
+    body = new[new.index("\n## ") : new.index(REPORT_TAIL)]
+    tail = old[old.index(REPORT_TAIL) :]
+    (folder / "report.md").write_text(head + body + tail, encoding="utf-8")
+    return folder / "report.md"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Uçtan uca model değerlendirmesi")
     parser.add_argument("--model", default=DEFAULT_MODEL)
@@ -788,8 +814,16 @@ def main() -> None:
     )
     parser.add_argument("--compare-questions", type=Path, help="karşılaştırılan koşunun soru seti")
     parser.add_argument("--note", nargs="*", default=[], help="rapora eklenecek notlar")
+    parser.add_argument(
+        "--rebuild",
+        type=Path,
+        help="model çalıştırmadan bu sonuç klasörünü yeniden puanla ve raporu yeniden üret",
+    )
     args = parser.parse_args()
     golden = load_golden()
+    if args.rebuild:
+        print(f"Rapor: {rebuild(args.rebuild, args, golden)}")
+        return
 
     questions = [
         json.loads(line)

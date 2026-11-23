@@ -12,9 +12,13 @@ import re
 
 NUMBER = re.compile(r"(?<![\w.,])[-−]?\d[\d.,]*\d|(?<![\w.,])[-−]?\d")
 DATE_PATTERNS = [
-    re.compile(r"\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b"),
-    re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"),
+    re.compile(r"\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b"),  # 10.09.2026
+    re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"),  # 2026-09-10
+    re.compile(r"\b(\d{4})\.(\d{1,2})\.(\d{1,2})\b"),  # 2026.9.10
 ]
+# Dönem kodu ondalık yazımı: "2026.2" = 2026_2 (yıl, çeyrek 1-4).
+PERIOD_TOKEN = re.compile(r"(20\d\d)\.([1-4])")
+PERIOD_CODE = re.compile(r"\b(20\d\d)_([1-4])\b")
 
 
 def strip_dates(text: str) -> str:
@@ -59,6 +63,26 @@ def decimals(token: str) -> int:
         return 0
     tail = body[separator + 1 :]
     return len(tail) if len(tail) != 3 else 0  # 1.234 -> binlik ayırıcı varsayımı
+
+
+def date_years(text: str) -> set[float]:
+    """Metindeki tarihlerin yılları (tarihler sayı sayılmadığı için ayrıca alınır)."""
+    years = set()
+    for pattern in DATE_PATTERNS:
+        for match in pattern.finditer(text):
+            years |= {float(g) for g in match.groups() if len(g) == 4}
+    return years
+
+
+def period_code(token: str) -> str | None:
+    """ "2026.2" -> "2026_2"; dönem kodu biçiminde değilse None."""
+    match = PERIOD_TOKEN.fullmatch(token)
+    return f"{match.group(1)}_{match.group(2)}" if match else None
+
+
+def key_numbers(key: str) -> list[float]:
+    """Alan adındaki pencere sayıları: "chg_60d_pct" -> [60]; "20" -> [20]."""
+    return [float(d) for d in re.findall(r"\d+", key)]
 
 
 def numbers_in(text: str) -> list[str]:
