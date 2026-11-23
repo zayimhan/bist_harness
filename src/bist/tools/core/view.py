@@ -14,6 +14,7 @@ Token tahmini: karakter / CHARS_PER_TOKEN (JSON + Türkçe için sabit oran).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable
 from typing import Any
 
@@ -41,12 +42,21 @@ def prune(value: Any) -> Any:
     return value
 
 
+# Cümle sonu: nokta veya noktalı virgül + boşluk; "ör.", "vb." ve sayıdan sonraki nokta
+# ("4. çeyrek") cümle sonu değildir.
+SENTENCE_END = re.compile(r"(?<!\bör)(?<!\bvb)(?<!\d)[.;]\s")
+
+
+def first_sentence(text: str) -> str:
+    """İlk cümle (bitişi "." ile)."""
+    text = text.strip()
+    match = SENTENCE_END.search(text)
+    return text[: match.start()] + "." if match else text
+
+
 def short(text: str, limit: int = WARNING_CHARS) -> str:
     """İlk cümle; yine uzunsa `limit` karakterde kesilir."""
-    for stop in (". ", "; "):
-        if stop in text:
-            text = text.split(stop)[0] + "."
-            break
+    text = first_sentence(text)
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 

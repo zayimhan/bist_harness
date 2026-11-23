@@ -150,6 +150,10 @@ def test_common_rules():
     }
     assert short("x" * 300).endswith("…") and len(short("x" * 300)) == 160
     assert prune({"a": [None, {}, 1]}) == {"a": [1]}
+    assert (
+        short("4. çeyrek yaklaşık. Ek açıklama.") == "4. çeyrek yaklaşık."
+    )  # sayıdan sonra bölmez
+    assert short("Hisse, ör. THYAO. Ek.") == "Hisse, ör. THYAO."
 
 
 def test_error_envelope_keeps_full_message():

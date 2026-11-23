@@ -12,8 +12,9 @@ Tam şema (pydantic) doğrulama ve MCP için olduğu gibi kalır. Sıkıştırı
 from __future__ import annotations
 
 import copy
-import re
 from typing import Any
+
+from bist.tools.core.view import first_sentence
 
 DROP = {
     "title",
@@ -30,16 +31,6 @@ DROP = {
     "maxLength",
     "pattern",
 }
-
-
-SENTENCE_END = re.compile(r"(?<!\bör)(?<!\bvb)[.;]\s")
-
-
-def _first_sentence(text: str) -> str:
-    """İlk cümle ("ör." ve "vb." kısaltmalarında bölünmez)."""
-    text = text.strip()
-    match = SENTENCE_END.search(text)
-    return text[: match.start()] + "." if match else text
 
 
 def _resolve(node: Any, defs: dict) -> Any:
@@ -95,7 +86,7 @@ def _simplify(node: Any) -> Any:
             else:
                 node[key] = options
     if "description" in node and isinstance(node["description"], str):
-        node["description"] = _first_sentence(node["description"])
+        node["description"] = first_sentence(node["description"])
     return node
 
 
