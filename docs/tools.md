@@ -188,7 +188,12 @@ değerleriyle aynı büyüklükte. Bütçeler bu tahminle ölçülür.
   bu parametreleri yine kabul eder; tam şema ve MCP onları taşır.
 - Birbirini dışlayan parametreler açıklamada yazılır ("group, tickers veya ticker'dan
   yalnız biri"). Alias yoktur; araçlar katıdır.
-- **Bütçe:** 7 aracın sıkıştırılmış şeması toplam ≤ **2.500 token**. Ölçüm: tam şema
+- **Bütçe (iki sınır):**
+  - Tüm araçların sıkıştırılmış şeması ≤ **4.000 token** (ara tavan; eval şu an tüm araçları
+    verir; `tests/test_tools_view.py`).
+  - İstek başına modele verilen alt küme ≤ **2.500 token**: Faz 4 router hedefi; testi Faz 4'te.
+  - Yeni araçların açıklamaları yine kısa tutulur.
+- **Ölçüm (7 araç):** tam şema
   5.353 → sıkıştırılmış **2.204** token (calculate_indicators 242, detect_reversal_events 386,
   get_index_history 158, get_stock_history 165, rank_sector_relative_strength 218,
   run_backtest 620, test_weekday_pattern 412).

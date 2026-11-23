@@ -14,7 +14,9 @@ from bist.tools import call_tool, to_ollama_tools
 from bist.tools.core.registry import to_model_view
 from bist.tools.core.view import MODEL_VIEW_BUDGET, estimate_tokens, model_view, prune, short
 
-SCHEMA_BUDGET = 2500
+# Tüm araçların sıkıştırılmış şeması için ara tavan (eval şu an tüm araçları verir).
+# Faz 4 router hedefi istek başına alt küme <= 2.500 token; testi Faz 4'te (docs/tools.md).
+SCHEMA_BUDGET = 4000
 DAYS = pd.bdate_range(config.DATA_START, config.ANALYSIS_DATE, name="date")
 ALL_HORIZONS = [1, 3, 5, 10, 20]
 
