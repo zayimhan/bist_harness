@@ -12,6 +12,8 @@ src/bist/tools/
   core/window.py     ortak start/end/as_of parametreleri, sembol kontrolü
   core/view.py       model görünümü (kısaltılmış zarf) ve token tahmini
   core/basis.py      hisse–endeks getiri esası uyarısı (RETURN_BASIS_MISMATCH)
+  core/numbers.py    cevaptaki sayıları ayrıştırma (eval ve kanıt paketi ortak)
+  core/evidence.py   kanıt paketi, saf fonksiyon; Faz 4'te MCP aracı ([evidence.md](evidence.md))
   core/schema.py     sıkıştırılmış parametre şeması (modele verilen araç listesi)
   market.py          get_stock_history, get_index_history
   indicators.py      calculate_indicators (hesap: bist.analytics.indicators)
