@@ -130,11 +130,13 @@ def _benchmark(mode: str, group: str | None, members: list[str]) -> tuple[str, s
     if len(groups) == 1 and None not in groups:
         group = groups.pop()
         symbol = config.benchmark_of(members[0])
-        source = "sektör endeksi" if group in config.GROUP_BENCHMARKS else "sektör endeksi yok,"
+        source = (
+            "sektör endeksi" if group in config.GROUP_BENCHMARKS else "grubun sektör endeksi yok"
+        )
         return (
             symbol,
-            f"Özel liste: üyelerin hepsi {group} grubunda; o grubun benchmark'ı ({source}) "
-            f"{symbol}." + note,
+            f"Özel liste: üyelerin hepsi {group} grubunda; o grubun benchmark'ı {symbol} "
+            f"({source})." + note,
         )
     return (
         config.DEFAULT_BENCHMARK,
