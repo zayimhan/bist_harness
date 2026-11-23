@@ -47,8 +47,7 @@ class CheckResult:
 
 def worst(statuses: list[Gate | str]) -> Gate:
     """En ağır kapı durumu (config.Gate tanım sırası hafiften ağıra)."""
-    order = list(Gate)
-    return max((Gate(s) for s in statuses), key=order.index, default=Gate.PASS)
+    return Gate.worst(statuses)
 
 
 # --- Bütünlük ---------------------------------------------------------------

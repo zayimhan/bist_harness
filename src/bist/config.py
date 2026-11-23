@@ -182,6 +182,12 @@ class Gate(StrEnum):
     ANALYSIS_UNSAFE = "ANALYSIS_UNSAFE"
     HARD_BLOCK = "HARD_BLOCK"
 
+    @classmethod
+    def worst(cls, statuses) -> Gate:
+        """En ağır durum (tanım sırası hafiften ağıra); boşsa PASS."""
+        order = list(cls)
+        return max((cls(s) for s in statuses), key=order.index, default=cls.PASS)
+
 
 # Eksik hacim günü bu sayıyı aşarsa hacim analizi güvenilmez (kalite raporu ve araçlar).
 VOLUME_UNRELIABLE_DAYS = 20

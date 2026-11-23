@@ -7,6 +7,7 @@ Araç modülleri burada import edilerek kayıt defterine eklenir.
 
 from bist.tools import (
     backtest,
+    data_quality,
     fundamentals,
     indicators,
     macro_context,
@@ -17,6 +18,7 @@ from bist.tools import (
 )
 from bist.tools.backtest import run_backtest
 from bist.tools.core import call_tool, list_tools, to_json, to_mcp_tools, to_ollama_tools
+from bist.tools.data_quality import check_data_quality
 from bist.tools.fundamentals import calculate_fundamental_change, get_fundamental_metrics
 from bist.tools.indicators import calculate_indicators
 from bist.tools.macro_context import get_macro_context
@@ -29,7 +31,9 @@ __all__ = [
     "backtest",
     "calculate_fundamental_change",
     "calculate_indicators",
+    "check_data_quality",
     "call_tool",
+    "data_quality",
     "detect_reversal_events",
     "fundamentals",
     "get_fundamental_metrics",
