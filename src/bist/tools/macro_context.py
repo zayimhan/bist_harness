@@ -158,7 +158,7 @@ def _relation(
     """(ilişki sonucu, uyarılar, kullanılan fiyat sembolleri)."""
     group = config.peer_group_of(ticker)
     peers = [m for m in config.PEER_GROUPS[group] if m != ticker] if group else []
-    benchmark = config.benchmark_of(group) if group else MARKET
+    benchmark = config.benchmark_of(ticker) if group else MARKET
     sector = benchmark if benchmark != MARKET else None
     symbols = list(dict.fromkeys([ticker, MARKET, *([sector] if sector else []), *peers]))
     days = calendar[(calendar >= start) & (calendar <= end)]

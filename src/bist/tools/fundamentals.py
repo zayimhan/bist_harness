@@ -443,8 +443,12 @@ def _change_view(result: dict, params: dict) -> dict:
     """Model görünümü: olay başına iyileşme ve düzeltilmiş getiriler, özet.
 
     Ham hisse/endeks getirileri ve önceki yıl değeri tam zarfta kalır (değişim ve iyileşme
-    görünümde). Tamamlanmamış ufuk {"complete": false} olarak görünür.
+    görünümde). Tamamlanmamış ufuk {"complete": false} olarak görünür. Sektör karşılaştırması
+    tek alandır: sektör endeksi varsa sector_pp, yoksa grup medyanı peers_pp (relative aracındaki
+    sektör getirisi kuralı); diğeri tam zarfta kalır.
     """
+    sector = "sector" if result["sector_benchmark"] != MARKET else "peers"
+    keys = ("xu100_pp", f"{sector}_pp")
     events = []
     for event in result["events"]:
         events.append(
@@ -454,8 +458,7 @@ def _change_view(result: dict, params: dict) -> dict:
                     k: v for k, v in event["improvement"].items() if k not in VIEW_DROP_IMPROVEMENT
                 },
                 "horizons": {
-                    h: pick(c, ("xu100_pp", "sector_pp", "peers_pp")) or {"complete": False}
-                    for h, c in event["horizons"].items()
+                    h: pick(c, keys) or {"complete": False} for h, c in event["horizons"].items()
                 },
             }
         )
@@ -471,8 +474,18 @@ def _change_view(result: dict, params: dict) -> dict:
                 "improvement_basis",
             ),
         ),
+        "sector_comparison": f"{result['sector_benchmark']} endeksi"
+        if sector == "sector"
+        else None,
         "events": events,
-        "summary": result["summary"],
+        "summary": {
+            h: {
+                k: v
+                for k, v in cell.items()
+                if k in ("n_improved", "n_not_improved", "xu100", sector)
+            }
+            for h, cell in result["summary"].items()
+        },
         "note": short(result["note"]),
     }
 
@@ -508,7 +521,7 @@ def run_calculate_fundamental_change(params: ChangeParams) -> dict:
         )
     group = config.peer_group_of(symbol)
     peers = [m for m in config.PEER_GROUPS[group] if m != symbol] if group else []
-    benchmark = config.benchmark_of(group) if group else MARKET
+    benchmark = config.benchmark_of(symbol) if group else MARKET
     sector_index = benchmark if benchmark != MARKET else None
     symbols = list(
         dict.fromkeys([symbol, MARKET, *([sector_index] if sector_index else []), *peers])

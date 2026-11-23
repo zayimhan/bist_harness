@@ -311,3 +311,28 @@ def test_window_return_pure():
     assert fc.improvement(0.05, 0.04) == {"change": pytest.approx(0.01), "improved": True}
     assert fc.improvement(-1.0, -0.5, lower_is_better=True)["improved"] is True
     assert fc.improvement(float("nan"), 0.1)["improved"] is None
+
+
+def test_sector_index_benchmark_is_used(kap, monkeypatch):
+    """Grubun sektör endeksi varsa sector_pp üretilir (benchmark_of hisse koduyla çağrılır)."""
+    monkeypatch.setattr(config, "INDICES", {"XU100": "XU100.IS", "XSEC": "XSEC.IS"})
+    monkeypatch.setattr(config, "GROUP_BENCHMARKS", {"G3": "XSEC"})
+    shutil.copy(config.PRICE_DIR / "BBB.parquet", config.PRICE_DIR / "XSEC.parquet")
+    clear_cache()
+    env = call_tool("calculate_fundamental_change", {"ticker": "AAA"})
+    assert env["result"]["sector_benchmark"] == "XSEC"
+    assert env["result"]["comparison_note"] is None
+    cell = env["result"]["events"][1]["horizons"]["5"]
+    assert {"xu100_pp", "sector_pp", "peers_pp"} <= set(cell)
+    view = call_tool("calculate_fundamental_change", {"ticker": "AAA"}, view="model")
+    assert set(view["result"]["events"][1]["horizons"]["5"]) == {"xu100_pp", "sector_pp"}
+    assert set(view["result"]["summary"]["5"]) == {
+        "n_improved",
+        "n_not_improved",
+        "xu100",
+        "sector",
+    }
+    assert (
+        "XSEC"
+        in next(w for w in env["warnings"] if w["code"] == "RETURN_BASIS_MISMATCH")["message_tr"]
+    )

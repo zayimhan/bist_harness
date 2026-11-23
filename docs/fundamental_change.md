@@ -99,7 +99,9 @@ girmez.
 - **Metrikler:** dönem satırları kalır. Dönem sonu, `flags`, `margin_basis`, TTM tutarları ve
   1. çeyrekte çeyrek tutarı çıkar. Büyüme 1–3Ç'de çeyrek, 4Ç'de yıllık gösterilir.
 - **Tepki:** olay başına `period`, `announced`, iyileşme (`change`, `improved`) ve ufuk başına
-  `xu100_pp`, `sector_pp`, `peers_pp`; `improvement_basis` bir kez; özet; notun ilk cümlesi.
+  `xu100_pp` ile **tek** sektör karşılaştırması: sektör endeksi varsa `sector_pp` (ör. AKBNK →
+  XBANK, `sector_comparison`), yoksa grup medyanı `peers_pp` (relative aracındaki sektör getirisi
+  kuralı; diğeri tam zarfta). Özet de aynı iki karşılaştırmayı taşır; `improvement_basis` bir kez; özet; notun ilk cümlesi.
   Ham getiriler ve önceki değer tam zarfta kalır.
 - Uyarı metinleri anlam ilk cümlede olacak şekilde yazılır; model görünümü ilk cümleyi tutar.
 

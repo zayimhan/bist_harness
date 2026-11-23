@@ -145,3 +145,15 @@ def test_pure_helpers():
     lagged = mr.threshold_test(fx, outcome, 0.005, lag=1)  # w'deki kur, w+1'deki sonuç
     assert (lagged["n"], lagged["successes"]) == (2, 1)
     assert mr.beta(pd.Series([2.0, 4.0, 6.0]), pd.Series([1.0, 2.0, 3.0])) == pytest.approx(2.0)
+
+
+def test_sector_index_adds_sector_tests(macro, monkeypatch):
+    monkeypatch.setattr(config, "INDICES", {"XU100": "XU100.IS", "XSEC": "XSEC.IS"})
+    monkeypatch.setattr(config, "GROUP_BENCHMARKS", {"G2": "XSEC"})
+    pd.read_parquet(config.PRICE_DIR / "BBB.parquet").to_parquet(config.PRICE_DIR / "XSEC.parquet")
+    clear_cache()
+    relation = call_tool("get_macro_context", {"ticker": "AAA"})["result"]["relation"]
+    assert [t["vs"] for t in relation["beat_tests"]] == [
+        "xu100", "xu100", "sector", "sector", "peers", "peers"
+    ]  # fmt: skip
+    assert relation["comparison_note"] is None
