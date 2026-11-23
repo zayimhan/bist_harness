@@ -76,6 +76,20 @@ etiketleridir.
 | `base_v0` | 2026-11-23 | `system_v0` | tam şema × tam zarf ve `sources`/`params`'sız zarf; ctx 8192 ve 16384 | Sadakat tam zarfa göre |
 | `base_v1` | 2026-11-23 | `system_v1` | `compact-model` ve `no-tools`; ctx 16384 | Sadakat model görünümüne göre; base_v0 (16384/full) karşılaştırmada |
 
+## base_v1 bulguları ve ele alınacağı yer
+
+Kaynak: `eval/results/2026-11-23_base_v1/report.md` (compact-model, `system_v1`, 16384).
+
+| Bulgu | Örnek | Ele alınacağı yer |
+|---|---|---|
+| **Aynı argümanla tekrar çağrı.** Hatadan sonra model argümanı değiştirmeden aynı çağrıyı yineliyor | S1: `group` + `tickers` iki kez → iki kez `INVALID_PARAMS`, `run_backtest`'e hiç geçilmedi | **Araç (yapıldı, 2.Z):** karşılıklı dışlama hatası somut düzeltme söyler (`exclusive_fix_hint`). **Faz 4 doğrulayıcı:** aynı imzalı çağrının tekrarını engeller, modele düzeltme ister. **Faz 5 FT:** hata → düzeltilmiş tek tekrar örnekleri |
+| **Hata kodunun etiket gibi kullanılması.** Cevap `INVALID_PARAMS:` ile başlıyor; araçsız modda hayali `INVALID_PARAMS` mesajları | S5 compact-model; S2/S3 no-tools | **İstem (yapıldı, 2.Z):** `system_v2`'de yalnız nihai etiketler ve "etiket yerine hata kodu yazma" kuralı. **Faz 4 doğrulayıcı:** etiket `config.Action` dışındaysa cevabı reddeder. **Faz 5 FT:** hata durumunda `ANALYSIS_UNSAFE` örnekleri |
+| **Etiket–soru türü ve p-eşiği uyumsuzluğu.** Teknik dönüş sorusuna catch-up adayı; p = 0,19 iken aday etiketi | S3 compact-model (2/2) | **Faz 4 doğrulayıcı:** aday etiketi yalnız ilgili aracın kanıtı (p < 0,05, isabet > taban oran) ve uygun soru türüyle; aksi halde `INVESTIGATE`'e indirir. **Faz 5 FT:** anlamsız sonuçta `INVESTIGATE`/`WATCH` örnekleri. İstem (`system_v2`) kuralı ekledi ama ölçülmedi |
+| Alan karışıklığı (sayı çıktıda var ama yanlış anlamda) | S3: "18 dokunuşun 18'inde yükseldi" | **Faz 4 doğrulayıcı:** sayı–alan eşleştirmesi (kanıt kaydı). Sadakat ölçüsü bunu yakalamaz (Sınırlamalar) |
+
+`system_v2` ve düzeltme ipucu henüz ölçülmedi; bir sonraki eval koşusunda (base_v2) etkileri
+görülecek.
+
 ## Sınırlamalar
 
 - Soru seti küçüktür (4 soru) ve araç geliştirilirken bilinmektedir; canlı testteki görülmemiş
