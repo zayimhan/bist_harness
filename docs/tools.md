@@ -179,6 +179,7 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
 - **Üst bilgi:** `mode`, `group`, `focus_ticker`, `main_window`, `date`, `return_basis` = `adj_close`.
 - **`members`** (sıralı): `ticker`, `rank`, `peer_only`, `returns_pct` ve `lags_pp` (pencere başına),
   `lag_percentile_pct` ve `lag_zscore` (ana pencere).
-- **Grup ve piyasa:** `group_median_pct`, `benchmark` {`symbol`, `rule`, `returns_pct`},
-  `sector_vs_market_pp`, `sector_strong`.
+- **Grup ve piyasa:** `group_median_pct`, `sector_benchmark` {`symbol`, `rule`, `returns_pct`},
+  `market` {XU100, `returns_pct`}, `sector_return` {`source`: sector_index / group_median, `symbol`,
+  `returns_pct`}, `sector_vs_market_pp` (sektör getirisi − XU100), `sector_strong`.
 - **Uçlar:** `leader`, `laggard` (`lag_percentile_pct`, `lag_zscore`, `history_n`, `peer_only`), `gap_pp`.

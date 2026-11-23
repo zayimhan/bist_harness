@@ -70,8 +70,10 @@ def test_lag_rank_and_benchmark(group):
     expected = ret["AAA"] - np.median([ret["BBB"], ret["CCC"]])
     assert rows["AAA"]["lags_pp"]["20"] == round(expected * 100, 2)
     assert result["group_median_pct"]["20"] == round(ret["BBB"] * 100, 2)
-    assert result["benchmark"]["symbol"] == "XU100"
+    assert result["sector_benchmark"]["symbol"] == "XU100"
+    assert result["sector_return"]["source"] == "group_median"  # sektör endeksi yok
     bench = (1 + GROWTH["XU100"]) ** 20 - 1
+    assert result["market"]["returns_pct"]["20"] == round(bench * 100, 2)
     assert result["sector_vs_market_pp"]["20"] == round((ret["BBB"] - bench) * 100, 2)
     assert result["sector_strong"] is True
     assert result["leader"]["ticker"] == "AAA" and result["laggard"]["ticker"] == "CCC"
@@ -105,16 +107,25 @@ def test_peer_only_member_and_group_benchmark(group):
     env = rank_sector_relative_strength(ticker="DDD")
     result = env["result"]
     assert result["group"] == "BANKS" and result["mode"] == "ticker"
-    assert result["benchmark"]["symbol"] == "XBANK"
+    assert result["sector_benchmark"]["symbol"] == "XBANK"
+    # sektör endeksi var: sektör getirisi XBANK, piyasa XU100
+    assert result["sector_return"] == {
+        "source": "sector_index",
+        "symbol": "XBANK",
+        "returns_pct": result["sector_benchmark"]["returns_pct"],
+    }
+    sector_vs_market = (1 + GROWTH["XBANK"]) ** 20 - (1 + GROWTH["XU100"]) ** 20
+    assert result["sector_vs_market_pp"]["20"] == round(sector_vs_market * 100, 2)
+    assert result["sector_strong"] is True
     assert result["laggard"]["ticker"] == "PPP" and result["laggard"]["peer_only"]
     codes = {w["code"]: w["message_tr"] for w in env["warnings"]}
     assert "En geride kalan (PPP) bir sepet hissesidir" in codes["PEER_ONLY_IN_GROUP"]
 
 
 def test_custom_list_benchmark_rule(group):
-    same = rank_sector_relative_strength(tickers=["DDD", "PPP"])["result"]["benchmark"]
+    same = rank_sector_relative_strength(tickers=["DDD", "PPP"])["result"]["sector_benchmark"]
     assert same["symbol"] == "XBANK" and "BANKS grubunda" in same["rule"]
-    mixed = rank_sector_relative_strength(tickers=["AAA", "DDD"])["result"]["benchmark"]
+    mixed = rank_sector_relative_strength(tickers=["AAA", "DDD"])["result"]["sector_benchmark"]
     assert mixed["symbol"] == "XU100" and "aynı grupta değil" in mixed["rule"]
 
 

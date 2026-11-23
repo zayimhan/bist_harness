@@ -2,8 +2,10 @@
 
 Hesap bist.analytics.relative'tedir. Grup üç yoldan biriyle verilir: `group`
 (config.PEER_GROUPS adı), `tickers` (2-8 sembol) veya `ticker` (onun grubu).
-Benchmark kuralı: grubun sektör endeksi (config.benchmark_of), yoksa XU100; özel
-listede üyelerin hepsi aynı gruptaysa o grubun kuralı, değilse XU100.
+Sektör benchmark'ı (göreli/anormal getiri için): grubun sektör endeksi
+(config.benchmark_of), yoksa XU100; özel listede üyelerin hepsi aynı gruptaysa o grubun
+kuralı, değilse XU100. Piyasa her zaman XU100'dür. Sektör getirisi: sektör endeksi
+varsa onun getirisi, yoksa grup medyanı; sector_vs_market = sektör getirisi - XU100.
 Tanımlar: docs/relative.md.
 """
 
@@ -35,6 +37,7 @@ VERSION = "1.0"
 NO_PEER_GROUP = "NO_PEER_GROUP"
 DEFAULT_WINDOWS = [5, 10, 20, 60]
 MAX_WINDOW = 250
+MARKET = "XU100"  # Piyasa: sektör gücü her zaman buna göre ölçülür
 
 
 class RelativeParams(BaseModel):
@@ -119,7 +122,7 @@ def _members(params: RelativeParams) -> tuple[str, str | None, list[str]]:
 
 
 def _benchmark(mode: str, group: str | None, members: list[str]) -> tuple[str, str]:
-    """(benchmark sembolü, kural açıklaması)."""
+    """(sektör benchmark'ı, kural açıklaması). Göreli/anormal getiri için."""
     note = " Endeks fiyat endeksidir (temettü içermez); hisse getirileri adj_close ile."
     if mode != "tickers":
         symbol = config.GROUP_BENCHMARKS.get(group, config.DEFAULT_BENCHMARK)
@@ -156,20 +159,24 @@ def run_rank_sector_relative_strength(params: RelativeParams) -> dict:
     as_of = check_as_of(params.as_of or config.ANALYSIS_DATE)
     mode, group, members = _members(params)
     benchmark, rule = _benchmark(mode, group, members)
+    has_sector_index = benchmark != MARKET
+    indices = list(dict.fromkeys([benchmark, MARKET]))
     calendar = trading_calendar()
     calendar = calendar[calendar <= as_of]
-    closes = {s: load_prices(s, end=iso(as_of))["adj_close"] for s in [*members, benchmark]}
+    closes = {s: load_prices(s, end=iso(as_of))["adj_close"] for s in [*members, *indices]}
     aligned = rel.aligned_closes(closes, calendar)
     today = calendar[-1]
     main = params.window
     span_start = calendar[max(0, len(calendar) - 1 - max(params.windows))]
 
-    returns, lags, medians, bench = {}, {}, {}, {}
+    returns, lags, medians, bench, market, sector = {}, {}, {}, {}, {}, {}
     for w in params.windows:
         r = rel.window_returns(aligned[members], w)
         returns[w], lags[w] = r, rel.lag_vs_others(r)
         medians[w] = rel.group_median(r)
-        bench[w] = rel.window_returns(aligned[[benchmark]], w)[benchmark]
+        index_returns = rel.window_returns(aligned[indices], w)
+        bench[w], market[w] = index_returns[benchmark], index_returns[MARKET]
+        sector[w] = bench[w] if has_sector_index else medians[w]
     current_lag = lags[main].loc[today]
     if current_lag.isna().all():
         raise ToolError(
@@ -194,7 +201,7 @@ def run_rank_sector_relative_strength(params: RelativeParams) -> dict:
             }
         )
     leader, lagging = order[0], rel.laggard(current_lag)
-    sector_vs_market = {w: medians[w].loc[today] - bench[w].loc[today] for w in params.windows}
+    sector_vs_market = {w: sector[w].loc[today] - market[w].loc[today] for w in params.windows}
     result = {
         "mode": mode,
         "group": group,
@@ -204,10 +211,19 @@ def run_rank_sector_relative_strength(params: RelativeParams) -> dict:
         "return_basis": "adj_close",
         "members": rows,
         "group_median_pct": {str(w): pct(medians[w].loc[today]) for w in params.windows},
-        "benchmark": {
+        "sector_benchmark": {
             "symbol": benchmark,
             "rule": rule,
             "returns_pct": {str(w): pct(bench[w].loc[today]) for w in params.windows},
+        },
+        "market": {
+            "symbol": MARKET,
+            "returns_pct": {str(w): pct(market[w].loc[today]) for w in params.windows},
+        },
+        "sector_return": {
+            "source": "sector_index" if has_sector_index else "group_median",
+            "symbol": benchmark if has_sector_index else None,
+            "returns_pct": {str(w): pct(sector[w].loc[today]) for w in params.windows},
         },
         "sector_vs_market_pp": {str(w): pct(v) for w, v in sector_vs_market.items()},
         "sector_strong": None
@@ -276,7 +292,11 @@ def run_rank_sector_relative_strength(params: RelativeParams) -> dict:
             )
         )
 
-    normalized = params.model_dump() | {"as_of": as_of, "benchmark": benchmark}
+    normalized = params.model_dump() | {
+        "as_of": as_of,
+        "sector_benchmark": benchmark,
+        "market": MARKET,
+    }
     return make_envelope(
         tool="rank_sector_relative_strength",
         version=VERSION,
@@ -293,7 +313,7 @@ def run_rank_sector_relative_strength(params: RelativeParams) -> dict:
         gate=decide_gate(warnings, 0, len(span)),
         sources=[
             {"dataset": "prices", "key": s, "manifest_sha256": manifest_sha256("prices", s)}
-            for s in [*members, benchmark]
+            for s in [*members, *indices]
         ],
     )
 
