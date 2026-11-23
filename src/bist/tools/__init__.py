@@ -5,10 +5,11 @@ kütüphaneleri import edilemez. Her araç ortak zarfı döndürür (docs/tools.
 Araç modülleri burada import edilerek kayıt defterine eklenir.
 """
 
-from bist.tools import indicators, market, reversal
+from bist.tools import indicators, market, relative, reversal
 from bist.tools.core import call_tool, list_tools, to_json, to_mcp_tools, to_ollama_tools
 from bist.tools.indicators import calculate_indicators
 from bist.tools.market import get_index_history, get_stock_history
+from bist.tools.relative import rank_sector_relative_strength
 from bist.tools.reversal import detect_reversal_events
 
 __all__ = [
@@ -20,6 +21,8 @@ __all__ = [
     "indicators",
     "list_tools",
     "market",
+    "rank_sector_relative_strength",
+    "relative",
     "reversal",
     "to_json",
     "to_mcp_tools",
