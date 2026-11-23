@@ -7,7 +7,7 @@ YALNIZCA bu paket üzerinden ulaşır. Bu paket internete çıkan hiçbir kodu
 tests/test_architecture.py ile denetlenir.
 """
 
-from bist.datastore import fundamentals, macro, prices
+from bist.datastore import fundamentals, macro, prices, sources
 from bist.datastore.fundamentals import fundamental_metrics
 from bist.datastore.guard import LookAheadError, check_as_of
 from bist.datastore.macro import (
@@ -31,6 +31,7 @@ def clear_cache() -> None:
     prices.clear_cache()
     macro.clear_cache()
     fundamentals.clear_cache()
+    sources.clear_cache()
 
 
 __all__ = [
