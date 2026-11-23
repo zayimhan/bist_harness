@@ -22,8 +22,8 @@ Durum: **tamam** (karşılanıyor), **kısmi** (karşılık var, PDF'ten farklı
 | `get_fundamental_metrics` ticker, period → "point-in-time financial metrics" | `tools/fundamentals.py` | tamam | Kaynak KAP (PDF: Fintables); dönem süzmesi açıklama tarihine göre |
 | `calculate_fundamental_change` ticker, periods → "quarterly/annual changes" | `tools/fundamentals.py` | tamam | Değişim + açıklama sonrası tepki birlikte |
 | `get_macro_context` date_range → "FX, rates, inflation and publication metadata" | `tools/macro_context.py` | tamam | Ek: `ticker` ile kur–hisse ilişkisi |
-| `get_news_events` ticker/topic, date_range → "timestamped legally accessible event metadata" | — | Faz 3–4 | Karşılığı yok |
-| `get_speech_features` video/source id → "timestamped transcript-derived topics/claims/stance" | — | Faz 3–4 | Karşılığı yok |
+| `get_news_events` ticker/topic, date_range → "timestamped legally accessible event metadata" | — | kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor | §16 "The system may enrich…"; lisanslı haber kaynağı yok, KAP'a otomatik istek atılmaz |
+| `get_speech_features` video/source id → "timestamped transcript-derived topics/claims/stance" | — | kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor | §16: hocanın onayladığı sabit video listesi gerekir |
 | `run_backtest` strategy spec, universe, period → "performance + trade/event log" | `tools/backtest.py` | tamam | 2 strateji şablonu |
 | `check_data_quality` analysis bundle → "warnings, blocks, stale/leakage flags" | `tools/data_quality.py` | kısmi | Girdi hisse düzeyi (analysis bundle değil); alan adları PDF terimleri |
 | `build_evidence_bundle` analysis id → "full and committed evidence sets" | `tools/core/evidence.py` | kısmi | Saf fonksiyon; analysis_id alan MCP aracı Faz 4 |
@@ -41,7 +41,7 @@ Durum: **tamam** (karşılanıyor), **kısmi** (karşılık var, PDF'ten farklı
 | RUN_PATTERN_AND_REVERSAL_ANALYSIS | `test_weekday_pattern`, `detect_reversal_events`, `find_support_resistance` | kısmi | Araçlar var; durum Faz 4 |
 | LOAD_FUNDAMENTALS | `get_fundamental_metrics`, `calculate_fundamental_change` | kısmi | Araçlar var; durum Faz 4 |
 | LOAD_MACRO_CONTEXT | `get_macro_context` | kısmi | Araç var; durum Faz 4 |
-| LOAD_NEWS_AND_SPEECH_CONTEXT | — | Faz 3–4 | Karşılığı yok |
+| LOAD_NEWS_AND_SPEECH_CONTEXT | — | kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor | Haber/konuşma katmanına bağlı |
 | BUILD_EVIDENCE | `tools/core/evidence.py` | kısmi | Saf fonksiyon; durum Faz 4 |
 | PREVIEW_STRATEGIES | — | Faz 3–4 | Strateji varyantları (§29) yok |
 | RUN_BACKTEST | `run_backtest` | kısmi | Araç var; zorunlu durum Faz 4 |
@@ -65,7 +65,7 @@ Durum: **tamam** (karşılanıyor), **kısmi** (karşılık var, PDF'ten farklı
 | §26 Hard block: critical period mismatch price vs financial data | `available_from`, `PERIOD_NOT_YET_REPORTED` | kısmi | Ayrı bir uyumsuzluk denetimi yok |
 | §26 Hard block: backtest uses information unavailable at decision time | Backtest giriş t+1 açılış | tamam | |
 | §26 Soft: macro series unavailable for a limited interval | `MACRO_STALE` | tamam | |
-| §26 Soft: news coverage sparse; transcript quality low | — | Faz 3–4 | Haber/konuşma katmanı yok |
+| §26 Soft: news coverage sparse; transcript quality low | — | kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor | Haber/konuşma katmanı yok |
 | §26 Soft: small number of historical technical events | `LOW_SAMPLE` | tamam | |
 | §26 Soft: sector peer group temporarily too small | `PEER_GROUP_SMALL` | tamam | |
 | §26 Gate outputs PASS … HARD_BLOCK | `config.Gate` | tamam | |
@@ -116,7 +116,7 @@ Durum: **tamam** (karşılanıyor), **kısmi** (karşılık var, PDF'ten farklı
 | test_weekday_pattern, detect_multiday_patterns | `analytics/calendar_patterns.py` | tamam |
 | get_fundamental_metrics, calculate_quarterly_changes, align_financial_disclosure_dates | `datastore/fundamentals.py` | tamam |
 | get_macro_context | `tools/macro_context.py` | tamam |
-| extract_news_events, transcribe_finance_video_segment, extract_speech_features | — | Faz 3–4 |
+| extract_news_events, transcribe_finance_video_segment, extract_speech_features | — | kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor |
 | build_evidence_bundle | `tools/core/evidence.py` | kısmi |
 | generate_strategy_variants | — | Faz 3 |
 | run_backtest, calculate_performance | `analytics/backtest.py` | tamam |
@@ -157,9 +157,11 @@ Durum: **tamam** (karşılanıyor), **kısmi** (karşılık var, PDF'ten farklı
 
 ## PDF'te olup karşılığı hiç olmayanlar (Faz 3 ve Faz 4 girdisi)
 
-1. `get_news_events` (§22), `extract_news_events` (§32), haber katmanı (§16).
-2. `get_speech_features` (§22), `transcribe_finance_video_segment`, `extract_speech_features` (§32).
-3. Harness durumu `LOAD_NEWS_AND_SPEECH_CONTEXT` (§23).
+Karar (Faz 3 başlangıcı): haber ve konuşma katmanı (1–3, 12) şimdilik kapsam dışı. Faz 3 sırası: run_backtest eksikleri (§31/§18) → strateji varyantları A–D (§29) → PREVIEW_STRATEGIES karşılaştırma fonksiyonu → beş senaryo raporu (§36).
+
+1. `get_news_events` (§22), `extract_news_events` (§32), haber katmanı (§16) — kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor.
+2. `get_speech_features` (§22), `transcribe_finance_video_segment`, `extract_speech_features` (§32) — kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor.
+3. Harness durumu `LOAD_NEWS_AND_SPEECH_CONTEXT` (§23) — kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor.
 4. Harness durumu `PREVIEW_STRATEGIES`, `generate_strategy_variants` (§32), strateji varyantları A–E (§29).
 5. Durum makinesi ve "each state should expose only a defined subset of MCP tools" (§23).
 6. `HUMAN_REVIEW` durumu ve insan onayı (§23, §27).
@@ -168,5 +170,5 @@ Durum: **tamam** (karşılanıyor), **kısmi** (karşılık var, PDF'ten farklı
 9. Episodic ve procedural memory (§24).
 10. Deneyler C, D, E (§30).
 11. Evidence completeness metriği (§30).
-12. Soft warnings: "news coverage is sparse", "video transcript quality is low" (§26).
+12. Soft warnings: "news coverage is sparse", "video transcript quality is low" (§26) — kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor.
 13. ML tahmin katmanı (§19, §31; PDF'te opsiyonel).
