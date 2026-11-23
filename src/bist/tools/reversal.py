@@ -79,7 +79,7 @@ Condition = Literal[
 
 
 class ReversalParams(WindowParams):
-    ticker: str = Field(description="Hisse kodu, ör. ASELS.")
+    ticker: str = Field(description="Hisse kodu (BIST kısa kodu).")
     event_type: EventType = Field(
         default="bb_lower_touch", description="Olay ailesi (tanımlar docs/events.md)."
     )

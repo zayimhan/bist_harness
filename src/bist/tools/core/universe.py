@@ -20,7 +20,10 @@ MARKET = "XU100"  # Piyasa: sektör gücü her zaman buna göre ölçülür
 class UniverseFields(BaseModel):
     """group, tickers, ticker alanları (tam olarak biri; kontrol alt sınıfın validator'ında)."""
 
-    group: str | None = Field(default=None, description="Peer grubu adı (ör. PERAKENDE, BANKA).")
+    group: str | None = Field(
+        default=None,
+        description="Peer grubu adı (geçersiz adda hata mesajı geçerli grupları listeler).",
+    )
     tickers: list[str] | None = Field(
         default=None, min_length=2, max_length=8, description="Özel karşılaştırma listesi (2-8)."
     )

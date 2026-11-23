@@ -223,3 +223,20 @@ def test_compact_schema_budget_and_content():
     for name in ("run_backtest", "rank_sector_relative_strength"):
         assert "yalnız biri" in tools[name]["description"]
     assert "Gelişmiş eşikler" in tools["run_backtest"]["description"]
+
+
+def test_compact_schema_has_no_concrete_examples():
+    """Şemada somut hisse veya grup örneği yok (base_v2 S4'te TUPRS için PERAKENDE izi).
+
+    Endeks listesi (XU100, XBANK, XUSIN) örnek değil, geçerli değer kümesidir.
+    """
+    import re
+
+    names = set(config.UNIVERSE) | set(config.PEER_ONLY) | set(config.PEER_GROUPS)
+    pattern = re.compile(r"\b(" + "|".join(sorted(names, key=len, reverse=True)) + r")\b")
+    found = [
+        (tool["function"]["name"], m.group(0))
+        for tool in to_ollama_tools(compact=True)
+        for m in pattern.finditer(json.dumps(tool, ensure_ascii=False))
+    ]
+    assert found == []

@@ -129,7 +129,7 @@ class FundamentalParams(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    ticker: str = Field(description="Hisse kodu, ör. TUPRS.")
+    ticker: str = Field(description="Hisse kodu (BIST kısa kodu).")
     start: date | None = Field(
         default=None, description="Bu tarihten itibaren açıklanan raporlar (YYYY-MM-DD)."
     )

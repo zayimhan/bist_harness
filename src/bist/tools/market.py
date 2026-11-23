@@ -43,7 +43,7 @@ LAST_DAYS = 5
 
 
 class StockHistoryParams(WindowParams):
-    ticker: str = Field(description="Hisse kodu, ör. THYAO (BIST 30 hisselik evren).")
+    ticker: str = Field(description="Hisse kodu (BIST kısa kodu, 30 hisselik evren).")
 
     @field_validator("ticker")
     @classmethod

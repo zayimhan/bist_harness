@@ -111,7 +111,7 @@ class IndicatorSettings(BaseModel):
 
 
 class CalculateIndicatorsParams(WindowParams):
-    ticker: str = Field(description="Hisse kodu, ör. ASELS.")
+    ticker: str = Field(description="Hisse kodu (BIST kısa kodu).")
     indicators: list[IndicatorName] | None = Field(
         default=None, description="Hesaplanacak indikatörler; verilmezse hepsi."
     )

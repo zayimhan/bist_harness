@@ -108,7 +108,7 @@ Pattern = Annotated[
 
 
 class PatternParams(_Strict):
-    ticker: str = Field(description="Hisse kodu, ör. THYAO.")
+    ticker: str = Field(description="Hisse kodu (BIST kısa kodu).")
     pattern: Pattern = Field(description='Şablon, ör. {"type": "week_sequence", "signs": "DDDUU"}.')
     in_sample: Period = Field(description="Örneklem içi dönem.")
     out_of_sample: Period | None = Field(default=None, description="Örneklem dışı dönem.")

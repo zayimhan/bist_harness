@@ -44,7 +44,7 @@ LOW_SAMPLE_N = 3  # güç için en az tamamlanmış dokunuş
 class LevelsParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    ticker: str = Field(description="Hisse kodu, ör. EREGL.")
+    ticker: str = Field(description="Hisse kodu (BIST kısa kodu).")
     window: Literal["6m", "1y", "2y"] = Field(
         default="1y", description="Seviyelerin arandığı geçmiş pencere (6 ay, 1 yıl, 2 yıl)."
     )
