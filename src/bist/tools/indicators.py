@@ -301,6 +301,11 @@ def _tail(frame: pd.DataFrame, close: pd.Series) -> list[dict]:
     return rows
 
 
+def _model_view(result: dict, params: dict) -> dict:
+    """Model görünümü: indikatör durumları aynen; series_tail son 3 gün."""
+    return result | {"series_tail": result["series_tail"][-3:]}
+
+
 @register(
     "calculate_indicators",
     VERSION,
@@ -308,6 +313,16 @@ def _tail(frame: pd.DataFrame, close: pd.Series) -> list[dict]:
     "Supertrend, Ichimoku) bitiş tarihindeki durumunu ve son günlerin değerlerini döndürür. "
     "Düzeltilmiş fiyatlarla hesaplanır; isteğe bağlı parametreler varsayılanların üzerine yazılır.",
     CalculateIndicatorsParams,
+    result_view=_model_view,
+    short_description=(
+        "Hissenin teknik indikatörlerinin bitiş tarihindeki durumu (SMA, EMA, RSI, MACD, "
+        "Bollinger, ATR, KAMA, Supertrend, Ichimoku)."
+    ),
+    advanced=(
+        "params",
+        "tail_days",
+        "tail_columns",
+    ),
 )
 def run_calculate_indicators(params: CalculateIndicatorsParams) -> dict:
     symbol = params.ticker

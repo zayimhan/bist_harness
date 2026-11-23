@@ -34,6 +34,7 @@ from bist.tools.core.envelope import (
 from bist.tools.core.quality import decide_gate
 from bist.tools.core.registry import register
 from bist.tools.core.universe import MARKET, UniverseFields, resolve_members, sector_benchmark
+from bist.tools.core.view import pick
 from bist.tools.core.window import WindowParams, resolve_window, validated
 from bist.tools.reversal import Condition, EventType
 
@@ -406,6 +407,92 @@ def _strip(section: dict | None) -> dict | None:
     return section
 
 
+STUDY_KEYS = (
+    "n",
+    "n_incomplete",
+    "hit_rate_pct",
+    "base_hit_rate_pct",
+    "p_value",
+    "closing_rate_pct",
+    "mean_relative_pct",
+    "mean_absolute_pct",
+    "n_overlapping",
+)
+
+
+SPLIT_STUDY_KEYS = ("n", "hit_rate_pct", "base_hit_rate_pct", "p_value", "closing_rate_pct")
+
+
+def _section_view(section: dict | None, detail: bool = True, hold: int = 10) -> dict | None:
+    """detail=False (split dönemleri): yalnız hold ufku; en kötü sinyaller ve benchmark yok."""
+    if not section:
+        return None
+    study, portfolio = section["signal_study"], section.get("portfolio")
+    keys = STUDY_KEYS if detail else SPLIT_STUDY_KEYS
+    view = {
+        "signal_study": {
+            **pick(study, ("measure", "n_signals")),
+            "horizons": {
+                h: pick(c, keys) for h, c in study["horizons"].items() if detail or h == str(hold)
+            },
+        }
+    }
+    if detail:
+        view["signal_study"]["false_positives"] = study["false_positives"][:5]
+    if portfolio and not detail:
+        view["portfolio"] = {
+            "strategy": pick(portfolio["strategy"], ("annual_pct", "sharpe")),
+            "n_complete": portfolio["trades"]["n_complete"],
+            "excess_annual_pp": {k: v["annual_pp"] for k, v in portfolio["excess_vs"].items()},
+        }
+    elif portfolio:
+        view["portfolio"] = {
+            **pick(
+                portfolio,
+                (
+                    "hold_days",
+                    "strategy",
+                    "exposure_pct",
+                    "return_from_positions_pct",
+                    "return_from_cash_pct",
+                ),
+            ),
+            "trades": pick(
+                portfolio["trades"],
+                (
+                    "n_complete",
+                    "n_incomplete",
+                    "hit_rate_pct",
+                    "mean_net_return_pct",
+                    "skipped_signals",
+                ),
+            ),
+            "benchmarks": {
+                k: pick(v, ("cumulative_pct", "annual_pct"))
+                for k, v in portfolio["benchmarks"].items()
+            },
+            "excess_vs": portfolio["excess_vs"],
+        }
+    return view
+
+
+def _model_view(result: dict, params: dict) -> dict:
+    """Model görünümü: ufuk başına çekirdek ölçüler, en kötü 5 sinyal, portföy özeti."""
+    view = {
+        **pick(result, ("strategy", "group", "universe_tickers")),
+        "sector_benchmark": result["sector_benchmark"]["symbol"],
+        **_section_view(result),
+    }
+    if result.get("split"):
+        split = result["split"]
+        view["split"] = {
+            "date": split["date"],
+            "in_sample": _section_view(split["in_sample"], False, params.get("hold", 10)),
+            "out_of_sample": _section_view(split["out_of_sample"], False, params.get("hold", 10)),
+        }
+    return view
+
+
 @register(
     "run_backtest",
     VERSION,
@@ -414,6 +501,18 @@ def _strip(section: dict | None) -> dict | None:
     "p-değeri, en kötü sinyaller) ve maliyetli portföy simülasyonu (getiri, Sharpe, düşüş, "
     "al-tut / XU100 / sektör / para piyasası karşılaştırması).",
     BacktestParams,
+    result_view=_model_view,
+    short_description=(
+        "Strateji şablonunu (sector_catch_up veya reversal_event) geçmişte sınar; group, tickers "
+        "veya ticker'dan yalnız biri verilir. Sinyal isabeti, taban oran, p-değeri ve maliyetli "
+        "portföy sonucunu verir."
+    ),
+    advanced=(
+        "strategy_params.window",
+        "strategy_params.threshold_pp",
+        "hold",
+        "slippage",
+    ),
 )
 def run_run_backtest(params: BacktestParams) -> dict:
     start, end, as_of, warnings = resolve_window(params)

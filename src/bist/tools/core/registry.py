@@ -3,18 +3,21 @@
 Her araç `@register` ile pydantic parametre modeli ve açıklamasıyla kaydedilir.
 Şemalar tek yerden alınır ve model çerçevelerinin biçimine çevrilir:
 
-    to_ollama_tools()  -> [{"type": "function", "function": {name, description, parameters}}]
-    to_mcp_tools()     -> [{"name", "description", "inputSchema"}]
+    to_ollama_tools()              -> [{"type": "function", "function": {...}}] (tam şema)
+    to_ollama_tools(compact=True)  -> modele verilen sıkıştırılmış şema (core/schema.py)
+    to_mcp_tools()                 -> [{"name", "description", "inputSchema"}] (tam şema)
 
-`call_tool(name, arguments)` modelin (ve harness'in) kullandığı yoldur: hiçbir
+`call_tool(name, arguments, view)` modelin (ve harness'in) kullandığı yoldur: hiçbir
 zaman istisna fırlatmaz, her durumda zarf döndürür. Geçersiz parametre ve araç
 hataları gate=ANALYSIS_UNSAFE, analiz tarihi sonrası istekler gate=HARD_BLOCK olur.
+view="model" ise zarfın model görünümü döner (core/view.py).
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Literal
 
 from pydantic import BaseModel, ValidationError
 
@@ -27,6 +30,11 @@ from bist.tools.core.envelope import (
     ToolError,
     error_envelope,
 )
+from bist.tools.core.schema import compact_schema
+from bist.tools.core.view import model_view
+
+ResultView = Callable[[dict, dict], dict]
+ADVANCED_NOTE = " Gelişmiş eşikler var; gerekmedikçe varsayılanları kullan."
 
 
 @dataclass(frozen=True)
@@ -38,23 +46,42 @@ class ToolSpec:
     description_tr: str
     params: type[BaseModel]
     run: Callable[[BaseModel], dict]
+    result_view: ResultView | None = None  # model görünümünde result kısaltması
+    short_description: str | None = None  # sıkıştırılmış şemada tek cümle
+    advanced: tuple[str, ...] = field(default=())  # sıkıştırılmış şemadan çıkan alanlar
 
     def json_schema(self) -> dict:
         return self.params.model_json_schema()
+
+    def compact_json_schema(self) -> dict:
+        return compact_schema(self.json_schema(), self.advanced)
+
+    def compact_description(self) -> str:
+        text = self.short_description or self.description_tr
+        return text + (ADVANCED_NOTE if self.advanced else "")
 
 
 _REGISTRY: dict[str, ToolSpec] = {}
 
 
 def register(
-    name: str, version: str, description_tr: str, params: type[BaseModel]
+    name: str,
+    version: str,
+    description_tr: str,
+    params: type[BaseModel],
+    *,
+    result_view: ResultView | None = None,
+    short_description: str | None = None,
+    advanced: tuple[str, ...] = (),
 ) -> Callable[[Callable[[BaseModel], dict]], Callable[[BaseModel], dict]]:
     """Aracı kayıt defterine ekleyen dekoratör (aynı ad iki kez kaydedilemez)."""
 
     def decorator(run: Callable[[BaseModel], dict]) -> Callable[[BaseModel], dict]:
         if name in _REGISTRY:
             raise ValueError(f"{name} zaten kayıtlı")
-        _REGISTRY[name] = ToolSpec(name, version, description_tr, params, run)
+        _REGISTRY[name] = ToolSpec(
+            name, version, description_tr, params, run, result_view, short_description, advanced
+        )
         return run
 
     return decorator
@@ -74,15 +101,18 @@ def json_schemas() -> dict[str, dict]:
     return {spec.name: spec.json_schema() for spec in list_tools()}
 
 
-def to_ollama_tools() -> list[dict]:
-    """Ollama `tools` biçimi (OpenAI function calling ile aynı)."""
+def to_ollama_tools(compact: bool = False) -> list[dict]:
+    """Ollama `tools` biçimi (OpenAI function calling ile aynı).
+
+    compact=True: sıkıştırılmış şema ve tek cümlelik açıklama (modele verilen liste).
+    """
     return [
         {
             "type": "function",
             "function": {
                 "name": spec.name,
-                "description": spec.description_tr,
-                "parameters": spec.json_schema(),
+                "description": spec.compact_description() if compact else spec.description_tr,
+                "parameters": spec.compact_json_schema() if compact else spec.json_schema(),
             },
         }
         for spec in list_tools()
@@ -102,8 +132,22 @@ def _validation_message(error: ValidationError) -> str:
     return "Geçersiz parametre: " + "; ".join(parts)
 
 
-def call_tool(name: str, arguments: dict) -> dict:
-    """Aracı adıyla çağırır; her durumda zarf döndürür."""
+def call_tool(name: str, arguments: dict, view: Literal["full", "model"] = "full") -> dict:
+    """Aracı adıyla çağırır; her durumda zarf döndürür (view="model": model görünümü)."""
+    envelope = _call(name, arguments)
+    if view == "model":
+        spec = _REGISTRY.get(name)
+        return model_view(envelope, spec.result_view if spec else None)
+    return envelope
+
+
+def to_model_view(name: str, envelope: dict) -> dict:
+    """Tam zarfın model görünümü (karar günlüğünden yeniden üretmek için)."""
+    spec = _REGISTRY.get(name)
+    return model_view(envelope, spec.result_view if spec else None)
+
+
+def _call(name: str, arguments: dict) -> dict:
     spec = _REGISTRY.get(name)
     if spec is None:
         message = f"Bilinmeyen araç: {name}. Kayıtlı araçlar: {', '.join(sorted(_REGISTRY))}"

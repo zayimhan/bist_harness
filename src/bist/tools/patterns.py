@@ -28,6 +28,7 @@ from bist.tools.core.envelope import (
 )
 from bist.tools.core.quality import decide_gate
 from bist.tools.core.registry import register
+from bist.tools.core.view import pick, short
 from bist.tools.core.window import check_symbol, normalize_symbol, validated
 
 VERSION = "1.0"
@@ -263,6 +264,39 @@ def _family(pattern) -> tuple[int, str]:
     return 1, "Tek hipotez test edildi. " + SELECTION_NOTE
 
 
+PERIOD_DROP = ("condition_signs", "outcome_signs", "condition_days", "binomial_alternative")
+DAY_KEYS = ("n", "mean_pct", "diff_vs_others_pp", "welch_p_holm", "cost_adjusted_mean_pct")
+
+
+def _period_view(period: dict | None) -> dict | None:
+    if not period:
+        return None
+    view = {k: v for k, v in period.items() if k not in PERIOD_DROP}
+    if "days" in period:
+        view["days"] = {d: pick(v, DAY_KEYS) for d, v in period["days"].items()}
+    if "horizons" in period:
+        view["horizons"] = {
+            h: {
+                "n_events": v["n_events"],
+                "conditional": pick(v["conditional"], ("n", "mean_pct", "up_rate_pct")),
+                "unconditional_mean_pct": v["unconditional"]["mean_pct"],
+                **pick(v, ("mean_diff_pp", "welch_p_holm", "cost_adjusted_mean_pct")),
+            }
+            for h, v in period["horizons"].items()
+        }
+    return view
+
+
+def _model_view(result: dict, params: dict) -> dict:
+    """Model görünümü: dönem tabloları (gün başına çekirdek alanlar), stability, kısa not."""
+    return {
+        **pick(result, ("pattern", "cost_round_trip_pct", "stability", "n_tests_in_family")),
+        "in_sample": _period_view(result["in_sample"]),
+        "out_of_sample": _period_view(result.get("out_of_sample")),
+        "multiple_testing_note": short(result["multiple_testing_note"], 200),
+    }
+
+
 @register(
     "test_weekday_pattern",
     VERSION,
@@ -270,6 +304,21 @@ def _family(pattern) -> tuple[int, str]:
     "düşüş veya büyük düşüş sonrası dönüş) örneklem içi ve dışı dönemlerde koşulsuz getiriyle "
     "karşılaştırarak test eder; p-değerleri, maliyet sonrası ortalama ve kararlılık döndürür.",
     PatternParams,
+    result_view=_model_view,
+    short_description=(
+        "Hissede takvim örüntüsünü (weekday_effect, week_sequence ör. DDDUU, streak_reversal, "
+        "large_move_reversal) örneklem içi ve dışı dönemlerde koşulsuz getiriyle karşılaştırır."
+    ),
+    advanced=(
+        "pattern.condition_days",
+        "pattern.n",
+        "pattern.m",
+        "pattern.threshold_pct",
+        "pattern.horizons",
+        "pattern.primary_horizon",
+        "pattern_params",
+        "slippage",
+    ),
 )
 def run_test_weekday_pattern(params: PatternParams) -> dict:
     as_of = check_as_of(params.as_of or config.ANALYSIS_DATE)

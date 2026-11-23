@@ -31,6 +31,7 @@ from bist.tools.core.envelope import (
     warning,
 )
 from bist.tools.core.registry import register
+from bist.tools.core.view import pick
 from bist.tools.core.window import (
     WindowParams,
     check_symbol,
@@ -179,6 +180,55 @@ def _low_sample_cells(sections: dict[str, dict]) -> list[str]:
     return [name for name, cell in sections.items() if cell[key]["n"] < LOW_SAMPLE_N]
 
 
+SUMMARY_KEYS = (
+    "n",
+    "n_incomplete",
+    "success_rate_ret_pct",
+    "success_rate_mfe_pct",
+    "mean_return_pct",
+    "median_return_pct",
+    "mean_strength",
+    "base_rate_pct",
+    "p_value",
+)
+CELL_KEYS = ("n", "success_rate_ret_pct", "mean_return_pct", "p_value")
+STATE_KEYS = ("rsi_low", "high_volume", "supertrend", "cloud_position")
+
+
+def _model_view(result: dict, params: dict) -> dict:
+    """Model görünümü: varsayılan ufuklarda yalnız h=5; kırılımlarda h=5 hücresi; son 5 olay."""
+    requested = params.get("horizons") or list(ev.DEFAULT_HORIZONS)
+    key = str(ev.PRIMARY_HORIZON)
+    horizons = [key] if requested == list(ev.DEFAULT_HORIZONS) else [str(h) for h in requested]
+
+    def cell(block: dict | None) -> dict | None:
+        return pick(block[key], CELL_KEYS) if block else None
+
+    return {
+        **pick(result, ("event_type", "expected_direction", "n_events", "n_overlapping")),
+        "summary": {h: pick(result["summary"][h], SUMMARY_KEYS) for h in horizons},
+        "baseline": {
+            h: pick(
+                result["baseline"][h],
+                ("success_rate_ret_pct", "success_rate_diff_pct", "mean_return_diff_pct"),
+            )
+            for h in horizons
+        },
+        "by_condition": {k: cell(v) for k, v in result["by_condition"].items()},
+        "by_regime": {k: cell(v) for k, v in result["by_regime"].items()},
+        "events": [
+            {
+                "date": e["date"],
+                "direction": e["direction"],
+                f"ret_{key}d_pct": e["returns"][key]["ret_pct"],
+                "complete": e["returns"][key]["complete"],
+                **pick(e["state"], STATE_KEYS),
+            }
+            for e in result["events"][-5:]
+        ],
+    }
+
+
 @register(
     "detect_reversal_events",
     VERSION,
@@ -186,6 +236,12 @@ def _low_sample_cells(sections: dict[str, dict]) -> list[str]:
     "dönüşü) geçmiş örneklerini bulur; 1-3-5-10 gün sonraki getirileri, başarı oranını, taban "
     "oranla farkı ve p-değerini, olay anı koşullarına ve piyasa rejimine göre kırılımları verir.",
     ReversalParams,
+    result_view=_model_view,
+    short_description=(
+        "Hissede seçilen teknik olayın geçmiş örneklerini bulur; ileri getiri, başarı oranı, "
+        "taban oran, p-değeri ve koşul/rejim kırılımlarını verir."
+    ),
+    advanced=(),
 )
 def run_detect_reversal_events(params: ReversalParams) -> dict:
     symbol = params.ticker

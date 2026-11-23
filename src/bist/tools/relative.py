@@ -37,6 +37,7 @@ from bist.tools.core.universe import (
     resolve_members,
     sector_benchmark,
 )
+from bist.tools.core.view import pick
 from bist.tools.core.window import validated
 
 VERSION = "1.0"
@@ -73,6 +74,33 @@ class RelativeParams(UniverseFields):
         return self
 
 
+def _model_view(result: dict, params: dict) -> dict:
+    """Model görünümü: yalnız ana pencere; yüzdelik dilim/z-skoru yalnız geride kalan için."""
+    w = str(result["main_window"])
+    return {
+        **pick(result, ("mode", "group", "focus_ticker", "main_window", "date")),
+        "members": [
+            {
+                "ticker": m["ticker"],
+                "rank": m["rank"],
+                "return_pct": m["returns_pct"][w],
+                "lag_pp": m["lags_pp"][w],
+                "peer_only": m["peer_only"] or None,
+            }
+            for m in result["members"]
+        ],
+        "group_median_pct": result["group_median_pct"][w],
+        "sector_benchmark": result["sector_benchmark"]["symbol"],
+        "market_return_pct": result["market"]["returns_pct"][w],
+        "sector_return": {
+            "source": result["sector_return"]["source"],
+            "return_pct": result["sector_return"]["returns_pct"][w],
+        },
+        "sector_vs_market_pp": result["sector_vs_market_pp"][w],
+        **pick(result, ("sector_strong", "leader", "laggard", "gap_pp")),
+    }
+
+
 @register(
     "rank_sector_relative_strength",
     VERSION,
@@ -80,6 +108,12 @@ class RelativeParams(UniverseFields):
     "getirisini, grubun diğer üyelerinin medyanına göre geride kalmasını (lag), sırasını, "
     "en geride kalanı ve lideri, grup medyanını ve benchmark'a göre sektör gücünü döndürür.",
     RelativeParams,
+    result_view=_model_view,
+    short_description=(
+        "Grupta (group, tickers veya ticker'dan yalnız biri) hisselerin getirisini, grubun diğer "
+        "üyelerinin medyanına göre geride kalmasını (lag), lideri ve en geride kalanı verir."
+    ),
+    advanced=("windows",),
 )
 def run_rank_sector_relative_strength(params: RelativeParams) -> dict:
     as_of = check_as_of(params.as_of or config.ANALYSIS_DATE)

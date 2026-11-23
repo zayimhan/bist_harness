@@ -28,6 +28,7 @@ from bist.tools.core.envelope import (
     price,
 )
 from bist.tools.core.registry import register
+from bist.tools.core.view import pick
 from bist.tools.core.window import (
     WindowParams,
     check_symbol,
@@ -157,12 +158,19 @@ def _history(tool: str, symbol: str, kind: str, params: WindowParams) -> dict:
     )
 
 
+def _model_view(result: dict, params: dict) -> dict:
+    """Model görünümü: özet aynen; son günlerden yalnız son 3 günün kapanışı."""
+    return result | {"last_days": [pick(d, ("date", "close")) for d in result["last_days"][-3:]]}
+
+
 @register(
     "get_stock_history",
     VERSION,
     "Bir hissenin verilen tarih aralığındaki fiyat özetini döndürür: ilk/son kapanış, toplam "
     "getiri, yıllık volatilite, en yüksek/en düşük kapanış, maksimum düşüş, hacim ve son 5 gün.",
     StockHistoryParams,
+    result_view=_model_view,
+    short_description="Hissenin tarih aralığındaki fiyat özeti (getiri, volatilite, düşüş, hacim).",
 )
 def run_stock_history(params: StockHistoryParams) -> dict:
     return _history("get_stock_history", params.ticker, "stock", params)
@@ -174,6 +182,8 @@ def run_stock_history(params: StockHistoryParams) -> dict:
     "Bir BIST endeksinin (XU100, XBANK, XUSIN) verilen tarih aralığındaki fiyat özetini "
     "döndürür. Endeksler fiyat endeksidir, temettü içermez.",
     IndexHistoryParams,
+    result_view=_model_view,
+    short_description="Endeksin (XU100, XBANK, XUSIN) tarih aralığındaki fiyat özeti.",
 )
 def run_index_history(params: IndexHistoryParams) -> dict:
     return _history("get_index_history", params.index, "index", params)
