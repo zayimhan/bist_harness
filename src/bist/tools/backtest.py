@@ -20,6 +20,7 @@ from bist.analytics import backtest as bt
 from bist.analytics import events as ev
 from bist.analytics import indicators as ind
 from bist.analytics import relative as rel
+from bist.analytics.calendar_patterns import SIGNIFICANCE, holm
 from bist.datastore import load_prices, policy_rate_decisions, trading_calendar
 from bist.datastore.sources import manifest_sha256
 from bist.tools.core.basis import return_basis_warning
@@ -191,7 +192,7 @@ def _reversal_signals(settings, universe, close, frames, market_close):
 
 
 def _study(table, base_tables, horizons, measure, hold) -> dict:
-    cells = {}
+    cells, raw_p = {}, []
     for h in horizons:
         stats = bt.study_stats(table, h, measure)
         base_rates = {d: bt.study_stats(b, h, measure)["hit_rate"] for d, b in base_tables.items()}
@@ -208,7 +209,7 @@ def _study(table, base_tables, horizons, measure, hold) -> dict:
             "hits": stats["hits"],
             "hit_rate_pct": pct(stats["hit_rate"]),
             "base_hit_rate_pct": pct(base),
-            "p_value": ratio(ev.binomial_p_value(stats["hits"], stats["n"], base)),
+            "p_value": ratio(p_value := ev.binomial_p_value(stats["hits"], stats["n"], base)),
             "closed": stats["closed"],
             "closing_rate_pct": pct(stats["closing_rate"]),
             "mean_closed_share": ratio(stats["mean_closed_share"]),
@@ -218,6 +219,11 @@ def _study(table, base_tables, horizons, measure, hold) -> dict:
             "median_absolute_pct": pct(stats["median_absolute"]),
             "n_overlapping": bt.overlapping_count(table, h),
         }
+        raw_p.append(p_value)
+    # Test edilen ufuklar tek ailedir: Holm düzeltmeli p ve buna göre anlamlılık (karar alanı).
+    for cell, adjusted in zip(cells.values(), holm(raw_p), strict=True):
+        cell["p_holm"] = ratio(adjusted)
+        cell["significant"] = None if adjusted is None else bool(adjusted < SIGNIFICANCE)
     key = f"rel_{hold}" if measure == "relative" else f"abs_{hold}"
     ranked = table[table[f"complete_{hold}"]].copy() if len(table) else table
     if len(ranked):
@@ -243,6 +249,7 @@ def _study(table, base_tables, horizons, measure, hold) -> dict:
         "signals_by_ticker": table["symbol"].value_counts().sort_index().to_dict()
         if len(table)
         else {},
+        "holm_family": [int(h) for h in cells],
         "horizons": cells,
         "false_positives": false_positives,
     }
@@ -408,11 +415,13 @@ def _strip(section: dict | None) -> dict | None:
     return section
 
 
+# Görünümde n_incomplete yok: tam zarfta ve INCOMPLETE_TRADES uyarısında (bütçe).
 STUDY_KEYS = (
     "n",
-    "n_incomplete",
     "hit_rate_pct",
     "base_hit_rate_pct",
+    "significant",
+    "p_holm",
     "p_value",
     "closing_rate_pct",
     "mean_relative_pct",
@@ -421,7 +430,15 @@ STUDY_KEYS = (
 )
 
 
-SPLIT_STUDY_KEYS = ("n", "hit_rate_pct", "base_hit_rate_pct", "p_value", "closing_rate_pct")
+SPLIT_STUDY_KEYS = (
+    "n",
+    "hit_rate_pct",
+    "base_hit_rate_pct",
+    "significant",
+    "p_holm",
+    "p_value",
+    "closing_rate_pct",
+)
 
 
 def _section_view(section: dict | None, detail: bool = True, hold: int = 10) -> dict | None:
@@ -432,7 +449,7 @@ def _section_view(section: dict | None, detail: bool = True, hold: int = 10) -> 
     keys = STUDY_KEYS if detail else SPLIT_STUDY_KEYS
     view = {
         "signal_study": {
-            **pick(study, ("measure", "n_signals")),
+            **pick(study, ("measure", "n_signals", "holm_family")),
             "horizons": {
                 h: pick(c, keys) for h, c in study["horizons"].items() if detail or h == str(hold)
             },
@@ -479,7 +496,13 @@ def _section_view(section: dict | None, detail: bool = True, hold: int = 10) -> 
 
 def _model_view(result: dict, params: dict) -> dict:
     """Model görünümü: ufuk başına çekirdek ölçüler, en kötü 5 sinyal, portföy özeti."""
+    portfolio = result.get("portfolio") or {}
+    money = portfolio.get("excess_vs", {}).get("money_market", {})
     view = {
+        # Para piyasasının altında kalma, karar için en üstte (BELOW_MONEY_MARKET).
+        "below_money_market": None
+        if money.get("cumulative_pp") is None
+        else bool(money["cumulative_pp"] < 0),
         **pick(result, ("strategy", "group", "universe_tickers")),
         "sector_benchmark": result["sector_benchmark"]["symbol"],
         **_section_view(result),
@@ -589,6 +612,8 @@ def run_run_backtest(params: BacktestParams) -> dict:
 
     full = section(table, long_signals, start, end)
     warnings += _warnings(full, params.hold, members)
+    # BELOW_MONEY_MARKET karar için en önemli uyarı: listenin başında.
+    warnings.sort(key=lambda w: w["code"] != "BELOW_MONEY_MARKET")
     warnings += return_basis_warning([MARKET, sector_index])
     result = {
         "strategy": params.strategy,

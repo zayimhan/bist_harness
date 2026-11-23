@@ -206,3 +206,32 @@ def test_look_ahead(market):
     assert before == after
     with pytest.raises(LookAheadError):
         run_backtest("sector_catch_up", "2024-06-01", group="G3", as_of="2026-09-11")
+
+
+def test_holm_family_and_money_market_first(market):
+    """Test edilen ufuklar ailesinde Holm p ve significant; BELOW_MONEY_MARKET en başta."""
+    from bist.analytics.calendar_patterns import holm
+    from bist.tools import call_tool
+
+    args = {
+        "strategy": "sector_catch_up",
+        "start": "2024-01-01",
+        "group": "G3",
+        "horizons": [5, 10, 20],
+    }
+    env = call_tool("run_backtest", args)
+    study = env["result"]["signal_study"]
+    assert study["holm_family"] == [5, 10, 20]
+    cells = study["horizons"]
+    raw = [cells[h]["p_value"] for h in ("5", "10", "20")]
+    if all(p is not None for p in raw):
+        expected = holm(raw)
+        for h, value in zip(("5", "10", "20"), expected, strict=True):
+            assert cells[h]["p_holm"] == pytest.approx(value, abs=2e-4)
+            assert cells[h]["significant"] == (cells[h]["p_holm"] < 0.05)
+    codes = [w["code"] for w in env["warnings"]]
+    if "BELOW_MONEY_MARKET" in codes:
+        assert codes[0] == "BELOW_MONEY_MARKET"
+    view = call_tool("run_backtest", args, view="model")["result"]
+    assert "below_money_market" in view
+    assert {"significant", "p_holm", "p_value"} <= set(view["signal_study"]["horizons"]["5"])

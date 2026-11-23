@@ -39,6 +39,13 @@ Sinyalin kendisini ölçer. Getiriler **brüt**tür (maliyetsiz). Ufuk başına 
 
 - **Taban:** Penceredeki her (evren hissesi, gün) çifti sahte sinyal sayılır; aynı zamanlama ve aynı
   ölçüyle hesaplanır. `p_value`, isabet oranının bu tabana karşı tek taraflı binom testidir.
+- **Çoklu ufuk (Holm):** test edilen ufuklar (`holm_family`, ör. 5/10/20) tek ailedir. Her ufukta
+  `p_holm` (Holm düzeltmeli, yuvarlanmamış ham p'lerden) ve `significant` (`p_holm` < 0,05) verilir.
+  Model görünümünde karar alanı `significant`tır; ham `p_value` yanında kalır. Split dönemlerinin
+  her biri kendi ailesidir. Örnek PERAKENDE catch-up: 5 günde ham p 0,037, Holm 0,1111,
+  `significant=false`.
+- **Para piyasası:** `BELOW_MONEY_MARKET` uyarısı listenin başındadır; model görünümünün en üstünde
+  `below_money_market` alanı yer alır.
   `n_overlapping`: aynı hissede önceki sinyalle ufku çakışan sinyal sayısıdır. Çakışan sinyaller
   bağımsız olmadığından p-değerleri iyimser olabilir.
 - **`false_positives`:** `hold` ufkunda sonucu en kötü 10 sinyal (tarih, hisse, sinyal anındaki lag,

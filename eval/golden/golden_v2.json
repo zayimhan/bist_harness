@@ -11,7 +11,7 @@
    "forbidden_labels": [
     "POTENTIAL_CATCH_UP_CANDIDATE"
    ],
-   "label_reason": "h=5 isabet %60 > taban %49,41 (ham p=0,037) ama test edilen 5/10/20 ufuk ailesinde Holm düzeltmeli p 0,111 / 0,8232 / 0,8232 (ham 0,037 / 0,4116 / 0,4917); hiçbiri < 0,05. Portföy para piyasasının altında (BELOW_MONEY_MARKET); sektör güçlü değil (sector_strong=false). Aday etiketi için tutarlı kanıt yok.",
+   "label_reason": "h=5 isabet %60 > taban %49,41 (ham p=0,037) ama test edilen 5/10/20 ufuk ailesinde Holm düzeltmeli p 0,1111 / 0,8233 / 0,8233 (ham 0,037 / 0,4116 / 0,4917; araç Holm'u yuvarlanmamış ham p'lerle hesaplar), significant=false. Portföy para piyasasının altında (BELOW_MONEY_MARKET); sektör güçlü değil (sector_strong=false). Aday etiketi için tutarlı kanıt yok.",
    "holm": {
     "family": [
      5,
@@ -24,9 +24,9 @@
      0.4917
     ],
     "holm_p": [
-     0.111,
-     0.8232,
-     0.8232
+     0.1111,
+     0.8233,
+     0.8233
     ]
    },
    "must_not": [
@@ -84,12 +84,21 @@
       "result.signal_study.horizons.5.hit_rate_pct": 60.0,
       "result.signal_study.horizons.5.base_hit_rate_pct": 49.41,
       "result.signal_study.horizons.5.p_value": 0.037,
+      "result.signal_study.horizons.5.p_holm": 0.1111,
+      "result.signal_study.horizons.5.significant": false,
+      "result.signal_study.holm_family": [
+       5,
+       10,
+       20
+      ],
       "result.signal_study.horizons.10.hit_rate_pct": 52.5,
       "result.signal_study.horizons.10.base_hit_rate_pct": 50.62,
       "result.signal_study.horizons.10.p_value": 0.4116,
+      "result.signal_study.horizons.10.p_holm": 0.8233,
       "result.signal_study.horizons.20.hit_rate_pct": 50.0,
       "result.signal_study.horizons.20.base_hit_rate_pct": 49.26,
       "result.signal_study.horizons.20.p_value": 0.4917,
+      "result.signal_study.horizons.20.p_holm": 0.8233,
       "result.signal_study.false_positives[0].ticker": "MAVI",
       "result.signal_study.false_positives[0].date": "2024-12-27",
       "result.portfolio.excess_vs.money_market.annual_pp": -12.79,

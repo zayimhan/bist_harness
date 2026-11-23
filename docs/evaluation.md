@@ -95,6 +95,12 @@ Model aynı kalsa da araç çıktıları değişirse koşular birebir karşıla�
 | 99f08fc | `detect_reversal_events` görünümü: `horizons` varsayılanı boş; verilirse istenen ufuklar (önce 1/3/5/10 verilse bile yalnız 5) | S3 |
 | 2.6–2.8 | Yeni araçlar: get_fundamental_metrics, calculate_fundamental_change, get_macro_context, check_data_quality, find_support_resistance (şema 7 → 12 araç, 2.204 → ~3.340 token) | Hepsi (bağlam) |
 
+base_v2 → base_v3 (2.9b):
+
+| Değişiklik | Etkilenen soru |
+|---|---|
+| `run_backtest`: ufuk ailesinde `p_holm` ve `significant`, görünümde karar alanı; `BELOW_MONEY_MARKET` uyarı listesinin başında ve görünümde `below_money_market`; görünümden `n_incomplete` çıktı | S1 |
+
 ## Soru setleri ve altın çıktılar
 
 | Dosya | İçerik |
