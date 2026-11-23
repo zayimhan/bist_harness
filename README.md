@@ -12,6 +12,7 @@ finansal analiz asistanı. Eğitim amaçlıdır; yatırım tavsiyesi vermez.
 - Teknik indikatörler (formüller, varsayılanlar): [docs/indicators.md](docs/indicators.md)
 - Dönüş olayları ve olay çalışması: [docs/events.md](docs/events.md)
 - Sektör-göreli güç: [docs/relative.md](docs/relative.md)
+- Backtest (zamanlama, maliyet, portföy, uyarılar): [docs/backtest.md](docs/backtest.md)
 
 ## Kurulum (Windows PowerShell)
 
@@ -71,7 +72,7 @@ src/bist/
   config.py      tarihler, evren, sepet hisseleri, peer grupları, benchmark, kurallar
   pipeline/      internetten indirme ve dondurma (yalnız veri hazırlığı)
   datastore/     çevrimdışı okuma + analiz tarihi kilidi
-  analytics/     saf hesap fonksiyonları (indikatörler, olaylar, göreli güç)
+  analytics/     saf hesap fonksiyonları (indikatörler, olaylar, göreli güç, backtest)
   tools/         deterministik analiz araçları (Faz 2)
   harness/       durum makinesi, kapılar, karar günlüğü (Faz 4)
 data/            raw/ (dondurulmuş), reference/ (elle), processed/ (türetilmiş)

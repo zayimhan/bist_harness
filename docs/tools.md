@@ -14,6 +14,8 @@ src/bist/tools/
   indicators.py      calculate_indicators (hesap: bist.analytics.indicators)
   reversal.py        detect_reversal_events (hesap: bist.analytics.events)
   relative.py        rank_sector_relative_strength (hesap: bist.analytics.relative)
+  backtest.py        run_backtest (hesap: bist.analytics.backtest)
+  core/universe.py   group | tickers | ticker seçimi ve sektör benchmark kuralı
 ```
 
 ## Zarf
@@ -102,6 +104,8 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 | `PEER_GROUP_SMALL` | uyarı | — | Grupta 3'ten az üye |
 | `PEER_ONLY_IN_GROUP` | uyarı | — | Sıralamada sepet hissesi var |
 | `SHORT_HISTORY` | uyarı | — | Lag yüzdelik dilimi/z-skoru için geçmiş yetersiz |
+| `NO_UNIVERSE_MEMBER` | hata | ANALYSIS_UNSAFE | Backtest seçiminde evren hissesi yok |
+| `INCOMPLETE_TRADES`, `OVERLAPPING_SIGNALS`, `FEW_SIGNALS_HIGH_RETURN`, `BELOW_MONEY_MARKET`, `NOT_APPLICABLE_SHORT` | uyarı | — | Backtest uyarıları ([backtest.md](backtest.md)) |
 
 **Gate kuralı:**
 - Uyarı yoksa `PASS`, uyarı varsa `PASS_WITH_WARNINGS`.
@@ -130,6 +134,7 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
 | `calculate_indicators(ticker, start, end=None, as_of=None, indicators=None, params=None, tail_days=5, tail_columns=None)` | 1.0 | hazır | İndikatörlerin `end` tarihindeki durumu ([indicators.md](indicators.md)) |
 | `detect_reversal_events(ticker, start, end=None, as_of=None, event_type="bb_lower_touch", horizons=[1,3,5,10], conditions=None)` | 1.0 | hazır | Olay çalışması ([events.md](events.md)) |
 | `rank_sector_relative_strength(group=None, tickers=None, ticker=None, window=20, windows=[5,10,20,60], as_of=None)` | 1.0 | hazır | Grup içi göreli getiri, lag, lider/geride kalan ([relative.md](relative.md)) |
+| `run_backtest(strategy, start, end=None, as_of=None, group=None, tickers=None, ticker=None, strategy_params=None, horizons=[5,10,20], hold=10, slippage=0.0005, split_date=None)` | 1.0 | hazır | Sinyal çalışması + portföy ([backtest.md](backtest.md)) |
 
 `get_*_history` sonucu (`result`):
 - **Seviyeler:** `first` ve `last` (`date`, `close`, `adj_close`), `high_close` ve `low_close`
@@ -183,3 +188,17 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
   `market` {XU100, `returns_pct`}, `sector_return` {`source`: sector_index / group_median, `symbol`,
   `returns_pct`}, `sector_vs_market_pp` (sektör getirisi − XU100), `sector_strong`.
 - **Uçlar:** `leader`, `laggard` (`lag_percentile_pct`, `lag_zscore`, `history_n`, `peer_only`), `gap_pp`.
+
+`run_backtest` sonucu (`result`):
+- **Üst bilgi:** `strategy`, `mode`, `group`, `universe_tickers`, `peer_only_tickers`,
+  `sector_benchmark`, `timing`.
+- **`signal_study`:** `measure`, `n_signals`, `signals_by_ticker` ve ufuk başına (`horizons`) şu
+  alanlar: `n`, `n_incomplete`, `hits`, `hit_rate_pct`, `base_hit_rate_pct`, `p_value`, `closed`,
+  `closing_rate_pct`, `mean_closed_share`, ortalama/medyan göreli ve mutlak getiri, `n_overlapping`.
+  Ayrıca `false_positives`.
+- **`portfolio`:** `period`, `hold_days`, `cost_per_side_pct`, `n_sleeves`, `trades`, `strategy`
+  {kümülatif, yıllık, Sharpe, maks. düşüş}, `exposure_pct`, `return_from_positions_pct`,
+  `return_from_cash_pct`, `benchmarks`, `excess_vs`.
+- **`split`:** `split_date` verilirse `in_sample` ve `out_of_sample` için aynı iki bölüm.
+- **Parametre biçimi:** `strategy_params` şablona göre tiplidir
+  (`{"window": 20, "threshold_pp": 5}` veya `{"event_type": "bb_lower_touch", "conditions": [...]}`).
