@@ -213,6 +213,8 @@ def _study(table, base_tables, horizons, measure, hold) -> dict:
             "closed": stats["closed"],
             "closing_rate_pct": pct(stats["closing_rate"]),
             "mean_closed_share": ratio(stats["mean_closed_share"]),
+            "median_closed_share": ratio(stats["median_closed_share"]),
+            "false_positive_rate_pct": pct(stats["false_positive_rate"]),
             "mean_relative_pct": pct(stats["mean_relative"]),
             "median_relative_pct": pct(stats["median_relative"]),
             "mean_absolute_pct": pct(stats["mean_absolute"]),
@@ -409,6 +411,59 @@ def _warnings(section: dict, hold: int, members: list[str]) -> list[dict]:
     return out
 
 
+def _walk_forward(table, days, measure, hold, base_fn) -> dict | None:
+    """§18 walk-forward: sabit kuralın örtüşmeyen dilimlerdeki örneklem dışı tutarlılığı.
+
+    Dilimler sondan başa kurulur (bt.walk_forward_folds); hold ufkunda dilim başına isabet,
+    taban oran ve binom p; dilimler ayrı bir Holm ailesidir. base_fn(lo, hi) dilimin taban
+    tablolarını verir (tüm dönemle aynı tanım).
+    """
+    if len(days) < 2 * bt.WALK_FORWARD_DAYS:
+        return None
+    folds, raw_p = [], []
+    key = "mean_relative_pct" if measure == "relative" else "mean_absolute_pct"
+    for lo, hi, partial in bt.walk_forward_folds(days):
+        sub = table[(table["date"] >= lo) & (table["date"] <= hi)] if len(table) else table
+        cell = _study(sub, base_fn(lo, hi), [hold], measure, hold)["horizons"][str(hold)]
+        folds.append(
+            {
+                "start": iso(lo),
+                "end": iso(hi),
+                "partial": partial,
+                "n": cell["n"],
+                "hit_rate_pct": cell["hit_rate_pct"],
+                "base_hit_rate_pct": cell["base_hit_rate_pct"],
+                "p_value": cell["p_value"],
+                key: cell[key],
+            }
+        )
+        raw_p.append(cell["p_value"])
+    for fold, adjusted in zip(folds, holm(raw_p), strict=True):
+        fold["p_holm"] = ratio(adjusted)
+        fold["significant"] = None if adjusted is None else bool(adjusted < SIGNIFICANCE)
+    rates = [f["hit_rate_pct"] for f in folds if f["hit_rate_pct"] is not None]
+    above = [
+        f
+        for f in folds
+        if f["hit_rate_pct"] is not None
+        and f["base_hit_rate_pct"] is not None
+        and f["hit_rate_pct"] > f["base_hit_rate_pct"]
+    ]
+    return {
+        "fold_days": bt.WALK_FORWARD_DAYS,
+        "horizon": hold,
+        "summary": {
+            "n_folds": len(folds),
+            "n_partial": sum(f["partial"] for f in folds),
+            "folds_above_base": len(above),
+            "folds_significant": sum(bool(f["significant"]) for f in folds),
+            "hit_rate_min_pct": min(rates) if rates else None,
+            "hit_rate_max_pct": max(rates) if rates else None,
+        },
+        "folds": folds,
+    }
+
+
 def _strip(section: dict | None) -> dict | None:
     if section and section.get("portfolio"):
         section["portfolio"].pop("_raw", None)
@@ -426,8 +481,10 @@ STUDY_KEYS = (
     "closing_rate_pct",
     "mean_relative_pct",
     "mean_absolute_pct",
-    "n_overlapping",
 )
+# Görünüm bütçesi: n_overlapping (OVERLAPPING_SIGNALS uyarısında) ve catch-up'ta mutlak getiri
+# (göreli ölçü esastır) görünümde yok; tam zarfta kalır.
+RELATIVE_VIEW_DROP = ("mean_absolute_pct",)
 
 
 SPLIT_STUDY_KEYS = (
@@ -447,9 +504,17 @@ def _section_view(section: dict | None, detail: bool = True, hold: int = 10) -> 
         return None
     study, portfolio = section["signal_study"], section.get("portfolio")
     keys = STUDY_KEYS if detail else SPLIT_STUDY_KEYS
+    if study["measure"] == "relative_to_peers":
+        keys = tuple(k for k in keys if k not in RELATIVE_VIEW_DROP)
+    hold_cell = study["horizons"].get(str(hold), {})
     view = {
         "signal_study": {
-            **pick(study, ("measure", "n_signals", "holm_family")),
+            # Split dönemlerinde ölçü ve Holm ailesi ana bölümle aynıdır (tekrar edilmez).
+            **pick(study, ("measure", "n_signals", "holm_family") if detail else ("n_signals",)),
+            # §31: medyan kapanma payı ve yanlış pozitif oranı yalnız ana bölümde, hold ufkunda.
+            "at_hold": pick(hold_cell, ("median_closed_share", "false_positive_rate_pct"))
+            if detail
+            else None,
             "horizons": {
                 h: pick(c, keys) for h, c in study["horizons"].items() if detail or h == str(hold)
             },
@@ -507,6 +572,24 @@ def _model_view(result: dict, params: dict) -> dict:
         "sector_benchmark": result["sector_benchmark"]["symbol"],
         **_section_view(result),
     }
+    walk = result.get("walk_forward")
+    if walk:
+        # Dilim uzunluğu (126) ve ufuk (hold) sabit: tam zarfta ve docs/backtest.md'de (bütçe).
+        view["walk_forward"] = {
+            "summary": pick(
+                walk["summary"],
+                (
+                    "n_folds",
+                    "folds_above_base",
+                    "folds_significant",
+                    "hit_rate_min_pct",
+                    "hit_rate_max_pct",
+                ),
+            )
+        }
+        if not result.get("split"):  # dilim satırları yalnız split yokken (bütçe)
+            keep = ("start", "partial", "n", "hit_rate_pct", "base_hit_rate_pct", "p_holm")
+            view["walk_forward"]["folds"] = [pick(f, keep) for f in walk["folds"]]
     if result.get("split"):
         split = result["split"]
         view["split"] = {
@@ -611,6 +694,16 @@ def run_run_backtest(params: BacktestParams) -> dict:
         )
 
     full = section(table, long_signals, start, end)
+
+    def fold_base(lo, hi):
+        return {
+            d: bt.all_days_table(
+                open_, close, universe, peers, lo, hi, [params.hold], base_values, d
+            )
+            for d in base_directions
+        }
+
+    walk_forward = _walk_forward(table, days, measure, params.hold, fold_base)
     warnings += _warnings(full, params.hold, members)
     # BELOW_MONEY_MARKET karar için en önemli uyarı: listenin başında.
     warnings.sort(key=lambda w: w["code"] != "BELOW_MONEY_MARKET")
@@ -625,7 +718,16 @@ def run_run_backtest(params: BacktestParams) -> dict:
         "timing": "sinyal t kapanışı; giriş t+1 açılış (düzeltilmiş); çıkış t+h kapanış",
         "signal_study": full["signal_study"],
         "portfolio": _strip(full)["portfolio"],
+        "walk_forward": walk_forward,
     }
+    if walk_forward is None:
+        warnings.append(
+            warning(
+                "WALK_FORWARD_SHORT",
+                f"Pencere {len(days)} işlem günü, walk-forward için en az "
+                f"{2 * bt.WALK_FORWARD_DAYS} gerekir (iki {bt.WALK_FORWARD_DAYS} günlük dilim).",
+            )
+        )
     if params.split_date:
         split = pd.Timestamp(params.split_date)
         before = days[days < split]

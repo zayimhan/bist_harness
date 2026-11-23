@@ -105,6 +105,7 @@ base_v2 → base_v3 (2.9b):
 | `get_fundamental_metrics`: "En fazla 6 metrik" açıklamanın ilk cümlesinde; sınır aşılınca hata mesajı konuya göre alt kümeler önerir | S4, S5 |
 | `calculate_fundamental_change` açıklaması: grup ve sektör karşılaştırmasını zaten içerir, ayrı sektör sıralaması gerekmez | S4 |
 | Şema toplamı (12 araç) 3.341 → 3.422 token | Hepsi |
+| `run_backtest`: `median_closed_share`, `false_positive_rate_pct` (görünümde `at_hold`), `walk_forward` (126 günlük dilimler, ayrı Holm ailesi); görünümden `n_overlapping` ve catch-up'ta `mean_absolute_pct` çıktı | S1 |
 
 ## Soru setleri ve altın çıktılar
 

@@ -235,3 +235,67 @@ def test_holm_family_and_money_market_first(market):
     view = call_tool("run_backtest", args, view="model")["result"]
     assert "below_money_market" in view
     assert {"significant", "p_holm", "p_value"} <= set(view["signal_study"]["horizons"]["5"])
+
+
+def test_walk_forward_folds_from_the_end(market):
+    """En yeni dilim as_of'ta biter ve tam uzunluktadır; kısa dilim en eskide; ayrı Holm ailesi."""
+    from bist.analytics import backtest as bt
+    from bist.analytics.calendar_patterns import holm
+    from bist.tools import call_tool
+
+    args = {"strategy": "sector_catch_up", "start": "2024-01-01", "group": "G3", "hold": 10}
+    env = call_tool("run_backtest", args)
+    walk = env["result"]["walk_forward"]
+    folds = walk["folds"]
+    calendar = DAYS
+    last = calendar[(calendar >= folds[-1]["start"]) & (calendar <= folds[-1]["end"])]
+    assert folds[-1]["end"] == config.ANALYSIS_DATE and len(last) == bt.WALK_FORWARD_DAYS
+    assert not folds[-1]["partial"] and folds[0]["partial"] is (len(calendar) % 126 != 0)
+    assert [f["start"] for f in folds] == sorted(f["start"] for f in folds)  # kronolojik
+    assert walk["summary"]["n_folds"] == len(folds) and walk["horizon"] == 10
+    raw = [f["p_value"] for f in folds]
+    for fold, adjusted in zip(folds, holm(raw), strict=True):
+        assert fold["p_holm"] == (None if adjusted is None else round(adjusted, 4))
+    hold = env["result"]["signal_study"]["horizons"]["10"]
+    assert hold["false_positive_rate_pct"] == pytest.approx(100 - hold["hit_rate_pct"], abs=0.02)
+    view = call_tool("run_backtest", args, view="model")["result"]
+    assert [f["start"] for f in view["walk_forward"]["folds"]] == [f["start"] for f in folds]
+    assert set(view["signal_study"]["at_hold"]) <= {
+        "median_closed_share",
+        "false_positive_rate_pct",
+    }
+    split = call_tool("run_backtest", args | {"split_date": "2025-06-01"}, view="model")["result"]
+    assert "folds" not in split["walk_forward"]  # split varken yalnız özet (bütçe)
+
+
+def test_walk_forward_short_window(market):
+    from bist.tools import call_tool
+
+    env = call_tool(
+        "run_backtest",
+        {"strategy": "sector_catch_up", "start": "2026-01-01", "group": "G3"},
+    )
+    assert env["result"]["walk_forward"] is None
+    assert "WALK_FORWARD_SHORT" in [w["code"] for w in env["warnings"]]
+
+
+REAL_BANKS = [config.PRICE_DIR / f"{s}.parquet" for s in ["AKBNK", "GARAN", "XBANK", "XU100"]]
+
+
+@pytest.mark.skipif(not all(p.exists() for p in REAL_BANKS), reason="gerçek veri yok")
+def test_real_view_budget_all_groups_with_split():
+    """En ağır senaryo: split + 5 ufuk, on grup (BANKA sektör endeksiyle en büyüğü)."""
+    from bist.tools import call_tool
+    from bist.tools.core.view import MODEL_VIEW_BUDGET, estimate_tokens
+
+    args = {
+        "strategy": "sector_catch_up",
+        "start": "2024-01-01",
+        "horizons": [1, 3, 5, 10, 20],
+        "split_date": "2025-06-01",
+    }
+    sizes = {
+        g: estimate_tokens(call_tool("run_backtest", args | {"group": g}, view="model"))
+        for g in config.PEER_GROUPS
+    }
+    assert max(sizes.values()) <= MODEL_VIEW_BUDGET, sizes

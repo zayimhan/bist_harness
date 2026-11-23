@@ -101,6 +101,13 @@
       "result.signal_study.horizons.20.p_holm": 0.8233,
       "result.signal_study.false_positives[0].ticker": "MAVI",
       "result.signal_study.false_positives[0].date": "2024-12-27",
+      "result.signal_study.horizons.10.median_closed_share": 0.0783,
+      "result.signal_study.horizons.10.false_positive_rate_pct": 47.5,
+      "result.walk_forward.summary.n_folds": 6,
+      "result.walk_forward.summary.n_partial": 1,
+      "result.walk_forward.summary.folds_above_base": 4,
+      "result.walk_forward.summary.folds_significant": 0,
+      "result.walk_forward.folds[5].end": "2026-09-10",
       "result.portfolio.excess_vs.money_market.annual_pp": -12.79,
       "result.portfolio.excess_vs.XU100.annual_pp": 3.33
      },

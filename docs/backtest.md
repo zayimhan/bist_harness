@@ -44,6 +44,16 @@ Sinyalin kendisini ölçer. Getiriler **brüt**tür (maliyetsiz). Ufuk başına 
   Model görünümünde karar alanı `significant`tır; ham `p_value` yanında kalır. Split dönemlerinin
   her biri kendi ailesidir. Örnek PERAKENDE catch-up: 5 günde ham p 0,037, Holm 0,1111,
   `significant=false`.
+- **Median catch-up size ve false-positive rate (§31):** PDF §31 catch-up metrikleri "Subsequent
+  relative return, hit rate, median catch-up size, false-positive rate".
+  - `median_closed_share`: tamamlanmış sinyallerde `göreli getiri_h / |lag_t|` medyanı. 1 = açık
+    tam kapandı, 0,5 = yarısı, > 1 = geçti, < 0 = açık büyüdü. Puan cinsinden büyüklük
+    `median_relative_pct`. Dönüş stratejisinde `null`.
+  - `false_positive_rate_pct`: beklenen yönde getirisi olmayan tamamlanmış sinyallerin payı
+    (catch-up: göreli getiri ≤ 0; dönüş: yön × mutlak getiri ≤ 0). **İsabet oranının tümleyenidir**
+    (100 − `hit_rate_pct`); PDF terimi olduğu için ayrı alan. Ayrı bir "ciddi yanlış pozitif" eşiği
+    yoktur. `false_positives` listesi (en kötü sinyaller) ayrıdır.
+  - Görünümde yalnız `hold` ufkunda (`signal_study.at_hold`); tüm ufuklar tam zarfta.
 - **Para piyasası:** `BELOW_MONEY_MARKET` uyarısı listenin başındadır; model görünümünün en üstünde
   `below_money_market` alanı yer alır.
   `n_overlapping`: aynı hissede önceki sinyalle ufku çakışan sinyal sayısıdır. Çakışan sinyaller
@@ -128,3 +138,31 @@ split yalnız sonucun dönemden döneme kararlılığını gösterir.
 
 **Çoklu test riski:** Çok sayıda şablon × parametre × grup denendiğinde bazı iyi sonuçlar şansla
 çıkar. Parametreleri sonuçlara bakarak seçmek örneklem içi aşırı uyuma yol açar.
+
+## Walk-forward (`walk_forward`)
+
+Kurallar sabittir, eğitim adımı yoktur; walk_forward sabit kuralın ardışık örtüşmeyen dönemlerdeki
+örneklem dışı tutarlılığını ölçer (§18).
+
+- PDF §18: "Use train/validation/test or rolling walk-forward periods for data-mined rules."
+- **Dilimler (sabit, parametre değil):** 126 işlem günlük (≈ 6 ay) örtüşmeyen dilimler, pencere
+  sonundan (`end`, en çok `as_of`) geriye doğru kurulur. En yeni dilim pencerenin son gününde biter
+  ve tam uzunluktadır; kısa dilim (`partial: true`) en eskiye düşer. Dilimler kronolojik sırada
+  verilir. Pencere iki dilimden kısaysa `walk_forward: null` ve `WALK_FORWARD_SHORT` uyarısı.
+- **Dilim başına (`hold` ufkunda):** sinyal sayısı `n`, isabet, taban oran (dilimin günleriyle,
+  tüm dönemle aynı tanım), binom `p_value`, ortalama göreli getiri (dönüşte mutlak).
+- **Holm:** dilimler kendi ailesidir (ufuk ailesinden ayrı): `p_holm`, `significant`.
+- **Özet:** dilim sayısı, kısa dilim sayısı, isabeti tabanın üstünde olan dilim sayısı (kısa dilim
+  dahil), Holm'a göre anlamlı dilim sayısı, isabetin en düşük ve en yüksek değeri.
+- **Point-in-time:** dilim sınırı bir karar anı değildir. Dilim sonuna yakın bir sinyalin ileri
+  getirisi sonraki günlere taşabilir; `as_of`'a kadar tamamlanmışsa sayılır, değilse tamamlanmamış.
+- **Sınırlama:** dilim içi sinyaller örtüşebilir, binom p bağımsızlık varsayar. Bu, mevcut
+  `OVERLAPPING_SIGNALS` uyarısıyla aynı sınırlamadır.
+- **Model görünümü:** özet her zaman; dilim satırları (başlangıç, kısa mı, n, isabet, taban,
+  `p_holm`) yalnız `split_date` verilmediğinde. Bütçe için görünümden çıkanlar (tam zarfta kalır):
+  dilim uzunluğu ve ufuk, kısa dilim sayısı, ufuk başına `n_overlapping`, catch-up'ta
+  `mean_absolute_pct`, split dönemlerinde `measure` ve `holm_family`. En ağır senaryo (split + 5
+  ufuk, BANKA) 1.181 token.
+- Örnek PERAKENDE catch-up (`hold` 10): 6 dilim (1 kısa), 4'ünde isabet tabanın üstünde, Holm'a göre
+  anlamlı dilim yok.
+
