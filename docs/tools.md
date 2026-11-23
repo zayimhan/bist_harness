@@ -13,6 +13,7 @@ src/bist/tools/
   market.py          get_stock_history, get_index_history
   indicators.py      calculate_indicators (hesap: bist.analytics.indicators)
   reversal.py        detect_reversal_events (hesap: bist.analytics.events)
+  relative.py        rank_sector_relative_strength (hesap: bist.analytics.relative)
 ```
 
 ## Zarf
@@ -97,6 +98,10 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 | `NO_EVENTS` | uyarı | — | Pencerede istenen olay yok |
 | `INCOMPLETE_FORWARD` | uyarı | — | Bazı olayların ileri getirisi as_of'ta henüz tamamlanmadı; istatistiğe girmedi |
 | `LOW_SAMPLE` | uyarı | INVESTIGATE (özet n < 10 ise) | Bir hücrede h=5 için n < 10 |
+| `NO_PEER_GROUP` | hata | ANALYSIS_UNSAFE | `ticker`'ın peer grubu yok ([relative.md](relative.md)) |
+| `PEER_GROUP_SMALL` | uyarı | — | Grupta 3'ten az üye |
+| `PEER_ONLY_IN_GROUP` | uyarı | — | Sıralamada sepet hissesi var |
+| `SHORT_HISTORY` | uyarı | — | Lag yüzdelik dilimi/z-skoru için geçmiş yetersiz |
 
 **Gate kuralı:**
 - Uyarı yoksa `PASS`, uyarı varsa `PASS_WITH_WARNINGS`.
@@ -124,6 +129,7 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
 | `get_index_history(index, start, end=None, as_of=None)` | 1.0 | hazır | Endeks fiyat özeti (XU100, XBANK, XUSIN) |
 | `calculate_indicators(ticker, start, end=None, as_of=None, indicators=None, params=None, tail_days=5, tail_columns=None)` | 1.0 | hazır | İndikatörlerin `end` tarihindeki durumu ([indicators.md](indicators.md)) |
 | `detect_reversal_events(ticker, start, end=None, as_of=None, event_type="bb_lower_touch", horizons=[1,3,5,10], conditions=None)` | 1.0 | hazır | Olay çalışması ([events.md](events.md)) |
+| `rank_sector_relative_strength(group=None, tickers=None, ticker=None, window=20, windows=[5,10,20,60], as_of=None)` | 1.0 | hazır | Grup içi göreli getiri, lag, lider/geride kalan ([relative.md](relative.md)) |
 
 `get_*_history` sonucu (`result`):
 - **Seviyeler:** `first` ve `last` (`date`, `close`, `adj_close`), `high_close` ve `low_close`
@@ -167,3 +173,12 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
     `complete`.
 - **Parametreler:** `horizons` 1–20 işlem günü; 5 her zaman eklenir. `conditions` en fazla 4,
   sözlükten. Kullanılan `event_params` ve `indicator_params` zarfın `params` alanında görünür.
+
+`rank_sector_relative_strength` sonucu (`result`):
+- **Giriş:** `group`, `tickers` ve `ticker`'dan tam olarak biri verilir; aksi halde `INVALID_PARAMS`.
+- **Üst bilgi:** `mode`, `group`, `focus_ticker`, `main_window`, `date`, `return_basis` = `adj_close`.
+- **`members`** (sıralı): `ticker`, `rank`, `peer_only`, `returns_pct` ve `lags_pp` (pencere başına),
+  `lag_percentile_pct` ve `lag_zscore` (ana pencere).
+- **Grup ve piyasa:** `group_median_pct`, `benchmark` {`symbol`, `rule`, `returns_pct`},
+  `sector_vs_market_pp`, `sector_strong`.
+- **Uçlar:** `leader`, `laggard` (`lag_percentile_pct`, `lag_zscore`, `history_n`, `peer_only`), `gap_pp`.
