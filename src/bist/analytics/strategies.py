@@ -1,0 +1,158 @@
+"""Strateji varyantları A–D'nin sinyal maskeleri (saf hesap; tanımlar docs/strategies.md).
+
+Varyantlar iç içedir: A ⊇ B ⊇ C ⊇ D. Belirsiz her koşul (NaN, ısınma, eksik veri) sağlanmadı
+sayılır. Bu modül getiri hesaplamaz; fizibilite sayımı (`count_signals`) yalnız maskeleri sayar.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+
+import numpy as np
+import pandas as pd
+
+from bist.analytics import events as ev
+from bist.analytics import levels as lv
+
+VARIANTS = ("variant_a", "variant_b", "variant_c", "variant_d")
+
+
+@dataclass(frozen=True)
+class VariantParams:
+    """strategies_v1 sabitleri; gevşetme sırası yalnız support_atr ve lag_threshold'u değiştirir."""
+
+    trend_sma: int = 50
+    trend_days: int = 5  # SMA50_t > SMA50_{t-5}
+    min_volume_ratio: float = 1.0
+    support_window: int = 252  # destek seviyeleri: 1 yıllık pencere (levels.md)
+    support_atr: float = 0.5  # gevşetme (1): 1.0
+    lag_window: int = 20
+    lag_threshold: float = 0.05  # lag_20 <= -5 puan; gevşetme (2): 0.03
+    fx_days: int = 5
+    fx_max_change: float = 0.02  # USD/TRY 5 günde <= +%2
+    hike_days: int = 20  # son 20 işlem gününde PPK artırımı yok
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+DEFAULT_VARIANT_PARAMS = VariantParams()
+# Önceden yazılmış gevşetme sırası (docs/strategies.md, fizibilite kontrolü).
+RELAXATION_STEPS = (
+    ("support_atr", 1.0),
+    ("lag_threshold", 0.03),
+)
+
+
+def near_support(
+    ohlc: pd.DataFrame, atr: pd.Series, p: VariantParams = DEFAULT_VARIANT_PARAMS
+) -> pd.Series:
+    """Kapanış, t'de bilinen en yakın desteğe p.support_atr x ATR içinde mi (bool).
+
+    t gününün seviyeleri: [t-251, t] penceresinde, sağ penceresi t'de tamamlanmış pivotlar
+    (pivot i için i-k >= pencere başı ve i+k <= t), ortalamaya göre kümeleme (0,5 x ATR_t),
+    en az 2 dokunuş (levels.md). Destek: kapanışın altındaki seviyeler.
+    """
+    k = lv.PIVOT_K
+    points = lv.pivots(ohlc, k)
+    position = {day: i for i, day in enumerate(ohlc.index)}
+    points["pos"] = points["date"].map(position)
+    close = ohlc["close"].to_numpy(float)
+    atr_values = atr.to_numpy(float)
+    out = np.zeros(len(ohlc), dtype=bool)
+    for t in range(len(ohlc)):
+        if np.isnan(atr_values[t]) or np.isnan(close[t]):
+            continue
+        start = max(0, t - p.support_window + 1)
+        known = points[(points["pos"] - k >= start) & (points["pos"] + k <= t)]
+        if len(known) < lv.MIN_TOUCHES:
+            continue
+        supports = [
+            g["price"].mean()
+            for g in lv.cluster(known, 0.5 * atr_values[t])
+            if len(g) >= lv.MIN_TOUCHES and g["price"].mean() < close[t]
+        ]
+        if supports:
+            nearest = max(supports)
+            out[t] = close[t] <= nearest * (1 + p.support_atr * atr_values[t] / close[t])
+    return pd.Series(out, index=ohlc.index)
+
+
+def technical_flags(
+    ohlc: pd.DataFrame,
+    values: pd.DataFrame,
+    state: pd.DataFrame,
+    p: VariantParams = DEFAULT_VARIANT_PARAMS,
+) -> pd.DataFrame:
+    """A'nın koşulları (bool; NaN -> False). values: indicators.compute, state: events.states."""
+    close = ohlc["close"]
+    touch = pd.Series(False, index=ohlc.index)
+    touch.loc[ev.detect_events(ohlc, values, "bb_lower_touch").index] = True
+    sma = close.rolling(p.trend_sma).mean()
+    trend = (sma > sma.shift(p.trend_days)).fillna(False)
+    volume = (state["volume_ratio"] >= p.min_volume_ratio).fillna(False)
+    rsi_low = state["rsi_low"].fillna(False).astype(bool)
+    hist = values["macd_hist"]
+    macd_up = (hist > hist.shift(1)).fillna(False)
+    support = near_support(ohlc, values["atr"], p)
+    confirm = rsi_low | macd_up | support
+    flags = pd.DataFrame(
+        {
+            "bb_lower_touch": touch,
+            "trend": trend,
+            "volume_ok": volume,
+            "rsi_low": rsi_low,
+            "macd_up": macd_up,
+            "near_support": support,
+        }
+    ).astype(bool)
+    flags["variant_a"] = touch & trend & volume & confirm
+    return flags
+
+
+def macro_ok(
+    usdtry: pd.Series,
+    hike_dates: list[pd.Timestamp],
+    days: pd.DatetimeIndex,
+    p: VariantParams = DEFAULT_VARIANT_PARAMS,
+) -> pd.Series:
+    """D.7–D.8: kur şoku yok ve son p.hike_days işlem gününde PPK artırımı yok (bool).
+
+    usdtry takvime yalnız ileri taşınmış olmalıdır (t'ye kadarki son değer); değer yoksa False.
+    """
+    fx = usdtry.reindex(days)
+    change = fx / fx.shift(p.fx_days) - 1
+    calm = (change <= p.fx_max_change).fillna(False)
+    hikes = pd.Series(0, index=days)
+    for day in hike_dates:
+        position = days.searchsorted(day)  # karar günü (14:00) veya sonraki ilk işlem günü
+        if position < len(days):
+            hikes.iloc[position] = 1
+    recent = hikes.rolling(p.hike_days, min_periods=1).sum() > 0
+    return calm & ~recent
+
+
+def variant_masks(
+    variant_a: pd.Series,
+    lag: pd.Series,
+    fundamental_ok: pd.Series,
+    macro: pd.Series,
+    p: VariantParams = DEFAULT_VARIANT_PARAMS,
+) -> pd.DataFrame:
+    """Bir hissenin dört varyant maskesi; iç içelik kuruluşla garanti edilir (NaN -> False)."""
+    index = variant_a.index
+    a = variant_a.reindex(index).fillna(False).astype(bool)
+    b = a & (lag.reindex(index) <= -p.lag_threshold).fillna(False)
+    c = b & fundamental_ok.reindex(index).fillna(False).astype(bool)
+    d = c & macro.reindex(index).fillna(False).astype(bool)
+    return pd.DataFrame({"variant_a": a, "variant_b": b, "variant_c": c, "variant_d": d})
+
+
+def count_signals(masks: dict[str, pd.DataFrame], start, end) -> dict[str, int]:
+    """Fizibilite: [start, end] içinde varyant başına sinyal sayısı (yalnız sayım, getiri yok)."""
+    counts = dict.fromkeys(VARIANTS, 0)
+    for frame in masks.values():
+        window = frame.loc[start:end]
+        for variant in VARIANTS:
+            counts[variant] += int(window[variant].sum())
+    return counts
