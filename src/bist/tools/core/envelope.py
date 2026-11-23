@@ -69,6 +69,12 @@ def ratio(value: Any) -> float | None:
     return None if number is None else round(number, RATIO_DECIMALS)
 
 
+def points(value: Any) -> float | None:
+    """0-100 ölçekli göstergeler (ör. RSI): yüzde gibi 2 ondalık, 100 ile çarpılmaz."""
+    number = _finite(value)
+    return None if number is None else round(number, PCT_DECIMALS)
+
+
 def integer(value: Any) -> int | None:
     number = _finite(value)
     return None if number is None else int(round(number))

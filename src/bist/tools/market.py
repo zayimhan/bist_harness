@@ -12,113 +12,51 @@ from datetime import date
 
 import numpy as np
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import Field, field_validator
 
-from bist import config
-from bist.datastore import check_as_of, load_prices
+from bist.datastore import load_prices
 from bist.datastore.sources import manifest_sha256
 from bist.tools.core import quality
 from bist.tools.core.envelope import (
     CURRENCY,
     INSUFFICIENT_DATA,
-    INVALID_PARAMS,
-    INVALID_RANGE,
-    UNKNOWN_SYMBOL,
-    WRONG_SYMBOL_TYPE,
     ToolError,
     integer,
     iso,
     make_envelope,
     pct,
     price,
-    warning,
 )
 from bist.tools.core.registry import register
+from bist.tools.core.window import (
+    WindowParams,
+    check_symbol,
+    normalize_symbol,
+    resolve_window,
+    validated,
+)
 
 VERSION = "1.0"
 TRADING_DAYS_PER_YEAR = 252
 LAST_DAYS = 5
 
 
-class _HistoryParams(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    start: date = Field(description="Pencere başlangıcı (YYYY-MM-DD), dahil.")
-    end: date | None = Field(
-        default=None, description="Pencere sonu (YYYY-MM-DD), dahil. Verilmezse as_of."
-    )
-    as_of: date | None = Field(
-        default=None,
-        description=f"Analiz tarihi; verilmezse {config.ANALYSIS_DATE}. Sonrası kullanılamaz.",
-    )
-
-
-class StockHistoryParams(_HistoryParams):
+class StockHistoryParams(WindowParams):
     ticker: str = Field(description="Hisse kodu, ör. THYAO (BIST 30 hisselik evren).")
 
     @field_validator("ticker")
     @classmethod
     def _normalize(cls, value: str) -> str:
-        return value.strip().upper().removesuffix(".IS")
+        return normalize_symbol(value)
 
 
-class IndexHistoryParams(_HistoryParams):
+class IndexHistoryParams(WindowParams):
     index: str = Field(description="Endeks kodu: XU100, XBANK veya XUSIN.")
 
     @field_validator("index")
     @classmethod
     def _normalize(cls, value: str) -> str:
-        return value.strip().upper().removesuffix(".IS")
-
-
-def _check_symbol(symbol: str, kind: str) -> list[dict]:
-    stocks, indices = config.all_stocks(), list(config.INDICES)
-    if kind == "stock":
-        if symbol in indices:
-            raise ToolError(
-                WRONG_SYMBOL_TYPE, f"{symbol} bir endeks; get_index_history kullanılmalı."
-            )
-        if symbol not in stocks:
-            raise ToolError(
-                UNKNOWN_SYMBOL,
-                f"{symbol} evrende yok. Geçerli hisseler: " + ", ".join(config.UNIVERSE),
-            )
-        if symbol in config.PEER_ONLY:
-            return [
-                warning(
-                    "PEER_ONLY_STOCK",
-                    f"{symbol} sepet hissesidir, analiz evreni "
-                    "dışındadır; yalnız sektör karşılaştırması için kullanılır.",
-                )
-            ]
-        return []
-    if symbol in stocks:
-        raise ToolError(WRONG_SYMBOL_TYPE, f"{symbol} bir hisse; get_stock_history kullanılmalı.")
-    if symbol not in indices:
-        raise ToolError(
-            UNKNOWN_SYMBOL, f"{symbol} bilinmiyor. Geçerli endeksler: " + ", ".join(indices)
-        )
-    return []
-
-
-def _window(params: _HistoryParams) -> tuple[pd.Timestamp, pd.Timestamp, pd.Timestamp, list]:
-    """(start, end, as_of, uyarılar). as_of > analiz tarihi -> LookAheadError."""
-    as_of = check_as_of(params.as_of or config.ANALYSIS_DATE)
-    start = pd.Timestamp(params.start)
-    end = pd.Timestamp(params.end) if params.end else as_of
-    warnings = []
-    if end > as_of:
-        warnings.append(
-            warning(
-                "END_CLIPPED",
-                f"Analiz tarihinden (as_of) sonrası kullanılamaz; pencere {iso(as_of)} "
-                "tarihinde kesildi.",
-            )
-        )
-        end = as_of
-    if start > end:
-        raise ToolError(INVALID_RANGE, f"Başlangıç ({iso(start)}) bitişten ({iso(end)}) sonra.")
-    return start, end, as_of, warnings
+        return normalize_symbol(value)
 
 
 def _max_drawdown(series: pd.Series) -> dict:
@@ -174,9 +112,9 @@ def summarize(frame: pd.DataFrame) -> dict:
     }
 
 
-def _history(tool: str, symbol: str, kind: str, params: _HistoryParams) -> dict:
-    warnings = _check_symbol(symbol, kind)
-    start, end, as_of, window_warnings = _window(params)
+def _history(tool: str, symbol: str, kind: str, params: WindowParams) -> dict:
+    warnings = check_symbol(symbol, kind)
+    start, end, as_of, window_warnings = resolve_window(params)
     warnings += window_warnings
     frame = load_prices(symbol, start=iso(start), end=iso(end))
     if len(frame) < 2:
@@ -241,19 +179,12 @@ def run_index_history(params: IndexHistoryParams) -> dict:
     return _history("get_index_history", params.index, "index", params)
 
 
-def _validated(model: type[BaseModel], **kwargs) -> BaseModel:
-    try:
-        return model(**kwargs)
-    except ValidationError as error:
-        raise ToolError(INVALID_PARAMS, f"Geçersiz parametre: {error.errors()}") from error
-
-
 def get_stock_history(
     ticker: str, start: str | date, end: str | date | None = None, as_of: str | date | None = None
 ) -> dict:
     """Doğrudan Python çağrısı. as_of > analiz tarihi -> LookAheadError; diğer hatalar ToolError."""
     return run_stock_history(
-        _validated(StockHistoryParams, ticker=ticker, start=start, end=end, as_of=as_of)
+        validated(StockHistoryParams, ticker=ticker, start=start, end=end, as_of=as_of)
     )
 
 
@@ -262,5 +193,5 @@ def get_index_history(
 ) -> dict:
     """Doğrudan Python çağrısı. as_of > analiz tarihi -> LookAheadError; diğer hatalar ToolError."""
     return run_index_history(
-        _validated(IndexHistoryParams, index=index, start=start, end=end, as_of=as_of)
+        validated(IndexHistoryParams, index=index, start=start, end=end, as_of=as_of)
     )
