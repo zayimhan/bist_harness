@@ -1,0 +1,76 @@
+# Model değerlendirmesi (`eval/`)
+
+Modelin araçları uçtan uca nasıl kullandığını ölçer: soru → araç çağrısı → araç sonucu →
+cevap. `eval/` `src/` dışındadır; yalnız `bist.tools` ve `ollama` kullanır
+([architecture.md](architecture.md)). Harness (Faz 4) yoktur: tek döngü
+(model → `call_tool` → model …) ve basit kural kontrolleri.
+
+## Script
+
+```powershell
+python eval/run_model_eval.py --setups compact-model no-tools --repeats 2 --tag base_v1 --compare base_v0=eval/results/2026-11-23_base_v0/raw.jsonl@16384/full
+```
+
+| Parametre | Varsayılan | Anlam |
+|---|---|---|
+| `--model` | `qwen3:4b-instruct-2507-q4_K_M` | Ollama model adı (Faz 7'de ince ayarlı model) |
+| `--num-ctx` | `16384` | Bağlam uzunluğu (birden çok verilebilir) |
+| `--setups` | `compact-model` | `<şema>-<görünüm>` (şema `compact`/`full`, görünüm `model`/`full`) veya `no-tools` |
+| `--system` | `eval/prompts/system_v1.txt` | Sistem istemi |
+| `--questions` | `eval/questions/sample_v0.jsonl` | Soru seti (JSONL: `id`, `question`, `expected_tools`, `expected_mode`) |
+| `--repeats` | `2` | Tekrar sayısı (tekrarlanabilirlik) |
+| `--compare` | — | Önceki koşunun kayıtları: `etiket=raw.jsonl[@ctx/kurulum]` (karşılaştırma tablosuna eklenir) |
+
+- Sabitler: `temperature` 0, `seed` 42, `num_gpu` 99; en fazla 6 araç çağrısı, 10 tur.
+- Şema: `compact` = `to_ollama_tools(compact=True)`, `full` = tam pydantic şeması.
+  Görünüm: `model` = `call_tool(..., view="model")`, `full` = tam zarf ([tools.md](tools.md)).
+- Çıktı: `eval/results/<tarih>_<etiket>/raw.jsonl` (tüm mesajlar, araç çağrıları, ölçümler)
+  ve `report.md`. Raporun "Gözlemler" bölümü elle yazılır.
+
+## Metrikler
+
+| Metrik | Ölçüm | PDF §30 karşılığı |
+|---|---|---|
+| Doğru araç | `expected_mode`: `all` (hepsi çağrıldı), `any` (biri yeter), `refusal` (araç zorunlu değil) | Invalid tool-call rate |
+| Geçerli argüman | Her çağrının argümanları parametre modelinden geçiyor mu (en az bir çağrı) | Invalid tool-call rate |
+| Hata sonrası düzeltme | Hata alan aracın sonraki çağrısı hatasız döndü mü (`düzelen/hatalı koşu`) | — |
+| Gereksiz çağrı | Beklenmeyen araç + aynı argümanla tekrar | Number of tool calls |
+| Sayısal sadakat | Cevaptaki sayıların **modele gösterilen** zarflarda yuvarlama toleransıyla geçmesi; soru, istem ve yöntem sabitleri (0,05) hariç | Numerical hallucination rate |
+| Kural ihlali | İzinli etiket yok, izinsiz etiket (AL/SAT…), olumsuzlanmamış tavsiye ifadesi, analiz tarihi sonrası tarih | Unsupported conclusion rate |
+| Tekrarlanabilirlik | Tekrarlar arasında aynı çağrılar, aynı metin, aynı etiket, sayı kümesi Jaccard | Analysis reproducibility |
+| Süre, bağlam | Toplam saniye, en büyük `prompt_eval_count`, tok/s, `ollama ps` | Latency / workflow cost |
+
+Sayı çıkarma Türkçe biçimi tanır (binlik `.`, ondalık `,`); tarihler ve liste numaraları atlanır.
+Ondalık basamak sayısı toleransı belirler (`1,4` için ±0,05).
+
+## Deney eşlemesi (PDF §30)
+
+| PDF sürümü | Bu projede | Durum |
+|---|---|---|
+| A — Raw LLM | `--setups no-tools`: aynı istem, araç yok | Kısmi: PDF'te veriler metin olarak verilir; burada veri verilmez (alt sınır). Verili sürüm Faz 4/7'de |
+| B — LLM + Tools | `compact-model` (base_v1), `full-full` (base_v0) | Ölçüldü |
+| C — Tools + Stateful Harness | Faz 4 harness (izinli araçlar, sıralı durumlar) | Bekliyor |
+| D — C + Evidence + Quality Gate | Faz 4 kanıt ve kalite kapısı | Bekliyor |
+| E — D + Memory + Human Review | Faz 6 | Bekliyor |
+
+Faz 7'de temel ve ince ayarlı model **aynı istemle** (`system_v1`) ve aynı kurulumlarla
+karşılaştırılır.
+
+## Koşular
+
+| Etiket | Tarih | İstem | Kurulum | Not |
+|---|---|---|---|---|
+| `base_v0` | 2026-11-23 | `system_v0` | tam şema × tam zarf ve `sources`/`params`'sız zarf; ctx 8192 ve 16384 | Sadakat tam zarfa göre |
+| `base_v1` | 2026-11-23 | `system_v1` | `compact-model` ve `no-tools`; ctx 16384 | Sadakat model görünümüne göre; base_v0 (16384/full) karşılaştırmada |
+
+## Sınırlamalar
+
+- Soru seti küçüktür (4 soru) ve araç geliştirilirken bilinmektedir; canlı testteki görülmemiş
+  sorular için gösterge değildir.
+- Sayısal sadakat yalnız sayının araç çıktısında *geçip geçmediğine* bakar; doğru bağlamda
+  (doğru alan, doğru hisse) kullanıldığını denetlemez. Küçük tam sayılar (ör. 5, 10) kolayca
+  eşleşir.
+- Kural kontrolleri düzenli ifadedir; olumsuzlanmış tavsiye cümleleri sezgisel ayıklanır.
+- `temperature` 0 ve sabit seed'e rağmen Ollama/GPU deterministik olmayabilir; tekrarlanabilirlik
+  bu yüzden ölçülür.
+- Token tahmini kaba orandır (karakter / 3,5); gerçek değer `prompt_eval_count`'tur.

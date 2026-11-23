@@ -88,8 +88,8 @@ Harness (Faz 4) bu durumları kapı kararlarında kullanacak.
 
 | Yol | İçerik |
 |---|---|
-| `eval/run_model_eval.py` | Tek script. Model adı, bağlam uzunluğu, araç sonucu görünümü (full/compact) ve tekrar sayısı parametredir |
-| `eval/prompts/` | Sistem istemi sürümleri (`system_v0.txt` …) |
+| `eval/run_model_eval.py` | Tek script. Model adı, bağlam uzunluğu, kurulum (şema compact/full × görünüm model/full veya araçsız) ve tekrar sayısı parametredir |
+| `eval/prompts/` | Sistem istemi sürümleri (`system_v0.txt`, `system_v1.txt` …) |
 | `eval/questions/` | Soru setleri (JSONL: soru, beklenen araçlar) |
 | `eval/results/<tarih>_<etiket>/` | `raw.jsonl` (tüm mesajlar ve ölçümler) ve `report.md` (Git'te) |
 
@@ -98,6 +98,8 @@ Harness (Faz 4) bu durumları kapı kararlarında kullanacak.
 - Sayısal sadakat: cevaptaki sayıların araç çıktısında geçmesi.
 - Kural ihlalleri: izinli etiket, tavsiye ifadesi, analiz tarihi sonrası tarih.
 - Süre, bağlam doluluğu, tekrarlanabilirlik.
+
+Ayrıntı ve deney eşlemesi: [evaluation.md](evaluation.md).
 
 Bu ölçüm Faz 7'deki "temel vs ince ayarlı model" karşılaştırmasında da kullanılır. Harness (Faz 4)
 geldiğinde, buradaki `compact` görünümü harness'e taşınır.

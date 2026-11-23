@@ -10,6 +10,8 @@ src/bist/tools/
   core/registry.py   kayıt defteri, şema çeviricileri, call_tool
   core/quality.py    veri kalitesi -> uyarılar ve gate
   core/window.py     ortak start/end/as_of parametreleri, sembol kontrolü
+  core/view.py       model görünümü (kısaltılmış zarf) ve token tahmini
+  core/schema.py     sıkıştırılmış parametre şeması (modele verilen araç listesi)
   market.py          get_stock_history, get_index_history
   indicators.py      calculate_indicators (hesap: bist.analytics.indicators)
   reversal.py        detect_reversal_events (hesap: bist.analytics.events)
@@ -123,9 +125,75 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
 |---|---|
 | `list_tools()` | Kayıtlı `ToolSpec` listesi (ada göre sıralı) |
 | `json_schemas()` | Araç adı → parametre JSON şeması |
-| `to_ollama_tools()` | `[{"type": "function", "function": {name, description, parameters}}]` (Ollama `tools`) |
-| `to_mcp_tools()` | `[{"name", "description", "inputSchema"}]` (MCP `tools/list`) |
-| `call_tool(name, arguments)` | Zarf (hiç istisna fırlatmaz) |
+| `to_ollama_tools(compact=False)` | `[{"type": "function", "function": {name, description, parameters}}]` (Ollama `tools`); `compact=True` sıkıştırılmış şema |
+| `to_mcp_tools()` | `[{"name", "description", "inputSchema"}]` (MCP `tools/list`, tam şema) |
+| `call_tool(name, arguments, view="full")` | Zarf (hiç istisna fırlatmaz); `view="model"` model görünümü |
+| `to_model_view(name, envelope)` | Tam zarftan model görünümü (karar günlüğünden yeniden üretim) |
+
+`register` ek olarak `result_view` (araca özel model görünümü), `short_description`
+(sıkıştırılmış şemadaki tek cümlelik açıklama) ve `advanced` (sıkıştırılmış şemadan çıkan
+noktalı parametre yolları) alır.
+
+## Model görünümü ve sıkıştırılmış şema
+
+Küçük yerel model (4B, 16k bağlam) tam zarfı ve tam şemayı taşıyamaz: base_v0'da şemalar
+~4,7k token, tek bir `detect_reversal_events` zarfı ~4,6k token tuttu. Bu yüzden modele iki
+kısaltılmış biçim verilir; **hesap ve doğrulama yine tam zarf ve tam şema üzerindedir.**
+
+**Token tahmini:** `estimate_tokens` = JSON karakter sayısı / **3,5** (`CHARS_PER_TOKEN`).
+Qwen3 tokenizer'ı ile Türkçe + JSON için kaba orandır; base_v0'daki `prompt_eval_count`
+değerleriyle aynı büyüklükte. Bütçeler bu tahminle ölçülür.
+
+**Model görünümü (`call_tool(..., view="model")`, `core/view.py`):**
+- Ortak: `sources`, `params`, `version` çıkar; `null`, boş liste ve boş sözlükler çıkar;
+  `incomplete.count = 0` ise `incomplete` çıkar; uyarı `message_tr` ilk cümleye
+  (en fazla 160 karakter) kısalır. `gate`, `as_of`, `data_window`, `n_observations` kalır.
+- Hata zarfı (`result = null`) kısaltılmaz: hata mesajı geçerli değer listesini taşır ve
+  modelin yeniden denemesi buna dayanır.
+- Araca özel (`result_view`):
+
+| Araç | Model görünümünde kalan |
+|---|---|
+| `get_stock_history`, `get_index_history` | Özet alanlar; `last_days` son 3 gün (`date`, `close`) |
+| `calculate_indicators` | İndikatör durumları; `series_tail` son 3 gün |
+| `detect_reversal_events` | Özet yalnız istenen ufuklar (ufuk verilmezse yalnız h=5); taban oran ve fark; `by_condition` / `by_regime` yalnız h=5 (`n`, başarı oranı, ortalama getiri, p); son 5 olay |
+| `rank_sector_relative_strength` | Ana pencere üyeleri (`ticker`, `rank`, `return_pct`, `lag_pp`, `peer_only`), grup medyanı, benchmark ve piyasa getirisi, sektör gücü, lider, geride kalan, fark |
+| `run_backtest` | Ufuk başına sinyal çalışması, ilk 5 yanlış pozitif, portföy özeti ve benchmark farkı; `split` dönemlerinde yalnız `hold` ufku ve portföy özeti |
+| `test_weekday_pattern` | Dönem başına özet, gün/ufuk hücreleri (n, ortalama, yükseliş oranı, fark, Holm p, maliyetli ortalama), kararlılık; çoklu test notu kısaltılmış |
+
+- **Bütçe:** araç başına model görünümü ≤ **1.200 token**. `tests/test_tools_view.py` her
+  araç için en büyük görünümü üreten temsilî çağrıyı sentetik veriyle (deterministik) her
+  zaman, gerçek veri varsa ek olarak onunla ölçer; aşan araçlar test çıktısında listelenir.
+
+| Araç (gerçek veri, temsilî çağrı) | Tam zarf (token) | Model görünümü (token) |
+|---|---|---|
+| `get_stock_history` | 438 | 218 |
+| `get_index_history` | 421 | 224 |
+| `calculate_indicators` | 755 | 445 |
+| `detect_reversal_events` (varsayılan / 4 koşul + 6 ufuk) | 4.615 | 631 / 1.049 |
+| `rank_sector_relative_strength` | 698 | 241 |
+| `run_backtest` (split olmadan / split, 5 ufuk) | 1.518 / 3.403 | 756 / 1.070 |
+| `test_weekday_pattern` (week_sequence / weekday_effect / large_move 5 ufuk) | 797 / 942 / 1.222 | 519 / 589 / 780 |
+
+**Sıkıştırılmış şema (`to_ollama_tools(compact=True)`, `core/schema.py`):**
+- `$ref`'ler gömülür; `title`, `default`, sayısal sınırlar, `additionalProperties`
+  çıkar; `X | None` → `X`; nesne birleşimleri (strateji, örüntü türleri) tek nesneye
+  birleşir, ayırt edici alan (`type`) enum olur; açıklamalar ilk cümleye iner.
+- **Seçim parametreleri kalır** (enum): `strategy`, `event_type`, `conditions`, örüntü
+  `type`/`signs`, `technical_confirm` vb.
+- **Sayısal ince ayar parametreleri çıkar** (`advanced`): `calculate_indicators.params`,
+  `tail_days`, `tail_columns`; `rank_sector_relative_strength.windows`; `run_backtest`
+  eşikleri, `hold`, `slippage`; `test_weekday_pattern` örüntü eşikleri ve ufukları. Araç
+  açıklamasına "Gelişmiş eşikler var; gerekmedikçe varsayılanları kullan." eklenir. Sunucu
+  bu parametreleri yine kabul eder; tam şema ve MCP onları taşır.
+- Birbirini dışlayan parametreler açıklamada yazılır ("group, tickers veya ticker'dan
+  yalnız biri"). Alias yoktur; araçlar katıdır.
+- **Bütçe:** 7 aracın sıkıştırılmış şeması toplam ≤ **2.500 token**. Ölçüm: tam şema
+  5.353 → sıkıştırılmış **2.204** token (calculate_indicators 242, detect_reversal_events 386,
+  get_index_history 158, get_stock_history 165, rank_sector_relative_strength 218,
+  run_backtest 620, test_weekday_pattern 412).
+- Model değerlendirmesi ve Faz 4 harness varsayılanı: sıkıştırılmış şema + model görünümü,
+  `num_ctx` 16384 ([evaluation.md](evaluation.md)).
 
 ## Araç listesi
 
