@@ -6,7 +6,7 @@ Her araç aynı biçimde bir sözlük döndürür (docs/tools.md):
     n_observations, incomplete{count, reason}, warnings[{code, message_tr}],
     gate, sources[{dataset, key, manifest_sha256}]
 
-Yuvarlama tek yerdedir: yüzde 2, fiyat 2, oran 4 ondalık; NaN -> null;
+Yuvarlama tek yerdedir: yüzde 2, fiyat 2, oran 4, milyar TL 2 ondalık; NaN -> null;
 tarihler ISO (YYYY-MM-DD). Alan adları birimi taşır (_pct, _ann_pct ...).
 """
 
@@ -25,6 +25,7 @@ from bist import config
 PCT_DECIMALS = 2
 PRICE_DECIMALS = 2
 RATIO_DECIMALS = 4
+AMOUNT_DECIMALS = 2  # milyar TL (_bn_try)
 CURRENCY = "TRY"
 
 # Hata kodları (ToolError.code)
@@ -67,6 +68,12 @@ def price(value: Any) -> float | None:
 def ratio(value: Any) -> float | None:
     number = _finite(value)
     return None if number is None else round(number, RATIO_DECIMALS)
+
+
+def bn_try(value: Any) -> float | None:
+    """TL tutarı milyar TL'ye çevirip 2 ondalık yuvarlar: 830_356_100_000 -> 830.36."""
+    number = _finite(value)
+    return None if number is None else round(number / 1e9, AMOUNT_DECIMALS)
 
 
 def points(value: Any) -> float | None:
