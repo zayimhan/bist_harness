@@ -41,6 +41,9 @@ python eval/run_model_eval.py --setups compact-model no-tools --repeats 2 --tag 
 | Süre, bağlam | Toplam saniye, en büyük `prompt_eval_count`, tok/s, `ollama ps` | Latency / workflow cost |
 
 Sayı çıkarma Türkçe biçimi tanır (binlik `.`, ondalık `,`); tarihler ve liste numaraları atlanır.
+Ayrıştırıcı `src/bist/tools/core/numbers.py`'dedir (kanıt paketiyle ortak). Taşındıktan sonra base_v1
+kayıtları yeniden puanlandı; sadakat ve kural sonuçları birebir aynı (test:
+`test_rescoring_base_v1_reproduces_stored_numbers`).
 Ondalık basamak sayısı toleransı belirler (`1,4` için ±0,05).
 
 ## Deney eşlemesi (PDF §30)

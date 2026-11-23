@@ -77,3 +77,32 @@ def test_comparison_table_aggregates_repeats():
     assert row == "| S1 | base_v1 compact-model | 2/2 | 2/2 | 2/2 | 2/8 | WATCH | 3000 | 10.0 |"
     no_calls = [{"question_id": "S5", "variant": "no-tools", "score": score | {"n_calls": 0}}]
     assert ev.comparison_table(no_calls, [], "x")[-2].split(" | ")[3] == "—"
+
+
+BASE_V1 = SCRIPT.parent / "results" / "2026-11-23_base_v1" / "raw.jsonl"
+
+
+@pytest.mark.skipif(not BASE_V1.exists(), reason="base_v1 sonuçları yok")
+def test_rescoring_base_v1_reproduces_stored_numbers():
+    """Kayıtlı koşulardan yeniden puanlama: sadakat ve kural bulguları birebir aynı.
+
+    Sayı ayrıştırıcısı ortak modüle taşındığında eval sonuçlarının değişmediğinin kanıtı.
+    """
+    import json
+
+    system = (SCRIPT.parent / "prompts" / "system_v1.txt").read_text(encoding="utf-8")
+    questions = {
+        q["id"]: q
+        for q in map(
+            json.loads, (SCRIPT.parent / "questions" / "sample_v0.jsonl").open(encoding="utf-8")
+        )
+    }
+    records = [json.loads(line) for line in BASE_V1.open(encoding="utf-8")]
+    assert len(records) == 16
+    for record in records:
+        shown = [json.loads(m["content"]) for m in record["messages"] if m["role"] == "tool"]
+        allowed = " ".join(
+            [system, questions[record["question_id"]]["question"], ev.METHOD_CONSTANTS]
+        )
+        assert ev.fidelity(record["final"], shown, allowed) == record["score"]["fidelity"]
+        assert ev.rule_checks(record["final"]) == record["score"]["rules"]
