@@ -152,6 +152,7 @@ ttm(x) = cari(x) + önceki_yıl_yıllık(x) × TÜFE[dönem sonu] / TÜFE[öncek
 | Sanayi, holding | `revenue_*` | Hasılat (`_ytd`, `_q`, `_ttm`) |
 | | `ebitda_ytd`, `ebitda_ttm` | Esas faaliyet kârı + amortisman ve itfa (nakit akışı tablosundaki düzeltme kalemi) |
 | | `ebitda_margin` | `ebitda_ytd / revenue_ytd` |
+| | `ebitda_margin_prev_year` | Aynı raporun önceki yıl sütunu: `(esas faaliyet kârı + amortisman)_onceki / hasılat_onceki` (UMS 29'da aynı satın alma gücü). Amortisman nakit akış tablosundan gelir ve yalnız kümülatiftir; 2-3. çeyrekte marj yıl başından itibarendir |
 | | `net_income_*` | Ana ortaklık payları net kârı |
 | | `net_debt` | Kısa vadeli borçlanmalar + uzun vadeli borçlanmaların kısa vadeli kısımları + uzun vadeli borçlanmalar − nakit ve nakit benzerleri |
 | | `net_debt_to_ebitda` | `net_debt / ebitda_ttm` (FAVÖK ≤ 0 ise NaN; kiralama dahil) |
@@ -221,6 +222,13 @@ Havayolu ve perakende şirketlerinde kiralama borcun büyük kısmıdır.
 - İşlem takvimi `trading_calendar()`'dan gelir; takvim analiz tarihinde biter, sonrası
   için iş günü varsayılır.
 - `as_of` sorgularında yalnız `available_from <= as_of` olan raporlar görünür.
+  - **Ön süzme (look-ahead):** `known_statements(as_of)` yayın zamanı `as_of` gününden sonra
+    olan satırları hesaptan önce atar; gelecekteki raporlar ne seçime ne TTM'ye girer.
+    `as_of`'ta bilinen rapor yoksa boş tablo döner (sonraki raporlara bakılmaz).
+  - **Henüz raporlanmamış dönemler:** `unreported_periods(raporlar, as_of)` bilinen son
+    raporun dönem sonundan 3'er ay ilerleyerek dönem sonu `as_of`'a kadar geçmiş ama raporu
+    bilinmeyen çeyrekleri verir. Yalnız takvime bakılır; gelecekte yayımlanan raporların
+    varlığı veya sayısı kullanılmaz.
   - GUBRF ve MAVI 2026_2 raporları Eylül 2026'da (analiz tarihinden sonra) açıklandığı
     için görünmez.
 - Gözlem: dosyaların %84'ü 18:00 sonrası gönderilmiş, 72'si 00:00–09:00 arasında,

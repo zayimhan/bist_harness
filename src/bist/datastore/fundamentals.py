@@ -96,9 +96,26 @@ def _is_trading_day(day: pd.Timestamp, calendar: pd.DatetimeIndex) -> bool:
     return day.weekday() < 5
 
 
-def report_versions(symbol: str, calendar: pd.DatetimeIndex | None = None) -> pd.DataFrame:
-    """Hissenin tüm rapor dosyaları ve `available_from` tarihleri (seçim yapılmadan)."""
+def known_statements(as_of: pd.Timestamp) -> pd.DataFrame:
+    """as_of gününün sonuna kadar yayımlanmış satırlar; sonrası hiç işlenmez (look-ahead).
+
+    available_from her zaman yayın gününe eşit veya sonradır; bu ön süzme sonucu
+    değiştirmez, yalnız gelecekteki raporların hesaba girmemesini garanti eder.
+    """
     statements = load_statements()
+    return statements[statements["published_at"] < as_of.normalize() + pd.Timedelta(days=1)]
+
+
+def report_versions(
+    symbol: str,
+    calendar: pd.DatetimeIndex | None = None,
+    statements: pd.DataFrame | None = None,
+) -> pd.DataFrame:
+    """Hissenin rapor dosyaları ve `available_from` tarihleri (seçim yapılmadan).
+
+    statements verilmezse tüm satırlar (veri denetimi için); araçlar known_statements verir.
+    """
+    statements = load_statements() if statements is None else statements
     files = (
         statements.loc[statements["symbol"] == symbol]
         .drop_duplicates(FILE_KEYS)[
@@ -154,16 +171,19 @@ def fundamental_metrics(symbol: str, as_of: str | None = None) -> pd.DataFrame:
     consolidated, template, q4_approx, quality_flags (";" ile ayrılmış FLAG_* değerleri)
     ve şablona göre metrikler (tanımlar: docs/fundamentals.md).
 
+    as_of'ta bilinen rapor yoksa boş tablo döner (sonraki raporlara bakılmaz).
+
     Raises:
         LookAheadError: as_of analiz tarihinden sonraysa.
-        KeyError: Hisse için rapor yoksa.
     """
     as_of_ts = check_as_of(as_of or config.ANALYSIS_DATE)
-    reports = select_reports(report_versions(symbol), as_of_ts)
+    statements = known_statements(as_of_ts)
+    if not (statements["symbol"] == symbol).any():
+        return pd.DataFrame(columns=["period"])  # as_of'ta bilinen rapor yok
+    reports = select_reports(report_versions(symbol, statements=statements), as_of_ts)
     if reports.empty:
         return reports
     template = reports["template"].iloc[0]
-    statements = load_statements()
     chosen = statements.merge(reports[FILE_KEYS], on=FILE_KEYS)
     wide = _wide(item_values(chosen)).reindex(reports["period"])
     calc = _Calculator(symbol, reports.set_index("period"), wide, as_of_ts)
@@ -277,6 +297,11 @@ class _Calculator:
         out["dep_amort_ytd"] = self.col("dep_amort", "cari")
         out["ebitda_ytd"] = out["operating_profit_ytd"] + out["dep_amort_ytd"]
         out["ebitda_margin"] = out["ebitda_ytd"] / out["revenue_ytd"].where(out["revenue_ytd"] > 0)
+        # Aynı raporun önceki yıl sütunu (UMS 29'da aynı satın alma gücü). Amortisman nakit
+        # akış tablosundan gelir ve yalnız kümülatiftir: 2-3. çeyrekte yıl başından itibaren.
+        revenue_prev = self.col("revenue", "onceki")
+        ebitda_prev = self.col("operating_profit", "onceki") + self.col("dep_amort", "onceki")
+        out["ebitda_margin_prev_year"] = ebitda_prev / revenue_prev.where(revenue_prev > 0)
         out["ebitda_ttm"] = self.ttm("operating_profit") + self.ttm("dep_amort")
         out |= self._flow_block("net_income_parent", "net_income")
         debt_parts = ["st_borrowings", "current_portion_lt_borrowings", "lt_borrowings"]
@@ -310,6 +335,25 @@ class _Calculator:
             out[metric] = self.col(metric, "cari")
         out["roe_ttm"] = self._roe(out["net_income_ttm"], "equity")
         return pd.DataFrame(out)
+
+
+def unreported_periods(reports: pd.DataFrame, as_of: pd.Timestamp) -> list[dict]:
+    """Dönem sonu as_of'a kadar geçmiş ama raporu henüz bilinmeyen çeyrekler.
+
+    Yalnız takvime bakılır: bilinen son raporun dönem sonundan 3'er ay ilerlenir.
+    Gelecekte yayımlanan raporlar okunmaz (reports: as_of'ta bilinen raporlar).
+    """
+    if reports.empty:
+        return []
+    last = reports.sort_values("period_end").iloc[-1]
+    year, quarter = int(last["period"][:4]), int(last["period"][-1])
+    end, missing = pd.Timestamp(last["period_end"]), []
+    while True:
+        end = (end + pd.offsets.MonthEnd(3)).normalize()
+        year, quarter = (year + 1, 1) if quarter == 4 else (year, quarter + 1)
+        if end > as_of:
+            return missing
+        missing.append({"period": f"{year}_{quarter}", "period_end": end})
 
 
 def clear_cache() -> None:
