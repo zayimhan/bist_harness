@@ -9,7 +9,9 @@ src/bist/tools/
   core/envelope.py   zarf, yuvarlama, deterministik JSON, hata kodları
   core/registry.py   kayıt defteri, şema çeviricileri, call_tool
   core/quality.py    veri kalitesi -> uyarılar ve gate
+  core/window.py     ortak start/end/as_of parametreleri, sembol kontrolü
   market.py          get_stock_history, get_index_history
+  indicators.py      calculate_indicators (hesap: bist.analytics.indicators)
 ```
 
 ## Zarf
@@ -49,7 +51,8 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 |---|---|---|---|
 | Yüzde (`*_pct`) | 2 | `12.35` = %12,35 | Baz puan düzeyi yeterli; daha fazlası sahte kesinlik |
 | Fiyat | 2 | `299.25` | BIST fiyat adımı kuruştur |
-| Oran (çarpan) | 4 | `0.8838` | Kredi/mevduat, net borç/FAVÖK gibi oranlar küçük farkları taşır |
+| Oran (çarpan) | 4 | `0.8838` | Kredi/mevduat, net borç/FAVÖK, MACD, %b gibi oranlar küçük farkları taşır |
+| Puan (0–100) | 2 | `56.92` | RSI gibi ölçekli göstergeler; 100 ile çarpılmaz |
 | Hacim, sayı | tam sayı | `48692450` | |
 
 - `NaN` ve sonsuz değerler `null` olur. Tarihler ISO (`YYYY-MM-DD`).
@@ -88,6 +91,8 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 | `PLACEHOLDER_ROWS_DROPPED` | uyarı | — | Pencerede atılan yer tutucu satır var |
 | `POST_ANALYSIS_SPLIT_REVERSED` | uyarı | — | Analiz sonrası bölünmenin geçmişe etkisi geri alındı |
 | `ADJ_REBASED` | uyarı | — | `adj_close` seviyesi yeniden bazlandı; getiriler değişmez |
+| `WARMUP_INSUFFICIENT` | uyarı | — | Veri başlangıcı nedeniyle pencere başında değeri olmayan indikatörler (`result.warmup`) |
+| `INDICATOR_UNAVAILABLE` | uyarı | INVESTIGATE | `end` tarihinde değeri hesaplanamayan indikatör |
 
 **Gate kuralı:**
 - Uyarı yoksa `PASS`, uyarı varsa `PASS_WITH_WARNINGS`.
@@ -113,6 +118,7 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
 |---|---|---|---|
 | `get_stock_history(ticker, start, end=None, as_of=None)` | 1.0 | hazır | Hisse fiyat özeti. `UNIVERSE ∪ PEER_ONLY` |
 | `get_index_history(index, start, end=None, as_of=None)` | 1.0 | hazır | Endeks fiyat özeti (XU100, XBANK, XUSIN) |
+| `calculate_indicators(ticker, start, end=None, as_of=None, indicators=None, params=None, tail_days=5)` | 1.0 | hazır | İndikatörlerin `end` tarihindeki durumu ([indicators.md](indicators.md)) |
 
 `get_*_history` sonucu (`result`):
 - **Seviyeler:** `first` ve `last` (`date`, `close`, `adj_close`), `high_close` ve `low_close`
@@ -124,3 +130,13 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
 - **Diğer:** `trading_days`, `last_days` (son 5 günün OHLCV'si).
 - **`return_basis`:** `adj_close` (hisse: temettü ve bölünme düzeltmeli) veya `price_index`
   (endeks: temettü içermez; hisse-endeks karşılaştırmasında hisse lehine sapma beklenir).
+
+`calculate_indicators` sonucu (`result`):
+- **Fiyat:** `date`, `close` (düzeltilmiş), `close_unadjusted`, `price_basis` = `adjusted_ohlc`.
+- **`indicators`:** Seçilen her indikatörün durumu (alanlar: [indicators.md](indicators.md)).
+- **`series_tail`:** Pencerenin son `tail_days` günü (varsayılan 5, en fazla 20) için kapanış
+  ve indikatör değerleri.
+- **`warmup`:** Yalnız pencere başında değeri olmayan indikatör varsa.
+- **Parametreler:** `indicators` (varsayılan hepsi) ve `params` (varsayılanların üzerine yazılır;
+  ör. `{"rsi_period": 7}`). Kullanılan değerlerin tamamı zarfın `params.params` alanında görünür.
+  Tutarsız parametreler (`macd_fast >= macd_slow` gibi) `INVALID_PARAMS` olur.
