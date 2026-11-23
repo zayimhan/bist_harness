@@ -90,3 +90,33 @@ def test_buy_and_hold_and_performance():
     assert perf["max_drawdown"] == pytest.approx(99 / 110 - 1)
     assert perf["annual"] == pytest.approx(1.2 ** (252 / 8) - 1)
     assert perf["sharpe"] == pytest.approx(series.mean() / series.std() * np.sqrt(252))
+
+
+def test_median_closed_share_and_false_positive_rate():
+    table = pd.DataFrame(
+        {
+            "complete_5": [True] * 4,
+            "rel_5": [0.06, 0.03, -0.02, 0.0],
+            "abs_5": [0.05, 0.02, -0.03, 0.01],
+            "signal_value": [-0.06, -0.06, -0.04, -0.05],
+            "direction": [1] * 4,
+        }
+    )
+    stats = bt.study_stats(table, 5, "relative")
+    # Kapanan pay: 1, 0,5, -0,5, 0 -> medyan 0,25; FP = göreli getiri <= 0 olanlar (2/4).
+    assert stats["median_closed_share"] == pytest.approx(0.25)
+    assert stats["false_positive_rate"] == pytest.approx(0.5) == 1 - stats["hit_rate"]
+    directional = bt.study_stats(table, 5, "directional")
+    assert directional["median_closed_share"] is None
+    assert directional["false_positive_rate"] == pytest.approx(0.25)  # yalnız -%3 yanlış yönde
+
+
+def test_walk_forward_folds_built_from_the_end():
+    days = pd.bdate_range("2024-01-01", periods=300)
+    folds = bt.walk_forward_folds(days, length=126)
+    assert [len(days[(days >= a) & (days <= b)]) for a, b, _ in folds] == [48, 126, 126]
+    assert [partial for *_, partial in folds] == [True, False, False]
+    assert folds[-1][1] == days[-1]  # en yeni dilim son günde biter, tam uzunlukta
+    assert folds[0][0] == days[0] and all(folds[i][1] < folds[i + 1][0] for i in range(2))
+    exact = bt.walk_forward_folds(days[:252], length=126)
+    assert [partial for *_, partial in exact] == [False, False]

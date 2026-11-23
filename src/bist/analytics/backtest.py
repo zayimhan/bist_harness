@@ -111,10 +111,12 @@ def study_stats(table: pd.DataFrame, h: int, measure: str) -> dict:
         hit = done[f"rel_{h}"] > 0
         gap = done["signal_value"].abs()
         closed = done[f"rel_{h}"] >= gap
-        closed_share = (done[f"rel_{h}"] / gap.where(gap > 0)).mean() if len(done) else None
+        shares = done[f"rel_{h}"] / gap.where(gap > 0)
+        closed_share = shares.mean() if len(done) else None
+        median_share = shares.median() if len(done) else None
     else:
         hit = done["direction"] * done[f"abs_{h}"] > 0
-        closed, closed_share = None, None
+        closed, closed_share, median_share = None, None, None
     n = len(done)
     return {
         "n": n,
@@ -124,11 +126,36 @@ def study_stats(table: pd.DataFrame, h: int, measure: str) -> dict:
         "closed": int(closed.sum()) if closed is not None else None,
         "closing_rate": closed.mean() if closed is not None and n else None,
         "mean_closed_share": closed_share,
+        # §31 "median catch-up size": açığın kapanan payının medyanı (1 = tam kapandı).
+        "median_closed_share": median_share,
+        # §31 "false-positive rate": beklenen yönde getirisi olmayan sinyallerin payı
+        # (isabetin tümleyeni; catch-up'ta göreli getiri <= 0).
+        "false_positive_rate": 1 - hit.mean() if n else None,
         "mean_relative": done[f"rel_{h}"].mean() if n else None,
         "median_relative": done[f"rel_{h}"].median() if n else None,
         "mean_absolute": done[f"abs_{h}"].mean() if n else None,
         "median_absolute": done[f"abs_{h}"].median() if n else None,
     }
+
+
+WALK_FORWARD_DAYS = 126  # walk-forward dilimi (işlem günü, ≈ 6 ay); sabit, parametre değil
+
+
+def walk_forward_folds(
+    days: pd.DatetimeIndex, length: int = WALK_FORWARD_DAYS
+) -> list[tuple[pd.Timestamp, pd.Timestamp, bool]]:
+    """Örtüşmeyen dilimler (başlangıç, bitiş, kısa mı), kronolojik sırada.
+
+    Dilimler sondan başa kurulur: en yeni dilim pencerenin son gününde biter ve tam uzunluktadır;
+    kısa dilim (partial) en eskiye düşer.
+    """
+    folds = []
+    stop = len(days)
+    while stop > 0:
+        begin = max(0, stop - length)
+        folds.append((days[begin], days[stop - 1], stop - begin < length))
+        stop = begin
+    return folds[::-1]
 
 
 def overlapping_count(table: pd.DataFrame, h: int) -> int:
