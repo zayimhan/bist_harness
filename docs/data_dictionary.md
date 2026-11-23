@@ -6,7 +6,8 @@ saat dilimi yok (İstanbul işlem günü).
 ## Fiyatlar — `data/raw/prices/<SEMBOL>.parquet`
 
 Kaynak: Yahoo Finance (`yfinance`). Üretici: `python -m bist.pipeline.prices`.
-Okuyucu: `bist.datastore.load_prices`. Kapsam: 30 hisse (`UNIVERSE`), 4 sepet hissesi
+Okuyucu: `bist.datastore.load_prices` (`rebase_at`: `adj_close`'u verilen günün gerçek
+kapanışına bazlar; fiyat seviyesi kullanan araçlar `as_of` ile çağırır, [levels.md](levels.md)). Kapsam: 30 hisse (`UNIVERSE`), 4 sepet hissesi
 (`PEER_ONLY`) ve 3 endeks (XU100, XBANK, XUSIN), 2024-01-01 – 2026-09-10 (672 işlem günü).
 
 ### Sepet hisseleri (`config.PEER_ONLY`)

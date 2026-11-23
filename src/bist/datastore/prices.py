@@ -55,22 +55,35 @@ def _read_clean(symbol: str) -> tuple[pd.DataFrame, CorrectionLog]:
     return clean(symbol, _read_raw(symbol), _read_actions(symbol))
 
 
-def load_prices(symbol: str, start: str | None = None, end: str | None = None) -> pd.DataFrame:
+def load_prices(
+    symbol: str,
+    start: str | None = None,
+    end: str | None = None,
+    rebase_at: str | None = None,
+) -> pd.DataFrame:
     """[start, end] aralığındaki (iki uç dahil) temizlenmiş günlük OHLCV tablosu.
 
     Args:
         symbol: Hisse, sepet hissesi veya endeks kısa adı (ör. "THYAO", "GARAN", "XU100").
         start: Başlangıç tarihi; verilmezse config.DATA_START.
         end: Bitiş tarihi; verilmezse config.ANALYSIS_DATE.
+        rebase_at: Verilirse adj_close bu tarihteki (veya öncesindeki son) gerçek kapanışa
+            yeniden bazlanır: adj_close[rebase_at] = close[rebase_at]. Böylece fiyat düzeyleri
+            o günün TL'sindedir ve yalnız o güne kadarki temettü/bölünmeleri yansıtır (sonraki
+            düzeltmeler tüm geçmişi aynı oranla ölçeklediği için oran sadeleşir). Fiyat
+            seviyesi kullanan araçlar (destek/direnç) as_of ile çağırır; getiriler değişmez.
 
     Raises:
         KeyError: Sembol config.all_symbols() içinde değilse.
-        LookAheadError: end analiz tarihinden sonraysa.
+        LookAheadError: end veya rebase_at analiz tarihinden sonraysa.
     """
     symbol = _normalize_symbol(symbol)
     start_ts = pd.Timestamp(start or config.DATA_START)
     end_ts = check_as_of(end or config.ANALYSIS_DATE)
     frame, _ = _read_clean(symbol)
+    if rebase_at is not None:
+        anchor = frame.loc[: check_as_of(rebase_at)].iloc[-1]
+        frame = frame.assign(adj_close=frame["adj_close"] * (anchor["close"] / anchor["adj_close"]))
     return frame.loc[start_ts:end_ts].copy()
 
 

@@ -23,6 +23,7 @@ src/bist/tools/
                      (veri: datastore.fundamental_metrics; hesap: analytics.fundamental_change)
   macro_context.py   get_macro_context (veri: datastore.macro; hesap: analytics.macro_relation)
   data_quality.py    check_data_quality (kurallar: datastore.quality, Faz 1 raporuyla ortak)
+  levels.py          find_support_resistance (hesap: analytics.levels; fiyat as_of'ta bazlı)
   core/universe.py   group | tickers | ticker seçimi ve sektör benchmark kuralı
 ```
 
@@ -115,6 +116,7 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 | `SHORT_HISTORY` | uyarı | — | Lag yüzdelik dilimi/z-skoru için geçmiş yetersiz |
 | `NO_UNIVERSE_MEMBER` | hata | ANALYSIS_UNSAFE | Backtest seçiminde evren hissesi yok |
 | `PERIOD_NOT_YET_REPORTED`, `IAS29_UNCERTAIN`, `IAS29_NOMINAL`, `HOLDING_EBITDA_LIMITED`, `Q4_APPROX`, `NET_CASH`, `EBITDA_NON_POSITIVE`, `LEASES_NOT_REPORTED`, `IMPROVEMENT_UNDEFINED` | uyarı | — | Temel veri uyarıları ([fundamental_change.md](fundamental_change.md)); temel veri araçlarında `NO_PEER_GROUP` hata değil uyarıdır |
+| `WINDOW_TRUNCATED` | uyarı | — | Destek/direnç penceresi veri başlangıcıyla kısaldı |
 | `NO_VISIBLE_REPORT`, `MACRO_STALE` | uyarı | ANALYSIS_UNSAFE / — | Veri kalitesi aracı ([data_quality.md](data_quality.md)) |
 | `RETURN_BASIS_MISMATCH` | uyarı | — | Hisse getirisi (adj_close, temettü dahil) bir endeksle (fiyat endeksi, temettü hariç) karşılaştırılıyor; fark hisse lehine sapabilir. Tek yerde: `core/basis.return_basis_warning`. Kullanan araçlar: `rank_sector_relative_strength`, `run_backtest`, `calculate_fundamental_change`, `get_macro_context` (ticker ile) |
 | `CORRELATION_NOT_CAUSATION`, `EXPORTER_ASSUMPTION` | uyarı | — | Makro ilişki uyarıları ([macro.md](macro.md)); `ticker` verildiğinde her zaman |
@@ -172,6 +174,7 @@ değerleriyle aynı büyüklükte. Bütçeler bu tahminle ölçülür.
 | `test_weekday_pattern` | Dönem başına özet, gün/ufuk hücreleri (n, ortalama, yükseliş oranı, fark, Holm p, maliyetli ortalama), kararlılık; çoklu test notu kısaltılmış |
 | `get_fundamental_metrics` | Dönem satırları; TTM tutarları, `flags`, `margin_basis`, dönem sonu çıkar; büyüme 1–3Ç çeyrek, 4Ç yıllık; marj esası üstte tek satır (`margin_basis_note`) |
 | `calculate_fundamental_change` | Olay başına iyileşme (`change`, `improved`) ve ufuk başına düzeltilmiş getiriler; özet; `improvement_basis` bir kez |
+| `find_support_resistance` | En yakın 3 destek ve 3 direnç (seviye, dokunuş, son dokunuş, uzaklık, işaretli güç ve n); dokunuş tarihleri ve tüm seviyeler tam zarfta |
 | `check_data_quality` | Hisse başına durum, eksik gün/hacim, marj aşımı, mali tablo özeti; `blocks`, `stale` (özet), `leakage` durumu |
 | `get_macro_context` | Bağlam blokları aynen; ilişkide korelasyonlar, beta, eşik haftaları, testlerde `p_holm` ve `stability` (ham p ve yarı n'leri tam zarfta) |
 
@@ -234,6 +237,7 @@ görünüm 1.135 token.
 | `run_backtest(strategy, start, end=None, as_of=None, group=None, tickers=None, ticker=None, strategy_params=None, horizons=[5,10,20], hold=10, slippage=0.0005, split_date=None)` | 1.0 | hazır | Sinyal çalışması + portföy ([backtest.md](backtest.md)) |
 | `test_weekday_pattern(ticker, pattern, in_sample, out_of_sample=None, pattern_params=None, as_of=None, slippage=0.0005)` | 1.0 | hazır | Takvim örüntüsü, örneklem içi/dışı ve kararlılık ([patterns.md](patterns.md)) |
 | `get_fundamental_metrics(ticker, start=None, end=None, as_of=None, metrics=None)` | 1.0 | hazır | Point-in-time çeyreklik temel metrikler ([fundamental_change.md](fundamental_change.md)) |
+| `find_support_resistance(ticker, window="1y", as_of=None, tolerance_atr=0.5)` | 1.0 | hazır | Pivot tabanlı destek/direnç, dokunuş, güç; tolerans gelişmiş parametre ([levels.md](levels.md)) |
 | `check_data_quality(group=None, tickers=None, ticker=None, as_of=None)` | 1.0 | hazır | Fiyat, düzeltme, mali tablo ve makro kalitesi; warnings, blocks, stale, leakage ([data_quality.md](data_quality.md)) |
 | `get_macro_context(series=[...], ticker=None, fx="usdtry", start=None, end=None, as_of=None)` | 1.0 | hazır | Kur, TÜFE, politika faizi, reel faiz, Fed; hisse verilirse haftalık kur ilişkisi ve "kur yükselince" testi ([macro.md](macro.md)) |
 | `calculate_fundamental_change(ticker, start=None, end=None, as_of=None, improvement="ebitda_margin", horizons=[1,5,20])` | 1.0 | hazır | Açıklama sonrası piyasaya göre düzeltilmiş getiri, iyileşen/iyileşmeyen karşılaştırması ([fundamental_change.md](fundamental_change.md)) |
