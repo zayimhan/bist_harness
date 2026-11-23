@@ -9,6 +9,7 @@ from bist.tools import (
     backtest,
     fundamentals,
     indicators,
+    macro_context,
     market,
     patterns,
     relative,
@@ -18,6 +19,7 @@ from bist.tools.backtest import run_backtest
 from bist.tools.core import call_tool, list_tools, to_json, to_mcp_tools, to_ollama_tools
 from bist.tools.fundamentals import calculate_fundamental_change, get_fundamental_metrics
 from bist.tools.indicators import calculate_indicators
+from bist.tools.macro_context import get_macro_context
 from bist.tools.market import get_index_history, get_stock_history
 from bist.tools.patterns import test_weekday_pattern
 from bist.tools.relative import rank_sector_relative_strength
@@ -32,9 +34,11 @@ __all__ = [
     "fundamentals",
     "get_fundamental_metrics",
     "get_index_history",
+    "get_macro_context",
     "get_stock_history",
     "indicators",
     "list_tools",
+    "macro_context",
     "market",
     "patterns",
     "rank_sector_relative_strength",

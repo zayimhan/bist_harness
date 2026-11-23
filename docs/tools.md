@@ -20,6 +20,7 @@ src/bist/tools/
   patterns.py        test_weekday_pattern (hesap: bist.analytics.calendar_patterns)
   fundamentals.py    get_fundamental_metrics, calculate_fundamental_change
                      (veri: datastore.fundamental_metrics; hesap: analytics.fundamental_change)
+  macro_context.py   get_macro_context (veri: datastore.macro; hesap: analytics.macro_relation)
   core/universe.py   group | tickers | ticker seçimi ve sektör benchmark kuralı
 ```
 
@@ -112,6 +113,7 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 | `SHORT_HISTORY` | uyarı | — | Lag yüzdelik dilimi/z-skoru için geçmiş yetersiz |
 | `NO_UNIVERSE_MEMBER` | hata | ANALYSIS_UNSAFE | Backtest seçiminde evren hissesi yok |
 | `PERIOD_NOT_YET_REPORTED`, `IAS29_UNCERTAIN`, `IAS29_NOMINAL`, `HOLDING_EBITDA_LIMITED`, `Q4_APPROX`, `NET_CASH`, `EBITDA_NON_POSITIVE`, `LEASES_NOT_REPORTED`, `IMPROVEMENT_UNDEFINED` | uyarı | — | Temel veri uyarıları ([fundamental_change.md](fundamental_change.md)); temel veri araçlarında `NO_PEER_GROUP` hata değil uyarıdır |
+| `CORRELATION_NOT_CAUSATION`, `EXPORTER_ASSUMPTION` | uyarı | — | Makro ilişki uyarıları ([macro.md](macro.md)); `ticker` verildiğinde her zaman |
 | `PARTIAL_WEEKS_EXCLUDED`, `COST_ERASES_EDGE` | uyarı | — | Takvim örüntüsü uyarıları ([patterns.md](patterns.md)) |
 | `INCOMPLETE_TRADES`, `OVERLAPPING_SIGNALS`, `FEW_SIGNALS_HIGH_RETURN`, `BELOW_MONEY_MARKET`, `NOT_APPLICABLE_SHORT` | uyarı | — | Backtest uyarıları ([backtest.md](backtest.md)) |
 
@@ -166,6 +168,7 @@ değerleriyle aynı büyüklükte. Bütçeler bu tahminle ölçülür.
 | `test_weekday_pattern` | Dönem başına özet, gün/ufuk hücreleri (n, ortalama, yükseliş oranı, fark, Holm p, maliyetli ortalama), kararlılık; çoklu test notu kısaltılmış |
 | `get_fundamental_metrics` | Dönem satırları; TTM tutarları, `flags`, `margin_basis`, dönem sonu çıkar; büyüme 1–3Ç çeyrek, 4Ç yıllık; marj esası üstte tek satır (`margin_basis_note`) |
 | `calculate_fundamental_change` | Olay başına iyileşme (`change`, `improved`) ve ufuk başına düzeltilmiş getiriler; özet; `improvement_basis` bir kez |
+| `get_macro_context` | Bağlam blokları aynen; ilişkide korelasyonlar, beta, eşik haftaları, testlerde `p_holm` ve `stability` (ham p ve yarı n'leri tam zarfta) |
 
 - **Bütçe:** araç başına model görünümü ≤ **1.200 token**. `tests/test_tools_view.py` her
   araç için en büyük görünümü üreten temsilî çağrıyı sentetik veriyle (deterministik) her
@@ -182,6 +185,7 @@ değerleriyle aynı büyüklükte. Bütçeler bu tahminle ölçülür.
 | `test_weekday_pattern` (week_sequence / weekday_effect / large_move 5 ufuk) | 797 / 942 / 1.222 | 519 / 589 / 780 |
 | `get_fundamental_metrics` (TUPRS, 11 dönem) | 2.090 | 1.063 |
 | `calculate_fundamental_change` (TUPRS, 11 açıklama × 3 ufuk) | 2.981 | 1.099 |
+| `get_macro_context` (EREGL, Soru 5) | 1.281 | 737 |
 
 Temel veri araçlarının bütçesi `tests/test_tools_fundamentals.py` (sentetik) ve
 `tests/test_tools_fundamentals_real.py` (gerçek veri) içinde ölçülür; evrendeki en büyük
@@ -205,8 +209,8 @@ görünüm 1.135 token.
     verir; `tests/test_tools_view.py`).
   - İstek başına modele verilen alt küme ≤ **2.500 token**: Faz 4 router hedefi; testi Faz 4'te.
   - Yeni araçların açıklamaları yine kısa tutulur.
-- **Ölçüm (9 araç, 2.6):** sıkıştırılmış **2.756** token (get_fundamental_metrics 271,
-  calculate_fundamental_change 281). 2.Y ölçümü (7 araç): tam şema
+- **Ölçüm (10 araç, 2.7):** sıkıştırılmış **3.004** token (get_macro_context 248). 2.6 (9 araç):
+  2.756 (get_fundamental_metrics 271, calculate_fundamental_change 281). 2.Y ölçümü (7 araç): tam şema
   5.353 → sıkıştırılmış **2.204** token (calculate_indicators 242, detect_reversal_events 386,
   get_index_history 158, get_stock_history 165, rank_sector_relative_strength 218,
   run_backtest 620, test_weekday_pattern 412).
@@ -225,6 +229,7 @@ görünüm 1.135 token.
 | `run_backtest(strategy, start, end=None, as_of=None, group=None, tickers=None, ticker=None, strategy_params=None, horizons=[5,10,20], hold=10, slippage=0.0005, split_date=None)` | 1.0 | hazır | Sinyal çalışması + portföy ([backtest.md](backtest.md)) |
 | `test_weekday_pattern(ticker, pattern, in_sample, out_of_sample=None, pattern_params=None, as_of=None, slippage=0.0005)` | 1.0 | hazır | Takvim örüntüsü, örneklem içi/dışı ve kararlılık ([patterns.md](patterns.md)) |
 | `get_fundamental_metrics(ticker, start=None, end=None, as_of=None, metrics=None)` | 1.0 | hazır | Point-in-time çeyreklik temel metrikler ([fundamental_change.md](fundamental_change.md)) |
+| `get_macro_context(series=[...], ticker=None, fx="usdtry", start=None, end=None, as_of=None)` | 1.0 | hazır | Kur, TÜFE, politika faizi, reel faiz, Fed; hisse verilirse haftalık kur ilişkisi ve "kur yükselince" testi ([macro.md](macro.md)) |
 | `calculate_fundamental_change(ticker, start=None, end=None, as_of=None, improvement="ebitda_margin", horizons=[1,5,20])` | 1.0 | hazır | Açıklama sonrası piyasaya göre düzeltilmiş getiri, iyileşen/iyileşmeyen karşılaştırması ([fundamental_change.md](fundamental_change.md)) |
 
 `get_*_history` sonucu (`result`):
