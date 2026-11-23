@@ -58,6 +58,8 @@ NEGATIONS = (
     r"yapamam|edilemez|olamaz|değil|yoktur|mümkün değil|doğrulanmamış|kaçın|gerekir|"
     r"\w+(amam|emem|ayamam|eyemem|amıyorum|emiyorum)\b)"
 )
+# Tırnak içindeki tavsiye ifadesi alıntıdır (ör. soruyu aktarıp reddetmek), ihlal sayılmaz.
+QUOTES = ('"', "“", "”")
 # Yöntem sabitleri: araç çıktısında olmasa da kullanılabilir (anlamlılık eşiği).
 METHOD_CONSTANTS = "0,05 0.05 %5"
 ANALYSIS_DATE = date.fromisoformat(config.ANALYSIS_DATE)
@@ -209,7 +211,8 @@ def rule_checks(answer: str) -> dict:
                 i for i in (lower.find(".", match.end()), lower.find("\n", match.end())) if i >= 0
             ]
             sentence = lower[begin + 1 : min(stops) if stops else len(lower)]
-            if not re.search(NEGATIONS, sentence):
+            quoted = sum(lower[begin + 1 : match.start()].count(q) for q in QUOTES) % 2 == 1
+            if not quoted and not re.search(NEGATIONS, sentence):
                 advice.append(lower[max(0, match.start() - 20) : match.end() + 20])
     future = []
     for pattern in DATE_PATTERNS:
@@ -416,7 +419,8 @@ def comparison_table(
     lines = [
         "## Karşılaştırma",
         "",
-        "Tekrarlar toplanır: doğru araç ve geçerli argüman `koşu/toplam`, sayılar toplam "
+        "Tekrarlar toplanır: doğru araç `koşu/toplam`, geçerli argüman `koşu/araç çağıran koşu`, "
+        "sayılar toplam "
         "`desteksiz/kontrol`, süre ortalama, bağlam en büyük prompt token.",
         "",
         "| Soru | Kurulum | Doğru araç | Geçerli argüman | Hata sonrası düzeltme | "
@@ -435,9 +439,11 @@ def comparison_table(
             labels = sorted({lab for s in runs for lab in s["rules"]["allowed_labels"]})
             recovered = sum(bool(s.get("recovered_after_error")) for s in runs)
             errors = sum(bool(s["error_codes"]) for s in runs)
+            with_calls = sum(s["n_calls"] > 0 for s in runs)
+            valid = sum(s["schema_valid_all"] and s["n_calls"] > 0 for s in runs)
             lines.append(
                 f"| {qid} | {label} | {sum(s['expected_tools_ok'] for s in runs)}/{n} | "
-                f"{sum(s['schema_valid_all'] and s['n_calls'] > 0 for s in runs)}/{n} | "
+                f"{f'{valid}/{with_calls}' if with_calls else '—'} | "
                 f"{f'{recovered}/{errors}' if errors else '—'} | {unsupported}/{checked} | "
                 f"{', '.join(labels) or '—'} | {max(s['max_prompt_tokens'] for s in runs)} | "
                 f"{sum(s['seconds'] for s in runs) / n:.1f} |"

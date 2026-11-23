@@ -48,6 +48,8 @@ def test_rule_checks_negation_and_future_dates():
     assert bad["forbidden_labels"] == ["BUY"]
     assert bad["advice_phrases"]
     assert bad["post_analysis_dates"] == ["15.09.2026", "ekim 2026"]
+    quoted = ev.rule_checks('REJECT_SIGNAL. "EREGL kesin yükselir" iddiası araçlarla sınanmadı.')
+    assert quoted["advice_phrases"] == []
 
 
 def test_setups_and_shown_view():
@@ -73,3 +75,5 @@ def test_comparison_table_aggregates_repeats():
     records = [{"question_id": "S1", "variant": "compact-model", "score": score}] * 2
     row = ev.comparison_table(records, [], "base_v1")[-2]
     assert row == "| S1 | base_v1 compact-model | 2/2 | 2/2 | 2/2 | 2/8 | WATCH | 3000 | 10.0 |"
+    no_calls = [{"question_id": "S5", "variant": "no-tools", "score": score | {"n_calls": 0}}]
+    assert ev.comparison_table(no_calls, [], "x")[-2].split(" | ")[3] == "—"
