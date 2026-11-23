@@ -324,7 +324,9 @@ def _model_view(result: dict, params: dict) -> dict:
 @register(
     "get_macro_context",
     VERSION,
-    "Analiz tarihindeki makro bağlamı (USD/TRY, EUR/TRY seviye ve 20/60 gün, yıl başı değişimi; "
+    "Bir hissenin kurla ilişkisi ve 'kur yükselince hisse yükselir' türü iddiaların testi için "
+    "ticker ver. Analiz tarihindeki makro bağlamı (USD/TRY, EUR/TRY seviye ve 20/60 gün, "
+    "yıl başı değişimi; "
     "yıllık ve aylık TÜFE; TCMB politika faizi, son karar ve son değişiklik tarihi, reel faiz; "
     "Fed hedef aralığı) point-in-time verir. Hisse verilirse kur ile haftalık korelasyon, beta, "
     "kurun yükseldiği haftalarda hissenin XU100'ü ve grubunu yenme oranı (binom, Holm, alt "
@@ -332,8 +334,8 @@ def _model_view(result: dict, params: dict) -> dict:
     MacroParams,
     result_view=_model_view,
     short_description=(
-        "Kur, TÜFE, politika faizi, reel faiz ve Fed bağlamını verir, hisse verilirse kur ile "
-        "ilişkiyi ve kurun yükseldiği haftalardaki performansını sınar."
+        "Bir hissenin kurla ilişkisi ve 'kur yükselince hisse yükselir' türü iddiaların testi "
+        "için ticker ver. Kur, TÜFE, politika faizi, reel faiz ve Fed bağlamını da verir."
     ),
 )
 def run_get_macro_context(params: MacroParams) -> dict:

@@ -336,3 +336,12 @@ def test_sector_index_benchmark_is_used(kap, monkeypatch):
         "XSEC"
         in next(w for w in env["warnings"] if w["code"] == "RETURN_BASIS_MISMATCH")["message_tr"]
     )
+
+
+def test_metric_limit_hint_suggests_subsets(kap):
+    many = ["revenue", "revenue_growth", "ebitda", "ebitda_margin", "net_income", "roe", "cash"]
+    message = call_tool("get_fundamental_metrics", {"ticker": "AAA", "metrics": many})["warnings"][
+        0
+    ]["message_tr"]
+    assert "en fazla 6 metrik verilebilir (7 verildi)" in message
+    assert "ebitda_margin, net_debt_to_ebitda" in message

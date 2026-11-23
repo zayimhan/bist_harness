@@ -240,3 +240,12 @@ def test_compact_schema_has_no_concrete_examples():
         for m in pattern.finditer(json.dumps(tool, ensure_ascii=False))
     ]
     assert found == []
+
+
+def test_descriptions_carry_usage_rules():
+    tools = {t["function"]["name"]: t["function"] for t in to_ollama_tools(compact=True)}
+    assert tools["get_macro_context"]["description"].startswith(
+        "Bir hissenin kurla ilişkisi ve 'kur yükselince hisse yükselir'"
+    )
+    assert tools["get_fundamental_metrics"]["description"].startswith("En fazla 6 metrikle")
+    assert "ayrı sektör sıralaması gerekmez" in tools["calculate_fundamental_change"]["description"]

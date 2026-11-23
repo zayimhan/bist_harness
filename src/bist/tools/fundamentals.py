@@ -51,6 +51,13 @@ VERSION = "1.0"
 LOW_SAMPLE_N = 20  # diğer araçlarla aynı eşik
 HORIZONS = (1, 5, 20)
 MAX_METRICS = 6  # model görünümü bütçesi (docs/tools.md)
+# Metrik sınırı aşılınca önerilen alt kümeler (soru konusuna göre).
+METRIC_SUBSETS = (
+    ("FAVÖK ve borçluluk", ("ebitda_margin", "net_debt_to_ebitda", "net_debt")),
+    ("kârlılık", ("net_income", "roe")),
+    ("büyüme", ("revenue_growth", "net_income_growth")),
+    ("banka", ("nii", "loan_to_deposit", "roe")),
+)
 CAUSALITY_NOTE = (
     "Olay çalışmasıdır, nedensellik değildir. İyileşen çeyreklerden sonra daha iyi getiri "
     "görülmesi bilançonun fiyatı artırdığını kanıtlamaz."
@@ -150,10 +157,20 @@ class FundamentalParams(BaseModel):
 class MetricsParams(FundamentalParams):
     metrics: list[Metric] | None = Field(
         default=None,
-        max_length=MAX_METRICS,
-        description="İstenen metrikler; verilmezse şablonun ana metrikleri. "
+        description="En fazla 6 metrik, verilmezse şablonun ana metrikleri. "
         "Bankada FAVÖK yoktur (nii, loan_to_deposit); sigortada gwp.",
     )
+
+    @field_validator("metrics")
+    @classmethod
+    def _at_most(cls, value: list[str] | None) -> list[str] | None:
+        if value is not None and len(value) > MAX_METRICS:
+            subsets = "; ".join(f"{topic}: {', '.join(keys)}" for topic, keys in METRIC_SUBSETS)
+            raise ValueError(
+                f"en fazla {MAX_METRICS} metrik verilebilir ({len(value)} verildi). Soruya uygun "
+                f"bir alt küme seç ({subsets})."
+            )
+        return value
 
 
 class ChangeParams(FundamentalParams):
@@ -294,8 +311,8 @@ def _metrics_view(result: dict, params: dict) -> dict:
     MetricsParams,
     result_view=_metrics_view,
     short_description=(
-        "Hissenin KAP bilançolarından açıklama tarihine göre dönem başına temel metrikleri "
-        "(milyar TL, %, oran) verir."
+        "En fazla 6 metrikle hissenin KAP bilançolarından açıklama tarihine göre dönem başına "
+        "temel metrikleri (milyar TL, %, oran) verir."
     ),
 )
 def run_get_fundamental_metrics(params: MetricsParams) -> dict:
@@ -501,7 +518,8 @@ def _change_view(result: dict, params: dict) -> dict:
     result_view=_change_view,
     short_description=(
         "Her bilanço açıklamasından sonraki 1/5/20 gün getirisini XU100'e ve grup medyanına göre "
-        "verir, iyileşen ve iyileşmeyen çeyrekleri karşılaştırır."
+        "verir, iyileşen ve iyileşmeyen çeyrekleri karşılaştırır. Grup ve sektör karşılaştırmasını "
+        "zaten içerir, ayrı sektör sıralaması gerekmez."
     ),
 )
 def run_calculate_fundamental_change(params: ChangeParams) -> dict:

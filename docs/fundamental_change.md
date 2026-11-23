@@ -39,6 +39,8 @@ Parametreler: `ticker`, `start`/`end` (açıklama tarihine göre süzme), `as_of
 
 - Tutarlar **milyar TL**, 2 ondalık (`_bn_try`); oranlar yüzde (`_pct`) veya çarpan.
 - Şablonda olmayan metrik `INVALID_PARAMS` olur ve mesajda geçerli liste yer alır.
+- 6'dan fazla metrik `INVALID_PARAMS` olur; mesaj konuya göre alt kümeler önerir (FAVÖK ve
+  borçluluk: `ebitda_margin`, `net_debt_to_ebitda`, `net_debt`; kârlılık; büyüme; banka).
 - **FAVÖK marjı esası:** amortisman nakit akış tablosundan gelir ve yalnız kümülatif
   raporlanır (hiçbir şirkette 3 aylık sütun yok). Bu yüzden marj 1. çeyrekte çeyrek, 2–3.
   çeyrekte yıl başından, 4. çeyrekte yıllıktır. Satırda `margin_basis`, sonucun üstünde tek

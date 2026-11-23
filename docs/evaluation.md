@@ -100,6 +100,11 @@ base_v2 → base_v3 (2.9b):
 | Değişiklik | Etkilenen soru |
 |---|---|
 | `run_backtest`: ufuk ailesinde `p_holm` ve `significant`, görünümde karar alanı; `BELOW_MONEY_MARKET` uyarı listesinin başında ve görünümde `below_money_market`; görünümden `n_incomplete` çıktı | S1 |
+| Şema açıklamalarından somut örnekler kaldırıldı: `group` "ör. PERAKENDE, BANKA" (dört araç), `ticker` "ör. TUPRS/ASELS/EREGL/THYAO" (yedi araç); `system_v2` ve `exclusive_fix_hint`'te somut örnek yoktu (ipucu yalnız modelin verdiği değerleri kullanır) | Hepsi (base_v2 S4: TUPRS için `group="PERAKENDE"`) |
+| `get_macro_context` açıklamasının ilk cümlesi: "Bir hissenin kurla ilişkisi ve 'kur yükselince hisse yükselir' türü iddiaların testi için ticker ver." | S5 |
+| `get_fundamental_metrics`: "En fazla 6 metrik" açıklamanın ilk cümlesinde; sınır aşılınca hata mesajı konuya göre alt kümeler önerir | S4, S5 |
+| `calculate_fundamental_change` açıklaması: grup ve sektör karşılaştırmasını zaten içerir, ayrı sektör sıralaması gerekmez | S4 |
+| Şema toplamı (12 araç) 3.341 → 3.422 token | Hepsi |
 
 ## Soru setleri ve altın çıktılar
 
