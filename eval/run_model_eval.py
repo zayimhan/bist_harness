@@ -579,7 +579,7 @@ def main() -> None:
     parser.add_argument("--setups", nargs="+", default=["compact-model"], choices=SETUPS)
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--questions", type=Path, default=ROOT / "questions" / "sample_v0.jsonl")
-    parser.add_argument("--system", type=Path, default=ROOT / "prompts" / "system_v1.txt")
+    parser.add_argument("--system", type=Path, default=ROOT / "prompts" / "system_v2.txt")
     parser.add_argument("--tag", default="run")
     parser.add_argument("--only", nargs="*", help="yalnız bu soru kimlikleri")
     parser.add_argument(

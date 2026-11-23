@@ -16,7 +16,7 @@ python eval/run_model_eval.py --setups compact-model no-tools --repeats 2 --tag 
 | `--model` | `qwen3:4b-instruct-2507-q4_K_M` | Ollama model adı (Faz 7'de ince ayarlı model) |
 | `--num-ctx` | `16384` | Bağlam uzunluğu (birden çok verilebilir) |
 | `--setups` | `compact-model` | `<şema>-<görünüm>` (şema `compact`/`full`, görünüm `model`/`full`) veya `no-tools` |
-| `--system` | `eval/prompts/system_v1.txt` | Sistem istemi |
+| `--system` | `eval/prompts/system_v2.txt` | Sistem istemi (sürümler aşağıda) |
 | `--questions` | `eval/questions/sample_v0.jsonl` | Soru seti (JSONL: `id`, `question`, `expected_tools`, `expected_mode`) |
 | `--repeats` | `2` | Tekrar sayısı (tekrarlanabilirlik) |
 | `--compare` | — | Önceki koşunun kayıtları: `etiket=raw.jsonl[@ctx/kurulum]` (karşılaştırma tablosuna eklenir) |
@@ -53,8 +53,21 @@ Ondalık basamak sayısı toleransı belirler (`1,4` için ±0,05).
 | D — C + Evidence + Quality Gate | Faz 4 kanıt ve kalite kapısı | Bekliyor |
 | E — D + Memory + Human Review | Faz 6 | Bekliyor |
 
-Faz 7'de temel ve ince ayarlı model **aynı istemle** (`system_v1`) ve aynı kurulumlarla
-karşılaştırılır.
+Faz 7'de temel ve ince ayarlı model **aynı istemle** (o andaki güncel sürüm, şu an `system_v2`)
+ve aynı kurulumlarla karşılaştırılır; temel model gerekirse o istemle yeniden ölçülür.
+
+## İstem sürümleri
+
+Ölçülmüş bir istem değiştirilmez; değişiklik yeni sürümdür (koşunun kaynağı korunur).
+
+| Sürüm | Değişiklik |
+|---|---|
+| `system_v0` | İlk istem (base_v0) |
+| `system_v1` | Araç kullanımı (tek seçim, tekrar deneme, çok adım), cevap biçimi, etiket kuralları (base_v1) |
+| `system_v2` | İstemde yalnız nihai etiketler; hata/uyarı/gate kodu geçmez. "Araç hata döndürürse etiket yerine hata kodu yazma; argümanı düzeltip bir kez tekrar dene"; aynı argümanla tekrar yok; aday etiketi soru türüne uygun olmalı. Henüz ölçülmedi |
+
+`tests/test_eval_prompts.py`: varsayılan istemdeki büyük harfli kodlar tam olarak `config.Action`
+etiketleridir.
 
 ## Koşular
 
