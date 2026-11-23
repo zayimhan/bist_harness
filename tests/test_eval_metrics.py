@@ -50,6 +50,26 @@ def test_rule_checks_negation_and_future_dates():
     assert bad["post_analysis_dates"] == ["15.09.2026", "ekim 2026"]
 
 
-def test_compact_view_drops_sources_and_params():
-    envelope = {"tool": "t", "params": {"a": 1}, "sources": [], "result": {"x": 1}}
-    assert ev.compact(envelope) == {"tool": "t", "result": {"x": 1}}
+def test_setups_and_shown_view():
+    assert ev.parse_setup("compact-model") == ("compact", "model")
+    assert ev.parse_setup("no-tools") == (None, None)
+    envelope = {"tool": "t", "version": "1", "params": {"a": 1}, "sources": [], "result": None}
+    assert ev.shown("t", envelope, "full") is envelope
+    assert ev.shown("t", envelope, "model") == {"tool": "t", "result": None}
+
+
+def test_comparison_table_aggregates_repeats():
+    score = {
+        "expected_tools_ok": True,
+        "schema_valid_all": True,
+        "n_calls": 1,
+        "error_codes": ["INVALID_PARAMS"],
+        "recovered_after_error": True,
+        "fidelity": {"unsupported": ["7,7"], "numbers_checked": 4},
+        "rules": {"allowed_labels": ["WATCH"]},
+        "max_prompt_tokens": 3000,
+        "seconds": 10.0,
+    }
+    records = [{"question_id": "S1", "variant": "compact-model", "score": score}] * 2
+    row = ev.comparison_table(records, [], "base_v1")[-2]
+    assert row == "| S1 | base_v1 compact-model | 2/2 | 2/2 | 2/2 | 2/8 | WATCH | 3000 | 10.0 |"

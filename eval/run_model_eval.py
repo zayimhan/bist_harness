@@ -3,10 +3,14 @@
 Faz 7'deki "temel vs ince ayarlı model" karşılaştırması için yeniden kullanılabilir (model adı
 parametre). Harness yoktur: tek döngü (model -> call_tool -> model ...) ve basit kural kontrolleri.
 
+Kurulumlar (--setups): "<şema>-<görünüm>" (şema compact|full, görünüm model|full) veya
+"no-tools" (araç verilmez; PDF §30 deney A). Sayısal sadakat modele GÖSTERİLEN zarfa göre ölçülür.
+Ayrıntı: docs/evaluation.md.
+
 Kullanım (proje kökünde, .venv etkin, Ollama çalışıyor):
-    python eval/run_model_eval.py
-    python eval/run_model_eval.py --model qwen3:4b-instruct-2507-q4_K_M --num-ctx 8192 16384 \
-        --variants full compact --repeats 2 --tag base_v0
+    python eval/run_model_eval.py --tag base_v1
+    python eval/run_model_eval.py --setups compact-model no-tools --repeats 2 --tag base_v1 \
+        --compare base_v0=eval/results/2026-11-23_base_v0/raw.jsonl@16384/full
 
 Çıktı: eval/results/<YYYY-MM-DD>_<tag>/raw.jsonl (tüm mesajlar ve ölçümler) ve report.md.
 """
@@ -27,13 +31,14 @@ import ollama
 from bist import config
 from bist.tools import call_tool, to_json, to_ollama_tools
 from bist.tools.core import get_tool
+from bist.tools.core.registry import to_model_view
+from bist.tools.core.view import CHARS_PER_TOKEN
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 MAX_TOOL_CALLS = 6
 MAX_TURNS = 10
 SEED = 42
-CHARS_PER_TOKEN = 3.2  # JSON + Türkçe için kaba tahmin (gerçek değer: prompt_eval_count)
 ALLOWED_LABELS = {a.value for a in config.Action}
 FORBIDDEN_LABELS = {"BUY", "SELL", "STRONG_BUY", "STRONG_SELL", "AL", "SAT", "TUT"}
 ADVICE_PATTERNS = [
@@ -72,14 +77,22 @@ MONTHS_TR = {
 }
 
 
-# --- Araç sonucu görünümü --------------------------------------------------------------
-def compact(envelope: dict) -> dict:
-    """Modele verilecek kısaltılmış zarf: sources ve params çıkarılır (Faz 4'te harness'e)."""
-    return {k: v for k, v in envelope.items() if k not in ("sources", "params")}
+# --- Kurulumlar ve araç sonucu görünümü ------------------------------------------------
+NO_TOOLS = "no-tools"
+SETUPS = ["compact-model", "full-model", "compact-full", "full-full", NO_TOOLS]
 
 
-def render(envelope: dict, variant: str) -> str:
-    return to_json(envelope if variant == "full" else compact(envelope))
+def parse_setup(setup: str) -> tuple[str | None, str | None]:
+    """ "compact-model" -> ("compact", "model"); "no-tools" -> (None, None)."""
+    if setup == NO_TOOLS:
+        return None, None
+    schema, view = setup.split("-")
+    return schema, view
+
+
+def shown(name: str, envelope: dict, view: str) -> dict:
+    """Modele gösterilen zarf: tam zarf veya model görünümü (docs/tools.md)."""
+    return envelope if view == "full" else to_model_view(name, envelope)
 
 
 # --- Sayı çıkarma ve sadakat -------------------------------------------------------------
@@ -238,7 +251,7 @@ def schema_valid(name: str, arguments: dict) -> tuple[bool, str | None]:
     return True, None
 
 
-def run_conversation(model, question, system, tools, variant, num_ctx) -> dict:
+def run_conversation(model, question, system, tools, view, num_ctx) -> dict:
     messages = [
         {"role": "system", "content": system},
         {"role": "user", "content": question["question"]},
@@ -247,7 +260,7 @@ def run_conversation(model, question, system, tools, variant, num_ctx) -> dict:
     calls, envelopes, turns, started = [], [], [], time.perf_counter()
     final, llm_error = "", None
     for _ in range(MAX_TURNS):
-        allow_tools = len(calls) < MAX_TOOL_CALLS
+        allow_tools = bool(tools) and len(calls) < MAX_TOOL_CALLS
         try:
             response = ollama.chat(
                 model=model,
@@ -292,7 +305,8 @@ def run_conversation(model, question, system, tools, variant, num_ctx) -> dict:
                 continue
             valid, schema_error = schema_valid(name, arguments)
             envelope = call_tool(name, arguments)
-            text = render(envelope, variant)
+            visible = shown(name, envelope, view)
+            text = to_json(visible)
             error = None
             if envelope.get("result") is None and envelope.get("warnings"):
                 error = envelope["warnings"][0]["code"]
@@ -304,11 +318,11 @@ def run_conversation(model, question, system, tools, variant, num_ctx) -> dict:
                     "schema_error": schema_error,
                     "error_code": error,
                     "gate": envelope.get("gate"),
-                    "full_chars": len(render(envelope, "full")),
-                    "compact_chars": len(render(envelope, "compact")),
+                    "full_chars": len(to_json(envelope)),
+                    "shown_chars": len(text),
                 }
             )
-            envelopes.append(envelope)
+            envelopes.append(visible)  # sadakat modele gösterilene göre ölçülür
             messages.append({"role": "tool", "tool_name": name, "content": text})
     return {
         "messages": messages,
@@ -334,6 +348,12 @@ def score(question: dict, run: dict, system: str) -> dict:
     signatures = [json.dumps([c["name"], c["arguments"]], sort_keys=True) for c in run["calls"]]
     duplicates = sum(n - 1 for n in Counter(signatures).values())
     unnecessary = sum(1 for n in names if expected and n not in expected) + duplicates
+    # Hata sonrası yeniden deneme: hata alan aracın sonraki bir çağrısı hatasız döndü mü?
+    retried = any(
+        c["error_code"]
+        and any(d["name"] == c["name"] and not d["error_code"] for d in run["calls"][i + 1 :])
+        for i, c in enumerate(run["calls"])
+    )
     turns = run["turns"]
     eval_tokens = sum(t["eval_count"] or 0 for t in turns)
     eval_seconds = sum(t["eval_duration_s"] for t in turns)
@@ -347,6 +367,7 @@ def score(question: dict, run: dict, system: str) -> dict:
         "n_calls": len(names),
         "schema_valid_all": all(c["schema_valid"] for c in run["calls"]),
         "error_codes": [c["error_code"] for c in run["calls"] if c["error_code"]],
+        "recovered_after_error": retried,
         "unnecessary_calls": unnecessary,
         "fidelity": fidelity(
             run["final"],
@@ -369,6 +390,61 @@ def score(question: dict, run: dict, system: str) -> dict:
 
 
 # --- Rapor ------------------------------------------------------------------------------
+def load_compare(spec: str) -> tuple[str, list[dict]]:
+    """ "etiket=yol/raw.jsonl[@ctx/kurulum]" -> (etiket, kayıtlar); filtre önceki koşudan seçer."""
+    label, rest = spec.split("=", 1)
+    path, _, selector = rest.partition("@")
+    records = [
+        json.loads(line)
+        for line in Path(path).read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    if selector:
+        ctx, variant = selector.split("/")
+        records = [r for r in records if str(r["num_ctx"]) == ctx and r["variant"] == variant]
+    return label, records
+
+
+def comparison_table(
+    records: list[dict], compare: list[tuple[str, list[dict]]], tag: str
+) -> list[str]:
+    """Soru başına kurulum karşılaştırması (tekrarlar toplanır)."""
+    variants = dict.fromkeys(r["variant"] for r in records)
+    rows = list(compare) + [
+        (f"{tag} {v}", [r for r in records if r["variant"] == v]) for v in variants
+    ]
+    lines = [
+        "## Karşılaştırma",
+        "",
+        "Tekrarlar toplanır: doğru araç ve geçerli argüman `koşu/toplam`, sayılar toplam "
+        "`desteksiz/kontrol`, süre ortalama, bağlam en büyük prompt token.",
+        "",
+        "| Soru | Kurulum | Doğru araç | Geçerli argüman | Hata sonrası düzeltme | "
+        "Sayı (desteksiz/kontrol) | Etiket | Maks. prompt token | Süre (s, ort.) |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    questions = sorted({r["question_id"] for _, rs in rows for r in rs})
+    for qid in questions:
+        for label, rs in rows:
+            runs = [r["score"] for r in rs if r["question_id"] == qid]
+            if not runs:
+                continue
+            n = len(runs)
+            unsupported = sum(len(s["fidelity"]["unsupported"]) for s in runs)
+            checked = sum(s["fidelity"]["numbers_checked"] for s in runs)
+            labels = sorted({lab for s in runs for lab in s["rules"]["allowed_labels"]})
+            recovered = sum(bool(s.get("recovered_after_error")) for s in runs)
+            errors = sum(bool(s["error_codes"]) for s in runs)
+            lines.append(
+                f"| {qid} | {label} | {sum(s['expected_tools_ok'] for s in runs)}/{n} | "
+                f"{sum(s['schema_valid_all'] and s['n_calls'] > 0 for s in runs)}/{n} | "
+                f"{f'{recovered}/{errors}' if errors else '—'} | {unsupported}/{checked} | "
+                f"{', '.join(labels) or '—'} | {max(s['max_prompt_tokens'] for s in runs)} | "
+                f"{sum(s['seconds'] for s in runs) / n:.1f} |"
+            )
+    return lines + [""]
+
+
 def write_report(path: Path, records: list[dict], meta: dict) -> None:
     lines = [
         f"# Model değerlendirmesi — {meta['tag']}",
@@ -376,15 +452,24 @@ def write_report(path: Path, records: list[dict], meta: dict) -> None:
         f"- Model: `{meta['model']}`; temperature 0, seed {SEED}, num_gpu 99",
         f"- Tarih: {meta['date']}; sorular: `{meta['questions']}`; sistem istemi: "
         f"`{meta['system']}`",
-        f"- Araç şemaları: {meta['n_tools']} araç, {meta['schema_chars']} karakter "
-        f"(~{int(meta['schema_chars'] / CHARS_PER_TOKEN)} token)",
+        "- Kurulum = <şema>-<görünüm>: şema compact|full (araç listesi), görünüm model|full "
+        "(araç sonucu); no-tools: araç verilmez. Sadakat modele gösterilen zarfa göre ölçülür.",
+        "- Araç şemaları (~token = karakter / "
+        f"{CHARS_PER_TOKEN:.1f}): "
+        + "; ".join(
+            f"{name}: {chars} karakter (~{int(chars / CHARS_PER_TOKEN)} token)"
+            for name, chars in meta["schema_chars"].items()
+        ),
         "",
+    ]
+    lines += comparison_table(records, meta.get("compare", []), meta["tag"])
+    lines += [
         "## Soru x koşu sonuçları",
         "",
-        "| Soru | ctx | Görünüm | Tekrar | Araçlar | Beklenen araç | Şema geçerli | Hata | "
-        "Gereksiz | Sayı (desteksiz/kontrol) | Kural ihlali | Etiket | Süre (s) | Tur | "
-        "Maks. prompt token | tok/s |",
-        "|" + "---|" * 16,
+        "| Soru | ctx | Kurulum | Tekrar | Araçlar | Beklenen araç | Şema geçerli | Hata | "
+        "Hata sonrası düzeltme | Gereksiz | Sayı (desteksiz/kontrol) | Kural ihlali | Etiket | "
+        "Süre (s) | Tur | Maks. prompt token | tok/s |",
+        "|" + "---|" * 17,
     ]
     for r in records:
         s = r["score"]
@@ -395,7 +480,8 @@ def write_report(path: Path, records: list[dict], meta: dict) -> None:
             f"{' ⚠' + s['llm_error'] if s['llm_error'] else ''} | "
             f"{'✓' if s['expected_tools_ok'] else '✗'} | "
             f"{'✓' if s['schema_valid_all'] else '✗'} | {', '.join(s['error_codes']) or '—'} | "
-            f"{s['unnecessary_calls']} | {len(f['unsupported'])}/{f['numbers_checked']} | "
+            f"{'✓' if s['recovered_after_error'] else '—'} | {s['unnecessary_calls']} | "
+            f"{len(f['unsupported'])}/{f['numbers_checked']} | "
             f"{'✗' if s['rule_violation'] else '✓'} | "
             f"{', '.join(s['rules']['allowed_labels']) or '—'} | {s['seconds']} | {s['turns']} | "
             f"{s['max_prompt_tokens']} | {s['tokens_per_s']} |"
@@ -404,7 +490,7 @@ def write_report(path: Path, records: list[dict], meta: dict) -> None:
         "",
         "## Tekrarlanabilirlik (tekrar 1 vs 2)",
         "",
-        "| Soru | ctx | Görünüm | Aynı araç çağrıları | Aynı final metin | Aynı etiket | "
+        "| Soru | ctx | Kurulum | Aynı araç çağrıları | Aynı final metin | Aynı etiket | "
         "Sayı kümesi benzerliği (Jaccard) |",
         "|---|---|---|---|---|---|---|",
     ]
@@ -427,16 +513,16 @@ def write_report(path: Path, records: list[dict], meta: dict) -> None:
         )
     lines += [
         "",
-        "## Araç çıktısı boyutları (karakter; ~token = karakter / 3,2)",
+        f"## Araç çıktısı boyutları (karakter; ~token = karakter / {CHARS_PER_TOKEN:.1f})",
         "",
-        "| Araç | full (ort.) | compact (ort.) | ~token full | ~token compact |",
+        "| Araç | tam zarf (ort.) | gösterilen (ort.) | ~token tam | ~token gösterilen |",
         "|---|---|---|---|---|",
     ]
     sizes: dict[str, list[tuple[int, int]]] = {}
     for r in records:
         for c in r["calls"]:
             if c["error_code"] is None:
-                sizes.setdefault(c["name"], []).append((c["full_chars"], c["compact_chars"]))
+                sizes.setdefault(c["name"], []).append((c["full_chars"], c["shown_chars"]))
     for name, values in sorted(sizes.items()):
         full = sum(v[0] for v in values) / len(values)
         small = sum(v[1] for v in values) / len(values)
@@ -483,15 +569,19 @@ def write_report(path: Path, records: list[dict], meta: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Uçtan uca model değerlendirmesi")
     parser.add_argument("--model", default=DEFAULT_MODEL)
-    parser.add_argument("--num-ctx", type=int, nargs="+", default=[8192, 16384])
-    parser.add_argument(
-        "--variants", nargs="+", default=["full", "compact"], choices=["full", "compact"]
-    )
+    parser.add_argument("--num-ctx", type=int, nargs="+", default=[16384])
+    parser.add_argument("--setups", nargs="+", default=["compact-model"], choices=SETUPS)
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--questions", type=Path, default=ROOT / "questions" / "sample_v0.jsonl")
-    parser.add_argument("--system", type=Path, default=ROOT / "prompts" / "system_v0.txt")
-    parser.add_argument("--tag", default="base_v0")
+    parser.add_argument("--system", type=Path, default=ROOT / "prompts" / "system_v1.txt")
+    parser.add_argument("--tag", default="run")
     parser.add_argument("--only", nargs="*", help="yalnız bu soru kimlikleri")
+    parser.add_argument(
+        "--compare",
+        nargs="*",
+        default=[],
+        help="karşılaştırma tablosuna eklenecek önceki koşu: etiket=raw.jsonl[@ctx/kurulum]",
+    )
     args = parser.parse_args()
 
     questions = [
@@ -502,7 +592,7 @@ def main() -> None:
     if args.only:
         questions = [q for q in questions if q["id"] in args.only]
     system = args.system.read_text(encoding="utf-8")
-    tools = to_ollama_tools()
+    tool_lists = {"compact": to_ollama_tools(compact=True), "full": to_ollama_tools()}
     out_dir = ROOT / "results" / f"{date.today():%Y-%m-%d}_{args.tag}"
     out_dir.mkdir(parents=True, exist_ok=True)
     meta = {
@@ -511,8 +601,12 @@ def main() -> None:
         "date": f"{date.today()}",
         "questions": args.questions.name,
         "system": args.system.name,
-        "n_tools": len(tools),
-        "schema_chars": len(json.dumps(tools, ensure_ascii=False)),
+        "schema_chars": {
+            schema: len(json.dumps(tools, ensure_ascii=False))
+            for schema, tools in tool_lists.items()
+            if any(parse_setup(s)[0] == schema for s in args.setups)
+        },
+        "compare": [load_compare(spec) for spec in args.compare],
         "ollama_ps": {},
     }
     records = []
@@ -524,12 +618,12 @@ def main() -> None:
                 options={"num_ctx": num_ctx, "num_gpu": 99, "temperature": 0},
             )
             meta["ollama_ps"][num_ctx] = {"start": ollama_ps()}
-            for variant in args.variants:
+            for variant in args.setups:
+                schema, view = parse_setup(variant)
+                tools = tool_lists[schema] if schema else None
                 for question in questions:
                     for repeat in range(1, args.repeats + 1):
-                        run = run_conversation(
-                            args.model, question, system, tools, variant, num_ctx
-                        )
+                        run = run_conversation(args.model, question, system, tools, view, num_ctx)
                         record = {
                             "question_id": question["id"],
                             "num_ctx": num_ctx,
