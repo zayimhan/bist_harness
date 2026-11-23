@@ -10,6 +10,7 @@ backtest doğrular, model yerel çalışır, insan karar verir.**
 | Ayarlar | `bist.config` | Tarihler, evren, sepet hisseleri, peer grupları, benchmark kuralı, yollar, izinli etiketler | — |
 | Veri indirme | `bist.pipeline` | Kaynaklardan bir kez indirir, `data/raw/` altına dondurur, manifest yazar | **Evet** (yalnız veri hazırlığında) |
 | Çevrimdışı veri | `bist.datastore` | Dondurulmuş veriyi okur, belgelenmiş düzeltmeleri uygular, analiz tarihinden sonrasını engeller | Hayır |
+| Hesap | `bist.analytics` | Saf hesap fonksiyonları (indikatörler); veri okumaz | Hayır |
 | Araçlar | `bist.tools` | Deterministik hesaplar (indikatör, backtest, sektör sıralaması…); ortak zarf ve kayıt defteri ([tools.md](tools.md)) | Hayır |
 | Harness | `bist.harness` | Durum makinesi, araç izinleri, kalite/risk kapısı, karar günlüğü | Hayır |
 
@@ -17,11 +18,16 @@ backtest doğrular, model yerel çalışır, insan karar verir.**
 
 ```
 config  <-  datastore  <-  tools  <-  harness
-   ^            ^
+   ^            ^          |
+   |            |          └──>  analytics   (saf hesap; yalnız config ve kütüphaneler)
    └─ pipeline ─┘   (pipeline datastore'u yalnız kalite raporu için okuyabilir)
 ```
 
-- `datastore`, `tools` ve `harness` **hiçbir zaman** `bist.pipeline`'ı veya ağ
+- `analytics` saf hesap fonksiyonlarıdır (indikatörler, istatistikler): DataFrame girer,
+  DataFrame/Series çıkar. Dosya okumaz; `datastore`, `tools`, `harness` ve `pipeline`'ı
+  import etmez. Araçlar veriyi `datastore`'dan okur, hesabı `analytics`'e yaptırır.
+
+- `datastore`, `analytics`, `tools` ve `harness` **hiçbir zaman** `bist.pipeline`'ı veya ağ
   kütüphanelerini (`yfinance`, `requests`, `urllib`, `httpx`, `socket`) import etmez.
   Böylece sunumdaki sistem yapısal olarak internetsiz çalışır.
   Kural `tests/test_architecture.py` ile otomatik denetlenir.

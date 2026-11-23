@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "bist"
-OFFLINE_PACKAGES = ["datastore", "tools", "harness"]
+OFFLINE_PACKAGES = ["datastore", "analytics", "tools", "harness"]
 FORBIDDEN_PREFIXES = ("bist.pipeline", "yfinance", "requests", "urllib", "httpx", "socket")
 
 
@@ -35,3 +35,15 @@ def test_offline_packages_do_not_import_network_code(package):
         if module.startswith(FORBIDDEN_PREFIXES)
     ]
     assert not violations, "Çevrimdışı katman ağ koduna bağımlı:\n" + "\n".join(violations)
+
+
+def test_analytics_is_pure():
+    """analytics yalnız hesap yapar: veri okuyan ve üst katman paketlerini import etmez."""
+    forbidden = ("bist.datastore", "bist.tools", "bist.harness", "bist.pipeline")
+    violations = [
+        f"{path.relative_to(SRC)}: {module}"
+        for path in (SRC / "analytics").rglob("*.py")
+        for module in _imported_modules(path)
+        if module.startswith(forbidden)
+    ]
+    assert not violations, f"analytics saf değil: {violations}"
