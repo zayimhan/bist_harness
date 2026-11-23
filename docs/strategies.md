@@ -115,8 +115,57 @@ C **ve** t gününde makro risk yok:
 - **Uyarılar:** `run_backtest` ile aynı (`LOW_SAMPLE`, `OVERLAPPING_SIGNALS`, `BELOW_MONEY_MARKET`,
   `RETURN_BASIS_MISMATCH` …). C ve D az sinyal üretebilir; bu bir bulgudur, kural gevşetilmez.
 
+## v1 tamamlaması (sonuç öncesi)
+
+Bu bölüm kod yazılmadan ve hiçbir sinyal sayısı, getiri, isabet veya p görülmeden eklendi. Kuralları
+tamamlar, değiştirmez; bu yüzden sürüm adı `strategies_v1` kalır.
+
+### Eksik veri: belirsiz koşul "sağlanmadı" sayılır
+
+| Durum | Etkilenen koşul | Kural |
+|---|---|---|
+| Hacim NaN (ör. SASA'nın güvenilmez günleri) | A.3 hacim | Sağlanmadı: o gün sinyal yok |
+| UMS 29 belirsiz (GUBRF; `ias29_uncertain` bayrağı, metrikler NaN) | C.6 temel iyileşme | Sağlanmadı (aynı raporun marjı hesaplanabilse bile) |
+| `holding_ebitda_limited` bayrağı (holding şablonu: KCHOL, TCELL) | C.6 temel iyileşme | Sağlanmadı (konsolide FAVÖK karşılaştırılamaz) |
+| t'de henüz açıklanmış rapor yok (`available_from` > t) | C.6 | Sağlanmadı |
+| Makro seri o gün yok | D.7 kur | İleri taşıma: t'ye kadarki son bilinen değer kullanılır (geriye dolum yok); t−5 veya t için hiç değer yoksa sağlanmadı |
+| İndikatör ısınması (SMA50, RSI, MACD, ATR değeri yok) | A.2, A.4 | Sağlanmadı |
+| Destek seviyesi yok (t'de en az 2 dokunuşlu seviye bulunmuyor) | A.4 destek | O teyit sağlanmadı (diğer teyitler geçerli) |
+
+### Giriş ve çıkış (motorla aynı)
+
+Mevcut `run_backtest` motoru: sinyal t kapanışında oluşur, giriş t+1 **açılışı** (düzeltilmiş;
+`forward_returns`: O'_{t+1} → C_{t+h}), çıkış t+h kapanışı. Varyantlar diğer stratejilerle aynı motoru
+ve aynı kuralı kullanır; yukarıdaki tanım (t+1 açılış, t+10 kapanış) motorla zaten aynıdır, değişiklik
+gerekmedi.
+
+### Fizibilite kontrolü (getiri hesaplanmadan)
+
+- Yalnız **sinyal sayıları**, **geliştirme döneminde** (2024-01-01 – 2025-06-30) ve varyant başına
+  sayılır. İleri getiri, isabet, taban oran ve p hesaplanmaz. Bunu garanti eden ayrı fonksiyon ve
+  test vardır (sayım fonksiyonu getiri tablosu kurmaz).
+- **Eşik:** bir varyantın sinyal sayısı 30'dan azsa önceden yazılmış gevşetme sırası uygulanır:
+  1. destek yakınlığı 0,5 × ATR → 1 × ATR;
+  2. geride kalma eşiği −5 → −3 puan.
+- Gevşetme **tüm varyantlara birlikte** uygulanır (iç içelik D ⊆ C ⊆ B ⊆ A korunur). Adım (1)
+  uygulanır ve sayım tekrarlanır; hâlâ bir varyant 30'un altındaysa adım (2) uygulanır. Sıra dışında
+  hiçbir değişiklik yapılmaz; iki adımdan sonra da 30'un altındaki varyant `LOW_SAMPLE` ile
+  raporlanır.
+- Sayılar ve uygulanan gevşetme bu dosyaya, sonuç hesabından **önce** eklenir.
+
+### Beklenen not (sonuç öncesi)
+
+D'nin makro filtresi seyrek tetiklenir (USD/TRY 5 günde > %2 günleri ve PPK artırımları az). D'nin
+C'ye çok yakın çıkması beklenir.
+
+### En iyi varyant raporu
+
+Seçim kuralı aynıdır. Seçilen varyantın para piyasasına göre durumu (`BELOW_MONEY_MARKET`, para
+piyasasına göre fark) seçimin yanında **zorunlu olarak** raporlanır.
+
 ## Sürüm geçmişi
 
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | `strategies_v1` | 2026-11-23 | İlk tanım (sonuç görülmeden) |
+| `strategies_v1` tamamlaması | 2026-11-23 | Eksik veri kuralları, motor giriş/çıkış teyidi, fizibilite protokolü ve gevşetme sırası, D≈C beklentisi, BELOW_MONEY_MARKET raporu (sonuç öncesi; v2 değil) |
