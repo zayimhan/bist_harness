@@ -134,8 +134,12 @@ modelleri pydantic'tir (`extra="forbid"`); JSON şeması modelden üretilir.
 `calculate_indicators` sonucu (`result`):
 - **Fiyat:** `date`, `close` (düzeltilmiş), `close_unadjusted`, `price_basis` = `adjusted_ohlc`.
 - **`indicators`:** Seçilen her indikatörün durumu (alanlar: [indicators.md](indicators.md)).
-- **`series_tail`:** Pencerenin son `tail_days` günü (varsayılan 5, en fazla 20) için kapanış
-  ve indikatör değerleri.
+- **`series_tail`:** Pencerenin son `tail_days` günü (varsayılan 5, en fazla 20).
+  - Varsayılan kolonlar: `close`, `rsi`, `macd_hist`, `bb_percent_b`, `supertrend_direction`
+    (seçili indikatörlerde olanlar).
+  - Diğer kolonlar `tail_columns` ile istenir (ör. `["sma_20", "kama", "ichimoku_kijun"]`);
+    hesaplanmamış bir kolon `INVALID_PARAMS` olur.
+  - Supertrend yönü her yerde `"up"` / `"down"`.
 - **`warmup`:** Yalnız pencere başında değeri olmayan indikatör varsa.
 - **Parametreler:** `indicators` (varsayılan hepsi) ve `params` (varsayılanların üzerine yazılır;
   ör. `{"rsi_period": 7}`). Kullanılan değerlerin tamamı zarfın `params.params` alanında görünür.

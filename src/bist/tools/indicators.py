@@ -22,8 +22,8 @@ from bist.tools.core import quality
 from bist.tools.core.envelope import (
     CURRENCY,
     INSUFFICIENT_DATA,
+    INVALID_PARAMS,
     ToolError,
-    integer,
     iso,
     make_envelope,
     pct,
@@ -46,6 +46,8 @@ RSI_OVERSOLD, RSI_OVERBOUGHT = 30, 70
 SLOPE_DAYS = 5  # KAMA eğimi penceresi (gün)
 FLAT_SLOPE = 0.0005  # |eğim| bunun altındaysa "flat" (%0,05)
 MAX_TAIL_DAYS = 20
+# series_tail varsayılan kolonları (seçili indikatörlerde varsa); diğerleri tail_columns ile.
+DEFAULT_TAIL_COLUMNS = ("rsi", "macd_hist", "bb_percent_b", "supertrend_direction")
 
 IndicatorName = Literal[
     "sma", "ema", "rsi", "macd", "bollinger", "atr", "kama", "supertrend", "ichimoku"
@@ -118,6 +120,12 @@ class CalculateIndicatorsParams(WindowParams):
     )
     tail_days: int = Field(
         default=5, ge=1, le=MAX_TAIL_DAYS, description="series_tail için son gün sayısı."
+    )
+    tail_columns: list[str] | None = Field(
+        default=None,
+        max_length=25,
+        description="series_tail kolonları (ör. sma_20, kama, ichimoku_kijun). Verilmezse "
+        "close, rsi, macd_hist, bb_percent_b, supertrend_direction.",
     )
 
     @field_validator("ticker")
@@ -220,7 +228,7 @@ def _state(name: str, rows: pd.DataFrame, close: float, p: ind.IndicatorParams) 
         since = changed or rows["supertrend_direction"].first_valid_index()
         return {
             "value": price(last["supertrend"]),
-            "direction": None if pd.isna(direction) else ("up" if direction > 0 else "down"),
+            "direction": direction_label(direction),
             "since": iso(since),
         }
     if name == "ichimoku":
@@ -258,8 +266,28 @@ def _round_column(column: str, values: pd.Series) -> list:
     if column == "bb_bandwidth":
         return [pct(v) for v in values]
     if column == "supertrend_direction":
-        return [integer(v) for v in values]
+        return [direction_label(v) for v in values]
     return [price(v) for v in values]
+
+
+def direction_label(value: float) -> str | None:
+    """Supertrend yönü: +1 -> "up", -1 -> "down", NaN -> None."""
+    return None if pd.isna(value) else ("up" if value > 0 else "down")
+
+
+def _tail_columns(values: pd.DataFrame, requested: list[str] | None) -> list[str]:
+    """series_tail kolonları; istenen kolon hesaplanmamışsa INVALID_PARAMS."""
+    if requested is None:
+        return [c for c in DEFAULT_TAIL_COLUMNS if c in values.columns]
+    names = [("bb_bandwidth" if c == "bb_bandwidth_pct" else c) for c in requested]
+    unknown = [c for c in names if c not in values.columns]
+    if unknown:
+        raise ToolError(
+            INVALID_PARAMS,
+            f"tail_columns içinde hesaplanmamış kolon: {', '.join(unknown)}. "
+            f"Kullanılabilir: {', '.join(values.columns)}",
+        )
+    return list(dict.fromkeys(names))
 
 
 def _tail(frame: pd.DataFrame, close: pd.Series) -> list[dict]:
@@ -345,7 +373,12 @@ def run_calculate_indicators(params: CalculateIndicatorsParams) -> dict:
         "close": price(last_close),
         "close_unadjusted": price(history["close"].iloc[-1]),
         "indicators": {name: _state(name, values, last_close, settings) for name in selected},
-        "series_tail": _tail(values.loc[start:end].tail(params.tail_days), close),
+        "series_tail": _tail(
+            values.loc[start:end, _tail_columns(values, params.tail_columns)].tail(
+                params.tail_days
+            ),
+            close,
+        ),
     }
     if warmup:
         result["warmup"] = warmup
@@ -395,6 +428,7 @@ def calculate_indicators(
     indicators: list[str] | None = None,
     params: dict | None = None,
     tail_days: int = 5,
+    tail_columns: list[str] | None = None,
 ) -> dict:
     """Doğrudan Python çağrısı. as_of > analiz tarihi -> LookAheadError; diğer hatalar ToolError."""
     model = validated(
@@ -406,5 +440,6 @@ def calculate_indicators(
         indicators=indicators,
         params=params,
         tail_days=tail_days,
+        tail_columns=tail_columns,
     )
     return run_calculate_indicators(model)

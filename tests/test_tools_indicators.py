@@ -50,7 +50,7 @@ def test_values_match_analytics_on_adjusted_prices(prices):
     )
     assert env["result"]["indicators"]["atr"]["value"] == round(ind.atr(adjusted).iloc[-1], 2)
     assert set(env["result"]["indicators"]) == {"rsi", "atr"}
-    assert set(env["result"]["series_tail"][0]) == {"date", "close", "rsi", "atr"}
+    assert set(env["result"]["series_tail"][0]) == {"date", "close", "rsi"}
 
 
 def test_adjusted_base_differs_before_dividend(prices):
@@ -129,3 +129,18 @@ def test_registered_with_schema():
         properties
     )
     assert pd.notna(tool["function"]["description"])
+
+
+def test_series_tail_columns(prices):
+    env = calculate_indicators("THYAO", "2026-06-01")
+    row = env["result"]["series_tail"][-1]
+    assert set(row) == {"date", "close", "rsi", "macd_hist", "bb_percent_b", "supertrend_direction"}
+    assert row["supertrend_direction"] in {"up", "down"}
+    custom = calculate_indicators("THYAO", "2026-06-01", tail_columns=["kama", "bb_bandwidth_pct"])
+    assert set(custom["result"]["series_tail"][-1]) == {"date", "close", "kama", "bb_bandwidth_pct"}
+    bad = call_tool(
+        "calculate_indicators",
+        {"ticker": "THYAO", "start": "2026-06-01", "indicators": ["rsi"], "tail_columns": ["kama"]},
+    )
+    assert bad["gate"] == "ANALYSIS_UNSAFE"
+    assert bad["warnings"][0]["code"] == "INVALID_PARAMS"
