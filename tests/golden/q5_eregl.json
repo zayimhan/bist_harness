@@ -124,6 +124,10 @@
  "tool": "get_macro_context",
  "warnings": [
   {
+   "code": "RETURN_BASIS_MISMATCH",
+   "message_tr": "Hisse getirisi temettü dahil, XU100 fiyat endeksi (temettü hariç)."
+  },
+  {
    "code": "CORRELATION_NOT_CAUSATION",
    "message_tr": "Korelasyon ve koşullu oranlar nedensellik değildir."
   },

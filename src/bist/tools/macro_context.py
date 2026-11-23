@@ -30,6 +30,7 @@ from bist.datastore import (
     trading_calendar,
 )
 from bist.datastore.sources import manifest_sha256
+from bist.tools.core.basis import return_basis_warning
 from bist.tools.core.envelope import (
     INSUFFICIENT_DATA,
     INVALID_RANGE,
@@ -259,7 +260,7 @@ def _relation(
         "note": CAUSALITY_NOTE,
     }
 
-    warnings = [
+    warnings = return_basis_warning([MARKET, *([sector] if sector else [])]) + [
         warning("CORRELATION_NOT_CAUSATION", CAUSALITY_NOTE),
         warning(
             "EXPORTER_ASSUMPTION",

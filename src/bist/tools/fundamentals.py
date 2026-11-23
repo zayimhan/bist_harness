@@ -28,6 +28,7 @@ from bist.datastore.fundamentals import (
     unreported_periods,
 )
 from bist.datastore.sources import manifest_sha256
+from bist.tools.core.basis import return_basis_warning
 from bist.tools.core.envelope import (
     INSUFFICIENT_DATA,
     INVALID_PARAMS,
@@ -217,8 +218,7 @@ def _common_warnings(symbol: str, known: pd.DataFrame, chosen: pd.DataFrame, as_
         warnings.append(
             warning(
                 "IAS29_NOMINAL",
-                f"{symbol} değerleri nominal TL'dir (UMS 29 uygulanmıyor), büyüme oranları "
-                "enflasyonu içerir, UMS 29 uygulayan şirketlerle doğrudan karşılaştırılmaz.",
+                f"{symbol} değerleri nominal TL (UMS 29 yok), büyüme enflasyonu içerir.",
             )
         )
     if FLAG_HOLDING_EBITDA in flags:
@@ -580,6 +580,7 @@ def run_calculate_fundamental_change(params: ChangeParams) -> dict:
         summary[str(h)] = cell
 
     warnings = _common_warnings(symbol, known, chosen, as_of)
+    warnings += return_basis_warning([MARKET, *([sector_index] if sector_index else [])])
     if clipped:
         warnings.append(
             warning(

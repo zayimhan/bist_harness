@@ -111,13 +111,15 @@ def resolve_members(params: UniverseFields) -> tuple[str, str | None, list[str]]
 
 
 def sector_benchmark(mode: str, group: str | None, members: list[str]) -> tuple[str, str]:
-    """(sektör benchmark'ı, kural açıklaması). Göreli/anormal getiri için."""
-    note = " Endeks fiyat endeksidir (temettü içermez); hisse getirileri adj_close ile."
+    """(sektör benchmark'ı, kural açıklaması). Göreli/anormal getiri için.
+
+    Hisse–endeks getiri esası uyarısı core.basis.return_basis_warning'dedir.
+    """
     if mode != "tickers":
         symbol = config.GROUP_BENCHMARKS.get(group, config.DEFAULT_BENCHMARK)
         if group in config.GROUP_BENCHMARKS:
-            return symbol, f"{group} grubunun sektör endeksi {symbol}." + note
-        return symbol, f"{group} grubunun sektör endeksi yok; {symbol} kullanıldı." + note
+            return symbol, f"{group} grubunun sektör endeksi {symbol}."
+        return symbol, f"{group} grubunun sektör endeksi yok; {symbol} kullanıldı."
     groups = {config.peer_group_of(m) for m in members}
     if len(groups) == 1 and None not in groups:
         group = groups.pop()
@@ -128,9 +130,9 @@ def sector_benchmark(mode: str, group: str | None, members: list[str]) -> tuple[
         return (
             symbol,
             f"Özel liste: üyelerin hepsi {group} grubunda; o grubun benchmark'ı {symbol} "
-            f"({source})." + note,
+            f"({source}).",
         )
     return (
         config.DEFAULT_BENCHMARK,
-        f"Özel liste: üyeler aynı grupta değil; {config.DEFAULT_BENCHMARK} kullanıldı." + note,
+        f"Özel liste: üyeler aynı grupta değil; {config.DEFAULT_BENCHMARK} kullanıldı.",
     )

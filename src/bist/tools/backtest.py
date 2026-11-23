@@ -22,6 +22,7 @@ from bist.analytics import indicators as ind
 from bist.analytics import relative as rel
 from bist.datastore import load_prices, policy_rate_decisions, trading_calendar
 from bist.datastore.sources import manifest_sha256
+from bist.tools.core.basis import return_basis_warning
 from bist.tools.core.envelope import (
     INSUFFICIENT_DATA,
     ToolError,
@@ -588,6 +589,7 @@ def run_run_backtest(params: BacktestParams) -> dict:
 
     full = section(table, long_signals, start, end)
     warnings += _warnings(full, params.hold, members)
+    warnings += return_basis_warning([MARKET, sector_index])
     result = {
         "strategy": params.strategy,
         "mode": mode,

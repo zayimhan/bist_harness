@@ -79,7 +79,8 @@ def test_lag_rank_and_benchmark(group):
     assert result["leader"]["ticker"] == "AAA" and result["laggard"]["ticker"] == "CCC"
     assert result["gap_pp"] == round((ret["AAA"] - ret["CCC"]) * 100, 2)
     assert env["params"]["windows"] == [5, 10, 20, 60]
-    assert env["gate"] == "PASS"
+    assert env["gate"] == "PASS_WITH_WARNINGS"  # yalnız getiri esası uyarısı
+    assert [w["code"] for w in env["warnings"]] == ["RETURN_BASIS_MISMATCH"]
 
 
 def test_percentile_matches_analytics(group):
@@ -100,7 +101,7 @@ def test_ties_are_broken_alphabetically_and_small_group_warns(group):
     env = rank_sector_relative_strength(group="PAIR")
     assert [r["ticker"] for r in env["result"]["members"]] == ["BBB", "TIE"]
     assert env["result"]["laggard"]["ticker"] == "BBB"
-    assert [w["code"] for w in env["warnings"]] == ["PEER_GROUP_SMALL"]
+    assert [w["code"] for w in env["warnings"]] == ["RETURN_BASIS_MISMATCH", "PEER_GROUP_SMALL"]
 
 
 def test_peer_only_member_and_group_benchmark(group):

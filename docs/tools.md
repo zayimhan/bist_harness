@@ -11,6 +11,7 @@ src/bist/tools/
   core/quality.py    veri kalitesi -> uyarılar ve gate
   core/window.py     ortak start/end/as_of parametreleri, sembol kontrolü
   core/view.py       model görünümü (kısaltılmış zarf) ve token tahmini
+  core/basis.py      hisse–endeks getiri esası uyarısı (RETURN_BASIS_MISMATCH)
   core/schema.py     sıkıştırılmış parametre şeması (modele verilen araç listesi)
   market.py          get_stock_history, get_index_history
   indicators.py      calculate_indicators (hesap: bist.analytics.indicators)
@@ -113,6 +114,7 @@ Yuvarlama tek yerdedir (`core/envelope.py`). Alan adları birimi taşır: `total
 | `SHORT_HISTORY` | uyarı | — | Lag yüzdelik dilimi/z-skoru için geçmiş yetersiz |
 | `NO_UNIVERSE_MEMBER` | hata | ANALYSIS_UNSAFE | Backtest seçiminde evren hissesi yok |
 | `PERIOD_NOT_YET_REPORTED`, `IAS29_UNCERTAIN`, `IAS29_NOMINAL`, `HOLDING_EBITDA_LIMITED`, `Q4_APPROX`, `NET_CASH`, `EBITDA_NON_POSITIVE`, `LEASES_NOT_REPORTED`, `IMPROVEMENT_UNDEFINED` | uyarı | — | Temel veri uyarıları ([fundamental_change.md](fundamental_change.md)); temel veri araçlarında `NO_PEER_GROUP` hata değil uyarıdır |
+| `RETURN_BASIS_MISMATCH` | uyarı | — | Hisse getirisi (adj_close, temettü dahil) bir endeksle (fiyat endeksi, temettü hariç) karşılaştırılıyor; fark hisse lehine sapabilir. Tek yerde: `core/basis.return_basis_warning`. Kullanan araçlar: `rank_sector_relative_strength`, `run_backtest`, `calculate_fundamental_change`, `get_macro_context` (ticker ile) |
 | `CORRELATION_NOT_CAUSATION`, `EXPORTER_ASSUMPTION` | uyarı | — | Makro ilişki uyarıları ([macro.md](macro.md)); `ticker` verildiğinde her zaman |
 | `PARTIAL_WEEKS_EXCLUDED`, `COST_ERASES_EDGE` | uyarı | — | Takvim örüntüsü uyarıları ([patterns.md](patterns.md)) |
 | `INCOMPLETE_TRADES`, `OVERLAPPING_SIGNALS`, `FEW_SIGNALS_HIGH_RETURN`, `BELOW_MONEY_MARKET`, `NOT_APPLICABLE_SHORT` | uyarı | — | Backtest uyarıları ([backtest.md](backtest.md)) |

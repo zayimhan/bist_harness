@@ -20,6 +20,7 @@ from bist import config
 from bist.analytics import relative as rel
 from bist.datastore import check_as_of, load_prices, trading_calendar
 from bist.datastore.sources import manifest_sha256
+from bist.tools.core.basis import return_basis_warning
 from bist.tools.core.envelope import (
     INSUFFICIENT_DATA,
     ToolError,
@@ -206,7 +207,7 @@ def run_rank_sector_relative_strength(params: RelativeParams) -> dict:
         "gap_pp": pct(returns[main].loc[today, leader] - returns[main].loc[today, lagging]),
     }
 
-    warnings = []
+    warnings = return_basis_warning(indices)
     if len(members) < config.MIN_PEER_GROUP_SIZE:
         warnings.append(
             warning(

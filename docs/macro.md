@@ -88,11 +88,20 @@ Eşik, ayrım tarihi ve ufuklar sabittir; modele parametre olarak verilmez.
 **USD bazlı getiri:** dönem başından sonuna hisse ve XU100'ün TL ve USD cinsinden getirisi
 (`(1 + TL getirisi) / (1 + USD/TRY değişimi) − 1`). "Kur yükselince TL fiyatı yükselir" ile
 "gerçekten değer kazanır" ayrımı için kullanılır.
+- **Başlangıç noktası:** pencerenin ilk BIST işlem günü (2024-01-02). Tasarımdaki ön ölçüm ilk
+  hafta kapanışından (2024-01-05) başlıyordu. O üç günde USD/TRY %1,04 arttı (29,49 → 29,80),
+  XU100 neredeyse yerinde kaldı. Bu yüzden USD bazlı getiriler farklıdır: EREGL %16,45 → %16,23,
+  XU100 %15,98 → %14,85. Getiri esası iki ölçümde de aynıdır.
+- **Getiri esası:** hisse `adj_close` (temettü dahil), XU100 fiyat endeksidir (temettü hariç).
+  Hisse ile XU100 getirileri tam karşılaştırılabilir değildir; fark, endeksin temettü verimi
+  kadar hisse lehine sapar. Bu yalnız USD bazlı getiriyi değil, yenme oranlarını ve fazla getiri
+  korelasyonunu da etkiler. `RETURN_BASIS_MISMATCH` uyarısı verilir.
 
 ## Uyarılar
 
 | Kod | Ne zaman |
 |---|---|
+| `RETURN_BASIS_MISMATCH` | `ticker` verildiğinde her zaman: hisse temettü dahil, XU100 fiyat endeksi |
 | `CORRELATION_NOT_CAUSATION` | `ticker` verildiğinde her zaman |
 | `EXPORTER_ASSUMPTION` | `ticker` verildiğinde her zaman: şirketin döviz geliri payı veride yok, "ihracatçı" varsayımdır |
 | `LOW_SAMPLE` | Eşik haftaları toplamda veya bir yarıda 20'den az |

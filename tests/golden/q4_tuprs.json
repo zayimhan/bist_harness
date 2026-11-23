@@ -311,6 +311,10 @@
   "tool": "calculate_fundamental_change",
   "warnings": [
    {
+    "code": "RETURN_BASIS_MISMATCH",
+    "message_tr": "Hisse getirisi temettü dahil, XU100 fiyat endeksi (temettü hariç)."
+   },
+   {
     "code": "LOW_SAMPLE",
     "message_tr": "İyileşen 7, iyileşmeyen 4 çeyrek var (her grupta en az 20 önerilir), karşılaştırma ve p-değeri güvenilir değil."
    }
