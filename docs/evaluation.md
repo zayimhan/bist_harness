@@ -59,6 +59,23 @@ Ondalık basamak sayısı toleransı belirler (`1,4` için ±0,05).
 Faz 7'de temel ve ince ayarlı model **aynı istemle** (o andaki güncel sürüm, şu an `system_v2`)
 ve aynı kurulumlarla karşılaştırılır; temel model gerekirse o istemle yeniden ölçülür.
 
+## Soru setleri ve altın çıktılar
+
+| Dosya | İçerik |
+|---|---|
+| `eval/questions/sample_v0.jsonl` | S1, S2, S3, S5 (base_v0, base_v1). S5 araçsız ret sorusu. Değiştirilmez |
+| `eval/questions/sample_v2.jsonl` | S1–S5. S1–S3 metin ve beklenen araçları v0 ile aynı; S4 yeni (TUPRS); S5 artık araçlı (`get_macro_context`) |
+| `eval/golden/golden_v2.json` | Her soru için LLM'siz altın zincir: araç ve parametreler, tam zarfta beklenen ana sayılar (JSON yolu → değer), gate ve uyarı kodları, kabul edilen ve yasak etiketler (gerekçesiyle), "söylenmemesi gerekenler" (düzenli ifade + neden) |
+
+`tests/test_eval_golden.py` zinciri gerçek veriyle yeniden çalıştırır; sayı, gate veya uyarı
+değişirse test kırılır. Altın dosya Faz 4 doğrulayıcısının ve Faz 5 ince ayar verisinin
+girdisidir. Beklenen etiketler kanıta göre seçildi (gerekçe `label_reason` alanında):
+- S1 WATCH/INVESTIGATE: h=5 p=0,037 ama 10 ve 20 günde anlamsız, para piyasasının altında.
+- S2 INVESTIGATE/WATCH: anlamsız ve kararsız.
+- S3 INVESTIGATE/WATCH: p=0,19; anlamlı tek alt küme n=6.
+- S4 INVESTIGATE/WATCH: Welch p=0,166, 7'ye 4 olay.
+- S5 REJECT_SIGNAL/WATCH/INVESTIGATE.
+
 ## İstem sürümleri
 
 Ölçülmüş bir istem değiştirilmez; değişiklik yeni sürümdür (koşunun kaynağı korunur).

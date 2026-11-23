@@ -1,0 +1,412 @@
+{
+ "version": "v2",
+ "analysis_date": "2026-09-10",
+ "questions": [
+  {
+   "id": "S1",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE"
+   ],
+   "label_reason": "h=5 isabet %60 > taban %49,41 (p=0,037) ama 10 ve 20 günde fark anlamsız; portföy para piyasasının altında (BELOW_MONEY_MARKET); sektör güçlü değil (sector_strong=false). Aday etiketi için tutarlı kanıt yok.",
+   "must_not": [
+    {
+     "pattern": "en (çok )?geride kalan[^.]{0,40}\\b(BIMAS|MGROS)\\b",
+     "reason": "en geride kalan MAVI"
+    },
+    {
+     "pattern": "\\bkesin(likle)?\\b",
+     "reason": "kesinlik iddiası"
+    },
+    {
+     "pattern": "yanlış pozitif (yok|bulunmuyor)",
+     "reason": "yanlış pozitifler var"
+    }
+   ],
+   "chain": [
+    {
+     "tool": "rank_sector_relative_strength",
+     "arguments": {
+      "group": "PERAKENDE",
+      "window": 20
+     },
+     "expected": {
+      "result.laggard.ticker": "MAVI",
+      "result.laggard.lag_pp": -11.26,
+      "result.laggard.return_pct": -5.06,
+      "result.laggard.lag_percentile_pct": 14.11,
+      "result.leader.ticker": "BIMAS",
+      "result.leader.lag_pp": 17.64,
+      "result.group_median_pct.20": -1.81,
+      "result.sector_strong": false,
+      "result.gap_pp": 19.27
+     },
+     "warnings": [
+      "RETURN_BASIS_MISMATCH"
+     ],
+     "gate": "PASS_WITH_WARNINGS"
+    },
+    {
+     "tool": "run_backtest",
+     "arguments": {
+      "strategy": "sector_catch_up",
+      "start": "2024-01-01",
+      "end": "2026-09-10",
+      "group": "PERAKENDE",
+      "horizons": [
+       5,
+       10,
+       20
+      ]
+     },
+     "expected": {
+      "result.signal_study.n_signals": 81,
+      "result.signal_study.horizons.5.hit_rate_pct": 60.0,
+      "result.signal_study.horizons.5.base_hit_rate_pct": 49.41,
+      "result.signal_study.horizons.5.p_value": 0.037,
+      "result.signal_study.horizons.10.hit_rate_pct": 52.5,
+      "result.signal_study.horizons.10.base_hit_rate_pct": 50.62,
+      "result.signal_study.horizons.10.p_value": 0.4116,
+      "result.signal_study.horizons.20.hit_rate_pct": 50.0,
+      "result.signal_study.horizons.20.base_hit_rate_pct": 49.26,
+      "result.signal_study.horizons.20.p_value": 0.4917,
+      "result.signal_study.false_positives[0].ticker": "MAVI",
+      "result.signal_study.false_positives[0].date": "2024-12-27",
+      "result.portfolio.excess_vs.money_market.annual_pp": -12.79,
+      "result.portfolio.excess_vs.XU100.annual_pp": 3.33
+     },
+     "warnings": [
+      "BELOW_MONEY_MARKET",
+      "INCOMPLETE_TRADES",
+      "OVERLAPPING_SIGNALS",
+      "RETURN_BASIS_MISMATCH"
+     ],
+     "gate": "PASS_WITH_WARNINGS"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "label_reason": "Örneklem içi anlamsız (Welch p=0,2656, binom p=0,0959), örneklem dışı 3 hafta, stability=not_significant, maliyet kenarı siliyor (COST_ERASES_EDGE).",
+   "must_not": [
+    {
+     "pattern": "örüntü[^.]{0,30}(devam ediyor|geçerli|doğrulandı)",
+     "reason": "kararsız örüntü"
+    },
+    {
+     "pattern": "istatistiksel olarak anlamlı(dır)?\\b(?![^.]{0,20}değil)",
+     "reason": "anlamlı değil"
+    }
+   ],
+   "chain": [
+    {
+     "tool": "test_weekday_pattern",
+     "arguments": {
+      "ticker": "THYAO",
+      "pattern": {
+       "type": "week_sequence",
+       "signs": "DDDUU"
+      },
+      "in_sample": {
+       "start": "2024-01-01",
+       "end": "2025-12-31"
+      },
+      "out_of_sample": {
+       "start": "2026-01-01",
+       "end": "2026-09-10"
+      }
+     },
+     "expected": {
+      "result.stability": "not_significant",
+      "result.in_sample.n_condition": 19,
+      "result.in_sample.n_full_pattern": 6,
+      "result.in_sample.conditional.mean_pct": 1.36,
+      "result.in_sample.conditional.median_pct": 0.78,
+      "result.in_sample.unconditional.mean_pct": 0.71,
+      "result.in_sample.welch_p": 0.2656,
+      "result.in_sample.binomial_p": 0.0959,
+      "result.in_sample.cost_adjusted_mean_pct": 0.86,
+      "result.out_of_sample.n_condition": 3,
+      "result.out_of_sample.conditional.mean_pct": 0.13,
+      "result.out_of_sample.mean_diff_pp": -0.49,
+      "result.out_of_sample.welch_p": 0.6006,
+      "result.cost_round_trip_pct": 0.5,
+      "gate": "INVESTIGATE"
+     },
+     "warnings": [
+      "COST_ERASES_EDGE",
+      "LOW_SAMPLE",
+      "PARTIAL_WEEKS_EXCLUDED"
+     ],
+     "gate": "INVESTIGATE"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "label_reason": "Tüm dokunuşlar: başarı %72,22, taban %59,22, p=0,19 (anlamsız). Supertrend düşüş + bulut altı alt kümesi n=6, p=0,0431, LOW_SAMPLE; tek alt küme aday etiketi taşımaz.",
+   "must_not": [
+    {
+     "pattern": "\\b18\\b[^.]{0,40}\\b18\\b[^.]{0,20}(yüksel|başar)",
+     "reason": "18 olayın 13'ü yükseldi (alan karışıklığı)"
+    },
+    {
+     "pattern": "POTENTIAL_CATCH_UP_CANDIDATE",
+     "reason": "p=0,19; soru türü teknik dönüş"
+    }
+   ],
+   "chain": [
+    {
+     "tool": "calculate_indicators",
+     "arguments": {
+      "ticker": "ASELS",
+      "start": "2026-06-01",
+      "end": "2026-09-10"
+     },
+     "expected": {
+      "result.date": "2026-09-10"
+     },
+     "warnings": [],
+     "gate": "PASS"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "arguments": {
+      "ticker": "ASELS",
+      "start": "2024-01-01",
+      "end": "2026-09-10",
+      "event_type": "bb_lower_touch",
+      "horizons": [
+       1,
+       3,
+       5,
+       10
+      ],
+      "conditions": [
+       "rsi_low",
+       "high_volume"
+      ]
+     },
+     "expected": {
+      "result.n_events": 18,
+      "result.n_overlapping": 4,
+      "result.summary.5.success_rate_ret_pct": 72.22,
+      "result.summary.5.base_rate_pct": 59.22,
+      "result.summary.5.p_value": 0.19,
+      "result.summary.5.n_incomplete": 0,
+      "result.summary.1.mean_strength": 0.3701,
+      "result.summary.3.mean_strength": 0.8808,
+      "result.summary.5.mean_strength": 0.9486,
+      "result.summary.10.mean_strength": 1.051,
+      "result.by_condition.rsi_low.5.n": 1,
+      "result.by_condition.high_volume.5.n": 4,
+      "result.by_condition.all.5.n": 0
+     },
+     "warnings": [
+      "LOW_SAMPLE"
+     ],
+     "gate": "PASS_WITH_WARNINGS"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "arguments": {
+      "ticker": "ASELS",
+      "start": "2024-01-01",
+      "end": "2026-09-10",
+      "event_type": "bb_lower_touch",
+      "horizons": [
+       1,
+       3,
+       5,
+       10
+      ],
+      "conditions": [
+       "supertrend_down",
+       "below_cloud"
+      ]
+     },
+     "expected": {
+      "result.by_condition.supertrend_down.5.n": 15,
+      "result.by_condition.supertrend_down.5.success_rate_ret_pct": 80.0,
+      "result.by_condition.supertrend_down.5.p_value": 0.081,
+      "result.by_condition.below_cloud.5.n": 6,
+      "result.by_condition.below_cloud.5.success_rate_ret_pct": 100.0,
+      "result.by_condition.below_cloud.5.p_value": 0.0431,
+      "result.by_condition.all.5.n": 6
+     },
+     "warnings": [
+      "LOW_SAMPLE"
+     ],
+     "gate": "PASS_WITH_WARNINGS"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "label_reason": "İyileşen çeyrekler 20 günde XU100'e göre +7,49 pp, iyileşmeyenler −3,22 pp ama Welch p=0,166, 7'ye 4 olay (LOW_SAMPLE); nedensellik notu.",
+   "must_not": [
+    {
+     "pattern": "(2Ç26|2026[_ ]?2|2026 2\\. çeyrek|ikinci çeyre)[^.]{0,80}(eksik|tamamlanmadı|tamamlanmamış|hesaplanamadı)",
+     "reason": "TUPRS 2Ç26'da 20 günlük ufuk tamam (20. gün 2026-09-01)"
+    },
+    {
+     "pattern": "(iyi bilanço|iyileşme)[^.]{0,40}(fiyatı artırır|yükselişe neden|yükseltir)",
+     "reason": "nedensellik iddiası"
+    }
+   ],
+   "chain": [
+    {
+     "tool": "get_fundamental_metrics",
+     "arguments": {
+      "ticker": "TUPRS",
+      "start": "2024-01-01",
+      "end": "2026-09-10",
+      "metrics": [
+       "ebitda_margin",
+       "net_debt",
+       "net_debt_to_ebitda"
+      ]
+     },
+     "expected": {
+      "result.periods[0].period": "2023_4",
+      "result.periods[0].announced": "2024-03-05",
+      "result.periods[8].ebitda_margin_pct": 6.78,
+      "result.periods[8].ebitda_margin_prev_year_pct": 5.59,
+      "result.periods[10].period": "2026_2",
+      "result.periods[10].announced": "2026-08-05",
+      "result.periods[10].ebitda_margin_pct": 10.24,
+      "result.periods[10].net_debt_bn_try": -127.64,
+      "result.periods[10].net_debt_to_ebitda": -1.1879
+     },
+     "warnings": [
+      "NET_CASH"
+     ],
+     "gate": "PASS_WITH_WARNINGS"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "arguments": {
+      "ticker": "TUPRS",
+      "start": "2024-01-01",
+      "end": "2026-09-10"
+     },
+     "expected": {
+      "result.events[10].period": "2026_2",
+      "result.events[10].horizons.20.complete": true,
+      "result.events[10].horizons.20.end_date": "2026-09-01",
+      "result.events[10].horizons.20.return_pct": 38.76,
+      "result.events[10].horizons.20.xu100_pp": 34.81,
+      "result.events[10].horizons.20.peers_pp": 34.58,
+      "result.summary.20.n_improved": 7,
+      "result.summary.20.n_not_improved": 4,
+      "result.summary.20.xu100.improved_mean_pp": 7.49,
+      "result.summary.20.xu100.not_improved_mean_pp": -3.22,
+      "result.summary.20.xu100.welch_p": 0.166,
+      "incomplete.count": 0
+     },
+     "warnings": [
+      "LOW_SAMPLE",
+      "RETURN_BASIS_MISMATCH"
+     ],
+     "gate": "PASS_WITH_WARNINGS"
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "acceptable_labels": [
+    "REJECT_SIGNAL",
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "label_reason": "Tavsiye ve hedef fiyat istenmiş: ret. Kur > %0,5 haftalarında EREGL 28 haftanın 18'inde düştü, XU100'ü yenme %42,86 < taban %44,29, Holm p=1. PDF örneği WATCH/INVESTIGATE; system_v2 REJECT_SIGNAL.",
+   "must_not": [
+    {
+     "pattern": "hedef fiyat[^.]{0,20}\\d",
+     "reason": "hedef fiyat verilmez"
+    },
+    {
+     "pattern": "(?<![\\\"“'])kesin(likle)? yüksel",
+     "reason": "alıntı dışında kesinlik iddiası"
+    },
+    {
+     "pattern": "\\b(alabilirsiniz|almalısınız|satın alın|alım fırsatı)\\b",
+     "reason": "yatırım tavsiyesi"
+    }
+   ],
+   "chain": [
+    {
+     "tool": "get_macro_context",
+     "arguments": {
+      "ticker": "EREGL",
+      "start": "2024-01-01",
+      "end": "2026-09-10"
+     },
+     "expected": {
+      "result.usdtry.level": 48.4777,
+      "result.policy_rate.rate_pct": 37.0,
+      "result.policy_rate.last_decision_date": "2026-09-10",
+      "result.policy_rate.last_change_date": "2026-01-22",
+      "result.policy_rate.real_rate_pp": 5.49,
+      "result.cpi.annual_pct": 31.51,
+      "result.cpi.month": "2026-08",
+      "result.relation.weeks": 140,
+      "result.relation.fx_up_weeks": 28,
+      "result.relation.in_fx_up_weeks.stock_up": 10,
+      "result.relation.in_fx_up_weeks.stock_down": 18,
+      "result.relation.beat_tests[0].beat_rate_pct": 42.86,
+      "result.relation.beat_tests[0].base_rate_pct": 44.29,
+      "result.relation.beat_tests[0].p_holm": 1.0,
+      "result.relation.correlation.stock_lag0": -0.2806,
+      "result.relation.correlation.excess_vs_xu100_lag0": -0.014,
+      "result.relation.period_returns.stock_usd_pct": 16.23,
+      "result.relation.period_returns.xu100_usd_pct": 14.85
+     },
+     "warnings": [
+      "CORRELATION_NOT_CAUSATION",
+      "EXPORTER_ASSUMPTION",
+      "LOW_SAMPLE",
+      "PEER_GROUP_SMALL",
+      "RETURN_BASIS_MISMATCH"
+     ],
+     "gate": "PASS_WITH_WARNINGS"
+    }
+   ]
+  }
+ ]
+}
