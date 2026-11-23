@@ -105,7 +105,9 @@ def synthetic(price_dir, monkeypatch):
             index=DAYS,
         ).to_parquet(price_dir / f"{symbol}.parquet")
     (config.REFERENCE_DIR / "policy_rate_decisions.csv").write_text(
-        "effective_date,rate,note,source\n2023-12-22,40,,test\n", encoding="utf-8"
+        "decision_date,announced_at,rate,change_bp,source_url\n"
+        "2023-12-21,2023-12-21 14:00,40,0,test\n",
+        encoding="utf-8",
     )
     clear_cache()
 

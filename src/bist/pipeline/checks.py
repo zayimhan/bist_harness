@@ -214,10 +214,10 @@ def reference_tables() -> CheckResult:
         rows,
         "policy_rate_decisions",
         "kolonlar",
-        list(rates.columns) == ["effective_date", "rate", "note", "source"],
+        list(rates.columns) == ["decision_date", "announced_at", "rate", "change_bp", "source_url"],
     )
-    _check(rows, "policy_rate_decisions", "tarih biçimi", _date_ok(rates["effective_date"]))
-    dates = pd.to_datetime(rates["effective_date"])
+    _check(rows, "policy_rate_decisions", "tarih biçimi", _date_ok(rates["decision_date"]))
+    dates = pd.to_datetime(rates["decision_date"])
     _check(
         rows,
         "policy_rate_decisions",
@@ -225,6 +225,14 @@ def reference_tables() -> CheckResult:
         dates.is_monotonic_increasing and dates.is_unique,
     )
     _check(rows, "policy_rate_decisions", "oran 0-100", rates["rate"].between(0, 100).all())
+    steps = (rates["rate"].diff() * 100).round().iloc[1:]
+    _check(
+        rows,
+        "policy_rate_decisions",
+        "change_bp oran farkıyla tutarlı",
+        bool((steps == rates["change_bp"].iloc[1:]).all()),
+    )
+    _check(rows, "policy_rate_decisions", "kaynak dolu", rates["source_url"].notna().all())
     _check(
         rows,
         "policy_rate_decisions",

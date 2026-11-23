@@ -54,7 +54,8 @@ Getiriler **net**tir (maliyetli). Yalnız long çalışır; düşüş yönlü ol
 - Bir hissede pozisyon açıkken gelen sinyaller atlanır (`skipped_signals`).
 - Elde tutma süresi `hold` gündür (varsayılan 10).
 - Pozisyon yokken kolun nakdi **politika faizinden** getiri kazanır. Oran point-in-time'dır:
-  t'de yürürlükteki karar, `data/reference/policy_rate_decisions.csv`. Günlük oran
+  t'de yürürlükteki karar (`effective_date`: karar gününden sonraki iş günü),
+  `data/reference/policy_rate_decisions.csv`. Günlük oran
   (1 + oran)^(1/252) − 1.
 
 **Günlük getiri serisi:**

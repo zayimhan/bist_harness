@@ -140,15 +140,32 @@ kaymaları modellenmez (en fazla birkaç günlük sapma).
 
 ## TCMB politika faizi — `data/reference/policy_rate_decisions.csv`
 
-Kaynak: TCMB "1 Hafta Repo" sayfası (elle aktarıldı, Git'te tutulur).
+Kaynak: TCMB "PPK Toplantı Kararları" basın duyuruları (`DUY20xx-nn`, tcmb.gov.tr), her
+duyuru bir kez okunup elle aktarıldı (2026-11-23). Git'te tutulur, düzenli çekilmez.
 Okuyucu: `bist.datastore.policy_rate_decisions(as_of)`.
+
+Kapsam: 2023-12-21 (dönem başında yürürlükteki oranı belirleyen karar) – 2026-10-22, **tüm
+PPK kararları** (artış, indirim ve sabit tutma), 29 satır. 2025-03-20 ara toplantıdır (politika
+faizi sabit, gecelik borç verme oranı %46'ya çıkarıldı). 2026-10-22 kararı (%36) analiz
+tarihinden sonradır; `as_of` kuralı onu gizler.
 
 | Alan | Açıklama |
 |---|---|
-| `effective_date` | Kararın yürürlük tarihi (PPK toplantısının ertesi iş günü; karar bir önceki gün 14:00'te açıklanır, yani bu tarih temkinli bir yayın zamanıdır) |
+| `decision_date` | PPK toplantı ve açıklama günü (duyurudaki tarih) |
+| `announced_at` | Açıklama zamanı: 14:00. Duyurularda saat yok; TCMB Para Politikası sayfası "PPK'nın aldığı kararlar, toplantının yapıldığı gün saat 14.00'te" açıklanır der |
 | `rate` | Bir hafta vadeli repo ihale faiz oranı (%) |
-| `note` | Açıklama |
-| `source` | Kaynak sayfa |
+| `change_bp` | Önceki karara göre değişim (baz puan; sabit = 0). Kalite kontrolü oran farkıyla tutarlılığını denetler |
+| `source_url` | Kararın basın duyurusu |
+
+- **Point-in-time:** karar 14:00'te açıklanır, BIST 18:00'de kapanır; karar `decision_date`
+  günü kapanışında bilinir (`decision_date <= as_of`). Örnek: 10.09.2026 sabit kararı
+  (DUY2026-38) `as_of = 2026-09-10`'da görünür.
+- **Yürürlük:** okuyucu `effective_date` = karar gününden sonraki iş günü ekler (yeni oran
+  ihalelerde ertesi gün uygulanır). Backtest'in nakit getirisi bunu kullanır; önceki dosyadaki
+  yürürlük tarihleriyle birebir aynıdır.
+- Önceki sürüm (TCMB "1 Hafta Repo" sayfası) yalnız oran değişikliklerini içeriyordu; sabit
+  tutma kararları ve son karar tarihi bu yüzden eklendi. 2026 Ocak kararının tarihi duyuruya
+  göre 22.01.2026'dır (eski dosyadaki 23.01 yürürlük günüydü).
 
 ## KAP mali tabloları — `data/raw/kap/`
 

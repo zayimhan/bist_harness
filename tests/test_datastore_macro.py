@@ -67,12 +67,19 @@ def test_cpi_index_links_new_base_to_old_scale(macro_dir):
 
 def test_policy_rate_respects_as_of(price_dir):
     (config.REFERENCE_DIR / "policy_rate_decisions.csv").write_text(
-        "effective_date,rate,note,source\n"
-        "2024-01-26,45.00,,\n2024-03-22,50.00,,\n2026-10-23,36.00,,\n",
+        "decision_date,announced_at,rate,change_bp,source_url\n"
+        "2024-01-25,2024-01-25 14:00,45.00,250,u\n2024-02-22,2024-02-22 14:00,45.00,0,u\n"
+        "2026-09-10,2026-09-10 14:00,45.00,0,u\n2026-10-22,2026-10-22 14:00,44.00,-100,u\n",
         encoding="utf-8",
     )
-    assert list(policy_rate_decisions()["rate"]) == [45.0, 50.0]
-    assert list(policy_rate_decisions(as_of="2024-02-01")["rate"]) == [45.0]
+    decisions = policy_rate_decisions()
+    assert list(decisions["rate"]) == [45.0, 45.0, 45.0]  # sabit tutma kararları dahil
+    # 14:00'te açıklanan karar, aynı günün as_of'unda (kapanış 18:00) görünür.
+    assert decisions["decision_date"].iloc[-1] == pd.Timestamp("2026-09-10")
+    assert len(policy_rate_decisions(as_of="2026-09-09")) == 2
+    assert list(policy_rate_decisions(as_of="2024-01-25")["rate"]) == [45.0]
+    assert policy_rate_decisions(as_of="2024-01-24").empty
+    assert decisions["effective_date"].iloc[0] == pd.Timestamp("2024-01-26")  # ertesi iş günü
 
 
 def test_future_as_of_is_rejected(macro_dir):

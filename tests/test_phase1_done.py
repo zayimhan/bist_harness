@@ -65,7 +65,7 @@ def test_macro_and_policy_rate_stop_at_analysis_date():
         assert (known["available_from"] <= ANALYSIS).all(), name
         assert (known.index <= ANALYSIS).all(), name
     assert cpi_index().index.max() <= ANALYSIS
-    assert (policy_rate_decisions()["effective_date"] <= ANALYSIS).all()
+    assert (policy_rate_decisions()["decision_date"] <= ANALYSIS).all()
     for call in (
         lambda: load_macro_series("usdtry", "2026-09-11"),
         lambda: policy_rate_decisions("2026-09-11"),

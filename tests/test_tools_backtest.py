@@ -34,7 +34,9 @@ def _frame(seed):
 
 def _rates(directory, rate):
     (directory / "policy_rate_decisions.csv").write_text(
-        f"effective_date,rate,note,source\n2023-12-22,{rate},,test\n", encoding="utf-8"
+        "decision_date,announced_at,rate,change_bp,source_url\n"
+        f"2023-12-21,2023-12-21 14:00,{rate},0,test\n",
+        encoding="utf-8",
     )
 
 

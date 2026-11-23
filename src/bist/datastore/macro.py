@@ -9,7 +9,9 @@ Her serinin yayın kuralı config.MACRO_SERIES içinde tanımlıdır:
     MONTHLY_CPI  TÜİK her ayın 3'ünde bir önceki ayı açıklar; 3'ü hafta sonuna
                  denk gelirse sonraki pazartesi. Resmî tatil kaymaları
                  modellenmez (bkz. docs/data_dictionary.md).
-Politika faizi: data/reference/policy_rate_decisions.csv, yürürlük tarihi.
+Politika faizi: data/reference/policy_rate_decisions.csv, tüm PPK kararları (artış, indirim,
+sabit). Karar 14:00'te açıklanır, BIST 18:00'de kapanır: karar günü kapanışında bilinir.
+Yeni oran ertesi iş günü yürürlüğe girer (effective_date, risksiz getiri için).
 """
 
 from __future__ import annotations
@@ -104,14 +106,22 @@ def cpi_index(as_of: str | None = None) -> pd.Series:
 @lru_cache(maxsize=1)
 def _policy_decisions() -> pd.DataFrame:
     path = config.REFERENCE_DIR / POLICY_RATE_FILE
-    return pd.read_csv(path, parse_dates=["effective_date"])
+    decisions = pd.read_csv(path, parse_dates=["decision_date", "announced_at"])
+    # Yeni oran ihalelerde ertesi iş günü uygulanır (TCMB); risksiz getiri bu tarihten.
+    decisions["effective_date"] = decisions["decision_date"] + pd.offsets.BDay(1)
+    return decisions
 
 
 def policy_rate_decisions(as_of: str | None = None) -> pd.DataFrame:
-    """`as_of` tarihine kadar yürürlüğe giren TCMB politika faizi kararları."""
+    """`as_of` gününe kadar AÇIKLANAN PPK kararları (sabit tutma dahil).
+
+    Karar 14:00'te açıklandığı için karar günü (BIST kapanışı 18:00) bilinir:
+    decision_date <= as_of. Kolonlar: decision_date, announced_at, rate, change_bp,
+    source_url, effective_date (ertesi iş günü).
+    """
     as_of_ts = check_as_of(as_of or config.ANALYSIS_DATE)
     decisions = _policy_decisions()
-    return decisions[decisions["effective_date"] <= as_of_ts].reset_index(drop=True)
+    return decisions[decisions["decision_date"] <= as_of_ts].reset_index(drop=True)
 
 
 def fed_target_range(as_of: str | None = None) -> pd.DataFrame:
