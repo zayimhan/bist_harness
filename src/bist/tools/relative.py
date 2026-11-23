@@ -14,7 +14,7 @@ from __future__ import annotations
 from datetime import date
 
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from bist import config
 from bist.analytics import relative as rel
@@ -31,23 +31,22 @@ from bist.tools.core.envelope import (
 )
 from bist.tools.core.quality import decide_gate
 from bist.tools.core.registry import register
-from bist.tools.core.window import check_symbol, normalize_symbol, validated
+from bist.tools.core.universe import (
+    MARKET,
+    UniverseFields,
+    resolve_members,
+    sector_benchmark,
+)
+from bist.tools.core.window import validated
 
 VERSION = "1.0"
-NO_PEER_GROUP = "NO_PEER_GROUP"
 DEFAULT_WINDOWS = [5, 10, 20, 60]
 MAX_WINDOW = 250
-MARKET = "XU100"  # Piyasa: sektör gücü her zaman buna göre ölçülür
 
 
-class RelativeParams(BaseModel):
+class RelativeParams(UniverseFields):
     model_config = ConfigDict(extra="forbid")
 
-    group: str | None = Field(default=None, description="Peer grubu adı (ör. PERAKENDE, BANKA).")
-    tickers: list[str] | None = Field(
-        default=None, min_length=2, max_length=8, description="Özel karşılaştırma listesi (2-8)."
-    )
-    ticker: str | None = Field(default=None, description="Bu hissenin grubu kullanılır.")
     window: int = Field(default=20, ge=1, le=MAX_WINDOW, description="Ana pencere (işlem günü).")
     windows: list[int] = Field(
         default=DEFAULT_WINDOWS,
@@ -60,31 +59,6 @@ class RelativeParams(BaseModel):
         description=f"Analiz tarihi; verilmezse {config.ANALYSIS_DATE}. Sonrası kullanılamaz.",
     )
 
-    @field_validator("group")
-    @classmethod
-    def _group(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        name = value.strip().upper()
-        if name not in config.PEER_GROUPS:
-            raise ValueError(f"bilinmeyen grup; geçerli: {', '.join(config.PEER_GROUPS)}")
-        return name
-
-    @field_validator("tickers")
-    @classmethod
-    def _tickers(cls, value: list[str] | None) -> list[str] | None:
-        if value is None:
-            return None
-        names = list(dict.fromkeys(normalize_symbol(v) for v in value))
-        if len(names) < 2:
-            raise ValueError("en az 2 farklı sembol gerekir")
-        return names
-
-    @field_validator("ticker")
-    @classmethod
-    def _ticker(cls, value: str | None) -> str | None:
-        return normalize_symbol(value) if value else value
-
     @field_validator("windows")
     @classmethod
     def _windows(cls, value: list[int]) -> list[int]:
@@ -94,57 +68,9 @@ class RelativeParams(BaseModel):
 
     @model_validator(mode="after")
     def _exactly_one(self) -> RelativeParams:
-        given = [n for n in ("group", "tickers", "ticker") if getattr(self, n) is not None]
-        if len(given) != 1:
-            raise ValueError("group, tickers ve ticker'dan tam olarak biri verilmeli")
+        self.check_exactly_one()
         self.windows = sorted(set(self.windows) | {self.window})
         return self
-
-
-def _members(params: RelativeParams) -> tuple[str, str | None, list[str]]:
-    """(mod, grup adı, üyeler)."""
-    if params.group:
-        return "group", params.group, list(config.PEER_GROUPS[params.group])
-    if params.ticker:
-        check_symbol(params.ticker, "stock")
-        group = config.peer_group_of(params.ticker)
-        if group is None:
-            raise ToolError(
-                NO_PEER_GROUP,
-                f"{params.ticker} için peer grubu yok; sektör-göreli analiz yapılmaz. "
-                f"Benchmark'a ({config.DEFAULT_BENCHMARK}) göre göreli getiri için "
-                "get_stock_history ve get_index_history aynı pencereyle kullanılabilir.",
-            )
-        return "ticker", group, list(config.PEER_GROUPS[group])
-    for symbol in params.tickers:
-        check_symbol(symbol, "stock")
-    return "tickers", None, list(params.tickers)
-
-
-def _benchmark(mode: str, group: str | None, members: list[str]) -> tuple[str, str]:
-    """(sektör benchmark'ı, kural açıklaması). Göreli/anormal getiri için."""
-    note = " Endeks fiyat endeksidir (temettü içermez); hisse getirileri adj_close ile."
-    if mode != "tickers":
-        symbol = config.GROUP_BENCHMARKS.get(group, config.DEFAULT_BENCHMARK)
-        if group in config.GROUP_BENCHMARKS:
-            return symbol, f"{group} grubunun sektör endeksi {symbol}." + note
-        return symbol, f"{group} grubunun sektör endeksi yok; {symbol} kullanıldı." + note
-    groups = {config.peer_group_of(m) for m in members}
-    if len(groups) == 1 and None not in groups:
-        group = groups.pop()
-        symbol = config.benchmark_of(members[0])
-        source = (
-            "sektör endeksi" if group in config.GROUP_BENCHMARKS else "grubun sektör endeksi yok"
-        )
-        return (
-            symbol,
-            f"Özel liste: üyelerin hepsi {group} grubunda; o grubun benchmark'ı {symbol} "
-            f"({source})." + note,
-        )
-    return (
-        config.DEFAULT_BENCHMARK,
-        f"Özel liste: üyeler aynı grupta değil; {config.DEFAULT_BENCHMARK} kullanıldı." + note,
-    )
 
 
 @register(
@@ -157,8 +83,8 @@ def _benchmark(mode: str, group: str | None, members: list[str]) -> tuple[str, s
 )
 def run_rank_sector_relative_strength(params: RelativeParams) -> dict:
     as_of = check_as_of(params.as_of or config.ANALYSIS_DATE)
-    mode, group, members = _members(params)
-    benchmark, rule = _benchmark(mode, group, members)
+    mode, group, members = resolve_members(params)
+    benchmark, rule = sector_benchmark(mode, group, members)
     has_sector_index = benchmark != MARKET
     indices = list(dict.fromkeys([benchmark, MARKET]))
     calendar = trading_calendar()
