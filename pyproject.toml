@@ -13,6 +13,7 @@ dependencies = [
     "lxml>=5",
     "numpy>=1.26",
     "pydantic>=2.6",  # Araç parametre doğrulaması ve JSON şemaları (bist.tools)
+    "scipy>=1.11",  # İstatistik testleri (olay çalışmasında binom testi)
     "pandas>=2.1",
     "pyarrow>=14",
     "python-dotenv>=1.0",
