@@ -44,7 +44,6 @@ from bist.pipeline import checks
 log = logging.getLogger(__name__)
 
 MAX_MISSING_DAYS = 20  # Bunun üstü veriyi kullanılamaz kılar.
-VOLUME_UNRELIABLE_DAYS = 20  # Bunun üstünde eksik hacim: hacim analizi güvenilmez.
 LIMIT_TOLERANCE = 0.005  # Marj kontrolünde yuvarlama payı.
 MAX_LISTED_DATES = 5  # Raporda tek tek yazılacak en fazla tarih.
 REBASE_REPORT_THRESHOLD = 1e-6  # Bundan küçük yeniden bazlama raporlanmaz.
@@ -95,7 +94,7 @@ def assess(symbol: str, calendar: pd.DatetimeIndex) -> PriceQuality:
         issues.append(f"eksik gün: {_format_dates(missing)}")
     if len(extra):
         issues.append(f"takvim dışı gün: {_format_dates(extra)}")
-    if missing_volume > VOLUME_UNRELIABLE_DAYS:
+    if missing_volume > config.VOLUME_UNRELIABLE_DAYS:
         issues.append(f"hacim güvenilmez ({missing_volume} gün eksik)")
     elif missing_volume:
         issues.append(f"{missing_volume} gün hacim eksik")

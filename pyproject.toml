@@ -12,6 +12,7 @@ dependencies = [
     "beautifulsoup4>=4.12",  # KAP mali tablo dosyalarının ayrıştırılması (HTML)
     "lxml>=5",
     "numpy>=1.26",
+    "pydantic>=2.6",  # Araç parametre doğrulaması ve JSON şemaları (bist.tools)
     "pandas>=2.1",
     "pyarrow>=14",
     "python-dotenv>=1.0",

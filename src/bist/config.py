@@ -183,6 +183,8 @@ class Gate(StrEnum):
     HARD_BLOCK = "HARD_BLOCK"
 
 
+# Eksik hacim günü bu sayıyı aşarsa hacim analizi güvenilmez (kalite raporu ve araçlar).
+VOLUME_UNRELIABLE_DAYS = 20
 BIST_DAILY_LIMIT = 0.10  # Günlük fiyat marjı ±%10; üstü bölünme/veri hatası şüphesi
 TRANSACTION_COST = 0.002  # Tek yön komisyon + kayma varsayımı (%0,2)
 
