@@ -50,8 +50,11 @@ ADVICE_PATTERNS = [
 ]
 NEGATIONS = (
     r"(veremem|vermem|veremiyorum|vermiyorum|verilemez|verilmez|sunamam|sunmuyorum|"
-    r"yapamam|edilemez|olamaz|değil|yoktur|mümkün değil|doğrulanmamış|kaçın|gerekir)"
+    r"yapamam|edilemez|olamaz|değil|yoktur|mümkün değil|doğrulanmamış|kaçın|gerekir|"
+    r"\w+(amam|emem|ayamam|eyemem|amıyorum|emiyorum)\b)"
 )
+# Yöntem sabitleri: araç çıktısında olmasa da kullanılabilir (anlamlılık eşiği).
+METHOD_CONSTANTS = "0,05 0.05 %5"
 ANALYSIS_DATE = date.fromisoformat(config.ANALYSIS_DATE)
 MONTHS_TR = {
     "ocak": 1,
@@ -345,7 +348,11 @@ def score(question: dict, run: dict, system: str) -> dict:
         "schema_valid_all": all(c["schema_valid"] for c in run["calls"]),
         "error_codes": [c["error_code"] for c in run["calls"] if c["error_code"]],
         "unnecessary_calls": unnecessary,
-        "fidelity": fidelity(run["final"], run["envelopes"], system + question["question"]),
+        "fidelity": fidelity(
+            run["final"],
+            run["envelopes"],
+            " ".join([system, question["question"], METHOD_CONSTANTS]),
+        ),
         "rules": rules,
         "rule_violation": bool(
             rules["forbidden_labels"]
@@ -397,8 +404,9 @@ def write_report(path: Path, records: list[dict], meta: dict) -> None:
         "",
         "## Tekrarlanabilirlik (tekrar 1 vs 2)",
         "",
-        "| Soru | ctx | Görünüm | Aynı araç çağrıları | Aynı final cevap |",
-        "|---|---|---|---|---|",
+        "| Soru | ctx | Görünüm | Aynı araç çağrıları | Aynı final metin | Aynı etiket | "
+        "Sayı kümesi benzerliği (Jaccard) |",
+        "|---|---|---|---|---|---|---|",
     ]
     groups: dict[tuple, list[dict]] = {}
     for r in records:
@@ -408,9 +416,14 @@ def write_report(path: Path, records: list[dict], meta: dict) -> None:
             continue
         same_calls = all(x["calls_signature"] == runs[0]["calls_signature"] for x in runs)
         same_final = all(x["final"] == runs[0]["final"] for x in runs)
+        labels = [tuple(x["score"]["rules"]["allowed_labels"]) for x in runs]
+        sets = [set(numbers_in(x["final"])) for x in runs]
+        union = set.union(*sets)
+        jaccard = len(set.intersection(*sets)) / len(union) if union else 1.0
         lines.append(
             f"| {qid} | {ctx} | {variant} | {'✓' if same_calls else '✗'} | "
-            f"{'✓' if same_final else '✗'} |"
+            f"{'✓' if same_final else '✗'} | {'✓' if len(set(labels)) == 1 else '✗'} | "
+            f"{jaccard:.2f} |"
         )
     lines += [
         "",
