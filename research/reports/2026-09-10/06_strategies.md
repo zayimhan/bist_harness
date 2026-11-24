@@ -1,7 +1,7 @@
 # 06 — Backtest sonuçları ve benchmark karşılaştırması (strateji varyantları)
 
 - Analiz tarihi (as_of): 2026-09-10
-- Commit: `2dcd6995339b41137a7af5f75a19110203024fe6`
+- Commit: `e1c11c9cbe949a72efe9a3a638aa3207a1ad1305`
 - Veri parmak izi (kaynak manifestleri SHA-256): `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`
 - Strateji kuralları: strategies_v1
 - Araçlar: compare_strategies strategies_v1
