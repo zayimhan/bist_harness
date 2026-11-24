@@ -78,9 +78,13 @@ Kanıt:
 Uyarılar: LOW_SAMPLE, COST_ERASES_EDGE, PARTIAL_WEEKS_EXCLUDED; gate INVESTIGATE
 Etiket: INVESTIGATE"""
 
+# max_calls=2 durumları (protokol, docs/harness_design.md §1.2): CALCULATE_TECHNICALS'ta
+# göstergeler yeterli -> TAMAM örneği; RUN_PATTERN_AND_REVERSAL_ANALYSIS'te ikinci koşul seti ->
+# devam örneği (en fazla çağrıya ulaşınca harness kendisi ilerler, TAMAM istenmez).
 S3_STATES = {
     "CALCULATE_TECHNICALS": [
-        call("calculate_indicators", ticker="ASELS", start="2026-06-01", end="2026-09-10")
+        call("calculate_indicators", ticker="ASELS", start="2026-06-01", end="2026-09-10"),
+        {"text": "TAMAM"},
     ],
     "RUN_PATTERN_AND_REVERSAL_ANALYSIS": [
         call(
@@ -90,9 +94,7 @@ S3_STATES = {
             event_type="bb_lower_touch",
             horizons=[1, 3, 5, 10],
             conditions=["rsi_low", "high_volume"],
-        )
-    ],
-    "RUN_BACKTEST": [
+        ),
         call(
             "detect_reversal_events",
             ticker="ASELS",
@@ -101,7 +103,6 @@ S3_STATES = {
             horizons=[1, 3, 5, 10],
             conditions=["supertrend_down", "below_cloud"],
         ),
-        {"text": "TAMAM"},
     ],
 }
 S3_ANSWER = """Kısa cevap: ASELS'te 2024-01-01 – 2026-09-10 döneminde alt Bollinger bandına 18 kez dokunuldu; 5 gün sonra yükselme oranı %72,22 ile tabandan (%59,22) yüksek ama anlamlı değil (p 0,19). Koşullu alt kümeler küçük örneklemli.
@@ -109,8 +110,8 @@ Kanıt:
 - [E2 calculate_indicators] 2026-09-10 kapanış 398,5; RSI 56,92; Supertrend yukarı; fiyat Ichimoku bulutunun üstünde.
 - [E3 detect_reversal_events] 18 dokunuş (4 örtüşen), tamamlanmamış olay yok. Ortalama dönüş gücü 1 gün 0,3701, 3 gün 0,8808, 5 gün 0,9486, 10 gün 1,051; 5 günde başarı %72,22, taban %59,22, p 0,19.
 - [E3 detect_reversal_events] RSI dibiyle 1 olay (%100,00, p 0,5922), yüksek hacimle 4 olay (%75,00, p 0,4618); ikisi birlikte 0 olay.
-- [E5 detect_reversal_events] Supertrend düşüşteyken 15 olay (%80,00, p 0,081); bulut altında 6 olay (%100,00, p 0,0431); ikisi birlikte 6 olay (%100,00, ortalama getiri %7,55, p 0,0431). Tek bir küçük alt kümedeki anlamlılık çoklu karşılaştırma nedeniyle aday etiketi taşımaz.
-- [E4 compare_strategies] Strateji önizlemesinde test döneminde hiçbir varyant tabanı Holm'a göre aşmadı.
+- [E4 detect_reversal_events] Supertrend düşüşteyken 15 olay (%80,00, p 0,081); bulut altında 6 olay (%100,00, p 0,0431); ikisi birlikte 6 olay (%100,00, ortalama getiri %7,55, p 0,0431). Tek bir küçük alt kümedeki anlamlılık çoklu karşılaştırma nedeniyle aday etiketi taşımaz.
+- [E5 compare_strategies] Strateji önizlemesinde test döneminde hiçbir varyant tabanı Holm'a göre aşmadı.
 Uyarılar: LOW_SAMPLE; gate PASS_WITH_WARNINGS
 Etiket: INVESTIGATE"""
 

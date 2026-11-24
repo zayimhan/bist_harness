@@ -40,7 +40,7 @@ def test_tool_not_allowed_uses_the_single_retry():
 
 
 def test_max_calls_and_finish():
-    s = po.StateAttempts(PLANS["technical_reversal"].states[2])  # max_calls=2
+    s = po.StateAttempts(PLANS["technical_reversal"].states[1])  # max_calls=2
     assert s.result("detect_reversal_events", {"a": 1}, {"warnings": []}) == po.OK
     assert s.status == "open"
     s.finish()

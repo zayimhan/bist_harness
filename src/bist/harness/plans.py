@@ -103,17 +103,14 @@ PLANS: dict[str, Plan] = {
                 "CALCULATE_TECHNICALS",
                 ("calculate_indicators", "find_support_resistance"),
                 "hissenin güncel teknik durumunu al.",
+                max_calls=2,
             ),
             ModelState(
                 "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
-                ("detect_reversal_events",),
-                "sorudaki olayı ve koşulları tespit et.",
-            ),
-            ModelState(
-                "RUN_BACKTEST",
                 ("detect_reversal_events", "run_backtest"),
-                "karşılaştırılacak diğer koşul setini veya stratejiyi geçmişte sına.",
+                "sorudaki olayı ve koşul setlerini geçmişte sına.",
                 max_calls=2,
+                satisfies=("RUN_BACKTEST",),  # olay çalışması tabana karşı p ile sınamadır
             ),
         ),
         preview_strategies=True,

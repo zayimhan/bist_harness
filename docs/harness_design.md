@@ -73,20 +73,27 @@ sorusunda `test_weekday_pattern` (örneklem içi/dışı, maliyet), temel tepkid
 | Soru türü | Model durumları (sırayla) ve araçlar | Durum başına şema (token) |
 |---|---|---|
 | sector_catch_up | RUN_SECTOR_RELATIVE_ANALYSIS: rank_sector_relative_strength → LOAD_FUNDAMENTALS: get_fundamental_metrics, calculate_fundamental_change → LOAD_MACRO_CONTEXT: get_macro_context → RUN_BACKTEST: run_backtest | 227 / 594 / 253 / 656 |
-| technical_reversal | CALCULATE_TECHNICALS: calculate_indicators, find_support_resistance → RUN_PATTERN_AND_REVERSAL_ANALYSIS: detect_reversal_events → RUN_BACKTEST: detect_reversal_events, run_backtest | 412 / 388 / 1.044 |
+| technical_reversal | CALCULATE_TECHNICALS (`max_calls=2`): calculate_indicators, find_support_resistance → RUN_PATTERN_AND_REVERSAL_ANALYSIS (`max_calls=2`, RUN_BACKTEST'i karşılar): detect_reversal_events, run_backtest | 413 / 1.045 |
 | weekday_pattern | RUN_BACKTEST: test_weekday_pattern | 413 |
 | fundamental_reaction | LOAD_FUNDAMENTALS: get_fundamental_metrics → RUN_BACKTEST: calculate_fundamental_change | 288 / 306 |
 | macro_relation | LOAD_MACRO_CONTEXT ve RUN_BACKTEST birleşik: get_macro_context | 253 |
 
 - **En büyük durum şeması 1.044 token** (technical_reversal RUN_BACKTEST), hedef ≤ 2.500;
   12 aracın tamamı 3.449. Faz 4 testi: her planın her durumu ≤ 2.500 (`tests/test_harness_plans.py`).
-- S3 iki koşul setini karşılaştırdığı için `detect_reversal_events` RUN_BACKTEST'te de açıktır.
-- **Çağrı sayısı:** planda her durumun `max_calls` değeri vardır (varsayılan 1). 1 ise ilk
-  başarılı çağrıdan sonra harness durumu kendisi kapatır (ek model turu yok). 1'den büyükse
-  (yalnız technical_reversal RUN_BACKTEST: S3 iki koşul seti, `max_calls=2`) her başarılı
-  çağrıdan sonra durum `— devam: başka çağrı gerekmiyorsa TAMAM yaz` satırıyla yeniden verilir;
-  model araç çağırmadan `TAMAM` yazınca durum kapanır. Zorunlu durumda hiç başarılı çağrı yoksa
-  RISK_GATE `ANALYSIS_UNSAFE` üretir.
+- Teknik dönüşte olay çalışması (tabana karşı başarı oranı ve p) sınamanın kendisidir; RUN_BACKTEST
+  durumu RUN_PATTERN_AND_REVERSAL_ANALYSIS ile karşılanır (`satisfies`), strateji sınaması için
+  `run_backtest` aynı durumda açıktır.
+- **Çağrı sayısı protokolü (format dondurulmadan önce sabitlendi, 2026-11-24):**
+  - Her durum `max_calls` tanımlar (varsayılan 1).
+  - `max_calls = 1`: harness geçerli çağrıdan sonra otomatik ilerler; "TAMAM" istenmez.
+  - `max_calls > 1`: her geçerli çağrıdan sonra, sınıra ulaşılmadıysa durum tüm planlarda aynı
+    metinle yeniden verilir: `Devam: başka çağrı gerekmiyorsa TAMAM yaz.` Model ya bir çağrı daha
+    yapar ya da araç çağırmadan `TAMAM` yazar. Sınıra ulaşılınca harness otomatik ilerler.
+  - Sistem istemi aynı kuralı tek satırla verir.
+  - `max_calls > 1` olan durumlar: technical_reversal CALCULATE_TECHNICALS ve
+    RUN_PATTERN_AND_REVERSAL_ANALYSIS, general_descriptive CALCULATE_TECHNICALS. Öğretmen
+    senaryolarında hem "devam" (ikinci çağrı) hem "TAMAM" örneği vardır (S3).
+  - Zorunlu durumda hiç başarılı çağrı yoksa RISK_GATE `ANALYSIS_UNSAFE` üretir.
 
 ### 1.3 Router (SELECT_UNIVERSE): kural tabanlı
 

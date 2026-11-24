@@ -116,7 +116,7 @@ kalır, öğretilmez (`training_examples` yalnız `train=true` karar noktaların
 | S1-fix | yasak aday etiketi + desteksiz sayı → [DÜZELT] → düzgün cevap | 5/6 |
 | S2 | ideal (hafta örüntüsü) | 2/2 |
 | S2-retry | start/end → INVALID_PARAMS (in_sample zorunlu) → in/out sample | 2/3 |
-| S3 | ideal (iki koşul seti, `max_calls=2`, TAMAM) | 5/5 |
+| S3 | ideal; `max_calls=2` protokolü: CALCULATE_TECHNICALS'ta TAMAM, RUN_PATTERN'de "Devam" sonrası ikinci koşul seti | 5/5 |
 | S3-fix | yasak teknik dönüş adayı → [DÜZELT] → düzgün cevap | 5/6 |
 | S4 | ideal (metrik + açıklama tepkisi) | 3/3 |
 | S4-retry | 7 metrik → INVALID_PARAMS (en fazla 6, ipucu) → 3 metrik | 3/4 |

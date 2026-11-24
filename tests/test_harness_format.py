@@ -85,3 +85,19 @@ def test_teacher_conversation_matches_golden(sid):
     examples = teacher.training_examples(conversation)
     assert all(e["target"]["role"] == "assistant" for e in examples)
     assert examples[-1]["tools"] == [] and examples[-1]["state"] == "GENERATE_EXPLANATION"
+
+
+@pytest.mark.skipif(not all(p.exists() for p in NEEDED), reason="gerçek veri yok")
+def test_max_calls_protocol_has_continue_and_done_examples():
+    """max_calls > 1 durumları için öğretmen verisinde hem ikinci çağrı hem TAMAM var (S3)."""
+    CONTINUE = "Devam: başka çağrı gerekmiyorsa TAMAM yaz."  # noqa: N806
+    conv = json.loads((GOLDEN_DIR / "S3.json").read_text(encoding="utf-8"))
+    msgs = conv["messages"]
+    after_continue = [
+        msgs[i + 1] for i, m in enumerate(msgs[:-1])
+        if m["role"] == "user" and m["content"].endswith(CONTINUE)
+    ]  # fmt: skip
+    assert any(m.get("tool_calls") for m in after_continue)  # devam: ikinci çağrı
+    assert any(m.get("content") == "TAMAM" for m in after_continue)  # TAMAM
+    multi = {s.name for p in PLANS.values() for s in p.states if s.max_calls > 1}
+    assert multi >= {"CALCULATE_TECHNICALS", "RUN_PATTERN_AND_REVERSAL_ANALYSIS"}

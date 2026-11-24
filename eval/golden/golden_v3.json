@@ -276,7 +276,8 @@
     {
      "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
      "allowed_tools": [
-      "detect_reversal_events"
+      "detect_reversal_events",
+      "run_backtest"
      ],
      "mandatory": true,
      "expected_calls": [
@@ -298,17 +299,7 @@
          "high_volume"
         ]
        }
-      }
-     ]
-    },
-    {
-     "state": "RUN_BACKTEST",
-     "allowed_tools": [
-      "detect_reversal_events",
-      "run_backtest"
-     ],
-     "mandatory": true,
-     "expected_calls": [
+      },
       {
        "tool": "detect_reversal_events",
        "arguments": {
