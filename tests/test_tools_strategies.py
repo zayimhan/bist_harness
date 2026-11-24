@@ -44,6 +44,12 @@ def test_feasibility_never_computes_returns(monkeypatch):
     monkeypatch.setattr(ev, "binomial_p_value", _forbid)
     out = ts.feasibility()
     assert out["period"] == list(st.DEV_PERIOD)
+    assert out["final"] == st.V1_PARAMS  # dokümandaki fizibilite sonucu
+    assert [r["counts"] for r in out["rounds"]] == [
+        {"variant_a": 28, "variant_b": 13, "variant_c": 6, "variant_d": 6},
+        {"variant_a": 39, "variant_b": 20, "variant_c": 10, "variant_d": 10},
+        {"variant_a": 39, "variant_b": 23, "variant_c": 12, "variant_d": 12},
+    ]
     for counts in (r["counts"] for r in out["rounds"]):
         assert set(counts) == set(st.VARIANTS)
         assert counts["variant_a"] >= counts["variant_b"] >= counts["variant_c"]

@@ -163,6 +163,9 @@ def count_signals(masks: dict[str, pd.DataFrame], start, end) -> dict[str, int]:
 DEV_PERIOD = ("2024-01-01", "2025-06-30")
 TEST_PERIOD = ("2025-07-01", "2026-09-10")
 MIN_SIGNALS = 30
+# Fizibilite sonucu (docs/strategies.md, 2026-11-24): iki gevşetme adımı da uygulandı.
+# Sonuç hesabı (run_backtest variant_a..variant_d) bu parametrelerle yapılır.
+V1_PARAMS = VariantParams(support_atr=1.0, lag_threshold=0.03)
 
 
 def relax(count, p: VariantParams = DEFAULT_VARIANT_PARAMS) -> dict:

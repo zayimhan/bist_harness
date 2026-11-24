@@ -153,6 +153,26 @@ gerekmedi.
   raporlanır.
 - Sayılar ve uygulanan gevşetme bu dosyaya, sonuç hesabından **önce** eklenir.
 
+### Fizibilite sonucu (2026-11-24, sonuç hesabından önce)
+
+`bist.tools.strategies.feasibility()`; geliştirme dönemi 2024-01-01 – 2025-06-30, as_of 2025-06-30,
+22 evren hissesi (peer grubu olanlar). Yalnız sinyal sayıları; getiri, isabet, taban oran ve p
+hesaplanmadı.
+
+| Tur | Destek yakınlığı | Geride kalma eşiği | A | B | C | D |
+|---|---|---|---|---|---|---|
+| 0 (tanım) | 0,5 × ATR | −5 puan | 28 | 13 | 6 | 6 |
+| 1 (gevşetme 1) | 1 × ATR | −5 puan | 39 | 20 | 10 | 10 |
+| 2 (gevşetme 2) | 1 × ATR | −3 puan | 39 | 23 | 12 | 12 |
+
+- Tur 0'da dört varyantın hepsi 30'un altında → adım (1) uygulandı. Tur 1'de B, C, D 30'un altında
+  → adım (2) uygulandı. Sıra bitti; başka değişiklik yapılmadı.
+- **Sonuç hesabında kullanılan kurallar:** `strategies_v1`, gevşetme (1) ve (2) uygulanmış:
+  destek yakınlığı 1 × ATR, geride kalma lag_20 ≤ −3 puan (`analytics.strategies.V1_PARAMS`).
+- İki adımdan sonra da **B (23), C (12), D (12) 30'un altında**: bu varyantlar `LOW_SAMPLE` ile
+  raporlanır. Az sinyal bir bulgudur.
+- Geliştirme döneminde D = C (makro filtre C'nin hiçbir sinyalini elemedi; beklenen not ile uyumlu).
+
 ### Beklenen not (sonuç öncesi)
 
 D'nin makro filtresi seyrek tetiklenir (USD/TRY 5 günde > %2 günleri ve PPK artırımları az). D'nin
@@ -182,3 +202,4 @@ piyasasına göre fark) seçimin yanında **zorunlu olarak** raporlanır.
 |---|---|---|
 | `strategies_v1` | 2026-11-23 | İlk tanım (sonuç görülmeden) |
 | `strategies_v1` tamamlaması | 2026-11-23 | Eksik veri kuralları, motor giriş/çıkış teyidi, fizibilite protokolü ve gevşetme sırası, D≈C beklentisi, BELOW_MONEY_MARKET raporu (sonuç öncesi; v2 değil) |
+| `strategies_v1` fizibilite | 2026-11-24 | Önceden yazılmış gevşetme (1) ve (2) uygulandı: destek 1 × ATR, geride kalma −3 puan (yalnız sinyal sayısına göre; getiri görülmeden) |
