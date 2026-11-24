@@ -97,10 +97,12 @@ def decide(ev: LabelEvidence, alpha: float = SIGNIFICANCE) -> dict:
 
 def _blockers(ev: LabelEvidence, alpha: float) -> list[str]:
     out = []
-    if ev.p_decision is None or ev.p_decision >= alpha:
-        out.append(f"karar p'si {ev.p_decision} >= {alpha} (veya yok)")
+    if ev.p_decision is None:
+        out.append("karar p'si yok")
+    elif ev.p_decision >= alpha:
+        out.append(f"karar p'si {_tr(ev.p_decision, 4)} ≥ {_tr(alpha, 2)}")
     if not ev.edge_positive:
-        out.append("kenar olumlu değil (isabet <= taban vb.)")
+        out.append("kenar olumlu değil (isabet ≤ taban vb.)")
     if ev.low_sample:
         out.append("LOW_SAMPLE")
     if ev.below_money_market:
@@ -108,6 +110,11 @@ def _blockers(ev: LabelEvidence, alpha: float) -> list[str]:
     if ev.gate not in OK_GATES:
         out.append(f"gate {ev.gate}")
     return out
+
+
+def _tr(value: float, digits: int) -> str:
+    """Gerekçe metni Türkçe ondalıkla (model cevabı ile aynı yazım)."""
+    return f"{value:.{digits}f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
 # --- Zarflardan kanıt ---------------------------------------------------------------------
@@ -143,7 +150,7 @@ def evidence_from(
     if not decisive:
         return LabelEvidence(
             question_type, gate=gate, advice_requested=advice_requested,
-            notes=(f"karar aracı ({tool}) zarfı yok",),
+            notes=(f"karar aracı ({tool}) zarfı yok",) if tool else (),
         )  # fmt: skip
     env = decisive[0]
     codes = set().union(*(_codes(e) for e in decisive))
