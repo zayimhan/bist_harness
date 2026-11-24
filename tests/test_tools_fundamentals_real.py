@@ -45,6 +45,19 @@ def test_q4_golden_output():
     assert _q4_views() == expected
 
 
+def test_q4_latest_completion_visible():
+    """Q4: en son açıklama (2Ç26, 05.08.2026) için 20 günlük ufuk 01.09.2026'da bitti, tamam."""
+    view = call_tool("calculate_fundamental_change", Q4_CALLS["calculate_fundamental_change"],
+                     view="model")  # fmt: skip
+    assert view["result"]["latest_completion"] == {
+        "period": "2026_2",
+        "announced": "2026-08-05",
+        "h5_end_date": "2026-08-11",
+        "h20_end_date": "2026-09-01",
+        "complete": True,
+    }
+
+
 def test_q4_hand_verified_values():
     """KAP ham dosyalarından ve fiyat dosyasından elle hesaplanan değerler.
 
@@ -96,7 +109,7 @@ def test_end_clipped_bimas_2q26():
     env = call_tool("calculate_fundamental_change", {"ticker": "BIMAS"})
     last = env["result"]["events"][-1]
     assert last["period"] == "2026_2" and last["announced"] == "2026-08-18"
-    assert last["horizons"]["20"] == {"complete": False}
+    assert last["horizons"]["20"] == {"complete": False, "end_date": None, "days_observed": 18}
     assert last["horizons"]["5"]["complete"] is True
     clipped = next(w for w in env["warnings"] if w["code"] == "END_CLIPPED")
     assert "2026_2 20g" in clipped["message_tr"]

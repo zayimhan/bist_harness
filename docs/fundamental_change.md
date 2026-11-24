@@ -61,8 +61,16 @@ Parametreler: `ticker`, `start`/`end`, `as_of`, `improvement` (`ebitda_margin` v
 - Açıklama günü `t0 = available_from`.
 - `h` günlük getiri = `kapanış[t0 + h − 1] / kapanış[t0 − 1] − 1` (`adj_close`). h = 1 açıklama
   günüdür; baz, açıklamadan önceki son kapanıştır.
-- Ufkun son günü `as_of`'tan sonraysa değer `null`, hücre `{"complete": false}`, uyarı
-  `END_CLIPPED`. Analiz tarihinden sonraki fiyat kullanılmaz.
+- Her olay ve ufuk hücresinde `complete` ve `end_date` (ufkun son işlem günü) vardır. Ufkun son
+  günü `as_of`'tan sonraysa hücre `{"complete": false, "end_date": null, "days_observed": n}`
+  (açıklamadan as_of'a kadarki işlem günü), uyarı `END_CLIPPED`. Analiz tarihinden sonraki fiyat
+  kullanılmaz.
+- **Model görünümünde `latest_completion`** (Q4 tamamlanma kontrolü): en son açıklamanın dönemi,
+  açıklama tarihi, ufuk başına `hN_end_date` (1 günlük ufuk açıklama günüdür, yazılmaz;
+  tamamlanmadıysa `hN_days_observed`) ve `complete`. TUPRS 2Ç26: açıklama 2026-08-05,
+  `h20_end_date` 2026-09-01, `complete: true`. Bütçe için görünümden `comparison_note` çıktı,
+  `improvement_basis` kısaldı, peer listesi yalnız grup medyanı karşılaştırmasında (tam zarfta
+  hepsi var); 30 hisse × iki ölçüde en büyük görünüm 1.195 token.
 
 **Piyasaya göre düzeltilmiş getiri (basit fark, beta yok):** `hisse getirisi − karşılaştırma
 getirisi`. Küçük örneklemde (≈11 açıklama) beta tahmini ek gürültü ve ek tahmin penceresi

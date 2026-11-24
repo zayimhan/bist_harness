@@ -227,7 +227,12 @@ def test_end_clipped_when_horizon_passes_as_of(kap):
     last = env["result"]["events"][-1]
     assert last["period"] == "2026_2" and last["announced"] == "2026-08-31"
     assert last["horizons"]["5"]["complete"] is True
-    assert last["horizons"]["20"] == {"complete": False}
+    assert last["horizons"]["20"] == {"complete": False, "end_date": None, "days_observed": 9}
+    view = call_tool("calculate_fundamental_change", {"ticker": "AAA"}, view="model")
+    done = view["result"]["latest_completion"]
+    assert (
+        done["complete"] is False and done["h20_days_observed"] == 9 and "h20_end_date" not in done
+    )
     clipped = next(w for w in env["warnings"] if w["code"] == "END_CLIPPED")
     assert "2026_2 20g" in clipped["message_tr"]
     assert env["incomplete"]["count"] == 1

@@ -456,6 +456,18 @@ def _improvement(known: pd.DataFrame, row: pd.Series, metric: str) -> dict:
     }
 
 
+def _completion(event: dict) -> dict:
+    """En son açıklama: ufuk başına bitiş tarihi (tamamlanmadıysa null + gözlenen gün)."""
+    out = pick(event, ("period", "announced"))
+    for h, cell in event["horizons"].items():
+        if cell.get("end_date") != event["announced"]:  # 1 günlük ufuk açıklama günüdür (bütçe)
+            out[f"h{h}_end_date"] = cell.get("end_date")
+        if not cell["complete"]:
+            out[f"h{h}_days_observed"] = cell.get("days_observed")
+    out["complete"] = all(c["complete"] for c in event["horizons"].values())
+    return out
+
+
 def _change_view(result: dict, params: dict) -> dict:
     """Model görünümü: olay başına iyileşme ve düzeltilmiş getiriler, özet.
 
@@ -479,18 +491,15 @@ def _change_view(result: dict, params: dict) -> dict:
                 },
             }
         )
+    latest = max(result["events"], key=lambda e: e["announced"]) if result["events"] else None
     return {
-        **pick(
-            result,
-            (
-                "ticker",
-                "group",
-                "peers",
-                "comparison_note",
-                "improvement_metric",
-                "improvement_basis",
-            ),
-        ),
+        # Q4: en son açıklamanın ufuk başına bitiş tarihi ve tamamlanma durumu her zaman görünür.
+        "latest_completion": None if latest is None else _completion(latest),
+        **pick(result, ("ticker", "group", "improvement_metric")),
+        # Peer listesi yalnız karşılaştırma grup medyanıyken (sektör endeksi varsa kullanılmıyor).
+        **({"peers": result["peers"]} if sector == "peers" else {}),
+        # Bütçe (latest_completion için): esasın kısa hali; ayrıntı ve comparison_note tam zarfta.
+        "improvement_basis": result["improvement_basis"].split(",")[0],
         "sector_comparison": f"{result['sector_benchmark']} endeksi"
         if sector == "sector"
         else None,
@@ -559,7 +568,8 @@ def run_calculate_fundamental_change(params: ChangeParams) -> dict:
             returns, last_day = fc.window_return(closes, t0, h)
             if last_day is None:
                 clipped.append(f"{row['period']} {h}g")
-                cells[str(h)] = {"complete": False}
+                observed = int((closes.index >= t0).sum())
+                cells[str(h)] = {"complete": False, "end_date": None, "days_observed": observed}
                 continue
             stock, market = returns[symbol], returns[MARKET]
             peer = fc.peer_median(returns, peers) if peers else float("nan")
