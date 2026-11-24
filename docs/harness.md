@@ -202,3 +202,20 @@ ufuklar, örneklem ayrımı, koşul setleri, metrikler, soru kalıbı, hata tür
 - Test (`tests/test_teacher_generator.py`): S1–S5 ve 20 hata varyantında son cevap
   doğrulayıcıdan geçer; çağrı hatalarında INVALID_PARAMS bağlamda kalır (öğretilmez).
 - `teacher.run(senaryo, answer_fn)`: senaryoda cevap yazılı değilse `answer_fn` zarflardan kurar.
+
+## Motor (`engine.py`), Ollama modeli (`llm.py`), karar günlüğü ve replay (`log.py`)
+
+- **Motor:** `engine.run(soru, model, kurulum)` router → veri kalitesi → model durumları (tekrar
+  politikası) → strateji önizlemesi → RISK_GATE → cevap (D: doğrulayıcı + tek [DÜZELT], sert
+  ihlal kalırsa şablon cevap ve HUMAN_REVIEW REQUIRED; C: tüm etiket listesi, gate/zorunlu uyarı
+  ve düzeltme yok). Model arayüzü `act(messages, tools, state, ctx) -> Turn`.
+- **Betikli model** (`teacher.ScriptedModel`): öğretmen konuşmaları aynı motordan çıkar
+  (altın konuşmalar refactor sonrası birebir aynı kaldı).
+- **Ollama** (`llm.OllamaModel`): temperature 0, seed 42, num_ctx 16384, num_gpu 99 (base_v2 ile
+  aynı); durum başına araç alt kümesi; aynı turda birden çok çağrıda yalnız ilki çalışır.
+- **Karar günlüğü** (`log.write`): `logs/<YYYYMMDD-8hex>/` log.json (§28 alanları, sürümler,
+  procedural_version = harness kaynak ve istem SHA-256'sı, commit, veri parmak izi), messages.json,
+  envelopes/. `log.replay` araç zarflarını bayt bayt yeniden üretir; router, RISK_GATE ve
+  doğrulayıcıyı kayıtlı cevaplarda yeniden koşar. `log.evidence(analysis_id)` kanıt paketi
+  (MCP aracı için), `log.add_review` insan kararı (§27). Test: `tests/test_harness_log.py`
+  (replay_ok, bozulmuş zarf yakalanır, insan kararı replay'i bozmaz, C kurulumu).

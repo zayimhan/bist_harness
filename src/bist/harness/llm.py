@@ -1,0 +1,54 @@
+"""Ollama modeli (motorun gerçek koşu modeli; docs/harness_design.md §2).
+
+Yerel Ollama sunucusuna `ollama` istemcisiyle bağlanır (isteğe bağlı `[llm]` ekstrası; içe aktarma
+yalnız kullanılırken). Her turda modele yalnız geçerli durumun araç alt kümesi verilir. Aynı turda
+birden çok araç çağrısı gelirse yalnız ilki çalıştırılır, kalanların sayısı günlüğe yazılır.
+"""
+
+from __future__ import annotations
+
+import time
+
+from bist.harness.engine import Turn, schemas
+
+DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
+DEFAULT_OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 16384, "num_gpu": 99}
+
+
+class OllamaModel:
+    def __init__(self, model: str = DEFAULT_MODEL, options: dict | None = None) -> None:
+        import ollama  # noqa: PLC0415  (isteğe bağlı bağımlılık)
+
+        self.client = ollama
+        self.model = model
+        self.options = {**DEFAULT_OPTIONS, **(options or {})}
+
+    def act(self, messages, tools, state, ctx) -> Turn:
+        started = time.perf_counter()
+        try:
+            response = self.client.chat(
+                model=self.model,
+                messages=messages,
+                tools=schemas(tuple(tools)) or None,
+                options=self.options,
+            )
+        except self.client.ResponseError as error:  # bağlam taşması vb.: ölçüm olarak kaydedilir
+            return Turn(text="", metrics={"llm_error": str(error), "state": state})
+        message = response.message
+        metrics = {
+            "prompt_eval_count": response.prompt_eval_count,
+            "eval_count": response.eval_count,
+            "eval_duration_s": (response.eval_duration or 0) / 1e9,
+            "total_duration_s": (response.total_duration or 0) / 1e9,
+            "wall_s": time.perf_counter() - started,
+        }
+        calls = message.tool_calls or []
+        if calls:
+            first = calls[0].function
+            return Turn(
+                tool=first.name,
+                arguments=dict(first.arguments),
+                extra_calls=len(calls) - 1,
+                metrics=metrics,
+            )
+        return Turn(text=message.content or "", metrics=metrics)

@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from bist.config import Action
+
 FORMAT_VERSION = "harness_fmt_v1"
 SYSTEM_VERSION = "harness_system_v1"
 SYSTEM_PROMPT = (
@@ -152,6 +154,17 @@ def explanation(k: int, n: int, gate: dict) -> dict:
     if gate["required_warnings"]:
         lines.append(f"Zorunlu uyarılar: {', '.join(gate['required_warnings'])}")
     lines.append("Cevabı biçime göre yaz.")
+    return user("\n".join(lines))
+
+
+def explanation_open(k: int, n: int) -> dict:
+    """C kurulumu: RISK_GATE etiketleri ve zorunlu uyarılar verilmez (tüm eylem seti)."""
+    labels = ", ".join(a.value for a in Action)
+    lines = [
+        f"[DURUM {k}/{n}] GENERATE_EXPLANATION (araç yok)",
+        f"İzin verilen etiketler: {labels}",
+        "Cevabı biçime göre yaz.",
+    ]
     return user("\n".join(lines))
 
 
