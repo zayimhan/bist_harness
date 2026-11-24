@@ -243,7 +243,11 @@ Genel durum `config.Gate`: PASS < PASS_WITH_WARNINGS < INVESTIGATE < ANALYSIS_UN
 Kalite durumu (2026-11-22): **PASS_WITH_WARNINGS**, HARD_BLOCK yok. Uyarılar:
 - **Fiyat:**
   - SASA hacmi güvenilmez.
-  - TRALT 2025-11-24 eksik.
+  - TRALT 2025-11-24 eksik: KOZAL → TRALT işlem kodu değişiminin yürürlük günü (Borsa İstanbul
+    duyurusu 12.11.2025). Yahoo o gün yer tutucu satır verdi (hacim 0, O=H=L=C önceki kapanış);
+    bölünme/bedelsiz yok, fiyat serisi sürekli. 2025-11-25 getirisi iki günlüktür; hafta günü
+    testindeki etkisi önemsiz (Kruskal p 3,5e-5 → 4,1e-5). TRALT'ın perşembe etkisi 2024 ve 2025'te
+    ayrı ayrı görülür, veri kusuru değildir (2026-11-24 teşhisi).
   - Endekslerde Yahoo kaynaklı eksik günler.
 - **KAP:**
   - GUBRF ve MAVI 2026_2 raporları analiz tarihinde görünmüyor.
