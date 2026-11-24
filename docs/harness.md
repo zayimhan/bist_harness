@@ -45,3 +45,52 @@ tür ≥ %95, altın ve kapsam dışı/tavsiye %100, alan ≥ %95).
 genel `fold` normalizasyonudur (soruya özel kural değil). Soru seti ve router aynı elden yazıldı;
 bağımsız sınama için yeni ifadelerle bir `router_set_v2` (kullanıcı veya base_v3 soruları)
 önerilir.
+
+## Mesaj biçimi `harness_fmt_v1` (`format.py`, `prompts/harness_system_v1.txt`)
+
+Şablonlar tasarım §2'deki metinlerdir: `system`, `harness` (`[HARNESS]` satırları:
+SELECT_UNIVERSE, check_data_quality özeti, haber/konuşma atlandı, PREVIEW_STRATEGIES), `state`
+(`[DURUM k/n]`, tekrar hakkı ve "Devam: … TAMAM" biçimleri), `call`, `tool_result` (model görünümü
++ `eid`), `harness_tool_message` (REPEATED_ARGUMENTS, TOOL_NOT_ALLOWED), `explanation` (RISK_GATE
+çıktısı), `answer`, `correction` (`[DÜZELT]`). Sınırlar (`tests/test_harness_format.py`): sistem
+≤ 400, durum ≤ 120, gate mesajı ≤ 150 token.
+
+## RISK_GATE (`risk_gate.py`)
+
+Gate = geçerli zarfların en ağırı (INVALID_PARAMS ile düzeltilmiş denemeler hariç); etiketler
+`tools.core.labels.labels_for`; zorunlu uyarılar: BELOW_MONEY_MARKET, LOW_SAMPLE,
+COST_ERASES_EDGE, END_CLIPPED, PERIOD_NOT_YET_REPORTED, CORRELATION_NOT_CAUSATION (zarflarda
+geçenler). Gerekçe metni Türkçe ondalıklıdır ("karar p'si 0,1111 ≥ 0,05").
+
+## Betikli koşucu (`teacher.py`)
+
+Senaryo (`eval/teacher/teacher_v1.jsonl`: durum başına çağrılar + ideal cevap) ile gerçek
+araçlar ve gerçek harness adımlarından `harness_fmt_v1` konuşması üretir; `training_examples`
+karar noktası başına ince ayar örneği verir (bağlam + o turun `tools` alt kümesi, hedef = son
+assistant turu). Altın: `tests/golden/harness_fmt_v1_s1.json`.
+
+### S1 (2026-11-24)
+
+| # | Rol | İçerik | Token (mesaj JSON'u dahil) |
+|---|---|---|---|
+| 0 | system | harness_system_v1 | 379 |
+| 1 | user | soru | 94 |
+| 2 | user | [HARNESS] SELECT_UNIVERSE, E1 check_data_quality, haber atlandı | 108 |
+| 3 | user | [DURUM 1/5] RUN_SECTOR_RELATIVE_ANALYSIS | 47 |
+| 4 | assistant | rank_sector_relative_strength(group=PERAKENDE, window=20) | 46 |
+| 5 | tool | E2 | 371 |
+| 6 | user | [DURUM 2/5] LOAD_FUNDAMENTALS | 60 |
+| 7 | assistant | get_fundamental_metrics(MAVI, 4 metrik) | 77 |
+| 8 | tool | E3 | 958 |
+| 9 | user | [DURUM 3/5] LOAD_MACRO_CONTEXT | 38 |
+| 10 | assistant | get_macro_context(2024-01-01, 2026-09-10) | 45 |
+| 11 | tool | E4 | 263 |
+| 12 | user | [HARNESS] E5 PREVIEW_STRATEGIES | 53 |
+| 13 | user | [DURUM 4/5] RUN_BACKTEST | 49 |
+| 14 | assistant | run_backtest(sector_catch_up, PERAKENDE, 5/10/20) | 65 |
+| 15 | tool | E6 | 1.254 |
+| 16 | user | [DURUM 5/5] GENERATE_EXPLANATION (WATCH, INVESTIGATE; zorunlu BELOW_MONEY_MARKET, PERIOD_NOT_YET_REPORTED) | 120 |
+| 17 | assistant | cevap (Etiket: WATCH) | 405 |
+
+Karar noktaları (5 örnek): bağlam 631 / 1.110 / 2.186 / 2.597 / 4.038 token, şema 227 / 595 /
+253 / 657 / 0. İdeal cevaptaki 26 sayının 26'sı kanıt paketinde destekli.
