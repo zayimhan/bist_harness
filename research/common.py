@@ -80,6 +80,18 @@ class Run:
             raise ReportError(f"{self.report}: {tool} {arguments} -> {envelope['warnings']}")
         return self._add(envelope)
 
+    def record(self, tool: str, version: str, params: dict, result: dict) -> Call:
+        """Kayıt defterinde olmayan saf tools fonksiyonunun çıktısı (ör. compare_strategies)."""
+        envelope = {
+            "tool": tool,
+            "version": version,
+            "params": params,
+            "result": result,
+            "warnings": [],
+            "gate": "PASS",
+        }
+        return self._add(json.loads(to_json(envelope)))
+
     def derived(self, name: str, result: dict, inputs: list[str]) -> Call:
         """Zarf dışı türetilmiş değerler (ör. hisseler arası Holm): kaynak zarflarıyla saklanır."""
         envelope = {

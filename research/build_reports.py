@@ -33,6 +33,7 @@ REPORTS = [
     "report_03_weekday",
     "report_04_fundamentals",
     "report_05_macro",
+    "report_06_strategies",
 ]
 OUTPUT_IGNORED = "research/reports/"
 

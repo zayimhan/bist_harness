@@ -17,6 +17,7 @@ girer (`.gitignore`).
 | `03_weekday.md` | Weekday and multi-day pattern research report | THYAO DDDUU (Soru 2; içi 2024–2025, dışı 2026) | 30 hisse: weekday_effect Kruskal (içi) ve DDDUU Welch (içi), ikisi ayrı hisseler ailesi |
 | `04_fundamentals.md` | Quarterly fundamentals and post-disclosure price-reaction report | TUPRS (Soru 4) | 30 hisse: iyileşen/iyileşmeyen çeyrek h=20 XU100'e göre anormal getiri Welch p; ölçü şablona göre (banka/sigorta `net_income_growth`, diğerleri `ebitda_margin`; şablon `get_fundamental_metrics`'ten), ölçü ayrı sütunda |
 | `05_macro.md` | Macro and contextual evidence integration report | EREGL (Soru 5; tavsiye istendi → REJECT_SIGNAL) | 30 hisse: kur > %0,5 haftalarında XU100'ü yenme (lag 0) binom p, korelasyon, beta; ayrıca 30 hisse `check_data_quality` |
+| `06_strategies.md` | Backtesting results and benchmark comparisons | Varyantlar A–D (`compare_strategies`; kayıt defterinde değil, `Run.record` ile zarf olarak saklanır) | Test dönemi dört varyant (Holm ailesi) + referanslar; geliştirme dönemi betimsel |
 
 ## Kurallar
 
