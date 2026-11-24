@@ -112,7 +112,12 @@ def fallback_answer(gate: dict, check: dict, lang: str = "tr") -> str:
 
 
 def run(
-    question: str, model, setup: str = "D", run_id: str = "run", as_of: str | None = None
+    question: str,
+    model,
+    setup: str = "D",
+    run_id: str = "run",
+    as_of: str | None = None,
+    fmt: str = fm.FORMAT_VERSION,
 ) -> dict:
     """Soruyu harness ile koşar; sonuç sözlüğü karar günlüğünün ve FT örneklerinin girdisidir.
 
@@ -121,6 +126,8 @@ def run(
     """
     if setup not in SETUPS:
         raise ValueError(f"kurulum {setup}; geçerli: {SETUPS}")
+    if fmt not in fm.FORMATS:
+        raise ValueError(f"biçim {fmt}; geçerli: {fm.FORMATS}")
     r = route(question, as_of)
     lang = r.lang
     as_of = str(check_as_of(r.as_of).date())
@@ -177,7 +184,8 @@ def run(
             preview()
             preview_done = True
         attempts = po.StateAttempts(spec)
-        messages.append(fm.state(k, n, spec, lang=lang))
+        context = fm.context_lines(r, as_of, lang) if fmt == fm.FORMAT_V2 else None
+        messages.append(fm.state(k, n, spec, lang=lang, context=context))
         while attempts.status == "open":
             turn = model.act(messages, spec.tools, spec.name, ctx)
             if turn is None:  # betik bitti
@@ -232,11 +240,13 @@ def run(
                         }
                     )
             if outcome == po.RETRY:
-                messages.append(fm.state(k, n, spec, retry_of=retry_of, code=code, lang=lang))
+                messages.append(
+                    fm.state(k, n, spec, retry_of=retry_of, code=code, lang=lang, context=context)
+                )
             elif outcome == po.FAILED:
                 messages.append(fm.harness([fm.state_failed(spec.name, lang)]))
             elif attempts.status == "open":  # max_calls > 1: devam veya TAMAM/DONE
-                messages.append(fm.state(k, n, spec, cont=True, lang=lang))
+                messages.append(fm.state(k, n, spec, cont=True, lang=lang, context=context))
         invalid += attempts.invalid
         if attempts.status != "done" and spec.mandatory:
             failed.append(spec.name)
@@ -270,7 +280,7 @@ def run(
     delivered = fallback_answer(gate, validations[-1], lang) if rejected else final
     review = "REQUIRED" if setup == "D" and validations and not validations[-1]["ok"] else "PENDING"
     return {
-        "format": fm.FORMAT_VERSION,
+        "format": fmt,
         "system": fm.SYSTEM_VERSION,
         "id": run_id,
         "setup": setup,

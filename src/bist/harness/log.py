@@ -72,7 +72,7 @@ def analysis_id(result: dict, meta: dict, seq: int = 0) -> str:
 def write(result: dict, meta: dict, root: Path = LOGS) -> str:
     """Koşu sonucunu günlüğe yazar; analysis_id döner (aynı kimlik varsa sıra no artar)."""
     meta = {
-        "format": fm.FORMAT_VERSION,
+        "format": result.get("format", fm.FORMAT_VERSION),
         "system": fm.SYSTEM_VERSION,
         "procedural_version": procedural_version(),
         "commit": git_commit(),

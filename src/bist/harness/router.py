@@ -166,6 +166,8 @@ class Route:
     signals: list[str] = field(default_factory=list)
     unsupported: str | None = None  # tür doğru, plan desteklemiyor: gerekçeli ANALYSIS_UNSAFE
     lang: str = "tr"  # tr | en: şablon dili
+    in_sample: dict | None = None  # {"start", "end"}: örneklem ayrımı (harness_fmt_v2)
+    out_of_sample: dict | None = None
     as_of: str | None = None  # kullanıcı > soru ("Bugün X", "X itibarıyla") > config
     needs_model_turn: bool = False
     reason: str = ""
@@ -262,6 +264,59 @@ def dates(text: str, as_of: str | None = None) -> tuple[str | None, str | None]:
     return (min(lows) if lows else None, max(highs) if highs else None)
 
 
+# Örneklem ayrımı (harness_fmt_v2): art arda iki ayrık aralık; yalnız ayrımı destekleyen türde.
+SPLIT_TYPES = ("weekday_pattern",)
+RANGE_JOIN = re.compile(r"^\s*(?:–|—|-|to|and|ile|ve)\s*$", re.IGNORECASE)
+
+
+def _full_day(m: re.Match) -> str:
+    return _iso(m[3], m[2], m[1]) if m[1] else _iso(m[4], m[5], m[6])
+
+
+def periods(text: str, as_of: str | None = None) -> list[tuple[str, str]]:
+    """Sorudaki aralıklar metin sırasıyla: tam tarih aralığı (A – B), yıl aralığı, tek yıl.
+
+    Tek başına tam tarih (ör. "Bugün 10.09.2026") aralık değildir. Bitiş as_of'a kırpılır.
+    """
+    as_of = as_of or config.ANALYSIS_DATE
+    text = normalize_dates(text)
+    found = []
+    full = list(FULL_DATE.finditer(text))
+    i = 0
+    while i < len(full):
+        m = full[i]
+        if i + 1 < len(full) and RANGE_JOIN.match(text[m.end() : full[i + 1].start()]):
+            found.append((m.start(), _full_day(m), _clip(_full_day(full[i + 1]), as_of)))
+            i += 2
+        else:
+            i += 1
+
+    def blank(m: re.Match) -> str:
+        return " " * len(m.group())
+
+    masked = FULL_DATE.sub(blank, text)
+    first, last = int(config.DATA_START[:4]), int(as_of[:4])
+    for m in YEAR_RANGE.finditer(masked):
+        if first <= int(m[1]) <= int(m[2]) <= last:
+            found.append((m.start(), f"{m[1]}-01-01", _clip(f"{m[2]}-12-31", as_of)))
+    masked = YEAR_RANGE.sub(blank, masked)
+    for m in YEAR.finditer(masked):
+        if first <= int(m[1]) <= last:
+            found.append((m.start(), f"{m[1]}-01-01", _clip(f"{m[1]}-12-31", as_of)))
+    return [(s, e) for _, s, e in sorted(found)]
+
+
+def sample_split(text: str, kind: str, as_of: str | None = None) -> tuple[dict, dict] | None:
+    """(örneklem içi, örneklem dışı): iki ardışık ayrık aralık ve ayrımı destekleyen tür."""
+    if kind not in SPLIT_TYPES:
+        return None
+    found = periods(text, as_of)
+    if len(found) == 2 and found[1][0] > found[0][1]:
+        (a, b), (c, d) = found
+        return {"start": a, "end": b}, {"start": c, "end": d}
+    return None
+
+
 def _window(lower: str) -> int | None:
     match = WINDOW.search(lower)
     if not match:
@@ -344,8 +399,11 @@ def route(question: str, as_of: str | None = None) -> Route:
             "grup düzeyinde makro ilişki testi yok: get_macro_context hisse alır; "
             "sektör ile makro ilişkisi araç kapsamı dışında"
         )
+    split = sample_split(question, kind, effective) or (None, None)
     return Route(
         lang=detect_lang(question),
+        in_sample=split[0],
+        out_of_sample=split[1],
         as_of=effective,
         unsupported=unsupported,
         question_type=kind,

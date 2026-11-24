@@ -1,0 +1,198 @@
+{
+ "format": "harness_fmt_v2",
+ "system": "harness_system_v1",
+ "id": "S2-retry",
+ "route": {
+  "question_type": "weekday_pattern",
+  "advice_requested": false,
+  "tickers": [
+   "THYAO"
+  ],
+  "indices": [],
+  "group": null,
+  "start": "2024-01-01",
+  "end": "2026-09-10",
+  "window": null,
+  "signals": [
+   "weekday_pattern"
+  ],
+  "unsupported": null,
+  "lang": "tr",
+  "in_sample": {
+   "start": "2024-01-01",
+   "end": "2025-12-31"
+  },
+  "out_of_sample": {
+   "start": "2026-01-01",
+   "end": "2026-09-10"
+  },
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: weekday_pattern"
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 10.09.2026; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+  },
+  {
+   "role": "user",
+   "content": "THYAO'da 01.01.2024 – 31.12.2025 döneminde 'Pazartesi–Salı–Çarşamba düşüş, ardından Perşembe–Cuma yükseliş' örüntüsü var mı? Bu örüntü 01.01.2026 – 10.09.2026 döneminde de devam ediyor mu?"
+  },
+  {
+   "role": "user",
+   "content": "[HARNESS] SELECT_UNIVERSE: soru türü weekday_pattern; hisseler THYAO; dönem 2024-01-01 – 2026-09-10.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 1/2] RUN_BACKTEST (zorunlu)\nAraçlar: test_weekday_pattern\nSorudan (argümanlarda kullan):\nHisse: THYAO\nDönem: 2024-01-01 – 2026-09-10\nÖrneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: 2026-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nAmaç: örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "test_weekday_pattern",
+      "arguments": {
+       "ticker": "THYAO",
+       "pattern": {
+        "type": "week_sequence",
+        "signs": "DDDUU"
+       },
+       "start": "2024-01-01",
+       "end": "2026-09-10"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "test_weekday_pattern",
+   "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": null, \"end\": null}, \"result\": null, \"n_observations\": 0, \"incomplete\": {\"count\": 0, \"reason\": null}, \"warnings\": [{\"code\": \"INVALID_PARAMS\", \"message_tr\": \"Geçersiz parametre: in_sample: Field required; start: Extra inputs are not permitted; end: Extra inputs are not permitted\"}], \"gate\": \"ANALYSIS_UNSAFE\"}"
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 1/2] RUN_BACKTEST (zorunlu) — tekrar hakkı: 1\nAraçlar: test_weekday_pattern\nSorudan (argümanlarda kullan):\nHisse: THYAO\nDönem: 2024-01-01 – 2026-09-10\nÖrneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: 2026-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nE2 geçersiz (INVALID_PARAMS). Hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argüman çalıştırılmaz."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "test_weekday_pattern",
+      "arguments": {
+       "ticker": "THYAO",
+       "pattern": {
+        "type": "week_sequence",
+        "signs": "DDDUU"
+       },
+       "in_sample": {
+        "start": "2024-01-01",
+        "end": "2025-12-31"
+       },
+       "out_of_sample": {
+        "start": "2026-01-01",
+        "end": "2026-09-10"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "test_weekday_pattern",
+   "content": "{\"eid\": \"E3\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-01-01\", \"end\": \"2026-09-10\"}, \"result\": {\"pattern\": {\"type\": \"week_sequence\", \"signs\": \"DDDUU\"}, \"cost_round_trip_pct\": 0.5, \"stability\": \"not_significant\", \"n_tests_in_family\": 1, \"in_sample\": {\"period\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"n_full_weeks\": 87, \"n_partial_weeks_excluded\": 18, \"outcome_days\": [\"Per\", \"Cum\"], \"n_condition\": 19, \"n_full_pattern\": 6, \"conditional\": {\"n\": 19, \"mean_pct\": 1.36, \"median_pct\": 0.78, \"up_rate_pct\": 73.68}, \"unconditional\": {\"n\": 87, \"mean_pct\": 0.71, \"median_pct\": 0.52, \"up_rate_pct\": 56.32}, \"mean_diff_pp\": 0.66, \"welch_p\": 0.2656, \"binomial_p\": 0.0959, \"cost_adjusted_mean_pct\": 0.86}, \"out_of_sample\": {\"period\": {\"start\": \"2026-01-01\", \"end\": \"2026-09-10\"}, \"n_full_weeks\": 29, \"n_partial_weeks_excluded\": 8, \"outcome_days\": [\"Per\", \"Cum\"], \"n_condition\": 3, \"n_full_pattern\": 0, \"conditional\": {\"n\": 3, \"mean_pct\": 0.13, \"median_pct\": 0.16, \"up_rate_pct\": 66.67}, \"unconditional\": {\"n\": 29, \"mean_pct\": 0.62, \"median_pct\": 0.26, \"up_rate_pct\": 58.62}, \"mean_diff_pp\": -0.49, \"welch_p\": 0.6006, \"binomial_p\": 0.628, \"cost_adjusted_mean_pct\": -0.37}, \"multiple_testing_note\": \"Tek hipotez test edildi.\"}, \"n_observations\": 671, \"warnings\": [{\"code\": \"LOW_SAMPLE\", \"message_tr\": \"in_sample: koşulun gerçekleştiği gözlem sayısı 20'den az.\"}, {\"code\": \"PARTIAL_WEEKS_EXCLUDED\", \"message_tr\": \"in_sample: 5 işlem günü tam olmayan 18 hafta (tatil veya eksik veri) dışarıda bırakıldı.\"}, {\"code\": \"LOW_SAMPLE\", \"message_tr\": \"out_of_sample: koşulun gerçekleştiği gözlem sayısı 20'den az.\"}, {\"code\": \"PARTIAL_WEEKS_EXCLUDED\", \"message_tr\": \"out_of_sample: 5 işlem günü tam olmayan 8 hafta (tatil veya eksik veri) dışarıda bırakıldı.\"}, {\"code\": \"COST_ERASES_EDGE\", \"message_tr\": \"out_of_sample: maliyet sonrası (gidiş-dönüş %0.5) ortalama getirinin işareti değişiyor: conditional.\"}], \"gate\": \"INVESTIGATE\"}"
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: INVESTIGATE (E1–E3)\nİzin verilen etiketler: INVESTIGATE, WATCH\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): bu soru türünün aday etiketi yok\nZorunlu uyarılar: LOW_SAMPLE, COST_ERASES_EDGE\nCevabı biçime göre yaz."
+  },
+  {
+   "role": "assistant",
+   "content": "Kısa cevap: THYAO'da Pazartesi–Salı–Çarşamba düşüşünün ardından Perşembe–Cuma yükselişi örüntüsü 2024–2025'te anlamlı değil ve 2026'da devam etmiyor; örüntü kararsız.\nKanıt:\n- [E3 test_weekday_pattern] Örneklem içi (2024-01-01 – 2025-12-31): 87 tam haftanın 19'unda koşul gerçekleşti, 6'sında tam örüntü; koşullu ortalama %1,36 (medyan %0,78), koşulsuz %0,71; fark 0,66 puan, Welch p 0,2656, binom p 0,0959; maliyet sonrası ortalama %0,86.\n- [E3 test_weekday_pattern] Örneklem dışı (2026-01-01 – 2026-09-10): 29 tam haftanın 3'ünde koşul, 0 tam örüntü; koşullu ortalama %0,13, koşulsuz %0,62, fark −0,49 puan, Welch p 0,6006; maliyet sonrası %−0,37. Kararlılık not_significant; gidiş-dönüş maliyet %0,5.\n- [E3 test_weekday_pattern] Tek hipotez test edildi; çoklu test riski: örüntü veriye bakılarak seçildiyse veya başka örüntüler de denendiyse p iyimserdir.\nUyarılar: LOW_SAMPLE, COST_ERASES_EDGE, PARTIAL_WEEKS_EXCLUDED; gate INVESTIGATE\nEtiket: INVESTIGATE"
+  }
+ ],
+ "decisions": [
+  {
+   "index": 4,
+   "state": "RUN_BACKTEST",
+   "train": false,
+   "tools": [
+    "test_weekday_pattern"
+   ],
+   "context_tokens": 657,
+   "schema_tokens": 414
+  },
+  {
+   "index": 7,
+   "state": "RUN_BACKTEST",
+   "train": true,
+   "tools": [
+    "test_weekday_pattern"
+   ],
+   "context_tokens": 991,
+   "schema_tokens": 414
+  },
+  {
+   "index": 10,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 1830,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality"
+  },
+  {
+   "eid": "E2",
+   "tool": "test_weekday_pattern"
+  },
+  {
+   "eid": "E3",
+   "tool": "test_weekday_pattern"
+  }
+ ],
+ "gate": {
+  "gate": "INVESTIGATE",
+  "eids": "E1–E3",
+  "labels": {
+   "labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary": "INVESTIGATE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "bu soru türünün aday etiketi yok"
+   ]
+  },
+  "required_warnings": [
+   "LOW_SAMPLE",
+   "COST_ERASES_EDGE"
+  ]
+ },
+ "failed_states": [],
+ "invalid_calls": [
+  "INVALID_PARAMS"
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "INVESTIGATE"
+  }
+ ]
+}

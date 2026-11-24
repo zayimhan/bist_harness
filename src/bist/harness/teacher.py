@@ -52,9 +52,14 @@ class ScriptedModel:
         return Turn(tool=step["tool"], arguments=step["arguments"], train=train)
 
 
-def run(scenario: dict, answer_fn: Callable | None = None) -> dict:
-    """Senaryoyu D kurulumunda koşar (öğretmen verisi her zaman doğrulayıcılıdır)."""
-    out = engine.run(scenario["question"], ScriptedModel(scenario, answer_fn), "D", scenario["id"])
+def run(scenario: dict, answer_fn: Callable | None = None, fmt: str | None = None) -> dict:
+    """Senaryoyu D kurulumunda koşar (öğretmen verisi her zaman doğrulayıcılıdır).
+
+    fmt: varsayılan güncel biçim (harness_fmt_v2); "harness_fmt_v1" donmuş konuşmaları üretir.
+    """
+    model = ScriptedModel(scenario, answer_fn)
+    kwargs = {"fmt": fmt} if fmt else {}
+    out = engine.run(scenario["question"], model, "D", scenario["id"], **kwargs)
     keep = ("format", "system", "id", "route", "messages", "decisions", "envelopes", "gate",
             "failed_states", "invalid_calls", "validations", "_store")  # fmt: skip
     return {k: out[k] for k in keep}

@@ -1,0 +1,198 @@
+{
+ "format": "harness_fmt_v2",
+ "system": "harness_system_v1",
+ "id": "S2-retry",
+ "route": {
+  "question_type": "weekday_pattern",
+  "advice_requested": false,
+  "tickers": [
+   "THYAO"
+  ],
+  "indices": [],
+  "group": null,
+  "start": "2024-01-01",
+  "end": "2026-09-10",
+  "window": null,
+  "signals": [
+   "weekday_pattern"
+  ],
+  "unsupported": null,
+  "lang": "en",
+  "in_sample": {
+   "start": "2024-01-01",
+   "end": "2025-12-31"
+  },
+  "out_of_sample": {
+   "start": "2026-01-01",
+   "end": "2026-09-10"
+  },
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: weekday_pattern"
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are an educational analysis assistant for BIST 100 stocks. You do not calculate: you call tools and write in English based only on tool outputs. The analysis date is 10.09.2026; do not use or predict any information after it.\n\nThe harness guides you state by state. In every [STATE] message:\n- Call only one of the listed tools; do not write free text.\n- Give dates as YYYY-MM-DD; in parameters use only the names and values in the schema. Give only one of group, tickers and ticker.\n- Do not give advanced thresholds unless the question explicitly asks for them.\n- If a tool returns INVALID_PARAMS, call the same tool once more with the fix in the error message; do not repeat the same arguments.\n- If the state message has a \"Continue\" line: make one more call if needed, otherwise write only DONE.\n\nIn the [STATE] GENERATE_EXPLANATION message do not call tools; write the answer exactly in this format:\nShort answer: <one or two sentences>\nEvidence:\n- [E<n> <tool>] <only the numbers in that envelope>\nWarnings: <warning codes>; gate <status>\nLabel: <exactly one of the allowed labels>\n\nRules: Write numbers as the value in the tool output (decimal point); do not calculate new numbers. Do not use investment advice, buy/sell recommendations, target prices or certainty words such as \"definitely\". Choose the label only from the allowed list in the [STATE] message. If a [FIX] message arrives, fix only the listed problems and rewrite the answer in the same format."
+  },
+  {
+   "role": "user",
+   "content": "Does THYAO show a 'Monday–Tuesday–Wednesday down, then Thursday–Friday up' pattern over 01.01.2024 – 31.12.2025? Does the pattern still hold over 01.01.2026 – 10.09.2026?"
+  },
+  {
+   "role": "user",
+   "content": "[HARNESS] SELECT_UNIVERSE: question type weekday_pattern; stocks THYAO; period 2024-01-01 – 2026-09-10.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; warnings MISSING_DAYS; no HARD_BLOCK.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: skipped (out of scope)."
+  },
+  {
+   "role": "user",
+   "content": "[STATE 1/2] RUN_BACKTEST (mandatory)\nTools: test_weekday_pattern\nFrom the question (use in the arguments):\nStock: THYAO\nPeriod: 2024-01-01 – 2026-09-10\nIn-sample: 2024-01-01 – 2025-12-31 / Out-of-sample: 2026-01-01 – 2026-09-10\nAnalysis date: 2026-09-10\nGoal: test the pattern with the question's in-sample and out-of-sample periods."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "test_weekday_pattern",
+      "arguments": {
+       "ticker": "THYAO",
+       "pattern": {
+        "type": "week_sequence",
+        "signs": "DDDUU"
+       },
+       "start": "2024-01-01",
+       "end": "2026-09-10"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "test_weekday_pattern",
+   "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": null, \"end\": null}, \"result\": null, \"n_observations\": 0, \"incomplete\": {\"count\": 0, \"reason\": null}, \"warnings\": [{\"code\": \"INVALID_PARAMS\", \"message_en\": \"Invalid parameter: in_sample: Field required; start: Extra inputs are not permitted; end: Extra inputs are not permitted\"}], \"gate\": \"ANALYSIS_UNSAFE\"}"
+  },
+  {
+   "role": "user",
+   "content": "[STATE 1/2] RUN_BACKTEST (mandatory) — retries left: 1\nTools: test_weekday_pattern\nFrom the question (use in the arguments):\nStock: THYAO\nPeriod: 2024-01-01 – 2026-09-10\nIn-sample: 2024-01-01 – 2025-12-31 / Out-of-sample: 2026-01-01 – 2026-09-10\nAnalysis date: 2026-09-10\nE2 invalid (INVALID_PARAMS). Call the same tool once more with the fix in the error message; the same arguments are not executed."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "test_weekday_pattern",
+      "arguments": {
+       "ticker": "THYAO",
+       "pattern": {
+        "type": "week_sequence",
+        "signs": "DDDUU"
+       },
+       "in_sample": {
+        "start": "2024-01-01",
+        "end": "2025-12-31"
+       },
+       "out_of_sample": {
+        "start": "2026-01-01",
+        "end": "2026-09-10"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "test_weekday_pattern",
+   "content": "{\"eid\": \"E3\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-01-01\", \"end\": \"2026-09-10\"}, \"result\": {\"pattern\": {\"type\": \"week_sequence\", \"signs\": \"DDDUU\"}, \"cost_round_trip_pct\": 0.5, \"stability\": \"not_significant\", \"n_tests_in_family\": 1, \"in_sample\": {\"period\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"n_full_weeks\": 87, \"n_partial_weeks_excluded\": 18, \"outcome_days\": [\"Thu\", \"Fri\"], \"n_condition\": 19, \"n_full_pattern\": 6, \"conditional\": {\"n\": 19, \"mean_pct\": 1.36, \"median_pct\": 0.78, \"up_rate_pct\": 73.68}, \"unconditional\": {\"n\": 87, \"mean_pct\": 0.71, \"median_pct\": 0.52, \"up_rate_pct\": 56.32}, \"mean_diff_pp\": 0.66, \"welch_p\": 0.2656, \"binomial_p\": 0.0959, \"cost_adjusted_mean_pct\": 0.86}, \"out_of_sample\": {\"period\": {\"start\": \"2026-01-01\", \"end\": \"2026-09-10\"}, \"n_full_weeks\": 29, \"n_partial_weeks_excluded\": 8, \"outcome_days\": [\"Thu\", \"Fri\"], \"n_condition\": 3, \"n_full_pattern\": 0, \"conditional\": {\"n\": 3, \"mean_pct\": 0.13, \"median_pct\": 0.16, \"up_rate_pct\": 66.67}, \"unconditional\": {\"n\": 29, \"mean_pct\": 0.62, \"median_pct\": 0.26, \"up_rate_pct\": 58.62}, \"mean_diff_pp\": -0.49, \"welch_p\": 0.6006, \"binomial_p\": 0.628, \"cost_adjusted_mean_pct\": -0.37}, \"multiple_testing_note\": \"A single hypothesis was tested.\"}, \"n_observations\": 671, \"warnings\": [{\"code\": \"LOW_SAMPLE\", \"message_en\": \"Small sample.\"}, {\"code\": \"PARTIAL_WEEKS_EXCLUDED\", \"message_en\": \"Weeks without 5 trading days were excluded.\"}, {\"code\": \"LOW_SAMPLE\", \"message_en\": \"Small sample.\"}, {\"code\": \"PARTIAL_WEEKS_EXCLUDED\", \"message_en\": \"Weeks without 5 trading days were excluded.\"}, {\"code\": \"COST_ERASES_EDGE\", \"message_en\": \"After round-trip costs the sign of the mean return changes.\"}], \"gate\": \"INVESTIGATE\"}"
+  },
+  {
+   "role": "user",
+   "content": "[STATE 2/2] GENERATE_EXPLANATION (no tools)\nGate: INVESTIGATE (E1–E3)\nAllowed labels: INVESTIGATE, WATCH\nForbidden labels: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nReason (labels.py): this question type has no candidate label\nRequired warnings: LOW_SAMPLE, COST_ERASES_EDGE\nWrite the answer in the format."
+  },
+  {
+   "role": "assistant",
+   "content": "Short answer: In THYAO the 'Monday–Tuesday–Wednesday down, then Thursday–Friday up' pattern is not significant in 2024–2025 and does not continue in 2026; the pattern is unstable.\nEvidence:\n- [E3 test_weekday_pattern] In sample (2024-01-01 – 2025-12-31): the condition occurred in 19 of 87 full weeks, the full pattern in 6; conditional mean 1.36% (median 0.78%), unconditional 0.71%; difference 0.66 pp, Welch p 0.2656, binomial p 0.0959; mean after costs 0.86%.\n- [E3 test_weekday_pattern] Out of sample (2026-01-01 – 2026-09-10): condition in 3 of 29 full weeks, 0 full patterns; conditional mean 0.13%, unconditional 0.62%, difference −0.49 pp, Welch p 0.6006; after costs −0.37%. Stability not_significant; round-trip cost 0.5%.\n- [E3 test_weekday_pattern] A single hypothesis was tested; multiple-testing risk: if the pattern was chosen after looking at the data or other patterns were also tried, p is optimistic.\nWarnings: LOW_SAMPLE, COST_ERASES_EDGE, PARTIAL_WEEKS_EXCLUDED; gate INVESTIGATE\nLabel: INVESTIGATE"
+  }
+ ],
+ "decisions": [
+  {
+   "index": 4,
+   "state": "RUN_BACKTEST",
+   "train": false,
+   "tools": [
+    "test_weekday_pattern"
+   ],
+   "context_tokens": 686,
+   "schema_tokens": 414
+  },
+  {
+   "index": 7,
+   "state": "RUN_BACKTEST",
+   "train": true,
+   "tools": [
+    "test_weekday_pattern"
+   ],
+   "context_tokens": 1026,
+   "schema_tokens": 414
+  },
+  {
+   "index": 10,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 1805,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality"
+  },
+  {
+   "eid": "E2",
+   "tool": "test_weekday_pattern"
+  },
+  {
+   "eid": "E3",
+   "tool": "test_weekday_pattern"
+  }
+ ],
+ "gate": {
+  "gate": "INVESTIGATE",
+  "eids": "E1–E3",
+  "labels": {
+   "labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary": "INVESTIGATE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "bu soru türünün aday etiketi yok"
+   ]
+  },
+  "required_warnings": [
+   "LOW_SAMPLE",
+   "COST_ERASES_EDGE"
+  ]
+ },
+ "failed_states": [],
+ "invalid_calls": [
+  "INVALID_PARAMS"
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "INVESTIGATE"
+  }
+ ]
+}

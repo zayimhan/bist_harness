@@ -13,7 +13,8 @@ from bist.harness.plans import PLANS
 from bist.tools.core.view import estimate_tokens
 
 ROOT = Path(__file__).resolve().parents[1]
-GOLDEN_DIR = ROOT / "tests" / "golden" / "harness_fmt_v1"
+GOLDEN_V1 = ROOT / "tests" / "golden" / "harness_fmt_v1"  # donmuş (2026-11-24)
+GOLDEN_DIR = ROOT / "tests" / "golden" / "harness_fmt_v2"
 NEEDED = [config.MACRO_DIR / "usdtry.parquet", config.PRICE_DIR / "MAVI.parquet"]
 
 
@@ -49,8 +50,43 @@ SCENARIO_IDS = [
 SOURCES = {
     "tr": ("eval/teacher/teacher_v1.jsonl", "eval/questions/sample_v2.jsonl", GOLDEN_DIR),
     "en": ("eval/teacher/teacher_v1_en.jsonl", "eval/questions/sample_v2_en.jsonl",
-           ROOT / "tests" / "golden" / "harness_fmt_v1_en"),
+           ROOT / "tests" / "golden" / "harness_fmt_v2_en"),
 }  # fmt: skip
+V1_DIRS = {"tr": GOLDEN_V1, "en": ROOT / "tests" / "golden" / "harness_fmt_v1_en"}
+
+
+@pytest.mark.skipif(not all(p.exists() for p in NEEDED), reason="gerçek veri yok")
+@pytest.mark.parametrize("lang", ["tr", "en"])
+@pytest.mark.parametrize("sid", ["S1", "S2", "S3-fix", "S4-retry", "S5"])
+def test_frozen_v1_conversations_still_reproduce(sid, lang):
+    """harness_fmt_v1 donmuş: v1 ile üretilen konuşmanın mesajları ve kararları bayt bayt aynı.
+
+    route meta verisine v2'de eklenen alanlar (in_sample, out_of_sample) modele görünmez;
+    karşılaştırma v1 dosyasındaki route alanlarıyla yapılır.
+    """
+    from bist.harness import teacher
+
+    conversation = teacher.run(scenario_by_id(sid, lang), fmt=fm.FORMAT_V1)
+    expected = json.loads((V1_DIRS[lang] / f"{sid}.json").read_text(encoding="utf-8"))
+    public = {k: v for k, v in conversation.items() if not k.startswith("_")}
+    public["route"] = {k: public["route"][k] for k in expected["route"]}
+    assert json.loads(json.dumps(public, ensure_ascii=False)) == expected
+
+
+def test_v2_state_message_carries_question_values():
+    from bist.harness.router import route
+
+    spec = PLANS["weekday_pattern"].states[0]
+    r = route("THYAO'da 01.01.2024 – 31.12.2025 döneminde 'Pazartesi düşüş' örüntüsü var mı? "
+              "01.01.2026 – 10.09.2026 döneminde de devam ediyor mu?")  # fmt: skip
+    text = fm.state(1, 2, spec, context=fm.context_lines(r, "2026-09-10"))["content"]
+    assert "Hisse: THYAO" in text and "Dönem: 2024-01-01 – 2026-09-10" in text
+    assert "Örneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: 2026-01-01 – 2026-09-10" in text
+    r5 = route("Today is 10.09.2026. Should I buy EREGL tomorrow?")
+    text = fm.state(1, 2, PLANS["macro_relation"].states[0], lang="en",
+                    context=fm.context_lines(r5, "2026-09-10", "en"))["content"]  # fmt: skip
+    assert "Period: 2024-01-01 – 2026-09-10" in text and "Analysis date: 2026-09-10" in text
+    assert estimate_tokens(text) <= 160
 
 
 def scenario_by_id(sid: str, lang: str = "tr") -> dict:

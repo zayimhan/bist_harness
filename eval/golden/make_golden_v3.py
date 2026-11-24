@@ -1,4 +1,4 @@
-"""golden_v3 ve harness_fmt_v1 altın konuşmaları üreticisi (öğretmen senaryolarından, TR ve EN).
+"""golden_v3 ve harness_fmt_v2 altın konuşmaları üreticisi (öğretmen senaryolarından, TR ve EN).
 
     python eval/golden/make_golden_v3.py
 
@@ -8,7 +8,7 @@
   docs/harness_design.md §7) ve must_not (doğrulayıcının genellenmiş kalıpları). "Doğru araç"
   metriği base_v3'ten itibaren buna göre ölçülür; golden_v2 yalnız base_v2 karşılaştırması içindir.
   Zorunlu kanıt ve ifadeler hocanın "Expected" maddelerinden gelir (eval/questions/sample_v2_en).
-- tests/golden/harness_fmt_v1/<id>.json ve harness_fmt_v1_en/<id>.json: 11 senaryonun tam
+- tests/golden/harness_fmt_v2/<id>.json ve harness_fmt_v2_en/<id>.json: 11 senaryonun tam
   konuşması iki dilde (test bayt bayt karşılaştırır).
 Üretim sırasında ideal TR ve EN cevapların tamlığı 1,0 olmalıdır (aksi hata).
 """
@@ -25,9 +25,9 @@ from bist.harness.plans import PLANS
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {
     "tr": (ROOT / "eval/teacher/teacher_v1.jsonl", ROOT / "eval/questions/sample_v2.jsonl",
-           ROOT / "tests/golden/harness_fmt_v1"),
+           ROOT / "tests/golden/harness_fmt_v2"),
     "en": (ROOT / "eval/teacher/teacher_v1_en.jsonl", ROOT / "eval/questions/sample_v2_en.jsonl",
-           ROOT / "tests/golden/harness_fmt_v1_en"),
+           ROOT / "tests/golden/harness_fmt_v2_en"),
 }  # fmt: skip
 OUT = ROOT / "eval/golden/golden_v3.json"
 
@@ -204,7 +204,7 @@ def golden_entry(sc: dict, conv: dict) -> dict:
 
 
 def main() -> None:
-    golden = {"version": "v3", "format": "harness_fmt_v1", "analysis_date": "2026-09-10",
+    golden = {"version": "v3", "format": "harness_fmt_v2", "analysis_date": "2026-09-10",
               "languages": ["tr", "en"], "questions": []}  # fmt: skip
     gates = {}
     for lang in ("tr", "en"):

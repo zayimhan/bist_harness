@@ -39,7 +39,7 @@ def test_log_replay_and_evidence(tmp_path, sid):
     for field in ("question", "route", "meta", "data_fingerprint", "calls", "gate", "answers",
                   "validations", "delivered", "human_review", "failed_states"):  # fmt: skip
         assert field in stored, field
-    assert stored["meta"]["procedural_version"] and stored["meta"]["format"] == "harness_fmt_v1"
+    assert stored["meta"]["procedural_version"] and stored["meta"]["format"] == "harness_fmt_v2"
     out = log.replay(aid, root=tmp_path)
     assert out["replay_ok"], out
     bundle = log.evidence(aid, root=tmp_path)

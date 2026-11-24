@@ -3,7 +3,8 @@
     python finetune/check_template.py --tokenizer <HF klasörü veya Qwen/Qwen3-4B-Instruct-2507>
 
 Gereksinim (henüz bağımlılık değil, onay bekliyor): jinja2, transformers (tokenizers), Ollama
-çalışıyor. Girdi: S1 altın konuşması (tests/golden/harness_fmt_v1_s1.json); her karar noktası için
+çalışıyor. Girdi: S1 altın konuşmaları (tests/golden/harness_fmt_v2*/S1.json); her karar
+noktası için
 bağlam = messages[:index], tools = o turun alt kümesi, add_generation_prompt=True.
 
 Karar noktası başına üç ölçüm:
@@ -35,8 +36,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 TEMPLATE = ROOT / "finetune/templates/qwen3-4b-instruct-2507.gguf_chat_template.jinja"
 GOLDEN = [
-    ROOT / "tests/golden/harness_fmt_v1/S1.json",
-    ROOT / "tests/golden/harness_fmt_v1_en/S1.json",
+    ROOT / "tests/golden/harness_fmt_v2/S1.json",
+    ROOT / "tests/golden/harness_fmt_v2_en/S1.json",
 ]
 OUT = ROOT / "finetune/template_check"
 

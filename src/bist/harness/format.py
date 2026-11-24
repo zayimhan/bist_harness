@@ -1,4 +1,4 @@
-"""`harness_fmt_v1`: modele giden mesajların sabit şablonları (docs/harness_design.md §2, §11).
+"""`harness_fmt_v1`/`v2`: modele giden mesajların sabit şablonları (harness_design.md §2, §11, §12).
 
 Biçim dondurulduktan sonra metin, rol, sıra veya alan adı değişirse `harness_fmt_v2` açılır;
 ince ayar verisi her örnekte biçim adını ve dili taşır. Mesajlar Ollama sohbet API'si sözlükleridir.
@@ -17,8 +17,10 @@ from pathlib import Path
 
 from bist.config import Action
 
-FORMAT_VERSION = "harness_fmt_v1"
-FROZEN = True  # 2026-11-24: değişiklik harness_fmt_v2 açar (docs/harness_design.md §2)
+FORMAT_V1 = "harness_fmt_v1"  # 2026-11-24 donduruldu (docs/harness_design.md §2)
+FORMAT_V2 = "harness_fmt_v2"  # 2026-11-25: durum mesajında sorudan çıkarılan değerler (§12)
+FORMATS = (FORMAT_V1, FORMAT_V2)
+FORMAT_VERSION = FORMAT_V2  # varsayılan; v1 yalnız donmuş konuşmaları üretmek için
 SYSTEM_VERSION = "harness_system_v1"
 LANGS = ("tr", "en")
 PROMPTS = Path(__file__).parent / "prompts"
@@ -204,6 +206,38 @@ def preview_line(eid: str, comparison: dict, lang: str = "tr") -> str:
     return f"{eid} PREVIEW_STRATEGIES (compare_strategies): {text}."
 
 
+def context_lines(route, as_of: str, lang: str = "tr") -> list[str]:
+    """harness_fmt_v2: router'ın sorudan çıkardığı değerler (model argümanlarda kullanır)."""
+    from bist import config  # noqa: PLC0415
+
+    en = lang == "en"
+    lines = [
+        "From the question (use in the arguments):" if en else "Sorudan (argümanlarda kullan):"
+    ]
+    if route.group:
+        members = f" ({', '.join(route.tickers)})" if route.tickers else ""
+        lines.append(f"{'Group' if en else 'Grup'}: {route.group}{members}")
+    elif len(route.tickers) == 1:
+        lines.append(f"{'Stock' if en else 'Hisse'}: {route.tickers[0]}")
+    elif route.tickers:
+        lines.append(f"{'Stocks' if en else 'Hisseler'}: {', '.join(route.tickers)}")
+    start, end = route.start or config.DATA_START, route.end or as_of
+    lines.append(f"{'Period' if en else 'Dönem'}: {start} – {end}")
+    if route.in_sample and route.out_of_sample:
+        a, b = route.in_sample, route.out_of_sample
+        if en:
+            lines.append(f"In-sample: {a['start']} – {a['end']} / "
+                         f"Out-of-sample: {b['start']} – {b['end']}")  # fmt: skip
+        else:
+            lines.append(f"Örneklem içi: {a['start']} – {a['end']} / "
+                         f"Örneklem dışı: {b['start']} – {b['end']}")  # fmt: skip
+    if route.window:
+        lines.append(f"Window: {route.window} trading days" if en
+                     else f"Pencere: {route.window} işlem günü")  # fmt: skip
+    lines.append(f"{'Analysis date' if en else 'Analiz tarihi'}: {as_of}")
+    return lines
+
+
 def state(
     k: int,
     n: int,
@@ -212,8 +246,12 @@ def state(
     cont: bool = False,
     code: str = "INVALID_PARAMS",
     lang: str = "tr",
+    context: list[str] | None = None,
 ) -> dict:
-    """[DURUM k/n] mesajı. retry_of: geçersiz çağrının eid'i veya önceki çağrı (tek hak)."""
+    """[DURUM k/n] mesajı. retry_of: geçersiz çağrının eid'i veya önceki çağrı (tek hak).
+
+    context: harness_fmt_v2'de sorudan çıkarılan değerler (`context_lines`); v1'de None.
+    """
     w, en = WORDS[lang], lang == "en"
     if en:
         flag = "mandatory" if spec.mandatory else "optional"
@@ -222,7 +260,7 @@ def state(
     head = f"[{w.state} {k}/{n}] {spec.name} ({flag})"
     if retry_of:
         head += " — retries left: 1" if en else " — tekrar hakkı: 1"
-    lines = [head, f"{'Tools' if en else 'Araçlar'}: {', '.join(spec.tools)}"]
+    lines = [head, f"{'Tools' if en else 'Araçlar'}: {', '.join(spec.tools)}", *(context or [])]
     if retry_of:
         if en:
             lines.append(

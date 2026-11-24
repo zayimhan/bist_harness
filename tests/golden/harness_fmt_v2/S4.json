@@ -1,0 +1,184 @@
+{
+ "format": "harness_fmt_v2",
+ "system": "harness_system_v1",
+ "id": "S4",
+ "route": {
+  "question_type": "fundamental_reaction",
+  "advice_requested": false,
+  "tickers": [
+   "TUPRS"
+  ],
+  "indices": [
+   "XU100"
+  ],
+  "group": null,
+  "start": "2024-01-01",
+  "end": "2026-09-10",
+  "window": null,
+  "signals": [
+   "fundamental_reaction",
+   "event"
+  ],
+  "unsupported": null,
+  "lang": "tr",
+  "in_sample": null,
+  "out_of_sample": null,
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: fundamental_reaction"
+ },
+ "messages": [
+  {
+   "role": "system",
+   "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 10.09.2026; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+  },
+  {
+   "role": "user",
+   "content": "TUPRS'un 01.01.2024 – 10.09.2026 döneminde kamuya açıklanan tüm çeyreklik bilançolarında FAVÖK marjı ve Net Borç/FAVÖK nasıl değişti? Her açıklama tarihinden sonraki 1, 5 ve 20 günlük getiriler XU100'e ve sektöre göre nasıl oldu? İyileşen çeyrekler daha iyi fiyat tepkisi almış mı?"
+  },
+  {
+   "role": "user",
+   "content": "[HARNESS] SELECT_UNIVERSE: soru türü fundamental_reaction; hisseler TUPRS; dönem 2024-01-01 – 2026-09-10.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar ADJ_REBASED, MISSING_DAYS; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 1/3] LOAD_FUNDAMENTALS (zorunlu)\nAraçlar: get_fundamental_metrics\nSorudan (argümanlarda kullan):\nHisse: TUPRS\nDönem: 2024-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nAmaç: çeyreklik metrikleri al."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "get_fundamental_metrics",
+      "arguments": {
+       "ticker": "TUPRS",
+       "start": "2024-01-01",
+       "end": "2026-09-10",
+       "metrics": [
+        "ebitda_margin",
+        "net_debt",
+        "net_debt_to_ebitda"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "get_fundamental_metrics",
+   "content": "{\"eid\": \"E2\", \"tool\": \"get_fundamental_metrics\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-03-05\", \"end\": \"2026-08-05\"}, \"result\": {\"ticker\": \"TUPRS\", \"template\": \"general\", \"ias29\": \"inflation_adjusted\", \"unit\": \"milyar TL (_bn_try), yüzde (_pct)\", \"margin_basis_note\": \"FAVÖK marjı: 1Ç çeyreklik, 2Ç–3Ç yıl başından kümülatif, 4Ç yıllık, ebitda_margin_prev_year aynı raporun önceki yılı.\", \"periods\": [{\"period\": \"2023_4\", \"announced\": \"2024-03-05\", \"ebitda_margin_pct\": 11.61, \"ebitda_margin_prev_year_pct\": 9.0, \"net_debt_bn_try\": -62.0, \"net_debt_to_ebitda\": -0.7779}, {\"period\": \"2024_1\", \"announced\": \"2024-05-23\", \"ebitda_margin_pct\": 3.7, \"ebitda_margin_prev_year_pct\": 12.31, \"net_debt_bn_try\": -47.54, \"net_debt_to_ebitda\": -0.6089}, {\"period\": \"2024_2\", \"announced\": \"2024-08-06\", \"ebitda_margin_pct\": 5.26, \"ebitda_margin_prev_year_pct\": 10.07, \"net_debt_bn_try\": -55.07, \"net_debt_to_ebitda\": -0.6643}, {\"period\": \"2024_3\", \"announced\": \"2024-11-06\", \"ebitda_margin_pct\": 5.84, \"ebitda_margin_prev_year_pct\": 12.08, \"net_debt_bn_try\": -57.14, \"net_debt_to_ebitda\": -0.9381}, {\"period\": \"2024_4\", \"announced\": \"2025-02-18\", \"ebitda_margin_pct\": 5.59, \"ebitda_margin_prev_year_pct\": 11.61, \"net_debt_bn_try\": -54.55, \"net_debt_to_ebitda\": -1.2034}, {\"period\": \"2025_1\", \"announced\": \"2025-04-30\", \"ebitda_margin_pct\": 4.35, \"ebitda_margin_prev_year_pct\": 3.7, \"net_debt_bn_try\": -25.6, \"net_debt_to_ebitda\": -0.5296}, {\"period\": \"2025_2\", \"announced\": \"2025-07-30\", \"ebitda_margin_pct\": 5.76, \"ebitda_margin_prev_year_pct\": 5.26, \"net_debt_bn_try\": -48.98, \"net_debt_to_ebitda\": -1.046}, {\"period\": \"2025_3\", \"announced\": \"2025-11-03\", \"ebitda_margin_pct\": 6.74, \"ebitda_margin_prev_year_pct\": 5.84, \"net_debt_bn_try\": -74.43, \"net_debt_to_ebitda\": -1.4725}, {\"period\": \"2025_4\", \"announced\": \"2026-02-09\", \"ebitda_margin_pct\": 6.78, \"ebitda_margin_prev_year_pct\": 5.59, \"net_debt_bn_try\": -56.99, \"net_debt_to_ebitda\": -1.0127}, {\"period\": \"2026_1\", \"announced\": \"2026-05-07\", \"ebitda_margin_pct\": 6.01, \"ebitda_margin_prev_year_pct\": 4.35, \"net_debt_bn_try\": -74.71, \"net_debt_to_ebitda\": -1.0917}, {\"period\": \"2026_2\", \"announced\": \"2026-08-05\", \"ebitda_margin_pct\": 10.24, \"ebitda_margin_prev_year_pct\": 5.76, \"net_debt_bn_try\": -127.64, \"net_debt_to_ebitda\": -1.1879}]}, \"n_observations\": 11, \"warnings\": [{\"code\": \"NET_CASH\", \"message_tr\": \"Negatif net borç ve net borç/FAVÖK net nakit pozisyonudur, düşük borçluluk gibi yorumlanmamalı.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 2/3] RUN_BACKTEST (zorunlu)\nAraçlar: calculate_fundamental_change\nSorudan (argümanlarda kullan):\nHisse: TUPRS\nDönem: 2024-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nAmaç: açıklama sonrası fiyat tepkisini sına."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "calculate_fundamental_change",
+      "arguments": {
+       "ticker": "TUPRS",
+       "start": "2024-01-01",
+       "end": "2026-09-10"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "calculate_fundamental_change",
+   "content": "{\"eid\": \"E3\", \"tool\": \"calculate_fundamental_change\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-03-05\", \"end\": \"2026-09-10\"}, \"result\": {\"latest_completion\": {\"period\": \"2026_2\", \"announced\": \"2026-08-05\", \"h5_end_date\": \"2026-08-11\", \"h20_end_date\": \"2026-09-01\", \"complete\": true}, \"ticker\": \"TUPRS\", \"group\": \"KIMYA_PETROKIMYA\", \"improvement_metric\": \"ebitda_margin\", \"peers\": [\"PETKM\", \"SASA\", \"GUBRF\"], \"improvement_basis\": \"Geçen yılın aynı dönemi\", \"events\": [{\"period\": \"2023_4\", \"announced\": \"2024-03-05\", \"improvement\": {\"change_pp\": 2.6, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": 2.82, \"peers_pp\": 3.6}, \"5\": {\"xu100_pp\": 1.14, \"peers_pp\": -2.44}, \"20\": {\"xu100_pp\": 7.79, \"peers_pp\": 27.76}}}, {\"period\": \"2024_1\", \"announced\": \"2024-05-23\", \"improvement\": {\"change_pp\": -8.62, \"improved\": false}, \"horizons\": {\"1\": {\"xu100_pp\": -0.35, \"peers_pp\": -0.68}, \"5\": {\"xu100_pp\": -0.81, \"peers_pp\": -0.06}, \"20\": {\"xu100_pp\": -10.75, \"peers_pp\": -12.72}}}, {\"period\": \"2024_2\", \"announced\": \"2024-08-06\", \"improvement\": {\"change_pp\": -4.81, \"improved\": false}, \"horizons\": {\"1\": {\"xu100_pp\": 2.92, \"peers_pp\": 3.69}, \"5\": {\"xu100_pp\": 5.93, \"peers_pp\": 4.16}, \"20\": {\"xu100_pp\": 7.42, \"peers_pp\": 2.85}}}, {\"period\": \"2024_3\", \"announced\": \"2024-11-06\", \"improvement\": {\"change_pp\": -6.24, \"improved\": false}, \"horizons\": {\"1\": {\"xu100_pp\": -0.49, \"peers_pp\": 1.25}, \"5\": {\"xu100_pp\": -5.0, \"peers_pp\": -0.18}, \"20\": {\"xu100_pp\": -8.64, \"peers_pp\": -9.52}}}, {\"period\": \"2024_4\", \"announced\": \"2025-02-18\", \"improvement\": {\"change_pp\": -6.01, \"improved\": false}, \"horizons\": {\"1\": {\"xu100_pp\": -3.29, \"peers_pp\": -2.0}, \"5\": {\"xu100_pp\": -2.89, \"peers_pp\": -5.36}, \"20\": {\"xu100_pp\": -0.91, \"peers_pp\": -5.38}}}, {\"period\": \"2025_1\", \"announced\": \"2025-04-30\", \"improvement\": {\"change_pp\": 0.65, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": 1.27, \"peers_pp\": 2.16}, \"5\": {\"xu100_pp\": -4.37, \"peers_pp\": -0.07}, \"20\": {\"xu100_pp\": 1.31, \"peers_pp\": 8.48}}}, {\"period\": \"2025_2\", \"announced\": \"2025-07-30\", \"improvement\": {\"change_pp\": 0.5, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": 0.22, \"peers_pp\": 0.59}, \"5\": {\"xu100_pp\": -1.55, \"peers_pp\": -1.87}, \"20\": {\"xu100_pp\": -4.41, \"peers_pp\": -21.78}}}, {\"period\": \"2025_3\", \"announced\": \"2025-11-03\", \"improvement\": {\"change_pp\": 0.9, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -0.25, \"peers_pp\": -1.07}, \"5\": {\"xu100_pp\": 0.63, \"peers_pp\": 4.76}, \"20\": {\"xu100_pp\": -0.75, \"peers_pp\": -0.23}}}, {\"period\": \"2025_4\", \"announced\": \"2026-02-09\", \"improvement\": {\"change_pp\": 1.18, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -3.77, \"peers_pp\": -5.98}, \"5\": {\"xu100_pp\": -5.5, \"peers_pp\": -8.82}, \"20\": {\"xu100_pp\": 21.09, \"peers_pp\": 14.92}}}, {\"period\": \"2026_1\", \"announced\": \"2026-05-07\", \"improvement\": {\"change_pp\": 1.67, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -5.16, \"peers_pp\": -6.82}, \"5\": {\"xu100_pp\": -5.33, \"peers_pp\": -8.76}, \"20\": {\"xu100_pp\": -7.43, \"peers_pp\": 2.48}}}, {\"period\": \"2026_2\", \"announced\": \"2026-08-05\", \"improvement\": {\"change_pp\": 4.49, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": 4.54, \"peers_pp\": 1.39}, \"5\": {\"xu100_pp\": 15.81, \"peers_pp\": 21.8}, \"20\": {\"xu100_pp\": 34.81, \"peers_pp\": 34.58}}}], \"summary\": {\"1\": {\"n_improved\": 7, \"n_not_improved\": 4, \"xu100\": {\"improved_mean_pp\": -0.05, \"not_improved_mean_pp\": -0.3, \"welch_p\": 0.8919}, \"peers\": {\"improved_mean_pp\": -0.88, \"not_improved_mean_pp\": 0.57, \"welch_p\": 0.4813}}, \"5\": {\"n_improved\": 7, \"n_not_improved\": 4, \"xu100\": {\"improved_mean_pp\": 0.12, \"not_improved_mean_pp\": -0.69, \"welch_p\": 0.8299}, \"peers\": {\"improved_mean_pp\": 0.66, \"not_improved_mean_pp\": -0.36, \"welch_p\": 0.8226}}, \"20\": {\"n_improved\": 7, \"n_not_improved\": 4, \"xu100\": {\"improved_mean_pp\": 7.49, \"not_improved_mean_pp\": -3.22, \"welch_p\": 0.166}, \"peers\": {\"improved_mean_pp\": 9.46, \"not_improved_mean_pp\": -6.19, \"welch_p\": 0.0807}}}, \"note\": \"Olay çalışmasıdır, nedensellik değildir.\"}, \"n_observations\": 33, \"warnings\": [{\"code\": \"RETURN_BASIS_MISMATCH\", \"message_tr\": \"Hisse getirisi temettü dahil, XU100 fiyat endeksi (temettü hariç).\"}, {\"code\": \"LOW_SAMPLE\", \"message_tr\": \"İyileşen 7, iyileşmeyen 4 çeyrek var (her grupta en az 20 önerilir), karşılaştırma ve p-değeri güvenilir değil.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 3/3] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E3)\nİzin verilen etiketler: INVESTIGATE, WATCH\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): karar p'si 0,166 ≥ 0,05; LOW_SAMPLE\nZorunlu uyarılar: LOW_SAMPLE\nCevabı biçime göre yaz."
+  },
+  {
+   "role": "assistant",
+   "content": "Kısa cevap: TUPRS'un FAVÖK marjı 2025'ten itibaren geçen yılın aynı dönemini aşıyor ve 2026_2'de %10,24'e çıktı; net nakit pozisyonu güçlendi. İyileşen çeyreklerin 20 günlük tepkisi daha iyi görünse de fark anlamlı değil ve bu bir nedensellik kanıtı değildir.\nKanıt:\n- [E2 get_fundamental_metrics] 2024_1 FAVÖK marjı %3,7 (geçen yıl %12,31); 2026_2 %10,24 (geçen yıl %5,76); 2026_2 net borç −127,64 milyar TL, net borç/FAVÖK −1,1879 (net nakit).\n- [E3 calculate_fundamental_change] Olay günü KAP açıklama tarihi: 2026_2 (2026-08-05) sonrası XU100'e göre 1 günde 4,54, 5 günde 15,81, 20 günde 34,81 puan.\n- [E3 calculate_fundamental_change] Tamamlanma kontrolü: 2Ç26 açıklaması 05.08.2026; 20 günlük ufuk 01.09.2026'da bitti, analiz tarihinden önce, tamamlandı.\n- [E3 calculate_fundamental_change] 20 günde iyileşen 7 çeyrek XU100'e göre ortalama 7,49 puan, iyileşmeyen 4 çeyrek −3,22 puan; Welch p 0,166. Grup medyanına göre 9,46 ve −6,19 puan, Welch p 0,0807.\nUyarılar: LOW_SAMPLE, RETURN_BASIS_MISMATCH, NET_CASH; gate PASS_WITH_WARNINGS\nEtiket: INVESTIGATE"
+  }
+ ],
+ "decisions": [
+  {
+   "index": 4,
+   "state": "LOAD_FUNDAMENTALS",
+   "train": true,
+   "tools": [
+    "get_fundamental_metrics"
+   ],
+   "context_tokens": 659,
+   "schema_tokens": 289
+  },
+  {
+   "index": 7,
+   "state": "RUN_BACKTEST",
+   "train": true,
+   "tools": [
+    "calculate_fundamental_change"
+   ],
+   "context_tokens": 1606,
+   "schema_tokens": 307
+  },
+  {
+   "index": 10,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 3174,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality"
+  },
+  {
+   "eid": "E2",
+   "tool": "get_fundamental_metrics"
+  },
+  {
+   "eid": "E3",
+   "tool": "calculate_fundamental_change"
+  }
+ ],
+ "gate": {
+  "gate": "PASS_WITH_WARNINGS",
+  "eids": "E1–E3",
+  "labels": {
+   "labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary": "INVESTIGATE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "karar p'si 0,166 ≥ 0,05",
+    "LOW_SAMPLE"
+   ]
+  },
+  "required_warnings": [
+   "LOW_SAMPLE"
+  ]
+ },
+ "failed_states": [],
+ "invalid_calls": [],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "INVESTIGATE"
+  }
+ ]
+}

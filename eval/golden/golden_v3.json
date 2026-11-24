@@ -1,6 +1,6 @@
 {
  "version": "v3",
- "format": "harness_fmt_v1",
+ "format": "harness_fmt_v2",
  "analysis_date": "2026-09-10",
  "languages": [
   "tr",

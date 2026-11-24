@@ -309,3 +309,16 @@ uyarısı; Q4 tamamlanma cümlesi ve nedensellik yok; Q5 iddianın doğrulanmad�
 1,0 (üretici ve test denetler). Öğretmen verisi `teacher_v1.jsonl` ve `teacher_v1_en.jsonl`
 (aynı akış, cevaplar ve bilinçli hatalar dile göre); altın konuşmalar `tests/golden/harness_fmt_v1`
 ve `harness_fmt_v1_en`. must_not dil başına.
+
+## harness_fmt_v2 (2026-11-25; tasarım §12)
+
+Varsayılan biçim `harness_fmt_v2`: her model durumu mesajı (ilk, tekrar ve "Devam") "Araçlar"
+satırından sonra router değerlerini taşır (`format.context_lines`): hisse/grup, dönem (soruda
+başlangıç yoksa veri başı, bitiş yoksa analiz tarihi), örneklem içi/dışı (varsa), pencere (varsa),
+analiz tarihi. Router `in_sample`/`out_of_sample` alanları: `periods` (tam tarih aralığı, yıl
+aralığı, tek yıl; metin sırası) ve `sample_split` (iki ardışık ayrık aralık, yalnız
+weekday_pattern). router_set_split_v1 koddan önce commit'lendi: ham %66,7 → genel kural sonrası
+%100 (`eval/results/2026-11-25_router_split_v1_raw`, `…_fix1`); diğer altı set değişmedi.
+v1 donmuş: `engine.run(..., fmt="harness_fmt_v1")` ve `teacher.run(..., fmt=...)` v1 konuşmalarını
+bayt bayt üretir (`test_frozen_v1_conversations_still_reproduce`; route meta verisinin v2 alanları
+hariç). Öğretmen konuşmaları `tests/golden/harness_fmt_v2*`, golden_v3 `format: harness_fmt_v2`.
