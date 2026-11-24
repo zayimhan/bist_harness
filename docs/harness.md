@@ -80,6 +80,30 @@ eklenen kural" notuyla gösterilir (`eval/results/2026-11-24_router_v1_fix2`: t�
 Faz 7 öncesinde router kodu görülmeden yazılacak `router_set_v3` yalnız final koşusunda
 kullanılır (o koşudan sonra router değiştirilirse v3 de bağımsızlığını yitirir).
 
+### İki dillilik: dil algılama ve İngilizce kurallar (2026-11-24)
+
+`detect_lang`: Türkçe harfler (büyük/küçük duyarlı; `re.I` ile "i" de eşleşiyordu) + Türkçe işlev
+kelimeleri ile İngilizce işlev kelimeleri sayılır; eşitlikte tr. `Route.lang` harness'in istem ve
+şablon dilini seçer. Kalıplar tek listede iki dilli (genel kural, soruya özel değil): grup adları
+(`GROUP_WORDS_EN`; sonekler sector/group/stocks/shares/companies/firms/peers, Türkçede emsal),
+kapsam dışı (news, speech, order, lots, price forecast, "how much will … be worth"), tavsiye
+(should I buy/sell, target price, definitely), tür sinyalleri, pencere ("last N / one / a
+(trading) day|week|month"), İngilizce ay adlı tarih, "as of / up to / until / through / today is"
+→ bitiş, "since / starting" → başlangıç.
+
+Setler (`router_set_v1_en`, `v2_en`: TR setlerinin çevirisi, beklenen alanlar aynen) router'ın
+İngilizce kurallarından önce commit'lendi (a03f513). Çeviriler aynı elden yazıldı; bağımsız değildir.
+
+| Set | Ham (yalnız TR kurallar) | Genel düzeltme sonrası | Raporlar |
+|---|---|---|---|
+| v1_en (41) | tür 11/41, S1–S5 1/5, kapsam dışı 2/4, tavsiye 0 | 41/41, 5/5, %100, %100; grup %95,1, pencere %97,6 (R04/R37 notlu); dil %100 | `…_router_v1_en_raw`, `…_v1_en_fix1` |
+| v2_en (20) | tür 3/20, kapsam dışı 1/3, tavsiye 0, pencere 0/2 | 20/20, tüm alanlar tam; dil %100 | `…_router_v2_en_raw`, `…_v2_en_fix1` |
+| v1 / v2 (TR, gerileme) | — | 41/41 ve 20/20, alanlar değişmedi; dil %100 | `…_router_v1_fix3`, `…_v2_fix3` |
+
+Set dışı birim testinde ("Which bank lagged its peers…") grup kalıbında "peers/emsal" soneki eksik
+çıktı ve eklendi; dört setin sonuçları birebir aynı kaldı. Hocanın beş İngilizce sorusu metin
+gelince ayrı set olarak (router değişikliğinden önce) eklenecek.
+
 ## Mesaj biçimi `harness_fmt_v1` (`format.py`, `prompts/harness_system_v1.txt`)
 
 Şablonlar tasarım §2'deki metinlerdir: `system`, `harness` (`[HARNESS]` satırları:

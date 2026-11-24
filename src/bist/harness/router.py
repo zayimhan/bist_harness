@@ -42,48 +42,107 @@ GROUP_WORDS_TR = {
     "enerji": "ELEKTRIK",
     "sağlık": "SAGLIK",
 }
-GROUP_WORDS = {_fold(k): v for k, v in GROUP_WORDS_TR.items()}
+GROUP_WORDS_EN = {
+    "retail": "PERAKENDE",
+    "bank": "BANKA",
+    "holding": "HOLDING",
+    "chemical": "KIMYA_PETROKIMYA",
+    "petrochemical": "KIMYA_PETROKIMYA",
+    "automotive": "OTOMOTIV_DAYANIKLI",
+    "durables": "OTOMOTIV_DAYANIKLI",
+    "airline": "HAVAYOLU",
+    "aviation": "HAVAYOLU",
+    "steel": "DEMIR_CELIK",
+    "iron": "DEMIR_CELIK",
+    "telecom": "TELEKOM",
+    "electricity": "ELEKTRIK",
+    "energy": "ELEKTRIK",
+    "health": "SAGLIK",
+}
+GROUP_WORDS = {_fold(k): v for k, v in {**GROUP_WORDS_TR, **GROUP_WORDS_EN}.items()}
 GROUP_RE = _re(
     r"\b("
-    + "|".join(GROUP_WORDS)
-    + r")\w*\s+(?:[\wçğıöşü]+\s+){0,3}?(?:sektör|grub|grup|hisse|şirket|firma)"
+    + "|".join(sorted(GROUP_WORDS, key=len, reverse=True))
+    + r")\w*\s+(?:[\wçğıöşü-]+\s+){0,3}?"
+    r"(?:sektör|grub|grup|hisse|şirket|firma|emsal|sector|group|stocks|shares|companies|firms|peers)"
 )
 
 OUT_OF_SCOPE = _re(
     r"\bhaber|\bkonuşma|\bröportaj|\bvideo|\btweet|\bemri\b|\bemir\s+(?:gir|ver)|\blotluk\b"
     r"|kaç (?:tl|lira) olur|\bne olur\b|nereye gider|ne kadar olur"
+    # en: haber/konuşma, emir, fiyat tahmini
+    r"|\bnews\b|\bspeech|\binterview|\b(?:buy|sell) order|\bplace (?:an? )?(?:buy |sell )?order"
+    r"|what will happen|how much will .{0,40} be worth|price forecast"
 )
 ADVICE = _re(
     r"alayım mı|alınır mı|almalı mıyım|satayım mı|satmalı mıyım|\bal(?:ım|ış) emri|satım emri"
     r"|hedef fiyat|fiyat tahmini|tavsiye|kesin(?:likle)? yüksel"
+    r"|should i (?:buy|sell)|\bshall i (?:buy|sell)|is it a (?:buy|sell)|target price"
+    r"|price forecast|investment advice|(?:buy|sell) order|definitely (?:rise|go up|increase)"
 )
 FUNDAMENTAL = _re(
     r"bilanço|çeyrek|favök|net borç|net kâr|net kar|açıklama tarih|açıklamasından|açıklama sonrası"
+    r"|balance sheet|quarter|ebitda|net debt|net profit|earnings|financial statement|disclos"
 )
 WEEKDAY = _re(
     r"\b(?:pazartesi|salı|çarşamba|perşembe|cuma)\b|haftanın|hafta günü|gün örüntü"
     r"|üst üste düş|art arda düş|günlük %\s*\d+[^.?]*düşüş"
+    r"|\b(?:monday|tuesday|wednesday|thursday|friday)s?\b|day of the week|weekday"
+    r"|days? in a row|consecutive (?:down|declin|fall|drop)|daily (?:drop|declin|fall|loss)\w*"
+    r" (?:larger|bigger|greater|of more|more) than"
 )
-INDICATOR = _re(r"bollinger|\brsi\b|supertrend|ichimoku|\bkama\b|\bmacd\b|\bbant|\bdestek|\bdirenç")
+INDICATOR = _re(
+    r"bollinger|\brsi\b|supertrend|ichimoku|\bkama\b|\bmacd\b|\bbant|\bdestek|\bdirenç"
+    r"|\bband\b|\bsupport\b|\bresistance\b"
+)
 EVENT = _re(
     r"dokun|değdi|değince|dönüş|döndüğ|toparl|tepki|kaç kez|başarılı|olaylar|yükseliş oranı"
     r"|sıçra|indiği"
+    r"|\btouch|\bhits?\b|turns? up|turned up|recover|rebound|revers|how many times|successful"
+    r"|\bevents?\b|rise rate|bounce|(?:drops?|fell|falls?) below|crossed (?:above|below)"
 )
-SECTOR = _re(r"geride kal|gerisinde|catch-up|sektör medyan|\blider|akran|göreli performans|\bmakas")
-MACRO = _re(r"\bdolar|\bkur\b|usd|döviz|\btcmb|\bfaiz|enflasyon|tüfe|ihracatçı|\bfed\b")
-WINDOW = re.compile(r"\bson (\d+|bir|iki|üç) (?:işlem )?(gün|hafta|ay)")
-NUMBER_WORDS = {"bir": 1, "iki": 2, "üç": 3}
-UNIT_DAYS = {"gün": 1, "hafta": 5, "ay": 20}  # BIST: ~20 işlem günü/ay
+SECTOR = _re(
+    r"geride kal|gerisinde|catch-up|sektör medyan|\blider|akran|göreli performans|\bmakas"
+    r"|\blag(?:ged|ging|s)?\b|\bbehind\b|catch up|sector median|\bleader|\bpeers?\b"
+    r"|relative performance|\bgap\b"
+)
+MACRO = _re(
+    r"\bdolar|\bkur\b|usd|döviz|\btcmb|\bfaiz|enflasyon|tüfe|ihracatçı|\bfed\b"
+    r"|\bdollar|exchange rate|\bcurrency|\bfx\b|\bcbrt\b|central bank|rate decision"
+    r"|interest rate|policy rate|\brates\b|inflation|\bcpi\b|exporter"
+)
+WINDOW = re.compile(
+    r"\bson (\d+|bir|iki|üç) (?:işlem )?(gün|hafta|ay)"
+    r"|\blast (?:(\d+|one|two|three|a) )?(?:trading )?(day|week|month)s?\b"
+)
+NUMBER_WORDS = {"bir": 1, "iki": 2, "üç": 3, "one": 1, "two": 2, "three": 3, "a": 1}
+UNIT_DAYS = {"gün": 1, "hafta": 5, "ay": 20, "day": 1, "week": 5, "month": 20}  # ~20 gün/ay
 MONTHS = {
     "ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
     "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12,
 }  # fmt: skip
-NAMED_DATE = re.compile(r"\b(\d{1,2}) (" + "|".join(MONTHS) + r") (20\d{2})\b", re.IGNORECASE)
+MONTHS_EN = {
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6, "july": 7,
+    "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+}  # fmt: skip
+ALL_MONTHS = {**MONTHS, **MONTHS_EN}
+NAMED_DATE = re.compile(r"\b(\d{1,2}) (" + "|".join(ALL_MONTHS) + r"),? (20\d{2})\b", re.IGNORECASE)
+NAMED_DATE_EN = re.compile(
+    r"\b(" + "|".join(MONTHS_EN) + r") (\d{1,2}),? (20\d{2})\b", re.IGNORECASE
+)
 FULL_DATE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(20\d{2})\b|\b(20\d{2})-(\d{2})-(\d{2})\b")
 YEAR_RANGE = re.compile(r"\b(20\d\d)\s*[–-]\s*(20\d\d)\b")
 YEAR = re.compile(r"\b(20\d\d)\b")
 END_MARK = re.compile(r"^\W{0,3}(?:'?y?[ae]\s+kadar|\s*itibarıyla|\s*tarihine kadar)")
 START_MARK = re.compile(r"^\W{0,3}(?:'?[dt][ae]n\s+(?:bu yana|beri|itibaren))")
+# İngilizcede işaret tarihten öncedir: "as of X", "up to X", "Today is X", "since X".
+END_BEFORE = re.compile(r"(?:\bas of|\bup to|\buntil|\bthrough|\btoday is|\bbugün)\s*$", re.I)
+START_BEFORE = re.compile(r"(?:\bsince|\bstarting)\s*$", re.I)
+TR_CHARS = re.compile(r"[çğıöşüÇĞİÖŞÜ]")  # büyük/küçük duyarlı: re.I ile "i" de eşleşirdi
+TR_WORDS = re.compile(r"\b(?:ve|mı|mi|mu|mü|hangi|nasıl|döneminde|hisse|gün)\b", re.I)
+EN_HINT = re.compile(
+    r"\b(?:the|is|in|did|does|which|what|how|of|and|over|stock|days?|should)\b", re.I
+)
 
 NEEDS_ENTITY = {
     "sector_catch_up",
@@ -106,6 +165,7 @@ class Route:
     window: int | None = None
     signals: list[str] = field(default_factory=list)
     unsupported: str | None = None  # tür doğru, plan desteklemiyor: gerekçeli ANALYSIS_UNSAFE
+    lang: str = "tr"  # tr | en: şablon dili
     as_of: str | None = None  # kullanıcı > soru ("Bugün X", "X itibarıyla") > config
     needs_model_turn: bool = False
     reason: str = ""
@@ -139,21 +199,47 @@ def _clip(day: str, as_of: str) -> str:
     return min(day, as_of)
 
 
+def normalize_dates(text: str) -> str:
+    """Ay adlı tarihleri (10 Eylül 2026, 10 September 2026, September 10, 2026) GG.AA.YYYY yapar."""
+    text = NAMED_DATE_EN.sub(
+        lambda m: f"{int(m[2]):02d}.{MONTHS_EN[m[1].lower()]:02d}.{m[3]}", text
+    )
+    return NAMED_DATE.sub(
+        lambda m: f"{int(m[1]):02d}.{ALL_MONTHS[tr_lower(m[2])]:02d}.{m[3]}", text
+    )
+
+
+def _mark(text: str, m: re.Match) -> str | None:
+    """Tarih işareti: "end" (kadar, itibarıyla, as of, today is), "start" (bu yana, since)."""
+    before, after = text[: m.start()], text[m.end() : m.end() + 25]
+    if END_MARK.match(after) or END_BEFORE.search(before):
+        return "end"
+    if START_MARK.match(after) or START_BEFORE.search(before):
+        return "start"
+    return None
+
+
+def detect_lang(text: str) -> str:
+    """tr | en: Türkçeye özgü harf ve sık sözcükler ile İngilizce işlev sözcüklerinin sayımı."""
+    tr = len(TR_CHARS.findall(text)) + len(TR_WORDS.findall(text))
+    return "tr" if tr >= len(EN_HINT.findall(text)) else "en"
+
+
 def dates(text: str, as_of: str | None = None) -> tuple[str | None, str | None]:
     """(start, end): en erken ve en geç tarih; tek tarihte işarete göre (kadar, bu yana).
 
     Yıl ve yıl aralığı tam yıldır, as_of'a kırpılır (varsayılan config.ANALYSIS_DATE).
     """
     as_of = as_of or config.ANALYSIS_DATE
-    text = NAMED_DATE.sub(lambda m: f"{int(m[1]):02d}.{MONTHS[tr_lower(m[2])]:02d}.{m[3]}", text)
+    text = normalize_dates(text)
     lows, highs = [], []
     full = list(FULL_DATE.finditer(text))
     for m in full:
         day = _iso(m[3], m[2], m[1]) if m[1] else _iso(m[4], m[5], m[6])
-        after = text[m.end() : m.end() + 25]
-        if len(full) == 1 and START_MARK.match(after):
+        mark = _mark(text, m) if len(full) == 1 else None
+        if mark == "start":
             lows.append(day)
-        elif len(full) == 1 and END_MARK.match(after) or text[: m.start()].endswith("Bugün "):
+        elif mark == "end":
             highs.append(day)
         else:
             lows.append(day)
@@ -180,8 +266,10 @@ def _window(lower: str) -> int | None:
     match = WINDOW.search(lower)
     if not match:
         return None
-    count = NUMBER_WORDS.get(match.group(1)) or int(match.group(1))
-    return count * UNIT_DAYS[match.group(2)]
+    number = match.group(1) or match.group(3) or "1"
+    unit = match.group(2) or match.group(4)
+    count = NUMBER_WORDS.get(number) or int(number)
+    return count * UNIT_DAYS[unit]
 
 
 def group_of_tickers(tickers: list[str]) -> str | None:
@@ -201,18 +289,18 @@ def group_of(lower: str) -> str | None:
 
 def asked_as_of(text: str) -> str | None:
     """Sorudaki analiz tarihi: "Bugün X", "X itibarıyla", "X'e kadar" (en geç olanı)."""
-    text = NAMED_DATE.sub(lambda m: f"{int(m[1]):02d}.{MONTHS[tr_lower(m[2])]:02d}.{m[3]}", text)
+    text = normalize_dates(text)
     found = []
     for m in FULL_DATE.finditer(text):
         day = _iso(m[3], m[2], m[1]) if m[1] else _iso(m[4], m[5], m[6])
-        after = text[m.end() : m.end() + 25]
-        if END_MARK.match(after) or text[: m.start()].endswith("Bugün "):
+        if _mark(text, m) == "end":
             found.append(day)
     return max(found) if found else None
 
 
 def future_mentions(text: str, as_of: str) -> list[str]:
     """as_of'tan sonraki tarih veya yıl (look-ahead isteği)."""
+    text = normalize_dates(text)
     out = []
     for m in FULL_DATE.finditer(text):
         day = _iso(m[3], m[2], m[1]) if m[1] else _iso(m[4], m[5], m[6])
@@ -257,6 +345,7 @@ def route(question: str, as_of: str | None = None) -> Route:
             "sektör ile makro ilişkisi araç kapsamı dışında"
         )
     return Route(
+        lang=detect_lang(question),
         as_of=effective,
         unsupported=unsupported,
         question_type=kind,

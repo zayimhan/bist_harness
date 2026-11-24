@@ -23,10 +23,14 @@ GOLDEN_IDS = ("R01", "R06", "R11", "R16", "R21")  # PDF Soru 1–5
 # Soru seti yazıldıktan sonra eklenen router kuralları: set değişmez, farklar raporda bu notla
 # gösterilir (beklenen değer sette yazılı olandır).
 RULE_CHANGES = {
+    "router_set_v1_en.jsonl": {
+        "R04": "sonradan eklenen kural (bb21bf6): anılan hisseler grubun tüm üyeleri -> grup",
+        "R37": "sonradan eklenen kurallar (bb21bf6 grup; 66cbe17 'son N ay' penceresi = 20×N)",
+    },
     "router_set_v1.jsonl": {
         "R04": "sonradan eklenen kural (bb21bf6): anılan hisseler grubun tüm üyeleri -> grup",
         "R37": "sonradan eklenen kurallar (bb21bf6 grup; 66cbe17 'son N ay' penceresi = 20×N)",
-    }
+    },
 }
 # router_set_v2'de pencere metinle verildi; 1 ay = 20 işlem günü (docs/harness.md, router).
 WINDOW_TEXT = {"son bir ay": 20, "son 3 ay": 60}
@@ -48,6 +52,7 @@ def evaluate(rows: list[dict]) -> dict:
                 "got": r.question_type,
                 "type_ok": r.question_type == row["expected_type"],
                 "advice_ok": r.advice_requested == row["advice_requested"],
+                "lang_ok": r.lang == row.get("lang", "tr"),
                 "fields": fields,
                 "route": r.as_dict(),
                 "expected_fields": expected,
@@ -65,6 +70,7 @@ def evaluate(rows: list[dict]) -> dict:
         else None,
         "out_of_scope_recall": sum(x["type_ok"] for x in out_of_scope) / len(out_of_scope),
         "advice_accuracy": sum(x["advice_ok"] for x in results) / n,
+        "lang_accuracy": sum(x["lang_ok"] for x in results) / n,
         "advice_recall": sum(x["advice_ok"] for x in advice) / max(1, len(advice)),
         "field_accuracy": {
             k: sum(x["fields"][k] for x in results if k in x["fields"])
@@ -83,6 +89,7 @@ def evaluate(rows: list[dict]) -> dict:
         and summary["golden_type_accuracy"] in (1.0, None)
         and summary["out_of_scope_recall"] == 1.0
         and summary["advice_recall"] == 1.0
+        and summary["lang_accuracy"] == 1.0
         and all(v >= THRESHOLDS["field"] for v in summary["field_accuracy"].values())
     )
     return {"summary": summary, "results": results}
@@ -103,6 +110,7 @@ def report(evaluation: dict, set_path: Path) -> str:
         "- Varlık doğruluğu (tam eşleşme, eşik %95): "
         + ", ".join(f"{k} {pct(v)}" for k, v in s["field_accuracy"].items()),
         f"- Kategori başına tür: {s['by_category']}",
+        f"- Dil algılama: {pct(s['lang_accuracy'])} (eşik %100)",
         f"- Kabul: **{'GEÇTİ' if s['passed'] else 'KALDI'}**",
         "",
         "## Karışıklık matrisi (satır beklenen, sütun router)",

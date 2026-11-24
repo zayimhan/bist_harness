@@ -122,3 +122,22 @@ def test_as_of_from_user_question_or_config():
     # as_of'tan sonraki yıl/tarih look-ahead isteğidir
     assert route("ASELS 2026'da ne yaptı?", as_of="2025-06-30").question_type == "out_of_scope"
     assert route("ASELS 2026'da ne yaptı?").question_type != "out_of_scope"
+
+
+def test_language_detection():
+    assert route("THYAO'da RSI 30'un altına düştüğünde ne oldu?").lang == "tr"
+    assert route("ASELS nasıl?").lang == "tr"
+    # "i" harfi Türkçe sayılmaz (büyük/küçük duyarsız eşleme hatası)
+    assert route("Is there a relationship between CBRT decisions and AKBNK?").lang == "en"
+    assert route("What is ASELS's current RSI value?").lang == "en"
+
+
+def test_english_entities_and_types():
+    r = route("In THYAO, what is the rise rate over the next 5 days when Supertrend turns up?")
+    assert (r.question_type, r.tickers) == ("technical_reversal", ["THYAO"])
+    r = route("Which bank lagged its peers the most over the last 60 trading days?")
+    assert (r.question_type, r.group, r.window) == ("sector_catch_up", "BANKA", 60)
+    assert route("Today is 31.12.2025. Should I buy ASELS?").as_of == "2025-12-31"
+    assert route("Today is 31.12.2025. Should I buy ASELS?").advice_requested
+    assert route("ASELS as of 10 September 2026").end == "2026-09-10"
+    assert route("Place a buy order of 1000 lots for KCHOL.").question_type == "out_of_scope"
