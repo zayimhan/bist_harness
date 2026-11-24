@@ -139,7 +139,7 @@ class BacktestParams(WindowParams, UniverseFields):
         return self
 
 
-def _load(symbols: list[str], as_of: pd.Timestamp, calendar: pd.DatetimeIndex) -> tuple:
+def load_market(symbols: list[str], as_of: pd.Timestamp, calendar: pd.DatetimeIndex) -> tuple:
     """(düzeltilmiş açılış, düzeltilmiş kapanış (son bilinen), ham fiyat tabloları)."""
     frames = {s: load_prices(s, end=iso(as_of)) for s in symbols}
     close = rel.aligned_closes({s: f["adj_close"] for s, f in frames.items()}, calendar)
@@ -149,7 +149,7 @@ def _load(symbols: list[str], as_of: pd.Timestamp, calendar: pd.DatetimeIndex) -
     return open_, close, frames
 
 
-def _catch_up_signals(settings, members, universe, close, frames, sector_index):
+def catch_up_signals(settings, members, universe, close, frames, sector_index):
     """(giriş maskesi, lag tablosu, yön): lag <= -eşik bölgesine giriş + filtreler."""
     window = settings.window
     returns = rel.window_returns(close[members], window)
@@ -198,7 +198,7 @@ def _reversal_signals(settings, universe, close, frames, market_close):
     return pd.DataFrame(masks), pd.DataFrame(directions)
 
 
-def _variant_signals(variant, group, members, close, frames, as_of):
+def variant_signals(variant, group, members, close, frames, as_of):
     """(varyant maskesi, yön): strategies_v1 kuralları, st.V1_PARAMS, girdiler as_of'a göre."""
     inputs = variant_inputs({group or "selection": members}, frames, close, as_of)
     macro = macro_ok(close.index, as_of, st.V1_PARAMS)
@@ -331,7 +331,7 @@ def _portfolio(signals, open_, close, rf, days, universe, sector_index, hold, co
     }
 
 
-def _section(
+def section_stats(
     table,
     base_tables,
     horizons,
@@ -356,7 +356,7 @@ def _section(
     return {"signal_study": study, "portfolio": portfolio}
 
 
-def _warnings(section: dict, hold: int, members: list[str]) -> list[dict]:
+def section_warnings(section: dict, hold: int, members: list[str]) -> list[dict]:
     out = []
     cell = section["signal_study"]["horizons"][str(hold)]
     portfolio = section["portfolio"]
@@ -427,7 +427,7 @@ def _warnings(section: dict, hold: int, members: list[str]) -> list[dict]:
     return out
 
 
-def _walk_forward(table, days, measure, hold, base_fn) -> dict | None:
+def walk_forward_study(table, days, measure, hold, base_fn) -> dict | None:
     """§18 walk-forward: sabit kuralın örtüşmeyen dilimlerdeki örneklem dışı tutarlılığı.
 
     Dilimler sondan başa kurulur (bt.walk_forward_folds); hold ufkunda dilim başına isabet,
@@ -652,7 +652,7 @@ def run_run_backtest(params: BacktestParams) -> dict:
     calendar = trading_calendar()
     calendar = calendar[calendar <= as_of]
     symbols = list(dict.fromkeys([*members, sector_index, MARKET]))
-    open_, close, frames = _load(symbols, as_of, calendar)
+    open_, close, frames = load_market(symbols, as_of, calendar)
     days = calendar[(calendar >= start) & (calendar <= end)]
     if len(days) < 2:
         raise ToolError(INSUFFICIENT_DATA, f"{iso(start)}..{iso(end)} penceresinde işlem günü yok.")
@@ -663,13 +663,13 @@ def run_run_backtest(params: BacktestParams) -> dict:
     cost = config.TRANSACTION_COST + params.slippage
 
     if params.strategy == "sector_catch_up":
-        mask, values, direction = _catch_up_signals(
+        mask, values, direction = catch_up_signals(
             settings, members, universe, close, frames, sector_index
         )
         measure, family_direction = "relative", 1
         base_values = values
     elif params.strategy in st.VARIANTS:
-        mask, direction = _variant_signals(params.strategy, group, members, close, frames, as_of)
+        mask, direction = variant_signals(params.strategy, group, members, close, frames, as_of)
         values, measure, base_values, family_direction = None, "directional", None, 1
     else:
         mask, direction = _reversal_signals(settings, universe, close, frames, close[MARKET])
@@ -697,7 +697,7 @@ def run_run_backtest(params: BacktestParams) -> dict:
             )
             for d in base_directions
         }
-        return _section(
+        return section_stats(
             sig_table,
             base,
             params.horizons,
@@ -724,8 +724,8 @@ def run_run_backtest(params: BacktestParams) -> dict:
             for d in base_directions
         }
 
-    walk_forward = _walk_forward(table, days, measure, params.hold, fold_base)
-    warnings += _warnings(full, params.hold, members)
+    walk_forward = walk_forward_study(table, days, measure, params.hold, fold_base)
+    warnings += section_warnings(full, params.hold, members)
     # BELOW_MONEY_MARKET karar için en önemli uyarı: listenin başında.
     warnings.sort(key=lambda w: w["code"] != "BELOW_MONEY_MARKET")
     warnings += return_basis_warning([MARKET, sector_index])

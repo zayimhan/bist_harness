@@ -31,9 +31,9 @@ def _masks(as_of: str) -> dict[str, pd.DataFrame]:
     calendar = trading_calendar()
     calendar = calendar[calendar <= as_of_ts]
     members = config.PEER_GROUPS[GROUP]
-    _, close, frames = tool._load([*members, "XU100"], as_of_ts, calendar)
+    _, close, frames = tool.load_market([*members, "XU100"], as_of_ts, calendar)
     return {
-        v: tool._variant_signals(v, GROUP, members, close, frames, as_of_ts)[0] for v in st.VARIANTS
+        v: tool.variant_signals(v, GROUP, members, close, frames, as_of_ts)[0] for v in st.VARIANTS
     }
 
 

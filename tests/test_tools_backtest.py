@@ -162,7 +162,7 @@ def test_few_signals_high_return_rule():
             }
         },
     }
-    codes = [w["code"] for w in tool._warnings(section, 10, ["A", "B", "C"])]
+    codes = [w["code"] for w in tool.section_warnings(section, 10, ["A", "B", "C"])]
     assert codes == ["LOW_SAMPLE", "FEW_SIGNALS_HIGH_RETURN"]
 
 
