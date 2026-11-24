@@ -18,6 +18,7 @@ from pathlib import Path
 from bist.config import Action
 
 FORMAT_VERSION = "harness_fmt_v1"
+FROZEN = True  # 2026-11-24: değişiklik harness_fmt_v2 açar (docs/harness_design.md §2)
 SYSTEM_VERSION = "harness_system_v1"
 LANGS = ("tr", "en")
 PROMPTS = Path(__file__).parent / "prompts"

@@ -113,6 +113,13 @@ için kurallar onu görmeden yazıldı.
 
 ## Mesaj biçimi `harness_fmt_v1` (`format.py`, `prompts/harness_system_v1.txt`)
 
+> **Donduruldu (2026-11-24, etiket `harness_fmt_v1`).** Roller, sıra, mesaj etiketleri
+> (`[HARNESS]`, `[DURUM]/[STATE]`, `[DÜZELT]/[FIX]`), `TAMAM/DONE` protokolü, cevap başlıkları
+> (tr/en), sistem istemleri (`harness_system_v1`, `_en`) ve araç sonucu biçimi (eid + model
+> görünümü, uyarılar sorunun dilinde) artık değişmez. Değişiklik gerekirse `harness_fmt_v2` açılır;
+> base_v3 ve Faz 5 verisi bu sürümle üretilir. Kilit: `tests/golden/harness_fmt_v1*/` konuşmaları
+> bayt bayt karşılaştırılır.
+
 Şablonlar tasarım §2'deki metinlerdir: `system`, `harness` (`[HARNESS]` satırları:
 SELECT_UNIVERSE, check_data_quality özeti, haber/konuşma atlandı, PREVIEW_STRATEGIES), `state`
 (`[DURUM k/n]`, tekrar hakkı ve "Devam: … TAMAM" biçimleri), `call`, `tool_result` (model görünümü
