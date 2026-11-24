@@ -183,3 +183,22 @@ ANALYSIS_UNSAFE (gerekçe "zorunlu durum başarısız: …"). Test: `tests/test_
   denetiminden muaftır (golden_v2'deki "tırnaklı alıntı hariç" kuralı).
 - `problems` `[DÜZELT]` mesajının satırlarıdır (`format.correction`). Test:
   `tests/test_harness_validator.py`.
+
+## Parametreli senaryo üreticisi (`eval/teacher/generator.py`; yapı, çoğaltma yok)
+
+Faz 5'te birkaç yüz–bin örneğe çoğaltmanın yapısı. `Params` (tür, hisse/grup, tarih, pencere,
+ufuklar, örneklem ayrımı, koşul setleri, metrikler, soru kalıbı, hata türü) → `build()` senaryo,
+`run()` konuşma.
+- **Soru kalıpları** (`TEMPLATES`): tür başına bir-iki ifade; router'ın türü ve varlıkları doğru
+  çıkardığı test edilir (farklı hisse/grup/tarihlerle).
+- **İdeal çağrılar** (`ideal_states`): harness planının durumlarına göre; bağımlı argümanlar
+  (geride kalan hisse) önceki aracın gerçek çıktısından çözülür. S1–S5 parametreleri
+  `teacher_v1.jsonl`'deki ideal çağrıları birebir üretir.
+- **Çağrı hataları** (`CALL_ERRORS`): both_selectors (group+tickers), missing_split (start/end),
+  too_many_metrics (7 metrik), bad_enum (rsi_trough) → INVALID_PARAMS → düzeltilmiş tekrar.
+- **Cevap kurucuları** (`ANSWER_BUILDERS`): ideal cevap zarflardan kurulur; sayılar zarftaki
+  değerin kendisidir (yuvarlama yok). **Cevap hataları** (`ANSWER_ERRORS`): forbidden_label,
+  unsupported_number, certainty_advice → [DÜZELT] → kurulan doğru cevap.
+- Test (`tests/test_teacher_generator.py`): S1–S5 ve 20 hata varyantında son cevap
+  doğrulayıcıdan geçer; çağrı hatalarında INVALID_PARAMS bağlamda kalır (öğretilmez).
+- `teacher.run(senaryo, answer_fn)`: senaryoda cevap yazılı değilse `answer_fn` zarflardan kurar.

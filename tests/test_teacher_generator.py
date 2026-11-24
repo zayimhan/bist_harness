@@ -1,0 +1,72 @@
+"""eval/teacher/generator.py: parametreli üretici (yapı). S1–S5 karşılıkları ve hata varyantları."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from bist import config
+from bist.harness.router import route
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "eval" / "teacher"))
+
+import generator as gen  # noqa: E402
+
+NEEDED = [config.MACRO_DIR / "usdtry.parquet", config.PRICE_DIR / "MAVI.parquet"]
+real = pytest.mark.skipif(not all(p.exists() for p in NEEDED), reason="gerçek veri yok")
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        gen.Params("sector_catch_up", group="BANKA", window=60),
+        gen.Params("sector_catch_up", group="OTOMOTIV_DAYANIKLI", variant=1, end="2026-03-31"),
+        gen.Params("weekday_pattern", ticker="AKBNK"),
+        gen.Params("technical_reversal", ticker="PGSUS", start="2025-01-01"),
+        gen.Params("fundamental_reaction", ticker="BIMAS"),
+        gen.Params("macro_relation", ticker="THYAO"),
+        gen.Params("macro_relation", ticker="FROTO", variant=1, advice=True),
+    ],
+)
+def test_question_templates_route_to_kind_and_entities(params):
+    r = route(gen.question(params))
+    assert r.question_type == params.kind
+    assert r.advice_requested == params.advice
+    if params.group:
+        assert r.group == params.group
+        assert r.window == params.window
+    if params.ticker:
+        assert params.ticker in r.tickers
+    assert r.end == params.end
+
+
+@real
+def test_golden_params_reproduce_teacher_v1_ideal_calls():
+    scenarios = {
+        s["id"]: s
+        for s in map(
+            json.loads, (ROOT / "eval/teacher/teacher_v1.jsonl").read_text("utf-8").splitlines()
+        )
+    }
+    for sid, params in gen.GOLDEN_PARAMS.items():
+        assert gen.ideal_states(params) == scenarios[sid]["states"], sid
+
+
+@real
+@pytest.mark.parametrize("sid", list(gen.GOLDEN_PARAMS))
+def test_generated_answers_and_error_variants(sid):
+    base = gen.GOLDEN_PARAMS[sid]
+    for params in gen.variants(base):
+        conv = gen.run(params, sid)
+        checks = conv["validations"]
+        assert checks[-1]["ok"], (params, checks[-1])
+        assert conv["failed_states"] == []
+        if params.answer_error:
+            assert not checks[0]["ok"] and len(checks) == 2
+        if params.call_error:
+            assert conv["invalid_calls"] == ["INVALID_PARAMS"]
+            assert any(not d["train"] for d in conv["decisions"])

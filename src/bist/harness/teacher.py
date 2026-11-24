@@ -15,6 +15,7 @@ Tekrar politikası (`policy`) ve doğrulayıcı (`validator`) gerçek koşucuyla
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from functools import lru_cache
 
 from bist.harness import format as fm
@@ -59,8 +60,12 @@ def _quality_args(r) -> dict | None:
     return None
 
 
-def run(scenario: dict) -> dict:
-    """Senaryoyu koşar: {"format", "route", "messages", "decisions", "envelopes", "gate"}."""
+def run(scenario: dict, answer_fn: Callable | None = None) -> dict:
+    """Senaryoyu koşar: {"format", "route", "messages", "decisions", "envelopes", "gate"}.
+
+    answer_fn(kayıtlar, gate, route) -> [{"text", "bad"?}, …]: senaryoda cevap yazılı değilse
+    cevaplar zarflardan kurulur (parametreli üretici, eval/teacher/generator.py).
+    """
     r = route(scenario["question"])
     # Tür doğru ama plan desteklemiyorsa (ör. grup düzeyinde makro): gerekçeli ANALYSIS_UNSAFE.
     effective = "out_of_scope" if r.unsupported else r.question_type
@@ -135,7 +140,12 @@ def run(scenario: dict) -> dict:
         messages.append(_preview(store))
     gate = risk_gate(effective, store.records, r.advice_requested, failed)
     messages.append(fm.explanation(n, n, gate))
-    answers = scenario.get("answers") or [{"text": scenario["answer"]}]
+    if "answers" in scenario:
+        answers = scenario["answers"]
+    elif "answer" in scenario:
+        answers = [{"text": scenario["answer"]}]
+    else:
+        answers = answer_fn(store.records, gate, r)
     allowed = "\n".join(m["content"] for m in messages if m["role"] == "user")
     validations = []
     for i, item in enumerate(answers):
