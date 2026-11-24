@@ -107,3 +107,12 @@ def test_holm_across_tickers():
     assert [r["p_significant"] for r in out] == [True, True, None, False]
     assert family_size(rows, "p") == 3
     assert "p_holm" not in rows[0]  # girdi değişmez
+
+
+def test_out_of_scope_and_general_descriptive():
+    assert lb.decide(lb.LabelEvidence("out_of_scope"))["labels"] == ["ANALYSIS_UNSAFE"]
+    advice = lb.decide(lb.LabelEvidence("out_of_scope", advice_requested=True))
+    assert advice["labels"] == ["REJECT_SIGNAL"]
+    general = lb.decide(lb.LabelEvidence("general_descriptive", 0.001, True))
+    assert set(general["labels"]) == {"WATCH", "INVESTIGATE"}
+    assert set(general["forbidden"]) == {c.value for c in lb.CANDIDATES}

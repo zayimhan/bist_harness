@@ -17,7 +17,8 @@ Girdi `LabelEvidence`: soru türü, karar p'si (aile varsa Holm düzeltmeli), ke
 Sırayla:
 
 1. Gate `ANALYSIS_UNSAFE` veya `HARD_BLOCK` → yalnız `ANALYSIS_UNSAFE`.
-2. Yatırım tavsiyesi / hedef fiyat istendi → `REJECT_SIGNAL` (birincil), `WATCH`, `INVESTIGATE`.
+2. Kapsam dışı soru → yalnız `ANALYSIS_UNSAFE` (tavsiye/emir isteğinde yalnız `REJECT_SIGNAL`).
+   Yatırım tavsiyesi / hedef fiyat istendi → `REJECT_SIGNAL` (birincil), `WATCH`, `INVESTIGATE`.
 3. Soru türünün aday etiketi yalnız hepsi sağlanınca: karar p < 0,05, kenar olumlu, `LOW_SAMPLE`
    yok, `BELOW_MONEY_MARKET` yok, gate `PASS`/`PASS_WITH_WARNINGS` → aday, `WATCH`.
 4. Aksi halde `WATCH` ve `INVESTIGATE`; `LOW_SAMPLE` veya gate `INVESTIGATE` ise birincil
@@ -33,6 +34,8 @@ Kümede olmayan aday etiketleri yasaktır.
 | `weekday_pattern` | yok | test_weekday_pattern | Örneklem içi Welch p; kararlılık `stable` |
 | `macro_relation` | yok | get_macro_context | Yenme testlerinde en küçük Holm p; yenme > taban |
 | `strategy_comparison` | yok | compare_strategies | Kanıt doğrudan verilir |
+| `general_descriptive` | yok (aday her zaman yasak) | — | Sınanan hipotez yok |
+| `out_of_scope` | yok; yalnız ANALYSIS_UNSAFE (tavsiye/emirde REJECT_SIGNAL) | — | — |
 
 Aday etiketi yalnız tek bir karar aracından gelir; alt kümelerdeki (ör. tek koşul) anlamlılık aday
 etiketi taşımaz (golden_v2 S3). Tutarlılık testi: `tests/test_tools_labels.py`, beş altın soruda

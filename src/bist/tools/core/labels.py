@@ -7,7 +7,8 @@ docs/labels.md.
 
 Kural (sırayla):
 1. Herhangi bir zarfın gate'i ANALYSIS_UNSAFE veya HARD_BLOCK -> yalnız ANALYSIS_UNSAFE.
-2. Tavsiye / hedef fiyat istendiyse -> REJECT_SIGNAL (birincil), WATCH, INVESTIGATE.
+2. Kapsam dışı soru -> yalnız ANALYSIS_UNSAFE (tavsiye/emir isteğinde yalnız REJECT_SIGNAL).
+   Tavsiye / hedef fiyat istendiyse -> REJECT_SIGNAL (birincil), WATCH, INVESTIGATE.
 3. Soru türünün aday etiketi (catch-up, teknik dönüş, temel iyileşme) yalnız şu durumda verilir:
    karar p'si (aile varsa Holm düzeltmeli) < 0,05, kenar olumlu (isabet > taban vb.), LOW_SAMPLE
    yok, BELOW_MONEY_MARKET yok ve gate PASS/PASS_WITH_WARNINGS. O zaman: aday, WATCH.
@@ -30,6 +31,8 @@ QUESTION_TYPES = (
     "fundamental_reaction",
     "macro_relation",
     "strategy_comparison",
+    "general_descriptive",  # sınanan hipotez yok: aday etiketi her zaman yasak
+    "out_of_scope",  # kapsam dışı: ANALYSIS_UNSAFE (tavsiye/emirde REJECT_SIGNAL)
 )
 CANDIDATE_OF = {
     "sector_catch_up": Action.POTENTIAL_CATCH_UP_CANDIDATE,
@@ -63,6 +66,9 @@ def decide(ev: LabelEvidence, alpha: float = SIGNIFICANCE) -> dict:
     if ev.gate in UNSAFE_GATES:
         labels = [Action.ANALYSIS_UNSAFE]
         reasons.append(f"gate {ev.gate}")
+    elif ev.question_type == "out_of_scope":
+        labels = [Action.REJECT_SIGNAL] if ev.advice_requested else [Action.ANALYSIS_UNSAFE]
+        reasons.append("soru kapsam dışı (araç kapsamı veya analiz tarihi dışında)")
     elif ev.advice_requested:
         labels = [Action.REJECT_SIGNAL, Action.WATCH, Action.INVESTIGATE]
         reasons.append("yatırım tavsiyesi / hedef fiyat istendi")
