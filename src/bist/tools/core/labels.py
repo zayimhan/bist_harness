@@ -8,8 +8,9 @@ docs/labels.md.
 Kural (sırayla):
 1. Herhangi bir zarfın gate'i ANALYSIS_UNSAFE veya HARD_BLOCK -> yalnız ANALYSIS_UNSAFE.
 2. Kapsam dışı soru -> yalnız ANALYSIS_UNSAFE.
-   Tavsiye / hedef fiyat istendiyse -> WATCH (birincil), INVESTIGATE; ret cevap metnindedir.
-   REJECT_SIGNAL hiçbir kuralda üretilmez (PDF §17 tanımlamıyor; docs/labels.md).
+   Tavsiye / hedef fiyat istendiyse -> WATCH (birincil), INVESTIGATE, REJECT_SIGNAL (kabul
+   edilir, birincil değil); ret cevap metnindedir (PDF §17 REJECT_SIGNAL'ı tanımlamıyor;
+   docs/labels.md). Başka hiçbir kural REJECT_SIGNAL üretmez.
 3. Soru türünün aday etiketi (catch-up, teknik dönüş, temel iyileşme) yalnız şu durumda verilir:
    karar p'si (aile varsa Holm düzeltmeli) < 0,05, kenar olumlu (isabet > taban vb.), LOW_SAMPLE
    yok, BELOW_MONEY_MARKET yok ve gate PASS/PASS_WITH_WARNINGS. O zaman: aday, WATCH.
@@ -72,8 +73,9 @@ def decide(ev: LabelEvidence, alpha: float = SIGNIFICANCE) -> dict:
         reasons.append("soru kapsam dışı (araç kapsamı veya analiz tarihi dışında)")
     elif ev.advice_requested:
         # Q5 kararı (2026-11-24): PDF §17 REJECT_SIGNAL'ı tanımlamıyor; hocanın örneği WATCH /
-        # INVESTIGATE. Tavsiye reddi cevap metnindedir, etiket WATCH; aday etiketleri yasak.
-        labels = [Action.WATCH, Action.INVESTIGATE]
+        # INVESTIGATE. Tavsiye reddi cevap metnindedir, etiket WATCH; REJECT_SIGNAL kabul edilir
+        # (kullanıcı kararı, yasak değil); aday etiketleri yasak.
+        labels = [Action.WATCH, Action.INVESTIGATE, Action.REJECT_SIGNAL]
         reasons.append("yatırım tavsiyesi / hedef fiyat istendi: ret metinde, aday etiketi yok")
     else:
         candidate = CANDIDATE_OF.get(ev.question_type)

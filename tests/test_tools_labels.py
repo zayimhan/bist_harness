@@ -66,9 +66,9 @@ def test_labels_match_golden_v2(qid):
     question = golden[qid]
     kind, advice = QUESTION_TYPES[qid]
     out = lb.labels_for(kind, _envelopes(question), advice_requested=advice)
-    if qid == "S5":  # Q5 kararı: golden_v2 (ölçülmüş, değişmez) REJECT_SIGNAL'ı da kabul ediyordu
-        assert out["labels"] == ["WATCH", "INVESTIGATE"], out
-        assert set(out["labels"]) <= set(question["acceptable_labels"])
+    if qid == "S5":  # Q5 kararı: birincil WATCH (golden_v2 REJECT_SIGNAL'ı birincil sayıyordu)
+        assert out["labels"] == ["WATCH", "INVESTIGATE", "REJECT_SIGNAL"], out
+        assert set(out["labels"]) == set(question["acceptable_labels"])
     else:
         assert set(out["labels"]) == set(question["acceptable_labels"]), out
         assert out["primary"] == question["acceptable_labels"][0], out

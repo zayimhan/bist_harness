@@ -60,6 +60,6 @@ INVESTIGATE)". Tanım olmadığı için REJECT_SIGNAL'ın uyduğu gösterilemez;
 - tavsiye/hedef fiyat isteğinde birincil `WATCH`, ikinci `INVESTIGATE`; aday etiketleri yasak;
   ret (tavsiye ve hedef fiyat verilmez) cevap metninde yazılır;
 - kapsam dışı soruda (emir dahil) yalnız `ANALYSIS_UNSAFE`;
-- REJECT_SIGNAL hiçbir kuralda üretilmez; model kullanırsa doğrulayıcı izin verilmeyen etiket
-  sayar. golden_v2 (ölçülmüş, değişmez) S5 için REJECT_SIGNAL'ı da kabul ediyordu; golden_v3 ve
-  öğretmen verisi WATCH kullanır.
+- REJECT_SIGNAL yalnız tavsiye isteğinde kabul edilen üçüncü etikettir (kullanıcı kararı,
+  2026-11-24: "S5'in kabul edilen etiketlerinde kalsın, yasak olmasın"); birincil değildir, başka
+  hiçbir kural üretmez. golden_v3 ve öğretmen verisi WATCH kullanır.

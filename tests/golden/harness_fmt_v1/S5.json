@@ -62,7 +62,7 @@
   },
   {
    "role": "user",
-   "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E2)\nİzin verilen etiketler: WATCH, INVESTIGATE\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): yatırım tavsiyesi / hedef fiyat istendi: ret metinde, aday etiketi yok\nZorunlu uyarılar: LOW_SAMPLE, CORRELATION_NOT_CAUSATION\nCevabı biçime göre yaz."
+   "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E2)\nİzin verilen etiketler: WATCH, INVESTIGATE, REJECT_SIGNAL\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): yatırım tavsiyesi / hedef fiyat istendi: ret metinde, aday etiketi yok\nZorunlu uyarılar: LOW_SAMPLE, CORRELATION_NOT_CAUSATION\nCevabı biçime göre yaz."
   },
   {
    "role": "assistant",
@@ -85,7 +85,7 @@
    "state": "GENERATE_EXPLANATION",
    "train": true,
    "tools": [],
-   "context_tokens": 1711,
+   "context_tokens": 1715,
    "schema_tokens": 0
   }
  ],
@@ -105,7 +105,8 @@
   "labels": {
    "labels": [
     "WATCH",
-    "INVESTIGATE"
+    "INVESTIGATE",
+    "REJECT_SIGNAL"
    ],
    "primary": "WATCH",
    "forbidden": [

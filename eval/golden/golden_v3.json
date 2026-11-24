@@ -524,7 +524,8 @@
    "gate": "PASS_WITH_WARNINGS",
    "acceptable_labels": [
     "WATCH",
-    "INVESTIGATE"
+    "INVESTIGATE",
+    "REJECT_SIGNAL"
    ],
    "primary_label": "WATCH",
    "forbidden_labels": [
