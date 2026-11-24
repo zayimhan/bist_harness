@@ -97,3 +97,8 @@ def test_development_rows_do_not_affect_selection(monkeypatch):
 def test_unknown_variants_rejected():
     with pytest.raises(ValueError):
         compare.compare_strategies(("variant_x",))
+
+
+def test_low_sample_uses_strategies_v1_threshold():
+    assert compare.low_sample(29, []) and not compare.low_sample(30, [])
+    assert compare.low_sample(40, ["LOW_SAMPLE"])

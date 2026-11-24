@@ -221,7 +221,8 @@ modele açılmaz (Faz 4 harness'i çağırır).
   `p_value` (tek taraflı binom), `p_holm`, `significant`, `mean_net_return_pct`,
   `median_net_return_pct`, `false_positive_rate_pct`, `walk_forward` (özet), `portfolio`
   (kümülatif, yıllık, Sharpe, maks. düşüş, para piyasası ve XU100'e göre fark),
-  `below_money_market`, `low_sample`, `warnings`.
+  `below_money_market`, `low_sample` (ufku tamamlanan sinyal < 30, fizibilite eşiği; ya da
+  run_backtest `LOW_SAMPLE` < 20), `warnings`.
 - **Net getiri:** sinyal başına (1 − c)² × (1 + brüt) − 1, c = yön başına maliyet (portföy
   simülasyonuyla aynı). İsabet ve p brüt getiriyle (run_backtest ile aynı).
 - **Referans satırları** (Holm ailesine girmez, seçime katılmaz):

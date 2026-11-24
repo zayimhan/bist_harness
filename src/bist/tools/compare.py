@@ -24,7 +24,6 @@ from bist.analytics.calendar_patterns import SIGNIFICANCE
 from bist.datastore import check_as_of, policy_rate_decisions, trading_calendar
 from bist.tools import strategies as ts
 from bist.tools.backtest import (
-    LOW_SAMPLE_TRADES,
     RULES,
     CatchUpSettings,
     catch_up_signals,
@@ -128,9 +127,14 @@ def _row(ctx: dict, mask: pd.DataFrame, lo, hi, base: dict, cost: float) -> dict
             "excess_vs_xu100_pp": portfolio["excess_vs"][MARKET]["cumulative_pp"],
         },
         "below_money_market": "BELOW_MONEY_MARKET" in codes,
-        "low_sample": "LOW_SAMPLE" in codes,
+        "low_sample": low_sample(cell["n"], codes),
         "warnings": codes,
     }
+
+
+def low_sample(n: int, codes: list[str]) -> bool:
+    """strategies_v1: tamamlanan sinyal < MIN_SIGNALS (30) veya run_backtest LOW_SAMPLE (< 20)."""
+    return n < st.MIN_SIGNALS or "LOW_SAMPLE" in codes
 
 
 def _all_days_row(base: pd.DataFrame, cost: float) -> dict:
@@ -205,7 +209,7 @@ def compare_strategies(
         "hold": HOLD,
         "cost_per_side_pct": pct(cost),
         "universe_tickers": ctx["universe"],
-        "low_sample_threshold": LOW_SAMPLE_TRADES,
+        "low_sample_threshold": st.MIN_SIGNALS,
         "test": test,
         "selection": selection(test),
         "development_descriptive": _period(ctx, masks, variants, st.DEV_PERIOD, cost),
