@@ -96,6 +96,9 @@ kanıtın gücü için bir gösterge olarak okunmalıdır; tek başına karar ö
 - **İleri getiriler yalnız as_of'a kadarki veriyle ölçülür.** t+h > as_of ise olay o ufuk için
   **tamamlanmamış** sayılır: istatistiğe girmez, `n_incomplete` ile sayılır ve `INCOMPLETE_FORWARD`
   uyarısı verilir.
+- **Başarı ve başarısızlık sayıları** ufuk başına araçtan gelir: `success_ret` ve
+  `failure_ret = n − success_ret` (yalnız tamamlanmış olaylar). Model görünümünün `summary`
+  bölümünde ikisi de vardır (Q3: "success/failure count"; model sayı hesaplamaz).
 - **Ichimoku bulutu t−26 verisiyle çizilir; chikou kullanılmaz** ([indicators.md](indicators.md)).
 - **Isınma:** İndikatörler DATA_START'tan itibaren hesaplanır. İndikatörü henüz tanımlı olmayan
   günlerde olay oluşmaz.

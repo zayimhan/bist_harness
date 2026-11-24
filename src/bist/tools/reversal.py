@@ -129,6 +129,7 @@ def _cell(outcomes: pd.DataFrame, horizons: list[int], baselines: dict[int, pd.D
             "n": stats["n"],
             "n_incomplete": stats["n_incomplete"],
             "success_ret": stats["success_ret"],
+            "failure_ret": stats["n"] - stats["success_ret"],  # tamamlanmış olaylarda başarısız
             "success_rate_ret_pct": pct(stats["success_rate_ret"]),
             "success_mfe": stats["success_mfe"],
             "success_rate_mfe_pct": pct(stats["success_rate_mfe"]),
@@ -189,6 +190,8 @@ def _low_sample_cells(sections: dict[str, dict]) -> list[str]:
 SUMMARY_KEYS = (
     "n",
     "n_incomplete",
+    "success_ret",
+    "failure_ret",
     "success_rate_ret_pct",
     "success_rate_mfe_pct",
     "mean_return_pct",
