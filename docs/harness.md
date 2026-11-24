@@ -135,3 +135,17 @@ araç yerine metin) → RETRY (durum `— tekrar hakkı: 1` ile yeniden), ikinci
 aynı argümanla tekrar → FAILED. `max_calls > 1` durumunda model `TAMAM` yazınca `finish()`.
 Zorunlu durum başarısız olursa RISK_GATE gate'i ANALYSIS_UNSAFE yapar, izin verilen etiket yalnız
 ANALYSIS_UNSAFE (gerekçe "zorunlu durum başarısız: …"). Test: `tests/test_harness_policy.py`.
+
+## Doğrulayıcı (`validator.py`)
+
+`validate(cevap, kayıtlar, gate, allowed_text)` → `{ok, hard, soft, problems, label, …}`.
+- **Sert:** etiket satırında tam bir etiket ve izin verilen kümede; yasak aday etiketinin olumlu
+  önerisi; kesinlik (kesin, garanti, mutlaka) ve tavsiye (al/sat çekimleri, alım fırsatı, hedef
+  fiyat) ifadeleri; zarfla çelişen iddia ("yanlış pozitif yok" ve oran > 0; "para piyasasını
+  geçti" ve BELOW_MONEY_MARKET); analiz tarihi sonrası tarih veya 2027+ yıl.
+- **Yumuşak:** dört bölüm ve sıra; desteksiz sayı (`build_evidence_bundle`, Türkçe ondalık);
+  atıf uyumu (`[E<n> <araç>]` doğru araç ve satırdaki sayılar o zarfta); eksik zorunlu uyarı.
+- Tırnak içi alıntılar ve olumsuz cümleler (değil, veremem, doğrulanmamış …) yasak ifade
+  denetiminden muaftır (golden_v2'deki "tırnaklı alıntı hariç" kuralı).
+- `problems` `[DÜZELT]` mesajının satırlarıdır (`format.correction`). Test:
+  `tests/test_harness_validator.py`.
