@@ -26,6 +26,9 @@ pipeline = ["yfinance>=0.2.54", "requests>=2.31"]
 llm = ["ollama>=0.4"]
 # Geliştirme araçları.
 dev = ["pytest>=8", "ruff>=0.6"]
+# İnce ayar hazırlığı: sohbet şablonu eşleşme testi (finetune/check_template.py); çalışma
+# zamanı bağımlılığı değildir. Tokenizer dosyaları HF önbelleğinde kalır, repoya girmez.
+finetune = ["jinja2>=3.1", "transformers>=4.51"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

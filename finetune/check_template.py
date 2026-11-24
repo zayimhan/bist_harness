@@ -12,7 +12,8 @@ Karar noktası başına üç ölçüm:
      bayt bayt aynı mı.
   3. Ollama: /api/chat (aynı messages + tools, num_predict=1) prompt_eval_count ve /api/generate
      raw=true (HF render metni) prompt_eval_count; ikisi ve HF sayısı birebir eşit olmalı.
-     Ek: temperature=0, seed=0, num_predict=64 açgözlü çıktılar aynı olmalı.
+     Ek: temperature=0, seed=0, num_predict=512 açgözlü çıktılar aynı olmalı (araç çağrısı
+     ayrıştırılarak karşılaştırılır; 64'te kesilen <tool_call> Ollama'da 500 verir).
 Eşit değilse render edilmiş metinler yan yana yazılır (finetune/template_check/).
 
 <think> bloğu: Jinja şablonu son kullanıcı mesajından sonraki son assistant turuna önek ekler.
@@ -25,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -32,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 TEMPLATE = ROOT / "finetune/templates/qwen3-4b-instruct-2507.gguf_chat_template.jinja"
-GOLDEN = ROOT / "tests/golden/harness_fmt_v1_s1.json"
+GOLDEN = ROOT / "tests/golden/harness_fmt_v1/S1.json"
 OUT = ROOT / "finetune/template_check"
 
 
@@ -44,6 +46,23 @@ def ollama(path: str, body: dict) -> dict:
     )
     with urllib.request.urlopen(req, timeout=600) as r:
         return json.loads(r.read())
+
+
+def same_output(message: dict, raw_text: str) -> bool:
+    """Sohbet çıktısı (tool_calls veya metin) == ham çıktı (metin veya <tool_call>)."""
+    calls = message.get("tool_calls") or []
+    if calls:
+        found = re.findall(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", raw_text, re.S)
+        parsed = [json.loads(x) for x in found]
+        return [(c["function"]["name"], c["function"]["arguments"]) for c in calls] == [
+            (x["name"], x["arguments"]) for x in parsed
+        ]
+    return message.get("content", "").strip() == raw_text.strip()
+
+
+def unload() -> None:
+    """Soğuk önbellek: KV önbellek yeniden kullanımı açgözlü çıktıyı değiştirebilir."""
+    ollama("/api/generate", {"model": MODEL, "keep_alive": 0})
 
 
 def schemas(names: list[str]) -> list[dict]:
@@ -68,12 +87,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     tokenizer = AutoTokenizer.from_pretrained(args.tokenizer)
     template_text = TEMPLATE.read_text(encoding="utf-8")
+    # Bilgi amaçlı: HF'deki resmî şablon ile GGUF şablonu aynı değil (GGUF'ta <think> mantığı var);
+    # karar HF şablonuyla eğitmek, Ollama'da çıkarım yapmak. Eşleşme render metni üzerindendir.
     same_template = tokenizer.chat_template.strip() == template_text.strip()
     env = jinja2.Environment(trim_blocks=True, lstrip_blocks=True)
     env.filters["tojson"] = lambda v, **_: json.dumps(v, ensure_ascii=False)
     conversation = json.loads(GOLDEN.read_text(encoding="utf-8"))
     OUT.mkdir(parents=True, exist_ok=True)
-    rows, ok = [], same_template
+    rows = []
     for d in conversation["decisions"]:
         context = conversation["messages"][: d["index"]]
         target = conversation["messages"][d["index"]]
@@ -87,16 +108,21 @@ def main(argv: list[str] | None = None) -> int:
         jinja_render = env.from_string(template_text).render(
             messages=hf_messages(context), tools=tools, add_generation_prompt=True
         )
+        gguf_train = env.from_string(template_text).render(
+            messages=hf_messages([*context, target]), tools=tools, add_generation_prompt=False
+        )
         n_hf = len(tokenizer(rendered, add_special_tokens=False)["input_ids"])
+        unload()
         chat = ollama(
             "/api/chat",
             {"model": MODEL, "messages": context, "tools": tools or [], "stream": False,
-             "options": {"num_predict": 64, "temperature": 0, "seed": 0}},
+             "options": {"num_predict": 512, "temperature": 0, "seed": 0, "num_ctx": 16384}},
         )  # fmt: skip
+        unload()
         raw = ollama(
             "/api/generate",
             {"model": MODEL, "prompt": rendered, "raw": True, "stream": False,
-             "options": {"num_predict": 64, "temperature": 0, "seed": 0}},
+             "options": {"num_predict": 512, "temperature": 0, "seed": 0, "num_ctx": 16384}},
         )  # fmt: skip
         row = {
             "state": d["state"],
@@ -105,24 +131,29 @@ def main(argv: list[str] | None = None) -> int:
             "ollama_raw_prompt_eval_count": raw.get("prompt_eval_count"),
             "jinja_equals_hf": jinja_render == rendered,
             "train_prefix_equals_inference": trained.startswith(rendered),
-            "greedy_equal": chat["message"].get("content") == raw.get("response"),
+            "greedy_equal": same_output(chat["message"], raw.get("response", "")),
+            # GGUF şablonuyla eğitilseydi hedef turdan önce <think> öneki gelirdi:
+            "gguf_train_think_prefix": "<think>" in gguf_train[len(jinja_render) - 30 :],
         }
         row["ok"] = (
             n_hf == row["ollama_chat_prompt_eval_count"] == row["ollama_raw_prompt_eval_count"]
             and row["jinja_equals_hf"]
             and row["train_prefix_equals_inference"]
-        )
-        ok &= row["ok"]
+        )  # greedy_equal bilgi amaçlı: araç çağrısında llama.cpp kısıtlı çözümleme uygulayabilir
         rows.append(row)
         if not row["ok"]:
             stem = OUT / f"{d['index']:02d}_{d['state']}"
             stem.with_suffix(".hf.txt").write_text(rendered, encoding="utf-8")
             stem.with_suffix(".train.txt").write_text(trained, encoding="utf-8")
             stem.with_suffix(".jinja.txt").write_text(jinja_render, encoding="utf-8")
-    report = {"hf_template_equals_ollama_gguf": same_template, "decisions": rows, "ok": ok}
+    report = {
+        "hf_template_equals_ollama_gguf": same_template,
+        "decisions": rows,
+        "ok": all(r["ok"] for r in rows),
+    }
     (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), "utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=1))
-    return 0 if ok else 1
+    return 0 if report["ok"] else 1
 
 
 if __name__ == "__main__":

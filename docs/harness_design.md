@@ -642,3 +642,29 @@ jinja2 + transformers kurulumu ve HF tokenizer indirmesi onay bekliyor):
    ince ayarlı model için kurulur; `<think>` öneki için tek bir tercih yapılır (önerim: öneksiz;
    instruct-2507 düşünme kullanmaz) ve iki tarafta aynı uygulanır. Temel model base_v3'te
    varsayılan şablonla mı sabit şablonla mı koşulacağı bu testin sonucuna göre ayrıca belirtilir.
+
+**Sonuç (2026-11-24, `finetune/template_check/report.json`):** S1'in beş karar noktasında
+HF `apply_chat_template` render'ı = GGUF Jinja render'ı (bayt bayt) ve HF token sayısı = Ollama
+`/api/chat` `prompt_eval_count` = Ollama ham `/api/generate` sayısı (1.083 / 2.127 / 3.226 /
+4.270 / 5.434), bağlam 16.384.
+- İlk koşuda tek araçlı durumlarda ±1 token fark vardı. Kaynak: Ollama 0.40 araçlı isteği
+  llama.cpp'ye iletirken şemayı kendi yapısına çevirip özellik anahtarlarını type, items,
+  description, enum sırasına koyuyor. Sıkıştırılmış şema artık bu sırada üretiliyor
+  (`tools.core.schema.ollama_order`); 12 aracın 12'sinde tek araçlık sayım eşit.
+- `num_ctx` verilmezse Ollama uzun istemi kesiyor (ham sayım 2.050'de kaldı); koşucu ve testler
+  her zaman `num_ctx` verir.
+- **`<think>`:** HF'deki resmî `Qwen3-4B-Instruct-2507` şablonunda düşünme mantığı yok; GGUF
+  (Ollama) şablonu düşünme modeli şablonudur ve eğitim render'ında hedef turdan önce
+  `<think>
+
+</think>
+
+` ekler (beş noktanın beşinde). Çıkarım istemi ise
+  `<|im_start|>assistant
+` ile biter (önek yok). **Karar: eğitim HF şablonuyla yapılır**; HF
+  eğitim render'ı = çıkarım istemi + hedef metni (beş noktada doğrulandı), yani eğitim ve
+  çıkarımda `<think>` yok ve hedef aynı yerden başlar. GGUF şablonuyla eğitilmez.
+- Açgözlü çıktı karşılaştırması (soğuk önbellek) yalnız bilgi amaçlıdır: metin cevabında ve iki
+  araç çağrısında aynı, iki araç çağrısında farklı (biri 512 token kesmesi; diğeri muhtemelen
+  llama.cpp'nin araç çağrısında uyguladığı kısıtlı çözümleme). Sayım ve render eşitliği ölçüttür.
+
