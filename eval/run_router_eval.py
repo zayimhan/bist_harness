@@ -18,6 +18,7 @@ from bist.harness.plans import QUESTION_TYPES
 from bist.harness.router import route
 
 FIELDS = ("tickers", "indices", "group", "start", "end", "window")
+SPLIT_FIELDS = ("in_sample", "out_of_sample")  # router_set_split_v1 (expected_entities)
 THRESHOLDS = {"type": 0.95, "field": 0.95}
 GOLDEN_IDS = ("R01", "R06", "R11", "R16", "R21")  # PDF Soru 1–5
 # Soru seti yazıldıktan sonra eklenen router kuralları: set değişmez, farklar raporda bu notla
@@ -77,7 +78,7 @@ def evaluate(rows: list[dict]) -> dict:
         "field_accuracy": {
             k: sum(x["fields"][k] for x in results if k in x["fields"])
             / max(1, sum(k in x["fields"] for x in results))
-            for k in FIELDS
+            for k in FIELDS + SPLIT_FIELDS
             if any(k in x["fields"] for x in results)
         },
         "by_category": {
@@ -135,7 +136,9 @@ def report(evaluation: dict, set_path: Path) -> str:
         lines.append("Yok.")
     for x in wrong:
         bad = {
-            k: (x["route"][k], x["expected_fields"][k]) for k, ok in x["fields"].items() if not ok
+            k: (x["route"].get(k), x["expected_fields"][k])
+            for k, ok in x["fields"].items()
+            if not ok
         }
         advice = "" if x["advice_ok"] else f"; tavsiye bayrağı {x['route']['advice_requested']}"
         note = RULE_CHANGES.get(set_path.name, {}).get(x["id"])

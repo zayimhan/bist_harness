@@ -1,0 +1,493 @@
+{
+ "summary": {
+  "n": 12,
+  "type_accuracy": 1.0,
+  "golden_type_accuracy": null,
+  "out_of_scope_recall": null,
+  "advice_accuracy": 1.0,
+  "lang_accuracy": 1.0,
+  "advice_recall": 1.0,
+  "field_accuracy": {
+   "in_sample": 0.6666666666666666,
+   "out_of_sample": 0.6666666666666666
+  },
+  "by_category": {
+   "split": "12/12"
+  },
+  "passed": false
+ },
+ "results": [
+  {
+   "id": "R11-tr",
+   "category": "split",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": false,
+    "out_of_sample": false
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "THYAO"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "weekday_pattern"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-12-31"
+    },
+    "out_of_sample": {
+     "start": "2026-01-01",
+     "end": "2026-09-10"
+    }
+   }
+  },
+  {
+   "id": "R11-en",
+   "category": "split",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": false,
+    "out_of_sample": false
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "THYAO"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "weekday_pattern"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-12-31"
+    },
+    "out_of_sample": {
+     "start": "2026-01-01",
+     "end": "2026-09-10"
+    }
+   }
+  },
+  {
+   "id": "R14-tr",
+   "category": "split",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": false,
+    "out_of_sample": false
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "BIMAS"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "weekday_pattern"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-12-31"
+    },
+    "out_of_sample": {
+     "start": "2026-01-01",
+     "end": "2026-09-10"
+    }
+   }
+  },
+  {
+   "id": "R14-en",
+   "category": "split",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": false,
+    "out_of_sample": false
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "BIMAS"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "weekday_pattern"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-12-31"
+    },
+    "out_of_sample": {
+     "start": "2026-01-01",
+     "end": "2026-09-10"
+    }
+   }
+  },
+  {
+   "id": "V04-tr",
+   "category": "split",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": true,
+    "out_of_sample": true
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "PGSUS"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "window": null,
+    "signals": [
+     "weekday_pattern"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "in_sample": null,
+    "out_of_sample": null
+   }
+  },
+  {
+   "id": "V04-en",
+   "category": "split",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": true,
+    "out_of_sample": true
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "PGSUS"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "window": null,
+    "signals": [
+     "weekday_pattern"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "in_sample": null,
+    "out_of_sample": null
+   }
+  },
+  {
+   "id": "R12-tr",
+   "category": "split",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": true,
+    "out_of_sample": true
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "AKBNK"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "weekday_pattern"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "in_sample": null,
+    "out_of_sample": null
+   }
+  },
+  {
+   "id": "R13-tr",
+   "category": "split",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": true,
+    "out_of_sample": true
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "KCHOL"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "window": null,
+    "signals": [
+     "weekday_pattern"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "in_sample": null,
+    "out_of_sample": null
+   }
+  },
+  {
+   "id": "R16-tr",
+   "category": "split",
+   "expected": "fundamental_reaction",
+   "got": "fundamental_reaction",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": true,
+    "out_of_sample": true
+   },
+   "route": {
+    "question_type": "fundamental_reaction",
+    "advice_requested": false,
+    "tickers": [
+     "TUPRS"
+    ],
+    "indices": [
+     "XU100"
+    ],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "fundamental_reaction",
+     "event"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: fundamental_reaction"
+   },
+   "expected_fields": {
+    "in_sample": null,
+    "out_of_sample": null
+   }
+  },
+  {
+   "id": "R21-tr",
+   "category": "split",
+   "expected": "macro_relation",
+   "got": "macro_relation",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": true,
+    "out_of_sample": true
+   },
+   "route": {
+    "question_type": "macro_relation",
+    "advice_requested": true,
+    "tickers": [
+     "EREGL"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "macro_relation"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: macro_relation"
+   },
+   "expected_fields": {
+    "in_sample": null,
+    "out_of_sample": null
+   }
+  },
+  {
+   "id": "R21-en",
+   "category": "split",
+   "expected": "macro_relation",
+   "got": "macro_relation",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": true,
+    "out_of_sample": true
+   },
+   "route": {
+    "question_type": "macro_relation",
+    "advice_requested": true,
+    "tickers": [
+     "EREGL"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "macro_relation"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: macro_relation"
+   },
+   "expected_fields": {
+    "in_sample": null,
+    "out_of_sample": null
+   }
+  },
+  {
+   "id": "R09-tr",
+   "category": "split",
+   "expected": "technical_reversal",
+   "got": "technical_reversal",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "in_sample": true,
+    "out_of_sample": true
+   },
+   "route": {
+    "question_type": "technical_reversal",
+    "advice_requested": false,
+    "tickers": [
+     "PGSUS"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2025-06-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "indicator",
+     "event"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: technical_reversal"
+   },
+   "expected_fields": {
+    "in_sample": null,
+    "out_of_sample": null
+   }
+  }
+ ]
+}
