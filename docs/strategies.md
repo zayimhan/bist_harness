@@ -240,6 +240,61 @@ modele açılmaz (Faz 4 harness'i çağırır).
 - **Testler:** `tests/test_tools_compare.py` (sentetik: Holm, seçim, eşitlikte basit varyant,
   uygun yoksa null, geliştirme satırları seçimi değiştirmez).
 
+## Sonuçlar (`strategies_v1`)
+
+`compare_strategies()`, as_of 2026-09-10, 22 hisse, hold = 10, maliyet yön başına %0,25
+(%0,2 + 0,0005), `V1_PARAMS` (destek 1 × ATR, lag −3 puan). Tam çıktı:
+`tests/golden/strategies_v1.json` (`tests/test_tools_compare_real.py`). Bu bölüm sonuçlar
+görüldükten sonra yazıldı; tanımlar değiştirilmedi.
+
+### Test dönemi (2025-07-01 – 2026-09-10): seçim
+
+| Satır | Sinyal | İsabet % | Taban % | p | Holm p | Anlamlı | Ort. net % | Medyan net % | YP % | Portföy % | Para piy. farkı (puan) | LOW_SAMPLE |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | 38 | 71,05 | 52,51 | 0,0156 | 0,0624 | hayır | 3,50 | 2,87 | 28,95 | 53,03 | +4,77 | hayır |
+| B | 16 | 56,25 | 52,51 | 0,4821 | 0,9168 | hayır | 3,40 | 1,34 | 43,75 | 50,16 | +1,90 | evet |
+| C | 9 | 66,67 | 52,51 | 0,3056 | 0,9168 | hayır | 5,13 | 1,49 | 33,33 | 50,29 | +2,03 | evet |
+| D | 9 | 66,67 | 52,51 | 0,3056 | 0,9168 | hayır | 5,13 | 1,49 | 33,33 | 50,29 | +2,03 | evet |
+| *Ref.* sector_catch_up | 272 (265 tamam) | 47,55 | 52,51 | 0,9532 | — | — | 0,26 | −0,88 | 52,45 | 34,18 | −14,08 (BELOW_MONEY_MARKET) | hayır |
+| *Ref.* tüm günler | 6.424 | 52,51 | — | — | — | — | 0,43 | −0,01 | — | — | — | — |
+
+Para piyasası (test dönemi kümülatif): %48,26. Walk-forward (3 dilim, 1 kısa; hiçbirinde Holm'a göre
+anlamlı dilim yok): A 3/3 dilimde tabanın üstünde (isabet %57,14–78,57); B 1/3 (%0–63,64);
+C ve D 2/3 (%0–100); sector_catch_up 0/3 (%40,17–57,55).
+
+**Seçim:** `best = null`. Test döneminde hiçbir varyant tabanı Holm'a göre aşmadı (uygunluk: Holm
+p < 0,05 ve isabet > taban). Aday (en düşük Holm p): **A**, Holm p 0,0624. A'nın para piyasası
+durumu: `below_money_market = false`, para piyasasına göre +4,77 puan.
+
+### Geliştirme dönemi (2024-01-01 – 2025-06-30): yalnız betimsel
+
+| Satır | Sinyal | İsabet % | Taban % | p | Holm p | Ort. net % | Medyan net % | Portföy % | Para piy. farkı (puan) | LOW_SAMPLE |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A | 39 | 43,59 | 53,06 | 0,9107 | 1,0 | 0,47 | −1,45 | 72,82 | −4,04 (BELOW) | hayır |
+| B | 23 | 39,13 | 53,06 | 0,9393 | 1,0 | −0,40 | −1,70 | 73,19 | −3,68 (BELOW) | evet |
+| C | 12 | 33,33 | 53,06 | 0,9523 | 1,0 | −2,44 | −3,50 | 73,14 | −3,73 (BELOW) | evet |
+| D | 12 | 33,33 | 53,06 | 0,9523 | 1,0 | −2,44 | −3,50 | 73,14 | −3,73 (BELOW) | evet |
+| *Ref.* sector_catch_up | 336 | 52,98 | 53,06 | 0,5343 | — | 0,25 | 0,16 | 45,34 | −31,53 (BELOW) | hayır |
+| *Ref.* tüm günler | 8.140 | 53,06 | — | — | — | 0,36 | 0,07 | — | — | — |
+
+Sinyal sayıları fizibilite son turuyla aynıdır (39/23/12/12).
+
+### Okuma notları (betimsel; formal fark testi yok)
+
+- **D = C** iki dönemde de: makro filtre (kur şoku, PPK artırımı) C'nin hiçbir sinyalini elemedi.
+  Sonuç öncesi beklenen not ile uyumlu.
+- **Dönemler arası tutarsızlık:** A geliştirmede tabanın altında (%43,59 / %53,06), testte üstünde
+  (%71,05 / %52,51). Kurallar dönemden öğrenilmediği için bu bir seçim yanlılığı değildir; ama tek
+  bir dönemdeki üstünlüğün kararlı olmadığını gösterir.
+- **Katmanların katkısı:** testte B, C ve D, A'nın alt kümeleridir ve isabetleri A'dan düşüktür
+  (C/D'de ortalama net getiri daha yüksek, medyan düşük; 9 sinyal). Az sinyalde ortalama birkaç
+  işleme bağlıdır.
+- **Referanslar:** sector_catch_up tek başına iki dönemde de tabanı aşmadı ve para piyasasının
+  altında kaldı; B'deki lag katmanı bu yüzden tek başına bir kenar taşımıyor.
+- Portföy getirisi kolların nakitte geçen günlerinin politika faizi getirisini içerir; karar için
+  para piyasasına göre fark (`excess_vs_money_market_pp`) ve `below_money_market` okunmalıdır.
+- `OVERLAPPING_SIGNALS`: aynı hissede çakışan sinyaller var; p-değerleri iyimser olabilir.
+
 ## Kod
 
 - Hesap (saf): `bist.analytics.strategies` — `technical_flags`, `near_support`, `macro_ok`,
@@ -266,3 +321,4 @@ modele açılmaz (Faz 4 harness'i çağırır).
 | `strategies_v1` | 2026-11-23 | İlk tanım (sonuç görülmeden) |
 | `strategies_v1` tamamlaması | 2026-11-23 | Eksik veri kuralları, motor giriş/çıkış teyidi, fizibilite protokolü ve gevşetme sırası, D≈C beklentisi, BELOW_MONEY_MARKET raporu (sonuç öncesi; v2 değil) |
 | `strategies_v1` fizibilite | 2026-11-24 | Önceden yazılmış gevşetme (1) ve (2) uygulandı: destek 1 × ATR, geride kalma −3 puan (yalnız sinyal sayısına göre; getiri görülmeden) |
+| `strategies_v1` sonuçlar | 2026-11-24 | Karşılaştırma sonuçları (test: best = null, aday A); tanım değişmedi |
