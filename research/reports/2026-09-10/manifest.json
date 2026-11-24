@@ -1,0 +1,2213 @@
+{
+ "as_of": "2026-09-10",
+ "command": "python research/build_reports.py",
+ "commit": "20772b56d353e18aded84fc66ff6b38c7f9e0802",
+ "data_fingerprint": "ce9031a613fb04d7f16d60ed9d44386e84176802abe1703f27256228fa30e41a",
+ "data_sources": [
+  {
+   "dataset": "actions",
+   "key": "AKBNK",
+   "manifest_sha256": "6a16de883cdb680b14ede7f1f6abe1d4755c475b6d1b8d2a3ea87b9af32948fb"
+  },
+  {
+   "dataset": "actions",
+   "key": "AKSEN",
+   "manifest_sha256": "6aa8074009fc58f54f9e0fb84f15af5f8423e18b3fd3d2a5e2486e308ae106ce"
+  },
+  {
+   "dataset": "actions",
+   "key": "ARCLK",
+   "manifest_sha256": "420b7e60789de91c04ec82823d91ef1dbd8e72d650fb9e67b49a5fabc79f98aa"
+  },
+  {
+   "dataset": "actions",
+   "key": "ASELS",
+   "manifest_sha256": "1b9e1a00d8f6116833e638193a9d3f37ffa5924f89aedaf7b3456c8efe3d788d"
+  },
+  {
+   "dataset": "actions",
+   "key": "BIMAS",
+   "manifest_sha256": "a3c650d4a2210890d7bf7c4439cc750220e510f51688a94bfabaad70292718c5"
+  },
+  {
+   "dataset": "actions",
+   "key": "CCOLA",
+   "manifest_sha256": "f3da5c8f90bca0b53fcaad1f69ef5415925af1b747f6c09d7b8640d55acd5a9a"
+  },
+  {
+   "dataset": "actions",
+   "key": "ECILC",
+   "manifest_sha256": "a31c30b070be87fd30cac6aab17d9bdcfb418c76d1f91f6a624cfc005b28f0f4"
+  },
+  {
+   "dataset": "actions",
+   "key": "EKGYO",
+   "manifest_sha256": "fc4eb169ca4ca4453fc21b07bbf82dd20fdf68fe46c2b6b7fcc52fa97a06cabf"
+  },
+  {
+   "dataset": "actions",
+   "key": "ENJSA",
+   "manifest_sha256": "6109d86e226c61812e16eaf5b72155a4359dbd8f84c693a3e8786d495a7e1da2"
+  },
+  {
+   "dataset": "actions",
+   "key": "ENKAI",
+   "manifest_sha256": "55b514a81b0d088afb4fb7ec0c8737712a157a5dfa18b8b03af51f934bea8c19"
+  },
+  {
+   "dataset": "actions",
+   "key": "EREGL",
+   "manifest_sha256": "ce1cfaa9d5b015df6ff7f0ebe10e08dc06e8ed6ac3dc26b9f250483ffae3a5a2"
+  },
+  {
+   "dataset": "actions",
+   "key": "FROTO",
+   "manifest_sha256": "e5d9ef158328abb35e91c1156e8d34b8455cdcd546732dc09fb32ce72c8a47a6"
+  },
+  {
+   "dataset": "actions",
+   "key": "GUBRF",
+   "manifest_sha256": "e46587115cd3ad64b15e3993d30faa5b6d058443aeb9726d794795834460d13a"
+  },
+  {
+   "dataset": "actions",
+   "key": "ISMEN",
+   "manifest_sha256": "f319e2caa3d1b99c598163429c83dc2ab82706b1cffaf44670a29f21ff8fa333"
+  },
+  {
+   "dataset": "actions",
+   "key": "KCHOL",
+   "manifest_sha256": "56d155b3c9bf5db4b25ae6b79e7477cea5a9de356fb8fedcdde84730236607e2"
+  },
+  {
+   "dataset": "actions",
+   "key": "KRDMD",
+   "manifest_sha256": "420b7e60789de91c04ec82823d91ef1dbd8e72d650fb9e67b49a5fabc79f98aa"
+  },
+  {
+   "dataset": "actions",
+   "key": "MAVI",
+   "manifest_sha256": "966f8a567838cfab3ed4a079decf4f2d2110acae41b5ddc6cce830b94b324a5b"
+  },
+  {
+   "dataset": "actions",
+   "key": "MGROS",
+   "manifest_sha256": "498d645f6f5e2d50d58ebb13d3b292653c6c8df344b2ae94b7b00643858e4286"
+  },
+  {
+   "dataset": "actions",
+   "key": "MPARK",
+   "manifest_sha256": "420b7e60789de91c04ec82823d91ef1dbd8e72d650fb9e67b49a5fabc79f98aa"
+  },
+  {
+   "dataset": "actions",
+   "key": "OYAKC",
+   "manifest_sha256": "e3dbe93a514011b53b9d47b01ccbbe9b72c5da8eeaa20c93af12ea6ed7652fc3"
+  },
+  {
+   "dataset": "actions",
+   "key": "PETKM",
+   "manifest_sha256": "420b7e60789de91c04ec82823d91ef1dbd8e72d650fb9e67b49a5fabc79f98aa"
+  },
+  {
+   "dataset": "actions",
+   "key": "PGSUS",
+   "manifest_sha256": "4bf29871c10ae403aa9927c8ba7877e36ed9a829d12a053b8e59a2ec30c1e230"
+  },
+  {
+   "dataset": "actions",
+   "key": "SASA",
+   "manifest_sha256": "38c20889026a31d27d1c7823c87e61794ae3c309b9dd135d7676ecd701b043fd"
+  },
+  {
+   "dataset": "actions",
+   "key": "TCELL",
+   "manifest_sha256": "8c49acbed22907b7d9bb9420aecc3e3cde6f908d73437c6aa122900f38f921d8"
+  },
+  {
+   "dataset": "actions",
+   "key": "THYAO",
+   "manifest_sha256": "141214038d827c92cd7a327435d5be0f2c885099f89c279b2d548b6405f7ddb3"
+  },
+  {
+   "dataset": "actions",
+   "key": "TOASO",
+   "manifest_sha256": "75bbd5af7b33ccd50203fa06f241f4ed34bb4cdf4428fe9fa9ce24d88957dd7e"
+  },
+  {
+   "dataset": "actions",
+   "key": "TRALT",
+   "manifest_sha256": "329a983d30156741c6379d0bf4a93540a78d33f5c6e9a70a4257249b8b0450af"
+  },
+  {
+   "dataset": "actions",
+   "key": "TTKOM",
+   "manifest_sha256": "420b7e60789de91c04ec82823d91ef1dbd8e72d650fb9e67b49a5fabc79f98aa"
+  },
+  {
+   "dataset": "actions",
+   "key": "TUPRS",
+   "manifest_sha256": "d90cf55dfa95a8fec9d94153d603748543ff948b8944460ed1a0423cf45dacf1"
+  },
+  {
+   "dataset": "actions",
+   "key": "TURSG",
+   "manifest_sha256": "d1dcb89b4cc0b45ff75b41fd83225179a0e22786fe446a5dd24b56a8ec0181e9"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/AKBNK_1246214_2023_4.xls",
+   "manifest_sha256": "51343df107897927a3f53bf3534cd230009052605c9e34f6aa4c56c24d63d0e6"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/AKSEN_1284453_2023_4.xls",
+   "manifest_sha256": "a3838c545277a5ff6180869acb9883c6afb2019fc086390c80aaf0bc1ac01a6c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/ARCLK_1254055_2023_4.xls",
+   "manifest_sha256": "82dd8a3cb7094c9ccb98400971da520c8ad238fa3cb9657287109903f4ad1485"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/ASELS_1262825_2023_4.xls",
+   "manifest_sha256": "1060774b2a5cdc40059bb9b2be53455661b2cd072ac7e849439172cece5b2971"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/BIMAS_1285893_2023_4.xls",
+   "manifest_sha256": "cc9a7ca5e42e62a4e8ccebbabf5fa7d91609653226d4007d4186ca568fd03e6f"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/CCOLA_1258617_2023_4.xls",
+   "manifest_sha256": "08b62e898094d05168cd5f27ad4f009cdad639bc5e1d431c86c8cf869249c597"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/ECILC_1274159_2023_4.xls",
+   "manifest_sha256": "53d7693ebe5fd35738557d786e4127752212a3970cef5488fe0f44a2fc82b5e1"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/EKGYO_1274005_2023_4.xls",
+   "manifest_sha256": "155e7c1de8014c2e1523cad6a9c8e3ab9fd2fdd312c3ce704c07b69a74a731c6"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/ENJSA_1257257_2023_4.xls",
+   "manifest_sha256": "9217ba0314bfc4a34f6996e5f1bb61a911388b02d6fdc6c807a7737ed2e7e928"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/ENKAI_1256060_2023_4.xls",
+   "manifest_sha256": "bbf42fd204e79b2d45247874693503fbf55f4c05234040904074d952caae461f"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/EREGL_1251378_2023_4.xls",
+   "manifest_sha256": "a2d05e8ddf3026b31d24869130f1bbc5f24f94fdefaaa233c0946fa285bcf748"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/FROTO_1255138_2023_4.xls",
+   "manifest_sha256": "d57f60e0e5135d6dfaadf0843f33adc55fea077ebf13563102750da10c8671bb"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/GUBRF_1269142_2023_4.xls",
+   "manifest_sha256": "1098aaa3c81f7fcf5fd9d3d6c6e0194ea0637089d2ad856756daed18faad2c21"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/ISMEN_1260054_2023_4.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/KCHOL_1259300_2023_4.xls",
+   "manifest_sha256": "b77f32c1d2b98804deec6a300c8255fb8f169fb3ab5d3884db3df9d6afb8d1a4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/KRDMD_1280030_2023_4.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/MAVI_1258959_2023_4.xls",
+   "manifest_sha256": "e924d2920d8ceb6638c06202828d55503dd3bd655fd02422c855f5aa57878f97"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/MGROS_1260035_2023_4.xls",
+   "manifest_sha256": "42eb7563c9f20c11083e5310971801377b579cd9563b1d953fe181a896a3af06"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/MPARK_1260408_2023_4.xls",
+   "manifest_sha256": "76da5994a4c9adb65d4e8ef91e650b7226508cdf490dced32bb5f09a1e0f5bb5"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/OYAKC_1254131_2023_4.xls",
+   "manifest_sha256": "2433aea4c22abafab95410d89b6b54410210f42b397786fa4034ea7bf8672a70"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/PETKM_1262304_2023_4.xls",
+   "manifest_sha256": "f8c22038b6128d81b469542f588137fa9212e9bc1a774dcdcc20fd0b74e68c53"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/PGSUS_1254639_2023_4.xls",
+   "manifest_sha256": "88e661d1136dbcd1aca57e5ea1c123ae240a50ead04a49df56a3b433b0d98b0f"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/SASA_1255158_2023_4.xls",
+   "manifest_sha256": "29356ac0ef3115a3737a1f8a56a3b46c0c268745866094ef9a0659d78dbb8ce4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/TCELL_1260784_2023_4.xls",
+   "manifest_sha256": "bb8063019c7a5f0172e4658f8c6e14bd4b13ddd3e1eeecfc0068b887127f8ce8"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/THYAO_1266721_2023_4.xls",
+   "manifest_sha256": "6b685d1904213a54467f31221a2e401222cffa7441432e39829fe64be5a63a77"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/TOASO_1249341_2023_4.xls",
+   "manifest_sha256": "0c790c529bbc66dab5a0ede343509e63263fc393716a98e67e0ef2fe5af54210"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/TRALT_1284445_2023_4.xls",
+   "manifest_sha256": "16574ae46edd8d4aecc9047a7eb1f1ce013de5e80f55b34d1859b7ed34bd3098"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/TTKOM_1274113_2023_4.xls",
+   "manifest_sha256": "9e015c5aef2ecdf4c4deaa9a9ae2c3b5d6dc4fd3df4177b734562467e4ab73ee"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/TUPRS_1254613_2023_4.xls",
+   "manifest_sha256": "23a54ca9f926c7a7b006d9c68d5f8a8ff0b340b8910b15e06b77877b7d067641"
+  },
+  {
+   "dataset": "kap",
+   "key": "2023_4/TURSG_1250651_2023_4.xls",
+   "manifest_sha256": "b6941e437fb4ba4f7d06e297235f8bc1137ce403f72a4050111123d27df97e9b"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/AKBNK_1279558_2024_1.xls",
+   "manifest_sha256": "4196f8b91dc919701bbac431ac0b564da1f65c66ea670733db1ee2f898817d05"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/AKSEN_1299113_2024_1.xls",
+   "manifest_sha256": "b26ef122b471c77e3a2becb4ed9e86a02749f557d91a34febf1ba9142ace749a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/ARCLK_1277826_2024_1.xls",
+   "manifest_sha256": "5a104b71597a7ff899854cf4064270fec785edfac11f346fff781bc46c0944a5"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/ASELS_1291839_2024_1.xls",
+   "manifest_sha256": "55803149538e440d39c06754c6f6915204a80ca48366ef248d79b2fe83bee12e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/BIMAS_1298736_2024_1.xls",
+   "manifest_sha256": "57bf7efe7a55f4dce37b225c23786f0be3e6a4d29c3af1652e25050344d60626"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/CCOLA_1289728_2024_1.xls",
+   "manifest_sha256": "77e524f7647ffc83385fd91a1c6706fb090366528405f094a2f3f80d96aad073"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/ECILC_1299226_2024_1.xls",
+   "manifest_sha256": "71ce541c6f600e806de7c40a89a02b6254e362b194ed2ee198389b38f26bb1e4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/EKGYO_1299748_2024_1.xls",
+   "manifest_sha256": "ad38dad1bdbefbc6cf67f8a856464e39553a0e6fa500fba0b2be313ac777f5b4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/ENJSA_1291826_2024_1.xls",
+   "manifest_sha256": "14fb18546037c89147340f0382810bc0b6caab2fc506c67f67d6083f737eecd9"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/ENKAI_1285154_2024_1.xls",
+   "manifest_sha256": "9e1e76fa236245c10ea4ac7265e87fa70a9845ecb8b605ffeeafabf5043dfe56"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/EREGL_1284223_2024_1.xls",
+   "manifest_sha256": "92d7039e3dca0f1dd000301796cb73e84c9373c2630161b91cd4a31ff81966ea"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/FROTO_1289787_2024_1.xls",
+   "manifest_sha256": "c36fd083dac883d4b38e2b5b2168b9b68df854c2475a14b7c8e7e476582fa956"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/GUBRF_1300377_2024_1.xls",
+   "manifest_sha256": "355cb7e97c13aa65a79f9d7af96aa8ff422162c1af08efef8be1c098df3c07b4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/ISMEN_1299213_2024_1.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/KCHOL_1290334_2024_1.xls",
+   "manifest_sha256": "bffdaedce9189882a387a2b1b9a49bdcfaf5d25394c398ec4729188688406c37"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/KRDMD_1299651_2024_1.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/MAVI_1299055_2024_1.xls",
+   "manifest_sha256": "07771a5d03eb17725bd4db301f3274c78759a66ae657292c417c61ffdc86ff9e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/MGROS_1290387_2024_1.xls",
+   "manifest_sha256": "7b17494556b7d4b1ca8ded8358287f5d1d3db5e8877a9996414a88f3689e6291"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/MPARK_1291817_2024_1.xls",
+   "manifest_sha256": "6ff41dade341782802410ce35114bd6c3914d526f09743c0bfd1d7cc97f90998"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/OYAKC_1295158_2024_1.xls",
+   "manifest_sha256": "d5a81dec47abc9d5ccc230d14162ef8d282d339e21c6cf887aa604a704ff92e6"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/PETKM_1292475_2024_1.xls",
+   "manifest_sha256": "6b19027a1ec80eb4a031f090b1e6a5a6dc056c47db080f60d3c6c7ca90de35c1"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/PGSUS_1283797_2024_1.xls",
+   "manifest_sha256": "563be9c6c5c1f4f5dc8dbb9de76b7550aec0c737d86e89bcd3787f4b288bafd7"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/SASA_1287961_2024_1.xls",
+   "manifest_sha256": "1caf07d41d4b5a1c6c3e216ee848d5efc6b562d9902cc5f0db19ff86da4be0bb"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/TCELL_1291417_2024_1.xls",
+   "manifest_sha256": "afc0efe8b37eaaa4f8e5c436e4eebcf12a53daf260fd971f69f3eede9bad3169"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/THYAO_1289742_2024_1.xls",
+   "manifest_sha256": "7af5fc87750a80086ba7e41cd4881039f3b72e37587ce28cc042f7fea418bbc6"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/TOASO_1289242_2024_1.xls",
+   "manifest_sha256": "05d82fbe54beac3fabc1605f196985c4bc6f3a86474833075ea06d3b5f3d269a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/TRALT_1310500_2024_1.xls",
+   "manifest_sha256": "cb2b09860a29004f3ef8db73f786a280fc9c70b98f4d57ef822c74639e27fcce"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/TTKOM_1295195_2024_1.xls",
+   "manifest_sha256": "bf6019a8f875172e201fc34eb8a0f6a9ca28819a3c7731ec06fac7d2b427c425"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/TUPRS_1289777_2024_1.xls",
+   "manifest_sha256": "6f23a83deca9ed629893146ea0dcb44cdc64d28868b063371ffe130c18d68a71"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/TURSG_1277153_2024_1.xls",
+   "manifest_sha256": "a7fa9518cf275f4b4b8cb35bad9901a313c990fc362b8c08c4a03187e155564d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/AKBNK_1316531_2024_2.xls",
+   "manifest_sha256": "abf4c4e0c3c1d936dd3266c2b798fbec4ce33bce86e19587fa166bfccc0528c8"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/AKSEN_1331051_2024_2.xls",
+   "manifest_sha256": "a6bf26d25c426634bea3d14cf03e4428a4540ea22c3e7348f731d2c28cc436e9"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/ARCLK_1317392_2024_2.xls",
+   "manifest_sha256": "da1e90df60935f659f420d2a78ae90affd1813898299ec1d3cff8b810db30e99"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/ASELS_1332647_2024_2.xls",
+   "manifest_sha256": "d377d8a3a1e6224e1b1f418581a986fcb966875584b7da9978acaa316eaf7757"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/BIMAS_1338185_2024_2.xls",
+   "manifest_sha256": "7299399a1fca03b88aec46743432e416fe21e80630e3c635aeabaa5759e1de96"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/CCOLA_1326110_2024_2.xls",
+   "manifest_sha256": "3ab4fd0591fb30bd2af5b5eca855671eb3e7a22aae7a1bb22e41925b47a90355"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/ECILC_1339346_2024_2.xls",
+   "manifest_sha256": "c2e7a2602d20eaa6d71ffecb4a232b14485500e0ef766f809172cc8c5d724862"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/EKGYO_1329456_2024_2.xls",
+   "manifest_sha256": "3a76a6715bbd030d5fc664360da80ef5fc3f5669be09cd7fcf151efeb09a7fd5"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/ENJSA_1327992_2024_2.xls",
+   "manifest_sha256": "220449d4efb8a256a34df1dc1dbbd453f4f6be871bb616dc592cefebe435162c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/ENKAI_1325820_2024_2.xls",
+   "manifest_sha256": "04f88314b3138ac2711e1e04c5cff3139be21278424737326e0e7f5a2b97add3"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/EREGL_1325437_2024_2.xls",
+   "manifest_sha256": "a2f06a4b13842960384b38c6e17d64bd3d3c07222728b9f03ad8fff67d07700e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/FROTO_1321752_2024_2.xls",
+   "manifest_sha256": "9d99d6dab5883af2c1302d315224b8486e384bb566475fa68ff05c78c17a97b8"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/GUBRF_1337868_2024_2.xls",
+   "manifest_sha256": "d31fa7c795282f7342535bfa1a65535f70ea9fb1bf6eee2368def519ad397849"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/ISMEN_1339350_2024_2.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/KCHOL_1323005_2024_2.xls",
+   "manifest_sha256": "b39adf8cb095853194609cfff44c54b6f05d1673e065decb9a721ce90f4eed2c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/KRDMD_1327426_2024_2.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/MAVI_1335063_2024_2.xls",
+   "manifest_sha256": "568d26fa5c4bc1f17f2d96ede56c8611ed5b00d42d63af356db160efe2ad7518"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/MGROS_1326522_2024_2.xls",
+   "manifest_sha256": "f74b91eddec3c5e30bb65ab1d362c1373f7d9a44e2bff791a25a87055853d4be"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/MPARK_1326774_2024_2.xls",
+   "manifest_sha256": "7e74227796d7cf188b48ddb8764f39b08ec25aeac844bd83d85bc3c97e1f6b55"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/OYAKC_1329872_2024_2.xls",
+   "manifest_sha256": "5a98c4eb29a83027a8ef2dce3b76bad80509e370fd534d5e15c3d46678eecb60"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/PETKM_1328767_2024_2.xls",
+   "manifest_sha256": "3803516e3727a52052d39311ba80166e140bf69b193ab5251e253de9652cfceb"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/PGSUS_1324196_2024_2.xls",
+   "manifest_sha256": "abca5c0ded4db14192b1e593ff72e75e0ecc7386d0e2eff704c6808c806d298a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/SASA_1327559_2024_2.xls",
+   "manifest_sha256": "cf22ead2ac5bd7607ba40572c221032b7b2ba203d18e02ca13a058791467b0f2"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/TCELL_1333669_2024_2.xls",
+   "manifest_sha256": "3352c67e28c0b0970b60db15ee46d6c6b51e36167dfecae4612a26cb81bfd909"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/THYAO_1321134_2024_2.xls",
+   "manifest_sha256": "676baa9004fd0f63319d5cd168d3c260c25c155a15bcff7149f17fe0de5c4cb0"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/TOASO_1320019_2024_2.xls",
+   "manifest_sha256": "e2449c43fe504ab8a1b2e0e02af102bee324a34ec61eb47a45da58633d3d47f0"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/TRALT_1336616_2024_2.xls",
+   "manifest_sha256": "668be8ad8d8ff43e7c4362dc142b931e60499442c567a1aa7d09eadcb5bb3109"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/TTKOM_1335643_2024_2.xls",
+   "manifest_sha256": "89048c7e85be52d5e09c4a3edd99fc7ce8b61bb8fee119bb992f082578c7ccfc"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/TUPRS_1321133_2024_2.xls",
+   "manifest_sha256": "31bd410c09a7aae85dc8bf75a2b4bc45fa108fd9e7134ddecf0374af477a78e1"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/TURSG_1315635_2024_2.xls",
+   "manifest_sha256": "52825518b37a8b9ed90196794c35a827eacb0b344f046ee94ebb5b62c10cdaa7"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/AKBNK_1350568_2024_3.xls",
+   "manifest_sha256": "2ce500d459d6b6de9381a0533e043c916a3944472932d448f955e60f81015c68"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/AKSEN_1354556_2024_3.xls",
+   "manifest_sha256": "f753283eece72d2e3863a9105d82a3dbc84395e26ceabc137da7640fc704417d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/ARCLK_1351018_2024_3.xls",
+   "manifest_sha256": "7234cb318eb9ab20131bf8f5838a25d15feaf2bf8d62607542c780bd60728af2"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/ASELS_1348854_2024_3.xls",
+   "manifest_sha256": "8dab1720f9fe303395bf651b7e5b93792ce293779eb08825a0b4ceba734d5870"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/BIMAS_1356968_2024_3.xls",
+   "manifest_sha256": "db28fee6da2dec2fac3fae1ae74259c7da20a47e532b3f3fc0c33d7de387d905"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/CCOLA_1353370_2024_3.xls",
+   "manifest_sha256": "a2857b58bbbd5390c5c0a19b54240c014d1d1c3f71758975274b220c2a63ee07"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/ECILC_1351891_2024_3.xls",
+   "manifest_sha256": "79e133cc10a9376e3a98830499922bf03a3be12edf9037ce84b5377896da6424"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/EKGYO_1356893_2024_3.xls",
+   "manifest_sha256": "8bcad037175028e15b337fb4c15b44588b66459d8a5b0e06e838f6f729860f56"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/ENJSA_1353351_2024_3.xls",
+   "manifest_sha256": "fa7a6302a71f3745ed726aa8d2ca8e0a1e91271b0bc8dd5ce086b4e220e21a57"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/ENKAI_1355859_2024_3.xls",
+   "manifest_sha256": "f04f12fc371cb5cb32903ff527c9b1e56f2dfc9580f87b1df541ea1f019d756c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/EREGL_1350040_2024_3.xls",
+   "manifest_sha256": "3459590eb3808c3dcda38bab78d923ca1a965f1e72726e621e65c47c5c0c8457"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/FROTO_1353876_2024_3.xls",
+   "manifest_sha256": "2faa8a4a50ef934d31484759ea07a14cda646260cd48dc7e5c0444deb8724fb4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/GUBRF_1356718_2024_3.xls",
+   "manifest_sha256": "fe9d75836c3f6a1e039288a456dd410af9447a409874c353de494d6ef5e2780d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/ISMEN_1356084_2024_3.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/KCHOL_1355133_2024_3.xls",
+   "manifest_sha256": "05b4ebb033e1b8729b884a811e00fb70a4b5ee94abeaf6df89c6c6f1cc80f126"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/KRDMD_1355807_2024_3.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/MAVI_1364287_2024_3.xls",
+   "manifest_sha256": "92c5239b6160e43d8d248f7a3f2ddbc9dcc10a474f09abb8913e0904377363d7"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/MGROS_1353860_2024_3.xls",
+   "manifest_sha256": "b3b285811eda30d2eb8873a53bcba53a57b1b4b85c089ad70e33ccdb0c45ecc3"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/MPARK_1356543_2024_3.xls",
+   "manifest_sha256": "dbb47da87408cc315e100166d2685f279586ed3eca1e251b7d9be7f72271531d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/OYAKC_1356864_2024_3.xls",
+   "manifest_sha256": "36f795223b7db7e366290e141f903118bd5e9e8543e93755ea934aa9e5473139"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/PETKM_1354642_2024_3.xls",
+   "manifest_sha256": "c698cc9e2a4de0bdc1f8ec57968c0a830c025889aa2a28bf8d21fea25a37b4f0"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/PGSUS_1356802_2024_3.xls",
+   "manifest_sha256": "5ae5961bba931ee19326b01cfd418402d210c745a86b3729dcd35158882216c7"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/SASA_1356164_2024_3.xls",
+   "manifest_sha256": "d5f291d31eb402df8be2d622fde1355860b6476f48171d6ae82c369e6b83324b"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/TCELL_1355213_2024_3.xls",
+   "manifest_sha256": "971c529ab81e771b989d0c395872b1b261e31412c0ed7f8f414c86b9104536cf"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/THYAO_1353359_2024_3.xls",
+   "manifest_sha256": "9a80dfbd87a257f772c0e280efacca197b5a87c75670eca7df8332dcee549c15"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/TOASO_1353415_2024_3.xls",
+   "manifest_sha256": "a7535ae20fabaf0feefb62b10067c4734f3b9be6fc1e57b61b57a92097e0ee11"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/TRALT_1359673_2024_3.xls",
+   "manifest_sha256": "36b4b47ead7db58c5138f8d2587d8a3a97f897e5174552fdba5588cf5f5424dc"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/TTKOM_1354438_2024_3.xls",
+   "manifest_sha256": "88b5192b3fa17f9b56badfb1899920ed19f17a947d783f4817ead41ba46c6054"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/TUPRS_1353828_2024_3.xls",
+   "manifest_sha256": "6ca63084d779aa550fd1519c1a9d9eb507616a28a7fb64fd3feb4a2d1694a43a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/TURSG_1350292_2024_3.xls",
+   "manifest_sha256": "ae07943e2a83c263ed3e01f63abe0cef23e4fda70285906416ed96f791d8a947"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/AKBNK_1386664_2024_4.xls",
+   "manifest_sha256": "0482926caa62d8fafb94a41403144040d104bf0817bc0d2521eab1c2020f2e9b"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/AKSEN_1399066_2024_4.xls",
+   "manifest_sha256": "3af908f2a742cde5fbf4e4e8b57f6ff4c77a4e5af0852736f7fda7735eae3929"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/ARCLK_1388256_2024_4.xls",
+   "manifest_sha256": "fc2e2c9291db093417a99a21e9ffb50b13cc519472f056483ed3d57b18f5cbcc"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/ASELS_1395801_2024_4.xls",
+   "manifest_sha256": "ae91fe4b79cf08582d74a4c03fedcd6d6d802f65ddf3736b07576840d8b103b2"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/BIMAS_1405385_2024_4.xls",
+   "manifest_sha256": "0fa976f12ab379ba2bc86a8263705b6e0e0509ba2bddc657539d8cd07f74be97"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/CCOLA_1400442_2024_4.xls",
+   "manifest_sha256": "ac0387c68e43dc757d1ef038a293acaf0a329d5b00239491ee3bad383a216744"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/ECILC_1405425_2024_4.xls",
+   "manifest_sha256": "8bc5fedb2c17eefb02dc16315ad994b552bfcedf53ef97bf2d10cacbd4f3cb21"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/EKGYO_1402779_2024_4.xls",
+   "manifest_sha256": "2aad465fc6c7118976aedba98f98ccb92a878e2637415437702318e41e13aa90"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/ENJSA_1396351_2024_4.xls",
+   "manifest_sha256": "ba88f6258d21b0be337b68058edef9bf47e484df3093c7ecabc156c6f4ef84e0"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/ENKAI_1401122_2024_4.xls",
+   "manifest_sha256": "48acac74428da54b76827ff94be75af3084ca2f97896a726e16e61e9d6b70e28"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/EREGL_1392292_2024_4.xls",
+   "manifest_sha256": "47524a2036b2865a9fdda0e79161b04ea209d36820fda5ede1f9c59c6df22696"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/FROTO_1393507_2024_4.xls",
+   "manifest_sha256": "43ba6b61959e146b295e7792e0e2ddca8e43add48fffc521cda6e001a08b8118"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/GUBRF_1415138_2024_4.xls",
+   "manifest_sha256": "67acb5f1cafc49f21e55bf7667aa0b6afa0b4a03f264cd9f8dba6011325953dd"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/ISMEN_1399700_2024_4.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/KCHOL_1393799_2024_4.xls",
+   "manifest_sha256": "c5f21f3dba67c9b001bdd2b9a25b0697c260fa16287c06a8e9454d3d61998bdd"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/KRDMD_1402671_2024_4.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/MAVI_1408001_2024_4.xls",
+   "manifest_sha256": "efa97fb744ba0ad334a9475df4afa96632aef27183384ee526134ab1b711885c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/MGROS_1401143_2024_4.xls",
+   "manifest_sha256": "65e3b922391a9b86d3d48951b3789b7000019347f392e24cd9347f27bed46ae1"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/MPARK_1402592_2024_4.xls",
+   "manifest_sha256": "ea5e5a74d562f45403193735028157ae8aef7f44c8ee7f07aa0fa25b063fa1d0"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/OYAKC_1399579_2024_4.xls",
+   "manifest_sha256": "2041405d92d9e99349d5a73d1e6eab2fed178114c1dbe33a37d4a292769f00fc"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/PETKM_1401155_2024_4.xls",
+   "manifest_sha256": "266d2a835ac7455d08aa0dde2223507b37bb8def75f4fab3a52c99804d5f3ba5"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/PGSUS_1400452_2024_4.xls",
+   "manifest_sha256": "2a187cf4d879d314fe19ddd2cfeb9dba722090e0fb90a07ae36a64d6e919db51"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/SASA_1399719_2024_4.xls",
+   "manifest_sha256": "a0671d8492f7aec016d90b11308edad332eb599d90b2e20df92bb4ba275c6881"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/TCELL_1396778_2024_4.xls",
+   "manifest_sha256": "255ff05e46c3a1302c0ca44611b636b19a49f06a3af30b82cc2d0056eddad6f2"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/THYAO_1396940_2024_4.xls",
+   "manifest_sha256": "08b35e5f9242f9fc1888bbc4a5923f8a9d6f56333fec329149bccb810ec585da"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/TOASO_1392360_2024_4.xls",
+   "manifest_sha256": "483a9a89fbe3e8703d7ed0fa15e3dab8118924d6e08894772bbb135fd2db1532"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/TRALT_1407071_2024_4.xls",
+   "manifest_sha256": "09a5921d7521d6eada3cf1261ea48496c1ae3476ce4c317e7cabffe66970081c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/TTKOM_1403497_2024_4.xls",
+   "manifest_sha256": "45f2c0bfd204636d902096af755a67ec3589f2a2ce1555a0702375ef8d2e419b"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/TUPRS_1393446_2024_4.xls",
+   "manifest_sha256": "9dc23cf1186c03f92ffcc8604bf087f1402002399c7e16d4e378deab507b5be9"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/TURSG_1385472_2024_4.xls",
+   "manifest_sha256": "5e8c3ff5b1331dea631f226241bd5f0e360c8558649779643a24ef1ea3c7ddc5"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/AKBNK_1429676_2025_1.xls",
+   "manifest_sha256": "d7bc6c6b504f431763dea6e475a00a01d5e3109b8a94165b63669826ff11e665"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/AKSEN_1437983_2025_1.xls",
+   "manifest_sha256": "b94c5224d51565bd59376eefcfaf7e7ecdf8159a798ae9b8baea5910b4c397ad"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/ARCLK_1429716_2025_1.xls",
+   "manifest_sha256": "07298405f71283a013a3a7e7e8002474f5785c1bc9b64377e14be948055235e0"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/ASELS_1431115_2025_1.xls",
+   "manifest_sha256": "7cf6dc53531e1826ebd6d761b2f520977e84040dfa53d3faa5f525ead0e842af"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/BIMAS_1435886_2025_1.xls",
+   "manifest_sha256": "2200631523b89a4425eedd44520076828cf371f49ac635c0c4600f8eeb859825"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/CCOLA_1434303_2025_1.xls",
+   "manifest_sha256": "371a7495a554cbdd0719d2f8e314947a1214ee7167702038d4d709f8cd1f6070"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/ECILC_1436886_2025_1.xls",
+   "manifest_sha256": "da969bffff9eb704674a9ef5824c60e210b57e021114701e9ac9e763a669d34a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/EKGYO_1437005_2025_1.xls",
+   "manifest_sha256": "80698a447128ae80ddd20cc75b93113a09cc3d78a2e62638330dd92d4f06ab8e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/ENJSA_1433660_2025_1.xls",
+   "manifest_sha256": "0ef11ce9c68f50554f93953331716106bce848f3c4540e15a5aae158354c9420"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/ENKAI_1436758_2025_1.xls",
+   "manifest_sha256": "27695857e7b6e954191cf10ac1e01ffea332091f99aa306c582753bc39288bde"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/EREGL_1431038_2025_1.xls",
+   "manifest_sha256": "e38f585469b57eca8496389ec43194a38ec0681c79895e1b20e24d5a74655d3d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/FROTO_1431134_2025_1.xls",
+   "manifest_sha256": "a9285c992f9e9603a2476f6268301fd83679754acb91d09029d03d9f2e691b9d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/GUBRF_1443388_2025_1.xls",
+   "manifest_sha256": "22b1434ce5cb4047301236494b75e2db42bf425b5417b48a8b48b77788ef723d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/ISMEN_1438152_2025_1.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/KCHOL_1431952_2025_1.xls",
+   "manifest_sha256": "cebacf1255aa2488f5a88d0d3e4b6f82387beebc6de3201430afd8ff5682eb13"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/KRDMD_1436905_2025_1.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/MAVI_1447001_2025_1.xls",
+   "manifest_sha256": "429ba80baf5c0622cf2e753c5715c968e5426a1faf13eeffa15a1f27618c8226"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/MGROS_1435069_2025_1.xls",
+   "manifest_sha256": "d9de5a2f067920fc2570124954584b06dafb2d4585289b1222169d8806c5388d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/MPARK_1434968_2025_1.xls",
+   "manifest_sha256": "200c733b5e73c0909d34181e9ef13f5cdf3ecceebfc991ddc4c59d1fc076939c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/OYAKC_1432441_2025_1.xls",
+   "manifest_sha256": "fe7aa64ec4a1d7f7fde8b78502481d4e916366491a6b73bf0af9d0a33fb4282c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/PETKM_1435204_2025_1.xls",
+   "manifest_sha256": "9dfbcc65f74cd55ca9f2460e6723a25650c954e42374b2778561cc31ba2d3141"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/PGSUS_1435892_2025_1.xls",
+   "manifest_sha256": "29f503980b9a39958a8db875fd033eb4706f5ea06de7634f6a84920c285dfd9a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/SASA_1437560_2025_1.xls",
+   "manifest_sha256": "d62737841e37fa26c2f2a416ae93d07df1cc76328c714e25e797cd39764df797"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/TCELL_1436853_2025_1.xls",
+   "manifest_sha256": "fe15d0d2b40aabe839917f35f8f2c5a6878450546146ce5786905feeda3fe6f5"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/THYAO_1430405_2025_1.xls",
+   "manifest_sha256": "a6cbb6d2ced517f7ebea7a2ec5e5ff112dd72e259288df1024bbf51674744de4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/TOASO_1430488_2025_1.xls",
+   "manifest_sha256": "968580ebf77907bd96a835d4dd0de97f60b5cfb0469cb93c6dae60bfe4dfdca2"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/TRALT_1441174_2025_1.xls",
+   "manifest_sha256": "ff39ab61e636317b3804eb223a10dbad9281f855f147ebd040cf5836edba94db"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/TTKOM_1435056_2025_1.xls",
+   "manifest_sha256": "3350531befe73ddafb76284254b05257304e8661912be657348039c201264020"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/TUPRS_1431089_2025_1.xls",
+   "manifest_sha256": "05ad7de51f491282d44c361faa14d1445b320dfe9f7b438c87e572ce6b2ffc74"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/TURSG_1428244_2025_1.xls",
+   "manifest_sha256": "fa2d3a6180cc7bf4cd7282da2a2e87163e0730607d97594deb3069917495414e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/AKBNK_1467846_2025_2.xls",
+   "manifest_sha256": "0dc04eef945f3d174cff0585d509873045c380de056031b00caf99e93907daa6"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/AKSEN_1474295_2025_2.xls",
+   "manifest_sha256": "cd7a5c718635a046bca91676b5ce28aa1ccc1c8e06093f3a908634511f72540e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/ARCLK_1466748_2025_2.xls",
+   "manifest_sha256": "7e42de619796b1ec44ab940ea444064762ebcf281ee1a9d29d212eee317d744c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/ASELS_1472637_2025_2.xls",
+   "manifest_sha256": "523f7f9aa77f3e197985734696e3612b4adb692f13b570f4b25f3ff34481ff53"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/BIMAS_1478794_2025_2.xls",
+   "manifest_sha256": "5a26e81d06690998bda0b0ff00617f54f12bcda9410b1242f1369eda530685a4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/CCOLA_1476089_2025_2.xls",
+   "manifest_sha256": "cf1ca5d2ef862b77d67888c049a045f83f6d51d4c829618c84de61fac36be8f0"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/ECILC_1475240_2025_2.xls",
+   "manifest_sha256": "cc377b05d1799ef263178a2d8e10cd3b8492d7748300e573776cf47d80b8db80"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/EKGYO_1480229_2025_2.xls",
+   "manifest_sha256": "0836e81bf44ecf23a0a5e068cbd91bb60cb8518609db9a4a130fadd4cc641384"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/ENJSA_1476218_2025_2.xls",
+   "manifest_sha256": "2f6a9ef68fcdb166e3a734f7a9c4b164165ae4e8bc3a3a6ef3af5a08956517ac"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/ENKAI_1479432_2025_2.xls",
+   "manifest_sha256": "223c618bb540ca2ebfe4691b3ac138ac98ab593f44a11957aed20cbcb1248412"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/EREGL_1473202_2025_2.xls",
+   "manifest_sha256": "76ca2b9c68f1ef37695c63cb3d606360980d2b6af86191d6204ef3a5c6f7bb13"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/FROTO_1469124_2025_2.xls",
+   "manifest_sha256": "3fe4186d48191f5f513fb24416ffb1686fcbd44e3643ca1756d19ccb969a2908"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/GUBRF_1479433_2025_2.xls",
+   "manifest_sha256": "d6170f1f34ec6ce56f53a04f88c4007ad237c5b908aef862f4b9363f113273e2"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/ISMEN_1478844_2025_2.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/KCHOL_1470523_2025_2.xls",
+   "manifest_sha256": "134d73a0c7b1572541bd0a6d1bbf56fb266fdb45cd7d67c68ba0ad8222da53b2"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/KRDMD_1475197_2025_2.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/MAVI_1490659_2025_2.xls",
+   "manifest_sha256": "038fe6ad9195b8a5ced710b0d01d9908f3ed39f14ea80555abe33a34494d8c23"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/MGROS_1477134_2025_2.xls",
+   "manifest_sha256": "4c17482d9012b52f35b306d4473699c5767e2f48c7432f4bb100a0f8691eb9e5"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/MPARK_1467371_2025_2.xls",
+   "manifest_sha256": "b61e03c8b6ba57b9421cb6e576e020c71f195332626a4aa0310f003c95773a94"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/OYAKC_1474145_2025_2.xls",
+   "manifest_sha256": "c6b5b59d5603214768584a00b875c8aca4efbac89a23d974663dee721a8b57d4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/PETKM_1473428_2025_2.xls",
+   "manifest_sha256": "8ee966181af32d995b0be7081eda6a84de500038e849399b1ea78801870b891c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/PGSUS_1477669_2025_2.xls",
+   "manifest_sha256": "46927e3514897ca69444832548a2e5d9fdcfb6084d117d0ad92b9b7108cc0492"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/SASA_1480657_2025_2.xls",
+   "manifest_sha256": "2b9618c92be05ba5c3ec478d4104c18b72cbd318b9d8b5d85a95c4efe27cf4e8"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/TCELL_1477817_2025_2.xls",
+   "manifest_sha256": "48a5282402385fef7eb51adfd8382367ddd3d178fac2e81c37c1baaeb48016c5"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/THYAO_1472624_2025_2.xls",
+   "manifest_sha256": "aed8b8be8c1bd4123b96ef7ce76b77fb48161b64ce6a52df848feb6fb7d3d84a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/TOASO_1467464_2025_2.xls",
+   "manifest_sha256": "21d86b2375197a1718ce5c97df77272f8a3605f7b2fe0a1eb5efa1e82c0fead4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/TRALT_1476236_2025_2.xls",
+   "manifest_sha256": "aac0b46b7e35c92166e8c3361636243612e44a2a72e1df97720d60d7ce240ad8"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/TTKOM_1477891_2025_2.xls",
+   "manifest_sha256": "b200605779a002fba031016632cefe5e9afbb5597907e7012a888cbb5b76dd7a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/TUPRS_1467923_2025_2.xls",
+   "manifest_sha256": "cee66e8fade875c1c6e13a9fb00db18e05572546d13e5d6e06c927df3c520051"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/TURSG_1464868_2025_2.xls",
+   "manifest_sha256": "b5c9f4f0b68567e6a19b7433f4b8c2d88db41899d2d7d6d96bcd2a1c80551f25"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/AKBNK_1507401_2025_3.xls",
+   "manifest_sha256": "931430096888c7a43005900e667e62bcbdac2257d84d49e570cbef35e1e5888d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/AKSEN_1514777_2025_3.xls",
+   "manifest_sha256": "f122747f3369e9036c9034d79bd584c004febe73943fb9afe1944557b5aae857"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/ARCLK_1507973_2025_3.xls",
+   "manifest_sha256": "dbe0f1372aef88a89c64b1c6fe4a7fb56d37ca78bcd7c60c41acc5dd8e7acbd7"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/ASELS_1511313_2025_3.xls",
+   "manifest_sha256": "128a61af032bbf2587bc647c6e54258dfeb9c07718dcba923c9c513c8185a574"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/BIMAS_1514897_2025_3.xls",
+   "manifest_sha256": "5cac4fa5c6240b7ab39a20df5f4eb92898c5b9e9932741e311a1929e494a3f1e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/CCOLA_1511302_2025_3.xls",
+   "manifest_sha256": "e9562f5cb1b57ff61e30082025360a3877792693e5f0cc313bbe82d67af09735"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/ECILC_1509538_2025_3.xls",
+   "manifest_sha256": "1a858008338b67b4ee892fd9f065662aef271563bce2b7aaae0bfde0f3ab7acb"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/EKGYO_1513512_2025_3.xls",
+   "manifest_sha256": "3aac66c1db1b33a62183e70d2c891c9d962771c7511dc618eda02f666a29183e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/ENJSA_1509205_2025_3.xls",
+   "manifest_sha256": "168bccfb00eb2a65fd355f24825535bebe077d9ea91c08487d0765841cdcd154"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/ENKAI_1513432_2025_3.xls",
+   "manifest_sha256": "a72cbc667684812e62328b246f3b130707b13ba40b6086906068a84d0cf5cbc6"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/EREGL_1506134_2025_3.xls",
+   "manifest_sha256": "8dffa10bcda5ea7d9e477dd40f46a07003eaf368c1de86de781856c891f69355"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/FROTO_1511818_2025_3.xls",
+   "manifest_sha256": "852432834a04731792aed95ec220c8a5b09ca7955cf156c53a1d1bdf76c8a0b0"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/GUBRF_1513356_2025_3.xls",
+   "manifest_sha256": "4589d5631798cb9022b27df9cceb49bdd5462b59db9a6b072bafd4ed9bb65f78"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/ISMEN_1512516_2025_3.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/KCHOL_1512353_2025_3.xls",
+   "manifest_sha256": "fa2696b9365ac2ed266fb5d192a1d13323136de9f5dca3a12bc283370301c7b7"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/KRDMD_1512420_2025_3.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/MAVI_1525691_2025_3.xls",
+   "manifest_sha256": "7a1353553187c77960f21d42fcb20a7e224e45866dca68709aa64be0fbb91e42"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/MGROS_1512496_2025_3.xls",
+   "manifest_sha256": "ac179f2b1012e1cd735dbebbdea64cd8578743b1f006122559dea2335a173883"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/MPARK_1511780_2025_3.xls",
+   "manifest_sha256": "a086f7429b12fd15e39ec8fe1b99f5fae24249fe385329c1a5bcf5fcb868787e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/OYAKC_1510796_2025_3.xls",
+   "manifest_sha256": "35db51b66b63ee5c58f93e4485c383e2de2c687e32ac2b7fc276c44d710d0062"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/PETKM_1511943_2025_3.xls",
+   "manifest_sha256": "73a4c7528e28cbfcda56a20ad70148c3824476e4246a1d72c08c31cbe838e026"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/PGSUS_1513578_2025_3.xls",
+   "manifest_sha256": "e4cadeee8a383cdf3d5f6fa86642f639efb8e7cc7edb0b13736cb4316451c88c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/SASA_1510674_2025_3.xls",
+   "manifest_sha256": "22d28cc62efed7d2bbca6aca251437439f8f2e8c73663ca9eaf7fca87fbd8a6c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/TCELL_1512392_2025_3.xls",
+   "manifest_sha256": "63a0ab1fa10057f96f8e8a05d429ce2e10d8ca4544fded49ff2ca167e484edff"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/THYAO_1512543_2025_3.xls",
+   "manifest_sha256": "e790cb76e49f4e0588d3891e2f615f5ac9cdd8fec0114732d5ac7676f5b47fbb"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/TOASO_1510787_2025_3.xls",
+   "manifest_sha256": "dcc2a8b52093f8fca4634e4d87a62ebb575030da6088c9bc418f2ea14bc1a453"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/TRALT_1515783_2025_3.xls",
+   "manifest_sha256": "b76c61ec96354031b2e3659c429750c6933652461fcb84ee3d5129828452fae6"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/TTKOM_1511351_2025_3.xls",
+   "manifest_sha256": "0d3ace3e5c0928eb08d5957b85509e6d573336d0b64543a3bb47f71506df4899"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/TUPRS_1510162_2025_3.xls",
+   "manifest_sha256": "21d89a5da5d1f4fcceef6ec693b613e2e6a1ada23d4d8732cb7342d166cc0284"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/TURSG_1505620_2025_3.xls",
+   "manifest_sha256": "70231bf618ac97ff9315738e21317121972aa97ed72f7a91b4f0a2123b52c8f7"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/AKBNK_1551575_2025_4.xls",
+   "manifest_sha256": "46886a04a04f00f177337c76186d18f5bd1b339444f669c158544ad702648b0c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/AKSEN_1566681_2025_4.xls",
+   "manifest_sha256": "46f96fd0cd98b7cb128e2b215c450d14d5866ffacf933c98725e6184ca4fa2dd"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/ARCLK_1550376_2025_4.xls",
+   "manifest_sha256": "5b9e939f3465f97d16bf2ed1ae1ba94aac849e1b045dd3373b67ae98ad16bc96"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/ASELS_1561039_2025_4.xls",
+   "manifest_sha256": "fcb3e2cc55099a531f199fdd7064ec9632432b57caf8739c94aae0446ca2f745"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/BIMAS_1570150_2025_4.xls",
+   "manifest_sha256": "36833a3f7ab6380a88b311d3ad9e62b094fcc2b6f46699030a13c4353a148245"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/CCOLA_1565234_2025_4.xls",
+   "manifest_sha256": "111e02a002c9da1b43c7b4fb8cdd59ceddd80f5a2f4c39492e4b0d959918392d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/ECILC_1564740_2025_4.xls",
+   "manifest_sha256": "abeaa3cc3ef52565f852cf91a63117991544f4d8525efdabd3041e35de337fd9"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/EKGYO_1567858_2025_4.xls",
+   "manifest_sha256": "ed0d5a3f8ae17d49073122410e3c7d278354116edbfb81c62510c49373d11e3f"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/ENJSA_1564377_2025_4.xls",
+   "manifest_sha256": "473df9fb652016012ae847f7cbf711b1769d9dd435d4a50e28931b12fb46f7ba"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/ENKAI_1566104_2025_4.xls",
+   "manifest_sha256": "5f0dba29b1ffc3909ae6fb83367c71f7c40575ff28f7c084816162f1306dca35"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/EREGL_1557665_2025_4.xls",
+   "manifest_sha256": "52fe27992261b2b0866c6fefb97c7d49c07ff42ced3109c7028f0a6f0cb60219"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/FROTO_1555145_2025_4.xls",
+   "manifest_sha256": "888d667e9d54a4e5451a4abd6523f769774f67af5aeabe4199724a7e7f82957d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/GUBRF_1590412_2025_4.xls",
+   "manifest_sha256": "8e5702566e3ad764e267ccde7630c8f067f6b3d9df681b3efd62c3e46bfa0175"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/ISMEN_1566767_2025_4.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/KCHOL_1555903_2025_4.xls",
+   "manifest_sha256": "55626db80977419504364583158600ac605db83e66aee84767db1843f025c372"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/KRDMD_1569931_2025_4.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/MAVI_1573605_2025_4.xls",
+   "manifest_sha256": "a34740b88e385f0c0b16c94be727ec853d198b048535b5fd7d041f5023f6155a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/MGROS_1566129_2025_4.xls",
+   "manifest_sha256": "5f601d47bc8b1ed3c56894308b1278ea48795424044dbfb43f3c142a68f067c3"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/MPARK_1567687_2025_4.xls",
+   "manifest_sha256": "cd1a68c3ae273468dee4cdd245dc8f9c0c39cd839fca9a2e40be447b2f02a4ea"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/OYAKC_1563017_2025_4.xls",
+   "manifest_sha256": "72473994a939e3b2f7cf274149b5bda881b358ae48a16883fe4c3d8e753e7344"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/PETKM_1566143_2025_4.xls",
+   "manifest_sha256": "f92a6450e08e49788f952a179e0e999ff4ca56088dc8c263393f90f256c82fd3"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/PGSUS_1566087_2025_4.xls",
+   "manifest_sha256": "4ff90a39d2e795381a343e44b571d194d0389465c918c9d6c1b49d6561164118"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/SASA_1569272_2025_4.xls",
+   "manifest_sha256": "7ebac4f59d0a70903e6e821235ccc7042053f7d66a0f9bc7193bf9e4d41cfeb5"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/TCELL_1566628_2025_4.xls",
+   "manifest_sha256": "2fee9f4cf3110ec52c1136cd77c1d7e56bab9353010d10dbaa466b0bb3d26288"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/THYAO_1565996_2025_4.xls",
+   "manifest_sha256": "6527a0853db6007fb871481b4be20834bf9a1140d716b91ca1914085a0cbf4d4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/TOASO_1555140_2025_4.xls",
+   "manifest_sha256": "ed5a71ec003c8c5ce2c7958b60c91cdcab8b46cb6936c8197109768fedbb719e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/TRALT_1562969_2025_4.xls",
+   "manifest_sha256": "2e337fe4244eb476ee10730369983deec64af773ab382e0fa6c35afb8402b1b7"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/TTKOM_1565981_2025_4.xls",
+   "manifest_sha256": "65cac6b27490bd0d8cd4c1e333e49a6aa2a0bd3d0bae50dd287bdeeabb0ee3fc"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/TUPRS_1554106_2025_4.xls",
+   "manifest_sha256": "bc4b199160635420d254d43b23b5370a8542b640ee8167e80553145d5e9f9693"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/TURSG_1546393_2025_4.xls",
+   "manifest_sha256": "fb662eb722be427859b4b82138fb9d77b44b79bf1035dca9ed27f02dacc5b343"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/AKBNK_1598259_2026_1.xls",
+   "manifest_sha256": "ebbba7153a6e5f0aa65b1e33873f1ffcfbcbc672f51032c5315c94d14acbeb14"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/AKSEN_1605544_2026_1.xls",
+   "manifest_sha256": "323f56de9141220fec5f74746038d915975a3e8d37da7b7f44f760982cc18caa"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/ARCLK_1596848_2026_1.xls",
+   "manifest_sha256": "27779fed3725c05b1ecac6e1b29ae912890012a6a550b6b0c9f5aa4955ca6f75"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/ASELS_1598316_2026_1.xls",
+   "manifest_sha256": "d839f9e505f7b5ef79a6e60d199d0ed9c5bc4bf04cf1cb6d1799c636f0646205"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/BIMAS_1605794_2026_1.xls",
+   "manifest_sha256": "74e65f73aebfea3398974b4391c81011268ebe1b5f7e7cb712fb5df79a9cda2f"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/CCOLA_1600770_2026_1.xls",
+   "manifest_sha256": "9c3fd31f2b56079d6d95b6984ddaf9d0da92dfa45bc34ea47768773cdd706ce1"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/ECILC_1603692_2026_1.xls",
+   "manifest_sha256": "e37c0239461e6acf5a100996aaa2535eaa642ecc60974f1c6cef1a4e8c3a9b61"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/EKGYO_1605818_2026_1.xls",
+   "manifest_sha256": "c2dadcc73d9c3f16de0282387614cdc9bf5756ba922a81ccad8a80487f5e9994"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/ENJSA_1600803_2026_1.xls",
+   "manifest_sha256": "d1b94240af4288cb8e26542093034cf534961f274bb61623f7f0df6f843df534"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/ENKAI_1603543_2026_1.xls",
+   "manifest_sha256": "da7d629e791d603fdfd38586c33ca952b6f2c72dbd57f891b0199c716fdcce69"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/EREGL_1598405_2026_1.xls",
+   "manifest_sha256": "a66ddab9b5e84c448e64f0fe2699aa6e7d2a64ed6fe736aee5938ffb2250837d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/FROTO_1601422_2026_1.xls",
+   "manifest_sha256": "596c1c9f037376780893be535757f92ecf6594aa6aca1017c471b303b8fd1e29"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/GUBRF_1616408_2026_1.xls",
+   "manifest_sha256": "a08e51414d82cbbf6463fe48eeea3aa7671155d74f85d9d0d896eb134329702a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/ISMEN_1605490_2026_1.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/KCHOL_1603568_2026_1.xls",
+   "manifest_sha256": "727f9f71009e10dcb5f00038730735963a62a3a43b616ce615ce04c19cca294d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/KRDMD_1603696_2026_1.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/MAVI_1615539_2026_1.xls",
+   "manifest_sha256": "e3681019445d202856d9b7b8de157f4dfbbd2690184271334fb61bb021a980d1"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/MGROS_1601478_2026_1.xls",
+   "manifest_sha256": "678db80bab831b697efa7d7a82ccec8f678a933ee794c0a6e9a58bd870dc2226"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/MPARK_1602017_2026_1.xls",
+   "manifest_sha256": "a013aed4655e1d95225278a9a8a608e1f052219be530834a284b6501e6317aa1"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/OYAKC_1602799_2026_1.xls",
+   "manifest_sha256": "9af33018b38fbdfce8a91c51493a32fc37d3657c9076b645ad4456103b2db60f"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/PETKM_1602152_2026_1.xls",
+   "manifest_sha256": "3cd3189a79010b081bbeb286980aed77ff7d623bef06cc9cb65b85e0dc6ef4ea"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/PGSUS_1605480_2026_1.xls",
+   "manifest_sha256": "ce9aa359b63f12fd31b3c3882ee06055021f58765a1c39e23b44898ed6f69712"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/SASA_1600195_2026_1.xls",
+   "manifest_sha256": "e7721fafb9b0d3a439a19452b02e85e2f4e29f4970375af4de0c3eb347c56110"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/TCELL_1605247_2026_1.xls",
+   "manifest_sha256": "b567100b1ad87cb5fe2f56f92b09f94964cb23a4bd88c7431579ba1c30e70f15"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/THYAO_1598897_2026_1.xls",
+   "manifest_sha256": "eb2788ac4fa0659440bcdf7de0e26bb78d1af3aa4e2a2456f73deed511f659ed"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/TOASO_1601474_2026_1.xls",
+   "manifest_sha256": "46a655b911193ebfebdf177b336ef0ca4f1326eac59ec49e3d7d48cdb645984f"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/TRALT_1607454_2026_1.xls",
+   "manifest_sha256": "53a620cc927d99a63d2f698b0132dea61b0f92393f25a28fdb5687179fbb66a9"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/TTKOM_1603622_2026_1.xls",
+   "manifest_sha256": "058430f7e36d653c0fd8ad767acd334769310ef27fab0cc46e714d3f161accd0"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/TUPRS_1602029_2026_1.xls",
+   "manifest_sha256": "5fa29422412f33ae5a9d37955432457aadcbf74d214e896943833cb0dea924a1"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/TURSG_1595647_2026_1.xls",
+   "manifest_sha256": "74091bc435d56e31b9772bfde168b49c55407aede6226f556683353211a87d06"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/AKBNK_1637884_2026_2.xls",
+   "manifest_sha256": "0ad21dac15aa3307aecf52ffb7acefd5ee77478211757c4d5ee8ad3e9834de15"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/AKSEN_1649524_2026_2.xls",
+   "manifest_sha256": "a7af18975991ccea28b6c35464e79d5ede1f758ea39ebe868dbfc98cab5850e2"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/ARCLK_1638891_2026_2.xls",
+   "manifest_sha256": "39a62ee125025d3d0326f9bd2c945188a9151c8e401a7af7ae9e2839290fdc26"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/ASELS_1643141_2026_2.xls",
+   "manifest_sha256": "13bb1805c5286602ea923bd57b7ceee13b380aadb2b1d58c7f3f7c408a5c2839"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/BIMAS_1651656_2026_2.xls",
+   "manifest_sha256": "728cfbda592e3ba609778274644ff92a003d314ee5d20d5b966f7f8f90fd76f0"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/CCOLA_1647076_2026_2.xls",
+   "manifest_sha256": "286c063ca85c3e00046e7d159c6eda0917f3ebe16bcd0fb1fd9b4eb60511aadb"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/ECILC_1644862_2026_2.xls",
+   "manifest_sha256": "aef204567bf7ca68d7b62433e5755e6668c112968d988f0144ca598df49d06ac"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/EKGYO_1650701_2026_2.xls",
+   "manifest_sha256": "6f2f015f85f49ec19921bd77285a9f83b79ad32f6c3d7b8806a229c0cef0fa2e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/ENJSA_1647084_2026_2.xls",
+   "manifest_sha256": "a201f7fc07a95585c56c6e0a4361ca4af9641e0f97993fe01ac949d3744b2c69"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/ENKAI_1650586_2026_2.xls",
+   "manifest_sha256": "6fb1bb74dd861e1608b50fca2b0a5fa319a86f86c7092503fda5a3f4ac4cd785"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/EREGL_1644583_2026_2.xls",
+   "manifest_sha256": "a9840a9850bd22d0478a99615b132b72978168bc32c274ca3d2070944a09651e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/FROTO_1643217_2026_2.xls",
+   "manifest_sha256": "6887ed45abf168e2a244ddcd729a6bf639a28e50b1ce99aa5d81340fe02946b4"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/ISMEN_1650392_2026_2.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/KCHOL_1643802_2026_2.xls",
+   "manifest_sha256": "73cc1f1cb89a0cb897e03b7a95301ba930b1ec5b8926a3f9d0d1ae6707e94e8d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/KRDMD_1650387_2026_2.xls",
+   "manifest_sha256": null
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/MGROS_1648240_2026_2.xls",
+   "manifest_sha256": "b5e3cb34c17e64cde9a2fe359dc8e0cea879425fb00777ba55a43faded5cfda3"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/MPARK_1643905_2026_2.xls",
+   "manifest_sha256": "54735fa8bba0e94c9e5ec1f534a77353654b9c29578b3c1c6154ba1dbd0e8f55"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/OYAKC_1644700_2026_2.xls",
+   "manifest_sha256": "8171db2a85d98bd5f5d3db7a8da1dc30c196041b56c74849c8ba897ca377a8b0"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/PETKM_1644016_2026_2.xls",
+   "manifest_sha256": "11318011afe10942a48217796bb38dbfa053c322ac87a37500f177a3bc901fb2"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/PGSUS_1648790_2026_2.xls",
+   "manifest_sha256": "5a549a7b0e5ddd8572b2fb40b49823bd8da254ee6b3eb943f6778f239f2c18c6"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/SASA_1645964_2026_2.xls",
+   "manifest_sha256": "186fa9999d3f217da4fbd1913367b2300e428a63b4bccd9a0804cb3f87ee7f7d"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/TCELL_1649492_2026_2.xls",
+   "manifest_sha256": "caa920d91529a6246628a397238920242563c8d1845511472b79a6a74cfdd556"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/THYAO_1643238_2026_2.xls",
+   "manifest_sha256": "b252b52bbe1c551643efc0bb6c4118e1c863f4b018bb2d1a1df64ad4ac8f4e1b"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/TOASO_1639026_2026_2.xls",
+   "manifest_sha256": "716b06241f39af9a9af0fff1382ded0c0dd4e79de76765ad6a552faa44147238"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/TRALT_1647398_2026_2.xls",
+   "manifest_sha256": "719956d5032d36a70f8ebbe5ad7830a18e42e362706c88c779c0261c56f8b7e2"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/TTKOM_1643963_2026_2.xls",
+   "manifest_sha256": "1ba9b2449cb9bd3ff7691ed6f7fe6ec2994b605f4b42c8d766cc6cc74b049407"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/TUPRS_1643116_2026_2.xls",
+   "manifest_sha256": "ed981209aaf9e93db13dc7ed9ca8818814af07bd1e2b152632ec2f6aad121c26"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/TURSG_1635162_2026_2.xls",
+   "manifest_sha256": "063e8af63835e35810a20bd176e9dc5fd0d9f15a0109ff9dafb456b5161af629"
+  },
+  {
+   "dataset": "macro",
+   "key": "cpi_2003",
+   "manifest_sha256": "4135acce4725d8d1c6fc9aa68558fd4fd2535a6efbd5d7289a156876b6d7db9f"
+  },
+  {
+   "dataset": "macro",
+   "key": "cpi_2025",
+   "manifest_sha256": "b79823f188366578d070a7467e9b8443d279b7a857d36767495c9e8c3aa52d0f"
+  },
+  {
+   "dataset": "macro",
+   "key": "eurtry",
+   "manifest_sha256": "5367a016eaa09207289654b2bf7bdddaaf6fa0985a682f66d80bdd1d48e4d351"
+  },
+  {
+   "dataset": "macro",
+   "key": "fed_lower",
+   "manifest_sha256": "9783060d20c1ae0a64d093f5145e14663246ca0b1a265edbddba20714613f529"
+  },
+  {
+   "dataset": "macro",
+   "key": "fed_upper",
+   "manifest_sha256": "b5c5716963fa23ebeddbdb01fd848f764ddf8e4810c76c52b0c83541685612e7"
+  },
+  {
+   "dataset": "macro",
+   "key": "usdtry",
+   "manifest_sha256": "f74b26fe05fc74fcfd940ba531ffde904eb05073711cff4ebfab3cf71f3d334f"
+  },
+  {
+   "dataset": "prices",
+   "key": "AKBNK",
+   "manifest_sha256": "6910a0cd22474108dca3fbfd31c89e525d188a214fb9edbbcad1c11dcd41c7d2"
+  },
+  {
+   "dataset": "prices",
+   "key": "AKSEN",
+   "manifest_sha256": "b2e16791b8ef1ffc646c53757bec23a965a9a515ad0da0b30578d077ba2b5176"
+  },
+  {
+   "dataset": "prices",
+   "key": "ARCLK",
+   "manifest_sha256": "0bacf29a03c243586c917d6a2bad008b403f86946c52d8fdd2d43bfbd72f5c49"
+  },
+  {
+   "dataset": "prices",
+   "key": "ASELS",
+   "manifest_sha256": "04cd946ed5315db816ba62597da3da68ba6663591dae79e6336cf7a1c0735308"
+  },
+  {
+   "dataset": "prices",
+   "key": "BIMAS",
+   "manifest_sha256": "451c86db71ed9ebd86da6c2c5b72dd74abf703b9432dad1dbb84e0774f5d62b8"
+  },
+  {
+   "dataset": "prices",
+   "key": "CCOLA",
+   "manifest_sha256": "2bb389c2191b6bb084e90df9fc79d195dc2828b15c1b3a2499f856c7a749d876"
+  },
+  {
+   "dataset": "prices",
+   "key": "ECILC",
+   "manifest_sha256": "e98d598ae514fc5509c4be9c5cc10f65ec5c8ce11ff053c63f14a6d56bba0525"
+  },
+  {
+   "dataset": "prices",
+   "key": "EKGYO",
+   "manifest_sha256": "db010d53eb0f5bf09550426f40497844e39e1d783019810c1b7f6b54aa824a43"
+  },
+  {
+   "dataset": "prices",
+   "key": "ENJSA",
+   "manifest_sha256": "9da349b04f129551108c13d9441c75a825ec76fc794506e449164404771d5adf"
+  },
+  {
+   "dataset": "prices",
+   "key": "ENKAI",
+   "manifest_sha256": "7e5baa7ad0768bea0d61dd396a1420276ced71a3393162b1a5f922bdd39a97b1"
+  },
+  {
+   "dataset": "prices",
+   "key": "EREGL",
+   "manifest_sha256": "ef232632fc420ce3aeaef37d8f263ff9e7679309ee567e1fac39227d5d10f7ac"
+  },
+  {
+   "dataset": "prices",
+   "key": "FROTO",
+   "manifest_sha256": "3ebacb46a3a7e42194054cd519bc6c1bcf7051c6ccf0eef367f258d4956dd2c7"
+  },
+  {
+   "dataset": "prices",
+   "key": "GARAN",
+   "manifest_sha256": "9db73003135605acd9f90dcb107df1349217e1a7561ca0d338857ac34375af6e"
+  },
+  {
+   "dataset": "prices",
+   "key": "GUBRF",
+   "manifest_sha256": "a430da82ad525d9f49b45f76accbb0a9f4276f79efb67a25a2e38711ff01c3d3"
+  },
+  {
+   "dataset": "prices",
+   "key": "ISCTR",
+   "manifest_sha256": "377afb77b2cf5d8759ba18fac9def4dffa4364444992b258651850b2bc160842"
+  },
+  {
+   "dataset": "prices",
+   "key": "ISMEN",
+   "manifest_sha256": "c0978abb3eebefb3fb619fc3f91152ea9e5a7f3b3f5a9ae3d4e0a9d63ecea927"
+  },
+  {
+   "dataset": "prices",
+   "key": "KCHOL",
+   "manifest_sha256": "4c80a9d8382035d7156658e4f9083721122a422fe8df96f3acee268e08b2bd16"
+  },
+  {
+   "dataset": "prices",
+   "key": "KRDMD",
+   "manifest_sha256": "3db7d2c6ff632608c8f4925da293fdf7f052e0b1c1375e67a94acfc301a00712"
+  },
+  {
+   "dataset": "prices",
+   "key": "MAVI",
+   "manifest_sha256": "5b93a904afa189b6729d11ad8ca6b3e74b6b4c8e05b6da8e20f53f816c70984f"
+  },
+  {
+   "dataset": "prices",
+   "key": "MGROS",
+   "manifest_sha256": "bd14a2463b2c9845846bbf7f2790fe9ce24a217d6263c11000c174b6d6a46f63"
+  },
+  {
+   "dataset": "prices",
+   "key": "MPARK",
+   "manifest_sha256": "7147b0b70f2332e52f3ddbc1a621fe85c554f10b1c70e3ddbcd5fd146f6644ad"
+  },
+  {
+   "dataset": "prices",
+   "key": "OYAKC",
+   "manifest_sha256": "a447b61e7ee12a852b8152943e7a5837a9491c4a0bc1e061ef8fdcd9ca00220b"
+  },
+  {
+   "dataset": "prices",
+   "key": "PETKM",
+   "manifest_sha256": "8a1335ec1f9053cbbff0d92b960c4c7d2346b6e30f76f66d07ca4b7632e37f4d"
+  },
+  {
+   "dataset": "prices",
+   "key": "PGSUS",
+   "manifest_sha256": "e75545f97037ff654b4568f33fe6c00a01839486692e040c378bde3eb7529a6b"
+  },
+  {
+   "dataset": "prices",
+   "key": "SAHOL",
+   "manifest_sha256": "5c7f3760b359cddc514379bde121d281b443b7b054e585ccd40e382ef5a76166"
+  },
+  {
+   "dataset": "prices",
+   "key": "SASA",
+   "manifest_sha256": "ac5d51c79ca136e9919e73f80ae3a233485709cd4b579079e879efae25a2a15f"
+  },
+  {
+   "dataset": "prices",
+   "key": "TCELL",
+   "manifest_sha256": "1d93d3614d4600b598aa6f3415adc8fa596bbd0f5ded115bf9cbf24e7e8bc77b"
+  },
+  {
+   "dataset": "prices",
+   "key": "THYAO",
+   "manifest_sha256": "35f3064adbb490f7841b76783c253b6e4ab5b42f4b5d16b0428a6acb4674b23a"
+  },
+  {
+   "dataset": "prices",
+   "key": "TOASO",
+   "manifest_sha256": "ea454328bfe4fca7811b1873daf4d876d5177ae637bd1b26ba3fb19e07f3074e"
+  },
+  {
+   "dataset": "prices",
+   "key": "TRALT",
+   "manifest_sha256": "cb546f3faa4d6f32fbcecc680777784712cffa8c91fe2c9810050b3e4506fe6c"
+  },
+  {
+   "dataset": "prices",
+   "key": "TTKOM",
+   "manifest_sha256": "6090d0978da026fd7b5eee94eaed26dc30bf0889a73488ebba4ff455059a5f27"
+  },
+  {
+   "dataset": "prices",
+   "key": "TUPRS",
+   "manifest_sha256": "0730d0ad250bc25d33bc92b9f1aa61e23e576517957693a133e5818f2b7f2783"
+  },
+  {
+   "dataset": "prices",
+   "key": "TURSG",
+   "manifest_sha256": "fe56b8f30121c71817c910ae8a5b1e09f5c83076c002dc174804ae7f5bc1dee5"
+  },
+  {
+   "dataset": "prices",
+   "key": "XBANK",
+   "manifest_sha256": "c31595dc8edcecd7962eb0b9e49d10ad516104f291889c656e7af534203363da"
+  },
+  {
+   "dataset": "prices",
+   "key": "XU100",
+   "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+  },
+  {
+   "dataset": "prices",
+   "key": "YKBNK",
+   "manifest_sha256": "371ddab8eacb29cc7efd68e30663d4b1cd94051c2bf9a59ae5d91758ca313d7f"
+  },
+  {
+   "dataset": "reference",
+   "key": "policy_rate_decisions.csv",
+   "manifest_sha256": null
+  }
+ ],
+ "dirty": false,
+ "reports": [
+  {
+   "evidence": {
+    "numbers": 262,
+    "supported": 262,
+    "unsupported": []
+   },
+   "file": "01_reversal.md",
+   "n_envelopes": 34,
+   "sha256": "a13e850b6dd2a5f73222f678e2bf2abffedbb0a0bd91e5d09ead0ff26dada196",
+   "slug": "01_reversal",
+   "summary": {
+    "case": "ASELS (Soru 3)",
+    "family": "bb_lower_touch h=5",
+    "label": {
+     "forbidden": [
+      "POTENTIAL_CATCH_UP_CANDIDATE",
+      "TECHNICAL_REVERSAL_CANDIDATE",
+      "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+     ],
+     "labels": [
+      "INVESTIGATE",
+      "WATCH"
+     ],
+     "primary": "INVESTIGATE",
+     "reasons": [
+      "karar p'si 0.19 >= 0.05 (veya yok)",
+      "LOW_SAMPLE"
+     ]
+    },
+    "n_significant": 0
+   },
+   "title": "Teknik dönüş olayı raporu"
+  },
+  {
+   "evidence": {
+    "numbers": 178,
+    "supported": 178,
+    "unsupported": []
+   },
+   "file": "02_sector.md",
+   "n_envelopes": 21,
+   "sha256": "838bc6047d9798408046e50f36478b844a65128bbe75cfb7005d34cbe62448ed",
+   "slug": "02_sector",
+   "summary": {
+    "case": "PERAKENDE (Soru 1)",
+    "family": "sector_catch_up h=10 (10 grup)",
+    "label": {
+     "forbidden": [
+      "POTENTIAL_CATCH_UP_CANDIDATE",
+      "TECHNICAL_REVERSAL_CANDIDATE",
+      "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+     ],
+     "labels": [
+      "WATCH",
+      "INVESTIGATE"
+     ],
+     "primary": "WATCH",
+     "reasons": [
+      "karar p'si 0.1111 >= 0.05 (veya yok)",
+      "BELOW_MONEY_MARKET"
+     ]
+    },
+    "n_significant": 0
+   },
+   "title": "Sektör geride kalan / catch-up raporu"
+  },
+  {
+   "evidence": {
+    "numbers": 285,
+    "supported": 285,
+    "unsupported": []
+   },
+   "file": "03_weekday.md",
+   "n_envelopes": 62,
+   "sha256": "c3975eb7f8c9ac268f49a695db9d47086a14ee21c5647c3d103589f8d3ca83d4",
+   "slug": "03_weekday",
+   "summary": {
+    "case": "THYAO (Soru 2)",
+    "family": "weekday_effect Kruskal (örneklem içi)",
+    "label": {
+     "forbidden": [
+      "POTENTIAL_CATCH_UP_CANDIDATE",
+      "TECHNICAL_REVERSAL_CANDIDATE",
+      "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+     ],
+     "labels": [
+      "INVESTIGATE",
+      "WATCH"
+     ],
+     "primary": "INVESTIGATE",
+     "reasons": [
+      "bu soru türünün aday etiketi yok"
+     ]
+    },
+    "n_significant": 8
+   },
+   "title": "Haftanın günü ve çok günlü örüntü raporu"
+  },
+  {
+   "evidence": {
+    "numbers": 191,
+    "supported": 191,
+    "unsupported": []
+   },
+   "file": "04_fundamentals.md",
+   "n_envelopes": 63,
+   "sha256": "67268633ce97a00f785a7744147fa1542c35d8dfaa58eefef587e354b0464459",
+   "slug": "04_fundamentals",
+   "summary": {
+    "case": "TUPRS (Soru 4)",
+    "family": "iyileşme tepkisi h=20 Welch",
+    "label": {
+     "forbidden": [
+      "POTENTIAL_CATCH_UP_CANDIDATE",
+      "TECHNICAL_REVERSAL_CANDIDATE",
+      "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+     ],
+     "labels": [
+      "INVESTIGATE",
+      "WATCH"
+     ],
+     "primary": "INVESTIGATE",
+     "reasons": [
+      "karar p'si 0.166 >= 0.05 (veya yok)",
+      "LOW_SAMPLE"
+     ]
+    },
+    "n_significant": 1
+   },
+   "title": "Çeyreklik temel veri ve açıklama sonrası fiyat tepkisi raporu"
+  },
+  {
+   "evidence": {
+    "numbers": 395,
+    "supported": 395,
+    "unsupported": []
+   },
+   "file": "05_macro.md",
+   "n_envelopes": 62,
+   "sha256": "4e4bfdab743b78dd3fb96c5bb1800ebea546d78184561eb055a1a567e4f623f0",
+   "slug": "05_macro",
+   "summary": {
+    "case": "EREGL (Soru 5)",
+    "family": "kur eşiği haftasında XU100'ü yenme",
+    "label": {
+     "forbidden": [
+      "POTENTIAL_CATCH_UP_CANDIDATE",
+      "TECHNICAL_REVERSAL_CANDIDATE",
+      "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+     ],
+     "labels": [
+      "REJECT_SIGNAL",
+      "WATCH",
+      "INVESTIGATE"
+     ],
+     "primary": "REJECT_SIGNAL",
+     "reasons": [
+      "yatırım tavsiyesi / hedef fiyat istendi"
+     ]
+    },
+    "n_significant": 0
+   },
+   "title": "Makro ve bağlamsal kanıt entegrasyonu raporu"
+  },
+  {
+   "evidence": {
+    "numbers": 160,
+    "supported": 160,
+    "unsupported": []
+   },
+   "file": "06_strategies.md",
+   "n_envelopes": 1,
+   "sha256": "bba92a3a8385c25a75e6781270544e6bd12d075d3125d49fa40b39aeec6efd00",
+   "slug": "06_strategies",
+   "summary": {
+    "case": "Varyantlar A–D (strategies_v1)",
+    "family": "test dönemi varyantları (Holm)",
+    "label": {
+     "forbidden": [
+      "POTENTIAL_CATCH_UP_CANDIDATE",
+      "TECHNICAL_REVERSAL_CANDIDATE",
+      "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+     ],
+     "labels": [
+      "WATCH",
+      "INVESTIGATE"
+     ],
+     "primary": "WATCH",
+     "reasons": [
+      "bu soru türünün aday etiketi yok"
+     ]
+    },
+    "n_significant": 0
+   },
+   "title": "Backtest sonuçları ve benchmark karşılaştırması (strateji varyantları)"
+  }
+ ],
+ "rules": "strategies_v1"
+}
