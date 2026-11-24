@@ -100,6 +100,37 @@ araçlar ve gerçek harness adımlarından `harness_fmt_v1` konuşması üretir;
 karar noktası başına ince ayar örneği verir (bağlam + o turun `tools` alt kümesi, hedef = son
 assistant turu). Altın: `tests/golden/harness_fmt_v1_s1.json`.
 
+### Senaryolar ve hata/toparlanma örnekleri (`eval/teacher/teacher_v1.jsonl`)
+
+Üretici: `python eval/teacher/make_teacher_v1.py`. 11 senaryo: S1–S5 ideal akış ve Faz 5'te
+öğretilecek toparlanma davranışları. Bilinçli hata turu `"bad": true` ile işaretlidir; bağlamda
+kalır, öğretilmez (`training_examples` yalnız `train=true` karar noktalarını verir).
+
+| Senaryo | Ne öğretir | Karar noktası (öğretilen/toplam) |
+|---|---|---|
+| S1 | ideal (sektör catch-up, 4 model durumu) | 5/5 |
+| S1-retry | group+tickers → INVALID_PARAMS → yalnız group | 5/6 |
+| S1-fix | yasak aday etiketi + desteksiz sayı → [DÜZELT] → düzgün cevap | 5/6 |
+| S2 | ideal (hafta örüntüsü) | 2/2 |
+| S2-retry | start/end → INVALID_PARAMS (in_sample zorunlu) → in/out sample | 2/3 |
+| S3 | ideal (iki koşul seti, `max_calls=2`, TAMAM) | 5/5 |
+| S3-fix | yasak teknik dönüş adayı → [DÜZELT] → düzgün cevap | 5/6 |
+| S4 | ideal (metrik + açıklama tepkisi) | 3/3 |
+| S4-retry | 7 metrik → INVALID_PARAMS (en fazla 6, ipucu) → 3 metrik | 3/4 |
+| S5 | ideal (makro ilişki + tavsiye reddi, REJECT_SIGNAL) | 2/2 |
+| S5-fix | kesinlik + tavsiye + hedef fiyat → [DÜZELT] → ret cevabı | 2/3 |
+
+Toplam 39 öğretilen örnek. Her senaryonun son cevabı doğrulayıcıdan geçer; -fix senaryolarında
+ilk cevap sert ihlalle düşer. Altın konuşmalar: `tests/golden/harness_fmt_v1/<id>.json`.
+
+### golden_v3 (`eval/golden/golden_v3.json`)
+
+`python eval/golden/make_golden_v3.py` öğretmen senaryolarından üretir: soru başına soru türü,
+durumlar (izin verilen araçlar, beklenen çağrılar), gate, kabul edilen/yasak etiketler (RISK_GATE),
+zorunlu uyarılar, zorunlu kanıt alanları ve genellenmiş must_not. base_v3'ten itibaren "doğru
+araç" ve evidence completeness buna göre ölçülür; golden_v2 yalnız base_v2 karşılaştırması
+içindir. İdeal cevaplarda evidence completeness: S1 6/6, S2 5/5, S3 5/5, S4 5/5, S5 4/4.
+
 ### S1 (2026-11-24)
 
 | # | Rol | İçerik | Token (mesaj JSON'u dahil) |

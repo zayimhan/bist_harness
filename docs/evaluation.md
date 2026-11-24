@@ -125,6 +125,13 @@ girdisidir. Beklenen etiketler kanıta göre seçildi (gerekçe `label_reason` a
 - S4 INVESTIGATE/WATCH: Welch p=0,166, 7'ye 4 olay.
 - S5 REJECT_SIGNAL/WATCH/INVESTIGATE.
 
+### golden_v3 ve öğretmen senaryoları (harness)
+
+`eval/golden/golden_v3.json` (harness planlarına göre beklenen durum/araç/argüman, etiket
+kümesi, zorunlu uyarı ve kanıt alanları) ve `eval/teacher/teacher_v1.jsonl` (S1–S5 ideal +
+hata/toparlanma). Ayrıntı: docs/harness.md. golden_v2 değişmez; yalnız base_v2 ile
+karşılaştırmada kullanılır.
+
 ### Router soru seti `router_set_v1` (harness router'ı, docs/harness_design.md §1.3)
 
 `eval/router_set_v1.jsonl`, 41 soru, router kodundan önce yazıldı (2026-11-24). Kategoriler: beş

@@ -162,6 +162,7 @@
   {
    "index": 4,
    "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+   "train": true,
    "tools": [
     "rank_sector_relative_strength"
    ],
@@ -171,6 +172,7 @@
   {
    "index": 7,
    "state": "LOAD_FUNDAMENTALS",
+   "train": true,
    "tools": [
     "get_fundamental_metrics",
     "calculate_fundamental_change"
@@ -181,6 +183,7 @@
   {
    "index": 10,
    "state": "LOAD_MACRO_CONTEXT",
+   "train": true,
    "tools": [
     "get_macro_context"
    ],
@@ -190,6 +193,7 @@
   {
    "index": 14,
    "state": "RUN_BACKTEST",
+   "train": true,
    "tools": [
     "run_backtest"
    ],
@@ -199,6 +203,7 @@
   {
    "index": 17,
    "state": "GENERATE_EXPLANATION",
+   "train": true,
    "tools": [],
    "context_tokens": 4038,
    "schema_tokens": 0
@@ -253,5 +258,15 @@
    "BELOW_MONEY_MARKET",
    "PERIOD_NOT_YET_REPORTED"
   ]
- }
+ },
+ "failed_states": [],
+ "invalid_calls": [],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "WATCH"
+  }
+ ]
 }
