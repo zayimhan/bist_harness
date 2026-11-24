@@ -20,7 +20,9 @@ from bist.tools.core.numbers import DATE_PATTERNS
 
 SECTIONS = ("Kısa cevap:", "Kanıt:", "Uyarılar:", "Etiket:")
 CITATION = re.compile(r"^\s*-\s*\[(E\d+)\s+([a-z_]+)\]")
-QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”|'[^']*'|‘[^’]*’")
+# Alıntılar satır içindedir. Tek tırnak yalnız kelime dışında açılıp kapanırsa alıntıdır: Türkçe
+# kesme işareti (ASELS'te, Holm'a) alıntı sayılmaz.
+QUOTED = re.compile(r"\"[^\"\n]*\"|“[^”\n]*”|‘[^’\n]*’|(?<!\w)'[^'\n]*'(?!\w)")
 NEGATION = re.compile(
     r"\b(?:değil|yok|veremem|verilmez|vermiyorum|vermem|edilemez|yapılamaz|doğrulanmamış|"
     r"doğrulanamaz|kanıtlanmamış|kanıtlanamaz|uygun değil)"

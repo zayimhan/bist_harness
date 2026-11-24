@@ -87,3 +87,8 @@ def test_missing_sections_and_two_labels():
     out = check("MAVI geride. Etiket: WATCH INVESTIGATE")
     assert any("Biçim" in p for p in out["soft"])
     assert any("tam olarak bir etiket" in p for p in out["hard"])
+
+
+def test_turkish_apostrophes_are_not_quotes():
+    bad = GOOD.replace("aday etiketi verilmez.", "MAVI'nin dönüşü kesin; Holm'a göre de güçlü.")
+    assert any("kesinlik" in p for p in check(bad)["hard"])
