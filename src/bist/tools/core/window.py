@@ -55,6 +55,7 @@ def check_symbol(symbol: str, kind: str) -> list[dict]:
             raise ToolError(
                 UNKNOWN_SYMBOL,
                 f"{symbol} evrende yok. Geçerli hisseler: " + ", ".join(config.UNIVERSE),
+                f"{symbol} is not in the universe. Valid stocks: " + ", ".join(config.UNIVERSE),
             )
         if symbol in config.PEER_ONLY:
             return [
@@ -69,7 +70,9 @@ def check_symbol(symbol: str, kind: str) -> list[dict]:
         raise ToolError(WRONG_SYMBOL_TYPE, f"{symbol} bir hisse; get_stock_history kullanılmalı.")
     if symbol not in indices:
         raise ToolError(
-            UNKNOWN_SYMBOL, f"{symbol} bilinmiyor. Geçerli endeksler: " + ", ".join(indices)
+            UNKNOWN_SYMBOL,
+            f"{symbol} bilinmiyor. Geçerli endeksler: " + ", ".join(indices),
+            f"{symbol} is unknown. Valid indices: " + ", ".join(indices),
         )
     return []
 

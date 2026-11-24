@@ -23,6 +23,7 @@ from bist.tools.core.envelope import (
     CURRENCY,
     INSUFFICIENT_DATA,
     INVALID_PARAMS,
+    ParamError,
     ToolError,
     iso,
     make_envelope,
@@ -93,7 +94,7 @@ class IndicatorSettings(BaseModel):
     @classmethod
     def _periods(cls, value: list[int] | None) -> list[int] | None:
         if value and not all(2 <= n <= 200 for n in value):
-            raise ValueError("SMA periyotları 2-200 arasında olmalı")
+            raise ParamError("SMA periyotları 2-200 arasında olmalı", "SMA periods must be 2-200")
         return value
 
     def resolve(self) -> ind.IndicatorParams:
@@ -102,11 +103,18 @@ class IndicatorSettings(BaseModel):
             overrides["sma_periods"] = tuple(sorted(set(overrides["sma_periods"])))
         resolved = ind.IndicatorParams(**(ind.DEFAULTS.as_dict() | overrides))
         if resolved.macd_fast >= resolved.macd_slow:
-            raise ValueError("macd_fast, macd_slow'dan küçük olmalı")
+            raise ParamError(
+                "macd_fast, macd_slow'dan küçük olmalı", "macd_fast must be < macd_slow"
+            )
         if resolved.kama_fast >= resolved.kama_slow:
-            raise ValueError("kama_fast, kama_slow'dan küçük olmalı")
+            raise ParamError(
+                "kama_fast, kama_slow'dan küçük olmalı", "kama_fast must be < kama_slow"
+            )
         if not resolved.ichimoku_tenkan < resolved.ichimoku_kijun < resolved.ichimoku_senkou_b:
-            raise ValueError("Ichimoku: tenkan < kijun < senkou_b olmalı")
+            raise ParamError(
+                "Ichimoku: tenkan < kijun < senkou_b olmalı",
+                "Ichimoku: tenkan < kijun < senkou_b required",
+            )
         return resolved
 
 
@@ -286,6 +294,8 @@ def _tail_columns(values: pd.DataFrame, requested: list[str] | None) -> list[str
             INVALID_PARAMS,
             f"tail_columns içinde hesaplanmamış kolon: {', '.join(unknown)}. "
             f"Kullanılabilir: {', '.join(values.columns)}",
+            f"Columns not computed in tail_columns: {', '.join(unknown)}. "
+            f"Available: {', '.join(values.columns)}",
         )
     return list(dict.fromkeys(names))
 

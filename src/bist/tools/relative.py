@@ -23,6 +23,7 @@ from bist.datastore.sources import manifest_sha256
 from bist.tools.core.basis import return_basis_warning
 from bist.tools.core.envelope import (
     INSUFFICIENT_DATA,
+    ParamError,
     ToolError,
     iso,
     make_envelope,
@@ -65,7 +66,10 @@ class RelativeParams(UniverseFields):
     @classmethod
     def _windows(cls, value: list[int]) -> list[int]:
         if not all(1 <= w <= MAX_WINDOW for w in value):
-            raise ValueError(f"pencereler 1-{MAX_WINDOW} işlem günü olmalı")
+            raise ParamError(
+                f"pencereler 1-{MAX_WINDOW} işlem günü olmalı",
+                f"windows must be 1-{MAX_WINDOW} trading days",
+            )
         return value
 
     @model_validator(mode="after")

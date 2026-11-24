@@ -213,7 +213,7 @@ def run(
                     effective_args = {**args, "as_of": as_of}
                     envelope = call_tool(tool, effective_args)
                     eid = store(envelope)
-                    view = to_model_view(tool, envelope)
+                    view = to_model_view(tool, envelope, lang)
                     messages.append(fm.tool_result(eid, tool, view))
                     outcome = attempts.result(tool, args, envelope)
                     retry_of, code = eid, po.INVALID_PARAMS

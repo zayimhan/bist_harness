@@ -19,6 +19,7 @@ from bist.datastore import check_as_of, load_prices, trading_calendar
 from bist.datastore.sources import manifest_sha256
 from bist.tools.core.envelope import (
     INVALID_RANGE,
+    ParamError,
     ToolError,
     iso,
     make_envelope,
@@ -50,7 +51,7 @@ class Period(_Strict):
     @model_validator(mode="after")
     def _order(self) -> Period:
         if self.start > self.end:
-            raise ValueError("start, end'den sonra olamaz")
+            raise ParamError("start, end'den sonra olamaz", "start cannot be after end")
         return self
 
 
@@ -70,13 +71,19 @@ class WeekSequence(_Strict):
     def _signs(cls, value: str) -> str:
         value = value.strip().upper()
         if len(value) != 5 or set(value) - set("UDA"):
-            raise ValueError("signs 5 karakter olmalı ve yalnız U, D, A içermeli (ör. DDDUU)")
+            raise ParamError(
+                "signs 5 karakter olmalı ve yalnız U, D, A içermeli (ör. DDDUU)",
+                "signs must be 5 characters of U, D, A only (e.g. DDDUU)",
+            )
         return value
 
     def split(self) -> int:
         k = self.condition_days or cp.default_condition_days(self.signs)
         if k >= 5:
-            raise ValueError("koşul tüm haftayı kapsıyor; condition_days 1-4 verilmeli")
+            raise ParamError(
+                "koşul tüm haftayı kapsıyor; condition_days 1-4 verilmeli",
+                "the condition covers the whole week; give condition_days 1-4",
+            )
         return k
 
 
@@ -95,9 +102,11 @@ class LargeMoveReversal(_Strict):
     @model_validator(mode="after")
     def _horizons(self) -> LargeMoveReversal:
         if not all(1 <= h <= 20 for h in self.horizons):
-            raise ValueError("ufuklar 1-20 işlem günü olmalı")
+            raise ParamError("ufuklar 1-20 işlem günü olmalı", "horizons must be 1-20 trading days")
         if self.primary_horizon not in self.horizons:
-            raise ValueError("primary_horizon, horizons içinde olmalı")
+            raise ParamError(
+                "primary_horizon, horizons içinde olmalı", "primary_horizon must be in horizons"
+            )
         self.horizons = sorted(set(self.horizons))
         return self
 
@@ -141,7 +150,10 @@ class PatternParams(_Strict):
     @model_validator(mode="after")
     def _periods(self) -> PatternParams:
         if self.out_of_sample and self.out_of_sample.start <= self.in_sample.end:
-            raise ValueError("out_of_sample, in_sample bittikten sonra başlamalı")
+            raise ParamError(
+                "out_of_sample, in_sample bittikten sonra başlamalı",
+                "out_of_sample must start after in_sample ends",
+            )
         if isinstance(self.pattern, WeekSequence):
             self.pattern.split()
         return self

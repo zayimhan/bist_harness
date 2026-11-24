@@ -10,7 +10,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field, field_validator
 
 from bist import config
-from bist.tools.core.envelope import ToolError
+from bist.tools.core.envelope import ParamError, ToolError
 from bist.tools.core.window import check_symbol, normalize_symbol
 
 NO_PEER_GROUP = "NO_PEER_GROUP"
@@ -36,7 +36,10 @@ class UniverseFields(BaseModel):
             return None
         name = value.strip().upper()
         if name not in config.PEER_GROUPS:
-            raise ValueError(f"bilinmeyen grup; geçerli: {', '.join(config.PEER_GROUPS)}")
+            groups = ", ".join(config.PEER_GROUPS)
+            raise ParamError(
+                f"bilinmeyen grup; geçerli: {groups}", f"unknown group; valid: {groups}"
+            )
         return name
 
     @field_validator("tickers")
@@ -46,7 +49,9 @@ class UniverseFields(BaseModel):
             return None
         names = list(dict.fromkeys(normalize_symbol(v) for v in value))
         if len(names) < 2:
-            raise ValueError("en az 2 farklı sembol gerekir")
+            raise ParamError(
+                "en az 2 farklı sembol gerekir", "at least 2 different symbols are required"
+            )
         return names
 
     @field_validator("ticker")
@@ -57,7 +62,7 @@ class UniverseFields(BaseModel):
     def check_exactly_one(self) -> None:
         values = {n: getattr(self, n) for n in ("group", "tickers", "ticker")}
         if sum(v is not None for v in values.values()) != 1:
-            raise ValueError(exclusive_fix_hint(values))
+            raise ParamError(exclusive_fix_hint(values), exclusive_fix_hint(values, "en"))
 
 
 # Birden çok seçim verildiğinde tercih sırası ve ne zaman kullanılacağı (düzeltme ipucu için).
@@ -66,26 +71,41 @@ EXCLUSIVE_USE = {
     "tickers": "Özel hisse listesi ise",
     "ticker": "Tek hissenin kendi grubu ise",
 }
+EXCLUSIVE_USE_EN = {
+    "group": "For a group question",
+    "tickers": "For a custom stock list",
+    "ticker": "For a single stock's own group",
+}
 
 
-def exclusive_fix_hint(values: dict[str, object]) -> str:
+def exclusive_fix_hint(values: dict[str, object], lang: str = "tr") -> str:
     """Karşılıklı dışlayan seçim hatasında modelin uygulayabileceği somut düzeltme.
 
     values: seçim alanı -> verilen değer (None = verilmedi); sıra tercih sırasıdır.
     """
     names = list(values)
-    head = f"{', '.join(names[:-1])} ve {names[-1]}'dan yalnız birini ver."
+    en = lang == "en"
+    uses = EXCLUSIVE_USE_EN if en else EXCLUSIVE_USE
+    if en:
+        head = f"Give only one of {', '.join(names[:-1])} and {names[-1]}."
+    else:
+        head = f"{', '.join(names[:-1])} ve {names[-1]}'dan yalnız birini ver."
     given = {n: v for n, v in values.items() if v is not None}
     if not given:
-        options = "; ".join(f"{EXCLUSIVE_USE.get(n, n)} {n}" for n in names)
+        options = "; ".join(f"{uses.get(n, n)} {n}" for n in names)
         groups = ", ".join(config.PEER_GROUPS)
+        if en:
+            return f"{head} {options}: use it (groups: {groups})."
         return f"{head} {options} kullan (gruplar: {groups})."
     hints = []
     for name, value in given.items():
-        others = " ve ".join(n for n in given if n != name)
-        use = EXCLUSIVE_USE.get(name, name)
+        others = (" and " if en else " ve ").join(n for n in given if n != name)
+        use = uses.get(name, name)
         use = use[0].lower() + use[1:] if hints else use
-        hints.append(f"{use} yalnız {name}={value!r} kullan, {others} çıkar")
+        if en:
+            hints.append(f"{use} use only {name}={value!r}, remove {others}")
+        else:
+            hints.append(f"{use} yalnız {name}={value!r} kullan, {others} çıkar")
     return f"{head} " + "; ".join(hints) + "."
 
 
@@ -106,6 +126,9 @@ def resolve_members(params: UniverseFields) -> tuple[str, str | None, list[str]]
                 f"{params.ticker} için peer grubu yok; sektör-göreli analiz yapılmaz. "
                 f"Benchmark'a ({config.DEFAULT_BENCHMARK}) göre göreli getiri için "
                 "get_stock_history ve get_index_history aynı pencereyle kullanılabilir.",
+                f"{params.ticker} has no peer group; no sector-relative analysis. For a return "
+                f"relative to the benchmark ({config.DEFAULT_BENCHMARK}) use get_stock_history "
+                "and get_index_history with the same window.",
             )
         return "ticker", group, list(config.PEER_GROUPS[group])
     for symbol in params.tickers:

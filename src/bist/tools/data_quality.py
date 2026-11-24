@@ -118,6 +118,8 @@ def _symbol_row(symbol: str, calendar: pd.DatetimeIndex, as_of: pd.Timestamp) ->
                 "PERIOD_NOT_YET_REPORTED",
                 f"{symbol} raporu {iso(as_of)} itibarıyla açıklanmamış dönem(ler): "
                 f"{', '.join(fundamentals['not_yet_reported'])} (dönem sonu geçti).",
+                f"{symbol} periods not yet reported as of {iso(as_of)}: "
+                f"{', '.join(fundamentals['not_yet_reported'])} (period ended).",
             )
         )
     return row, warnings, gate

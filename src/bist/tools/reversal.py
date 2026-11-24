@@ -22,6 +22,7 @@ from bist.datastore.sources import manifest_sha256
 from bist.tools.core import quality
 from bist.tools.core.envelope import (
     INSUFFICIENT_DATA,
+    ParamError,
     ToolError,
     iso,
     make_envelope,
@@ -108,7 +109,9 @@ class ReversalParams(WindowParams):
         if value is None:
             return None
         if not all(1 <= h <= 20 for h in value):
-            raise ValueError("ufuklar 1-20 işlem günü arasında olmalı")
+            raise ParamError(
+                "ufuklar 1-20 işlem günü arasında olmalı", "horizons must be 1-20 trading days"
+            )
         return sorted(set(value) | {ev.PRIMARY_HORIZON})
 
     @field_validator("conditions")
@@ -346,6 +349,10 @@ def run_detect_reversal_events(params: ReversalParams) -> dict:
                 "istatistiğe girmedi. Ufuk başına: "
                 + ", ".join(f"{h} gün: {n}" for h, n in incomplete.items())
                 + ".",
+                "Forward returns of the latest events are not complete yet (no data after "
+                "as_of); they are excluded from the statistics. Per horizon: "
+                + ", ".join(f"{h} days: {n}" for h, n in incomplete.items())
+                + ".",
             )
         )
     cells = {"summary": summary} | {f"by_condition.{k}": v for k, v in by_condition.items() if v}
@@ -358,6 +365,9 @@ def run_detect_reversal_events(params: ReversalParams) -> dict:
                 f"{ev.PRIMARY_HORIZON} günlük ufukta n < {LOW_SAMPLE_N} olan hücreler: "
                 + ", ".join(low)
                 + ". Oranlar ve p-değerleri güvenilir değil.",
+                f"Cells with n < {LOW_SAMPLE_N} at the {ev.PRIMARY_HORIZON}-day horizon: "
+                + ", ".join(low)
+                + ". Rates and p-values are not reliable.",
             )
         )
 

@@ -67,16 +67,28 @@ def pick(source: dict | None, keys: Iterable[str]) -> dict:
     return {k: source[k] for k in keys if k in source}
 
 
-def model_view(envelope: dict, result_view: Callable[[dict, dict], dict] | None = None) -> dict:
+def _warnings(envelope: dict, lang: str, shorten: bool = True) -> list[dict]:
+    """Uyarılar yalnız sorunun dilinde (tam zarf iki dili taşır)."""
+    key = "message_en" if lang == "en" else "message_tr"
+    return [
+        {"code": w["code"], key: short(w[key]) if shorten else w[key]}
+        for w in envelope.get("warnings", [])
+    ]
+
+
+def model_view(
+    envelope: dict, result_view: Callable[[dict, dict], dict] | None = None, lang: str = "tr"
+) -> dict:
     """Ortak kurallar + araca özgü result kısaltması. result_view(result, params) -> result."""
-    if envelope.get("result") is None:
-        return {k: v for k, v in envelope.items() if k not in DROP_KEYS}
+    if envelope.get("result") is None:  # hata zarfı: mesaj kısaltılmaz (düzeltme ipucu)
+        view = {k: v for k, v in envelope.items() if k not in DROP_KEYS}
+        if "warnings" in envelope:
+            view["warnings"] = _warnings(envelope, lang, shorten=False)
+        return view
     params = envelope.get("params") or {}
     result = result_view(envelope["result"], params) if result_view else envelope["result"]
     view = {k: v for k, v in envelope.items() if k not in DROP_KEYS} | {"result": result}
-    view["warnings"] = [
-        {"code": w["code"], "message_tr": short(w["message_tr"])} for w in envelope["warnings"]
-    ]
+    view["warnings"] = _warnings(envelope, lang)
     if not (view.get("incomplete") or {}).get("count"):
         view.pop("incomplete", None)
     return prune(view)

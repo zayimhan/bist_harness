@@ -128,7 +128,11 @@ def test_call_tool_turns_errors_into_envelopes(echo_tool):
     assert invalid["warnings"][0]["code"] == "INVALID_PARAMS"
 
     failed = echo_tool.call_tool("echo", {"value": -1})
-    assert failed["warnings"][0] == {"code": "INVALID_RANGE", "message_tr": "negatif olamaz"}
+    assert failed["warnings"][0] == {
+        "code": "INVALID_RANGE",
+        "message_tr": "negatif olamaz",
+        "message_en": "Invalid date range (start after end or after the analysis date).",
+    }
 
     future = echo_tool.call_tool("echo", {"value": 1, "as_of": "2026-09-11"})
     assert future["gate"] == "HARD_BLOCK"

@@ -127,54 +127,58 @@ def to_mcp_tools() -> list[dict]:
     ]
 
 
-def _validation_message(error: ValidationError) -> str:
-    parts = [
-        f"{'.'.join(str(p) for p in e['loc']) or 'girdi'}: {e['msg'].removeprefix('Value error, ')}"
-        for e in error.errors()
-    ]
-    return "Geçersiz parametre: " + "; ".join(parts)
+def _validation_message(error: ValidationError) -> tuple[str, str]:
+    """(tr, en): pydantic'in kendi mesajları İngilizcedir; doğrulayıcılar ParamError ile iki dil."""
+    tr, en = [], []
+    for e in error.errors():
+        loc = ".".join(str(p) for p in e["loc"])
+        msg = e["msg"].removeprefix("Value error, ")
+        cause = (e.get("ctx") or {}).get("error")
+        tr.append(f"{loc or 'girdi'}: {msg}")
+        en.append(f"{loc or 'input'}: {getattr(cause, 'message_en', msg)}")
+    return "Geçersiz parametre: " + "; ".join(tr), "Invalid parameter: " + "; ".join(en)
 
 
-def call_tool(name: str, arguments: dict, view: Literal["full", "model"] = "full") -> dict:
-    """Aracı adıyla çağırır; her durumda zarf döndürür (view="model": model görünümü)."""
+def call_tool(
+    name: str, arguments: dict, view: Literal["full", "model"] = "full", lang: str = "tr"
+) -> dict:
+    """Aracı adıyla çağırır; her durumda zarf döndürür (view="model": model görünümü, lang dili)."""
     envelope = _call(name, arguments)
     if view == "model":
-        spec = _REGISTRY.get(name)
-        return model_view(envelope, spec.result_view if spec else None)
+        return to_model_view(name, envelope, lang)
     return envelope
 
 
-def to_model_view(name: str, envelope: dict) -> dict:
-    """Tam zarfın model görünümü (karar günlüğünden yeniden üretmek için)."""
+def to_model_view(name: str, envelope: dict, lang: str = "tr") -> dict:
+    """Tam zarfın model görünümü (karar günlüğünden yeniden üretmek için); uyarılar lang dilinde."""
     spec = _REGISTRY.get(name)
-    return model_view(envelope, spec.result_view if spec else None)
+    return model_view(envelope, spec.result_view if spec else None, lang)
 
 
 def _call(name: str, arguments: dict) -> dict:
     spec = _REGISTRY.get(name)
     if spec is None:
-        message = f"Bilinmeyen araç: {name}. Kayıtlı araçlar: {', '.join(sorted(_REGISTRY))}"
+        known = ", ".join(sorted(_REGISTRY))
+        message = f"Bilinmeyen araç: {name}. Kayıtlı araçlar: {known}"
+        english = f"Unknown tool: {name}. Registered tools: {known}"
         return error_envelope(
-            name, "", arguments, UNKNOWN_TOOL, message, config.Gate.ANALYSIS_UNSAFE
+            name, "", arguments, UNKNOWN_TOOL, message, config.Gate.ANALYSIS_UNSAFE, english
         )
     try:
         params = spec.params.model_validate(arguments)
     except ValidationError as error:
+        tr, en = _validation_message(error)
         return error_envelope(
-            name,
-            spec.version,
-            arguments,
-            INVALID_PARAMS,
-            _validation_message(error),
-            config.Gate.ANALYSIS_UNSAFE,
+            name, spec.version, arguments, INVALID_PARAMS, tr, config.Gate.ANALYSIS_UNSAFE, en
         )
     normalized = params.model_dump()
     try:
         return spec.run(params)
     except LookAheadError as error:
         message = f"Analiz tarihinden ({config.ANALYSIS_DATE}) sonrası istenemez: {error}"
+        english = f"Data after the analysis date ({config.ANALYSIS_DATE}) cannot be used: {error}"
         return error_envelope(
-            name, spec.version, normalized, LOOK_AHEAD, message, config.Gate.HARD_BLOCK
+            name, spec.version, normalized, LOOK_AHEAD, message, config.Gate.HARD_BLOCK, english
         )
     except ToolError as error:
         return error_envelope(
@@ -184,4 +188,5 @@ def _call(name: str, arguments: dict) -> dict:
             error.code,
             error.message_tr,
             config.Gate.ANALYSIS_UNSAFE,
+            error.message_en,
         )

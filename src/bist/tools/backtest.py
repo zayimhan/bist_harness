@@ -28,6 +28,7 @@ from bist.datastore.sources import manifest_sha256
 from bist.tools.core.basis import return_basis_warning
 from bist.tools.core.envelope import (
     INSUFFICIENT_DATA,
+    ParamError,
     ToolError,
     iso,
     make_envelope,
@@ -122,7 +123,7 @@ class BacktestParams(WindowParams, UniverseFields):
     @classmethod
     def _horizons(cls, value: list[int]) -> list[int]:
         if not all(1 <= h <= 60 for h in value):
-            raise ValueError("ufuklar 1-60 işlem günü olmalı")
+            raise ParamError("ufuklar 1-60 işlem günü olmalı", "horizons must be 1-60 trading days")
         return value
 
     @model_validator(mode="after")
@@ -130,11 +131,15 @@ class BacktestParams(WindowParams, UniverseFields):
         self.check_exactly_one()
         if self.strategy in st.VARIANTS:
             if self.strategy_params is not None:
-                raise ValueError(
-                    f"{self.strategy} için strategy_params verilmez (kurallar sabit: {RULES})"
+                raise ParamError(
+                    f"{self.strategy} için strategy_params verilmez (kurallar sabit: {RULES})",
+                    f"do not give strategy_params for {self.strategy} (fixed rules: {RULES})",
                 )
         elif not isinstance(self.strategy_params, SETTINGS[self.strategy]):
-            raise ValueError(f"{self.strategy} için strategy_params uyumsuz")
+            raise ParamError(
+                f"{self.strategy} için strategy_params uyumsuz",
+                f"strategy_params do not match {self.strategy}",
+            )
         self.horizons = sorted(set(self.horizons) | {self.hold})
         return self
 

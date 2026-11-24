@@ -33,6 +33,7 @@ from bist.tools.core.envelope import (
     INSUFFICIENT_DATA,
     INVALID_PARAMS,
     INVALID_RANGE,
+    ParamError,
     ToolError,
     bn_try,
     iso,
@@ -166,9 +167,11 @@ class MetricsParams(FundamentalParams):
     def _at_most(cls, value: list[str] | None) -> list[str] | None:
         if value is not None and len(value) > MAX_METRICS:
             subsets = "; ".join(f"{topic}: {', '.join(keys)}" for topic, keys in METRIC_SUBSETS)
-            raise ValueError(
+            raise ParamError(
                 f"en fazla {MAX_METRICS} metrik verilebilir ({len(value)} verildi). Soruya uygun "
-                f"bir alt küme seç ({subsets})."
+                f"bir alt küme seç ({subsets}).",
+                f"at most {MAX_METRICS} metrics can be given ({len(value)} given). Choose a subset "
+                f"that fits the question ({subsets}).",
             )
         return value
 
@@ -253,6 +256,8 @@ def _common_warnings(symbol: str, known: pd.DataFrame, chosen: pd.DataFrame, as_
                 "PERIOD_NOT_YET_REPORTED",
                 f"Raporu {iso(as_of)} itibarıyla açıklanmamış dönem(ler): "
                 f"{', '.join(m['period'] for m in missing)} (dönem sonu geçti, kullanılmadı).",
+                f"Periods not yet reported as of {iso(as_of)}: "
+                f"{', '.join(m['period'] for m in missing)} (period ended, not used).",
             )
         )
     return warnings
@@ -326,6 +331,8 @@ def run_get_fundamental_metrics(params: MetricsParams) -> dict:
             INVALID_PARAMS,
             f"{params.ticker} ({template} şablonu) için olmayan metrik: {', '.join(invalid)}. "
             f"Geçerli: {', '.join(available)}.",
+            f"Metric not available for {params.ticker} ({template} template): "
+            f"{', '.join(invalid)}. Valid: {', '.join(available)}.",
         )
     periods = []
     for row in chosen.itertuples():
@@ -539,12 +546,16 @@ def run_calculate_fundamental_change(params: ChangeParams) -> dict:
             INVALID_PARAMS,
             f"{symbol} ({ctx['template']} şablonu) için FAVÖK yok; improvement için "
             "net_income_growth kullan.",
+            f"{symbol} ({ctx['template']} template) has no EBITDA; use net_income_growth "
+            "for improvement.",
         )
     if metric == "revenue_growth" and "revenue_growth_q" not in known.columns:
         raise ToolError(
             INVALID_PARAMS,
             f"{symbol} ({ctx['template']} şablonu) için hasılat yok; improvement için "
             "net_income_growth kullan.",
+            f"{symbol} ({ctx['template']} template) has no revenue; use net_income_growth "
+            "for improvement.",
         )
     group = config.peer_group_of(symbol)
     peers = [m for m in config.PEER_GROUPS[group] if m != symbol] if group else []
@@ -628,6 +639,8 @@ def run_calculate_fundamental_change(params: ChangeParams) -> dict:
                 "END_CLIPPED",
                 f"Ufku analiz tarihini ({iso(as_of)}) aşan getiriler hesaplanmadı (NaN): "
                 f"{', '.join(clipped)}. Sonraki fiyat kullanılmaz.",
+                f"Returns whose horizon passes the analysis date ({iso(as_of)}) were not computed "
+                f"(NaN): {', '.join(clipped)}. Later prices are not used.",
             )
         )
     if not group:

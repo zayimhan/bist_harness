@@ -3,7 +3,7 @@
 Her araç aynı biçimde bir sözlük döndürür (docs/tools.md):
 
     tool, version, as_of, params, data_window{start, end}, result{...},
-    n_observations, incomplete{count, reason}, warnings[{code, message_tr}],
+    n_observations, incomplete{count, reason}, warnings[{code, message_tr, message_en}],
     gate, sources[{dataset, key, manifest_sha256}]
 
 Yuvarlama tek yerdedir: yüzde 2, fiyat 2, oran 4, milyar TL 2 ondalık; NaN -> null;
@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from bist import config
+from bist.tools.core.messages import english
 
 PCT_DECIMALS = 2
 PRICE_DECIMALS = 2
@@ -39,12 +40,24 @@ LOOK_AHEAD = "LOOK_AHEAD"
 
 
 class ToolError(Exception):
-    """Aracın isteği karşılayamadığı durum; zarfa gate=ANALYSIS_UNSAFE ile çevrilir."""
+    """Aracın isteği karşılayamadığı durum; zarfa gate=ANALYSIS_UNSAFE ile çevrilir.
 
-    def __init__(self, code: str, message_tr: str) -> None:
+    message_en verilmezse kodun genel İngilizce metni kullanılır (core.messages).
+    """
+
+    def __init__(self, code: str, message_tr: str, message_en: str | None = None) -> None:
         super().__init__(f"{code}: {message_tr}")
         self.code = code
         self.message_tr = message_tr
+        self.message_en = english(code, message_en)
+
+
+class ParamError(ValueError):
+    """Parametre doğrulayıcısının iki dilli hatası (pydantic `ctx.error` olarak taşır)."""
+
+    def __init__(self, message_tr: str, message_en: str) -> None:
+        super().__init__(message_tr)
+        self.message_en = message_en
 
 
 def _finite(value: Any) -> float | None:
@@ -97,8 +110,9 @@ def iso(value: Any) -> str | None:
     return stamp.isoformat()
 
 
-def warning(code: str, message_tr: str) -> dict[str, str]:
-    return {"code": code, "message_tr": message_tr}
+def warning(code: str, message_tr: str, message_en: str | None = None) -> dict[str, str]:
+    """Uyarı: iki dil (message_en verilmezse kodun genel İngilizce metni)."""
+    return {"code": code, "message_tr": message_tr, "message_en": english(code, message_en)}
 
 
 def to_jsonable(value: Any) -> Any:
@@ -159,7 +173,13 @@ def make_envelope(
 
 
 def error_envelope(
-    tool: str, version: str, params: dict, code: str, message_tr: str, gate: config.Gate
+    tool: str,
+    version: str,
+    params: dict,
+    code: str,
+    message_tr: str,
+    gate: config.Gate,
+    message_en: str | None = None,
 ) -> dict:
     """Hata zarfı: result boş, hata `warnings` içinde ve gate verilen durum."""
     return make_envelope(
@@ -170,6 +190,6 @@ def error_envelope(
         window=None,
         result=None,
         n_observations=0,
-        warnings=[warning(code, message_tr)],
+        warnings=[warning(code, message_tr, message_en)],
         gate=gate,
     )
