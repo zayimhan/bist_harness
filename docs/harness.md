@@ -104,6 +104,13 @@ Set dışı birim testinde ("Which bank lagged its peers…") grup kalıbında "
 çıktı ve eklendi; dört setin sonuçları birebir aynı kaldı. Hocanın beş İngilizce sorusu metin
 gelince ayrı set olarak (router değişikliğinden önce) eklenecek.
 
+**Hocanın beş İngilizce sorusu** (`eval/router_set_instructor_en.jsonl`, router'a dokunmadan
+commit'lendi; beklenen alanlar router_set_v1'in S1–S5 satırlarından): ham koşu 5/5 tür, altın
+%100, tüm alanlar ve dil %100 → GEÇTİ (`eval/results/2026-11-24_router_instructor_en_raw`); genel
+düzeltme gerekmedi. İlk üretimde S2/S3 beklenenleri yanlış v1 satırından (R06/R11 ters)
+kopyalanmıştı; set düzeltildi, router değişmedi. Bu set metni router kurallarından sonra geldiği
+için kurallar onu görmeden yazıldı.
+
 ## Mesaj biçimi `harness_fmt_v1` (`format.py`, `prompts/harness_system_v1.txt`)
 
 Şablonlar tasarım §2'deki metinlerdir: `system`, `harness` (`[HARNESS]` satırları:

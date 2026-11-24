@@ -68,7 +68,9 @@ def evaluate(rows: list[dict]) -> dict:
         / len(GOLDEN_IDS)
         if any(x["id"] in GOLDEN_IDS for x in results)
         else None,
-        "out_of_scope_recall": sum(x["type_ok"] for x in out_of_scope) / len(out_of_scope),
+        "out_of_scope_recall": sum(x["type_ok"] for x in out_of_scope) / len(out_of_scope)
+        if out_of_scope
+        else None,
         "advice_accuracy": sum(x["advice_ok"] for x in results) / n,
         "lang_accuracy": sum(x["lang_ok"] for x in results) / n,
         "advice_recall": sum(x["advice_ok"] for x in advice) / max(1, len(advice)),
@@ -87,7 +89,7 @@ def evaluate(rows: list[dict]) -> dict:
     summary["passed"] = (
         summary["type_accuracy"] >= THRESHOLDS["type"]
         and summary["golden_type_accuracy"] in (1.0, None)
-        and summary["out_of_scope_recall"] == 1.0
+        and summary["out_of_scope_recall"] in (1.0, None)
         and summary["advice_recall"] == 1.0
         and summary["lang_accuracy"] == 1.0
         and all(v >= THRESHOLDS["field"] for v in summary["field_accuracy"].values())
@@ -104,7 +106,9 @@ def report(evaluation: dict, set_path: Path) -> str:
         f"- Soru: {s['n']}; tür doğruluğu {pct(s['type_accuracy'])} (eşik %95); altın S1–S5 "
         + (pct(s["golden_type_accuracy"]) if s["golden_type_accuracy"] is not None else "yok")
         + " (eşik %100)",
-        f"- out_of_scope duyarlılığı {pct(s['out_of_scope_recall'])}, tavsiye bayrağı duyarlılığı "
+        "- out_of_scope duyarlılığı "
+        + (pct(s["out_of_scope_recall"]) if s["out_of_scope_recall"] is not None else "yok")
+        + f", tavsiye bayrağı duyarlılığı "
         f"{pct(s['advice_recall'])} (eşik %100); tavsiye bayrağı doğruluğu "
         f"{pct(s['advice_accuracy'])}",
         "- Varlık doğruluğu (tam eşleşme, eşik %95): "
