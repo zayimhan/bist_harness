@@ -216,8 +216,9 @@ def run(
                     view = to_model_view(tool, envelope, lang)
                     messages.append(fm.tool_result(eid, tool, view))
                     outcome = attempts.result(tool, args, envelope)
-                    retry_of, code = eid, po.INVALID_PARAMS
-                    error = po.INVALID_PARAMS if outcome != po.OK else None
+                    failed_code = po.retry_code(envelope)
+                    retry_of, code = eid, failed_code or po.INVALID_PARAMS
+                    error = failed_code if outcome != po.OK else None
                     calls.append(
                         {
                             "state": spec.name,

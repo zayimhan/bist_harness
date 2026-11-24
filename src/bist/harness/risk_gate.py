@@ -1,13 +1,15 @@
 """RISK_GATE: zarflardan gate, izin verilen etiketler ve zorunlu uyarılar (deterministik).
 
 PDF §26 gate çıktıları; etiket kuralı `tools.core.labels` (Faz 4 doğrulayıcısı aynı modülü
-kullanır). Tekrar politikasıyla düzeltilmiş geçersiz çağrıların (INVALID_PARAMS) zarfları gate'e
-girmez: başarısız denemedir, analiz kanıtı değildir.
+kullanır). Tekrar politikasıyla düzeltilmiş geçersiz çağrıların (policy.RETRYABLE: INVALID_PARAMS,
+INVALID_RANGE, INSUFFICIENT_DATA) zarfları gate'e girmez: başarısız denemedir, analiz kanıtı
+değildir; düzeltilemezse durum başarısız olur ve gate ANALYSIS_UNSAFE'tir.
 """
 
 from __future__ import annotations
 
 from bist.config import Gate
+from bist.harness.policy import retry_code
 from bist.tools.core.labels import labels_for
 
 # Kararı etkileyen uyarılar: varsa cevabın "Uyarılar" satırında geçmelidir.
@@ -34,7 +36,7 @@ def _labels(question_type, envelopes, advice, failed_states) -> dict:
 
 
 def _valid(envelope: dict) -> bool:
-    return not any(w["code"] == "INVALID_PARAMS" for w in envelope.get("warnings", []))
+    return retry_code(envelope) is None
 
 
 def risk_gate(

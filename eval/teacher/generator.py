@@ -21,6 +21,7 @@ from dataclasses import dataclass, field, replace
 
 from bist.harness import teacher
 from bist.harness.format import WORDS
+from bist.harness.policy import retry_code
 from bist.tools import call_tool
 
 FULL = ("2024-01-01", "2026-09-10")
@@ -290,10 +291,7 @@ def pct(value, lang: str = "tr") -> str:
 
 def _by_tool(records: list[tuple[str, dict]], tool: str) -> list[tuple[str, dict]]:
     return [
-        (eid, env)
-        for eid, env in records
-        if env.get("tool") == tool
-        and not any(w["code"] == "INVALID_PARAMS" for w in env["warnings"])
+        (eid, env) for eid, env in records if env.get("tool") == tool and retry_code(env) is None
     ]
 
 

@@ -1,7 +1,8 @@
 """Tekrar politikası ve araç izinleri (docs/harness_design.md §4).
 
-Durum başına tek düzeltme hakkı: ilk geçersiz çağrıdan (INVALID_PARAMS, izin dışı araç, aynı
-argümanla tekrar, araç yerine serbest metin) sonra durum bir kez daha verilir; ikinci geçersiz
+Durum başına tek düzeltme hakkı: ilk geçersiz çağrıdan (argümanla düzeltilebilen araç hatası:
+INVALID_PARAMS, INVALID_RANGE, INSUFFICIENT_DATA; izin dışı araç, aynı argümanla tekrar, araç yerine
+serbest metin) sonra durum bir kez daha verilir; ikinci geçersiz
 çağrıda durum başarısız olur. Aynı argümanla tekrar ve izin dışı araç çalıştırılmaz.
 Geçersiz çağrılar PDF §30 "Invalid tool-call rate" metriğine sayılır.
 """
@@ -18,6 +19,15 @@ TOOL_NOT_ALLOWED = "TOOL_NOT_ALLOWED"
 REPEATED_ARGUMENTS = "REPEATED_ARGUMENTS"
 INVALID_PARAMS = "INVALID_PARAMS"
 TEXT_INSTEAD_OF_CALL = "TEXT_INSTEAD_OF_CALL"
+# Modelin argümanla düzeltebileceği araç hataları (2026-11-25 kararı; base_v3 S5-tr: dar dönem ->
+# INSUFFICIENT_DATA). Diğer araç hataları (ör. LOOK_AHEAD, NO_PEER_GROUP) tekrar hakkı vermez.
+RETRYABLE = (INVALID_PARAMS, "INVALID_RANGE", "INSUFFICIENT_DATA")
+
+
+def retry_code(envelope: dict) -> str | None:
+    """Zarfta tekrar hakkı veren hata kodu (yoksa None)."""
+    codes = {w["code"] for w in envelope.get("warnings", [])}
+    return next((c for c in RETRYABLE if c in codes), None)
 
 
 def canonical(arguments: dict) -> str:
@@ -50,7 +60,7 @@ class StateAttempts:
     ) -> str:
         """Geçersiz çağrı: RETRY (hak vardı, durum yeniden verilir) veya FAILED."""
         self.invalid.append(code)
-        if tool is not None and code == INVALID_PARAMS:
+        if tool is not None and code in RETRYABLE:
             self.tried.setdefault(tool, set()).add(canonical(arguments or {}))
         if self.retry_left and code != REPEATED_ARGUMENTS:
             self.retry_left -= 1
@@ -60,9 +70,9 @@ class StateAttempts:
 
     def result(self, tool: str, arguments: dict, envelope: dict) -> str:
         """Çalıştırılan çağrının sonucu: OK, RETRY veya FAILED."""
-        codes = {w["code"] for w in envelope.get("warnings", [])}
-        if INVALID_PARAMS in codes:
-            return self.invalid_call(INVALID_PARAMS, tool, arguments)
+        code = retry_code(envelope)
+        if code:
+            return self.invalid_call(code, tool, arguments)
         self.successes += 1
         if self.successes >= self.spec.max_calls:
             self.status = "done"

@@ -54,3 +54,23 @@ def test_risk_gate_failed_mandatory_state():
     assert out["gate"] == "ANALYSIS_UNSAFE"
     assert out["labels"]["labels"] == ["ANALYSIS_UNSAFE"]
     assert "RUN_BACKTEST" in out["labels"]["reasons"][0]
+
+
+def test_range_and_data_errors_get_one_corrected_retry():
+    """INVALID_RANGE ve INSUFFICIENT_DATA da tek düzeltilmiş tekrar hakkı alır; LOOK_AHEAD almaz."""
+    macro = PLANS["macro_relation"].states[0]
+    for code in ("INVALID_RANGE", "INSUFFICIENT_DATA"):
+        s = po.StateAttempts(macro)
+        narrow = {"ticker": "EREGL", "start": "2026-09-01"}
+        error = {"result": None, "warnings": [{"code": code, "message_tr": "x"}]}
+        assert s.result("get_macro_context", narrow, error) == po.RETRY
+        assert s.precheck("get_macro_context", narrow) == po.REPEATED_ARGUMENTS
+        assert s.result("get_macro_context", {"ticker": "EREGL"}, {"warnings": []}) == po.OK
+        assert s.invalid == [code]
+    other = {"result": None, "warnings": [{"code": "LOOK_AHEAD", "message_tr": "x"}]}
+    assert po.retry_code(other) is None
+    # düzeltilen denemenin zarfı gate'e girmez
+    failed = {"code": "INSUFFICIENT_DATA", "message_tr": "x"}
+    records = [("E1", {"tool": "get_macro_context", "result": None, "gate": "ANALYSIS_UNSAFE",
+                       "warnings": [failed]})]  # fmt: skip
+    assert risk_gate("macro_relation", records, False)["gate"] != "ANALYSIS_UNSAFE"

@@ -208,6 +208,13 @@ aynı argümanla tekrar → FAILED. `max_calls > 1` durumunda model `TAMAM` yaz�
 Zorunlu durum başarısız olursa RISK_GATE gate'i ANALYSIS_UNSAFE yapar, izin verilen etiket yalnız
 ANALYSIS_UNSAFE (gerekçe "zorunlu durum başarısız: …"). Test: `tests/test_harness_policy.py`.
 
+**Genişletme (2026-11-25, kullanıcı kararı):** argümanla düzeltilebilen araç hataları
+`policy.RETRYABLE` = INVALID_PARAMS, INVALID_RANGE, INSUFFICIENT_DATA aynı tek tekrar hakkını alır
+(mesaj şablonu aynı: `E<n> geçersiz (KOD) …`). Gerekçe base_v3 S5-tr: model dönemi 1–10 Eylül
+2026'ya daralttı, araç INSUFFICIENT_DATA verdi, tekrar hakkı olmadığından analiz ANALYSIS_UNSAFE
+oldu. Başarısız denemenin zarfı RISK_GATE'e girmez; LOOK_AHEAD, NO_PEER_GROUP gibi diğer hatalar
+tekrar hakkı vermez. base_v3 eski politikayla, base_v4 yenisiyle koşulur.
+
 ## Doğrulayıcı (`validator.py`)
 
 `validate(cevap, kayıtlar, gate, allowed_text)` → `{ok, hard, soft, problems, label, …}`.

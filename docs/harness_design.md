@@ -408,6 +408,9 @@ sonuç); deney C ve D farkı buradan ölçülür (§7).
 
 ## 4. Tekrar politikası
 
+> 2026-11-25: tek tekrar hakkı INVALID_RANGE ve INSUFFICIENT_DATA'ya da genişletildi
+> (`policy.RETRYABLE`; docs/harness.md "Tekrar politikası").
+
 | Durum | Harness ne yapar | Modele giden mesaj |
 |---|---|---|
 | INVALID_PARAMS (ilk) | Zarf tool mesajı olarak verilir (hata ipucu dahil, `exclusive_fix_hint`, MAX_METRICS alt kümeleri); durum yeniden açılır, `retry_left=1` | §2.3'teki tool mesajı + `[DURUM …] — tekrar hakkı: 1` |
