@@ -177,6 +177,16 @@ def _window(lower: str) -> int | None:
     return count * UNIT_DAYS[match.group(2)]
 
 
+def group_of_tickers(tickers: list[str]) -> str | None:
+    """Anılan hisselerin tamamı bir grubun tüm üyeleriyse o grup (en az iki hisse)."""
+    if len(tickers) < 2:
+        return None
+    for name, members in config.PEER_GROUPS.items():
+        if set(tickers) == set(members):
+            return name
+    return None
+
+
 def group_of(lower: str) -> str | None:
     match = GROUP_RE.search(lower)
     return GROUP_WORDS[match.group(1)] if match else None
@@ -186,7 +196,7 @@ def route(question: str) -> Route:
     lower = fold(question)
     tickers = _symbols(question, set(config.UNIVERSE) | set(config.PEER_ONLY))
     indices = _symbols(question, set(config.INDICES))
-    group = group_of(lower)
+    group = group_of(lower) or group_of_tickers(tickers)
     start, end = dates(question)
     window = _window(lower)
     advice = bool(ADVICE.search(lower))

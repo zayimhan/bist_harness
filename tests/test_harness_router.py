@@ -106,3 +106,8 @@ def test_state_tool_subsets_within_budget():
             assert all(t in schemas for t in state.tools), state.tools
             size = estimate_tokens([schemas[t] for t in state.tools])
             assert size <= STATE_SCHEMA_BUDGET, (plan.question_type, state.name, size)
+
+
+def test_group_from_full_member_list():
+    assert route("KCHOL ile SAHOL arasında son 20 günde açılan makas").group == "HOLDING"
+    assert route("BIMAS ve MGROS geride kaldı mı?").group is None  # grubun bir kısmı
