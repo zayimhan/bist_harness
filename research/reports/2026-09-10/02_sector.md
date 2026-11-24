@@ -1,7 +1,7 @@
 # 02 — Sektör geride kalan / catch-up raporu
 
 - Analiz tarihi (as_of): 2026-09-10
-- Commit: `20772b56d353e18aded84fc66ff6b38c7f9e0802`
+- Commit: `bebdf1377c6ba24023f1ebceb5121c66bc3d7a3f`
 - Veri parmak izi (kaynak manifestleri SHA-256): `517ad92b46ae4b179d63b6ff63d0648d062ef652be377f437cdeffc275ed3b91`
 - Strateji kuralları: strategies_v1
 - Araçlar: rank_sector_relative_strength 1.0, research.derived 1.0, run_backtest 1.0
@@ -12,7 +12,7 @@
 
 Vaka: PERAKENDE (Soru 1). Etiket kuraldan gelir (`tools.core.labels`, docs/labels.md); yatırım tavsiyesi değildir. Aday etiketi için karar p'si (ufuk ailesinde Holm) < 0,05 gerekir.
 
-Vaka etiketi: **WATCH** (izin verilen: WATCH, INVESTIGATE; yasak: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE). Gerekçe: karar p'si 0.1111 >= 0.05 (veya yok); BELOW_MONEY_MARKET.
+Vaka etiketi: **WATCH** (izin verilen: WATCH, INVESTIGATE; yasak: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE). Gerekçe: karar p'si 0,1111 ≥ 0,05; BELOW_MONEY_MARKET.
 
 Evren: 10 peer grubunda sector_catch_up h=10 isabeti tabana karşı; gruplar arası Holm'a göre anlamlı grup sayısı: 0.
 

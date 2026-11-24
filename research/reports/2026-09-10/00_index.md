@@ -1,7 +1,7 @@
 # 00 — Araştırma raporları dizini
 
 - Analiz tarihi (as_of): 2026-09-10
-- Commit: `20772b56d353e18aded84fc66ff6b38c7f9e0802`
+- Commit: `bebdf1377c6ba24023f1ebceb5121c66bc3d7a3f`
 - Veri parmak izi (kaynak manifestleri SHA-256): `ce9031a613fb04d7f16d60ed9d44386e84176802abe1703f27256228fa30e41a`
 - Strateji kuralları: strategies_v1
 - Araçlar: calculate_fundamental_change 1.0, calculate_indicators 1.0, check_data_quality 1.0, compare_strategies strategies_v1, detect_reversal_events 1.0, get_fundamental_metrics 1.0, get_macro_context 1.0, rank_sector_relative_strength 1.0, research.derived 1.0, run_backtest 1.0, test_weekday_pattern 1.0

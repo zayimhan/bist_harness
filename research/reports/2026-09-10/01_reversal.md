@@ -1,7 +1,7 @@
 # 01 — Teknik dönüş olayı raporu
 
 - Analiz tarihi (as_of): 2026-09-10
-- Commit: `20772b56d353e18aded84fc66ff6b38c7f9e0802`
+- Commit: `bebdf1377c6ba24023f1ebceb5121c66bc3d7a3f`
 - Veri parmak izi (kaynak manifestleri SHA-256): `760adaa62f987257527b2a5697d6a977fda3de004109ac91d130d6da8eebc7b7`
 - Strateji kuralları: strategies_v1
 - Araçlar: calculate_indicators 1.0, detect_reversal_events 1.0, research.derived 1.0
@@ -12,7 +12,7 @@
 
 Vaka: ASELS (Soru 3). Etiket kuraldan gelir (`tools.core.labels`, docs/labels.md); yatırım tavsiyesi değildir.
 
-Vaka etiketi: **INVESTIGATE** (izin verilen: INVESTIGATE, WATCH; yasak: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE). Gerekçe: karar p'si 0.19 >= 0.05 (veya yok); LOW_SAMPLE.
+Vaka etiketi: **INVESTIGATE** (izin verilen: INVESTIGATE, WATCH; yasak: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE). Gerekçe: karar p'si 0,19 ≥ 0,05; LOW_SAMPLE.
 
 Evren: 30 hissede bb_lower_touch h=5 başarı oranı tabana karşı; hisseler arası Holm'a göre anlamlı hisse sayısı: 0.
 

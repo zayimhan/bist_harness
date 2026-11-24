@@ -1,7 +1,7 @@
 # 04 — Çeyreklik temel veri ve açıklama sonrası fiyat tepkisi raporu
 
 - Analiz tarihi (as_of): 2026-09-10
-- Commit: `20772b56d353e18aded84fc66ff6b38c7f9e0802`
+- Commit: `bebdf1377c6ba24023f1ebceb5121c66bc3d7a3f`
 - Veri parmak izi (kaynak manifestleri SHA-256): `620f33785e07ae811830df8edb26775cdaa9998505c149cea3bdd05249c4ebcd`
 - Strateji kuralları: strategies_v1
 - Araçlar: calculate_fundamental_change 1.0, get_fundamental_metrics 1.0, research.derived 1.0
@@ -12,7 +12,7 @@
 
 Vaka: TUPRS (Soru 4). Etiket kuraldan gelir (docs/labels.md); yatırım tavsiyesi değildir. Korelasyon nedensellik değildir: "iyi bilanço = fiyat artar" iddiası bu testlerle kanıtlanmaz.
 
-Vaka etiketi: **INVESTIGATE** (izin verilen: INVESTIGATE, WATCH; yasak: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE). Gerekçe: karar p'si 0.166 >= 0.05 (veya yok); LOW_SAMPLE.
+Vaka etiketi: **INVESTIGATE** (izin verilen: INVESTIGATE, WATCH; yasak: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE). Gerekçe: karar p'si 0,166 ≥ 0,05; LOW_SAMPLE.
 
 Evren: 30 hisse; iyileşen ve iyileşmeyen çeyreklerin h=20 XU100'e göre anormal getiri farkı (Welch). Hisseler arası Holm'a göre anlamlı hisse sayısı: 1.
 
