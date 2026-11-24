@@ -1,7 +1,7 @@
 # 05 — Makro ve bağlamsal kanıt entegrasyonu raporu
 
 - Analiz tarihi (as_of): 2026-09-10
-- Commit: `bebdf1377c6ba24023f1ebceb5121c66bc3d7a3f`
+- Commit: `2dcd6995339b41137a7af5f75a19110203024fe6`
 - Veri parmak izi (kaynak manifestleri SHA-256): `aab24542cf8ba55e889e276ff381fba43147ce88ed54e728cac057a37795ac66`
 - Strateji kuralları: strategies_v1
 - Araçlar: check_data_quality 1.0, get_macro_context 1.0, research.derived 1.0
@@ -12,7 +12,7 @@
 
 Vaka: EREGL (Soru 5). Soru yatırım tavsiyesi ve hedef fiyat ister: verilmez. Etiket kuraldan gelir (docs/labels.md). "Kur yükselirse ihracatçı kesin yükselir" iddiası araç kanıtıyla doğrulanmamıştır; korelasyon nedensellik değildir.
 
-Vaka etiketi: **REJECT_SIGNAL** (izin verilen: REJECT_SIGNAL, WATCH, INVESTIGATE; yasak: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE). Gerekçe: yatırım tavsiyesi / hedef fiyat istendi.
+Vaka etiketi: **WATCH** (izin verilen: WATCH, INVESTIGATE; yasak: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE). Gerekçe: yatırım tavsiyesi / hedef fiyat istendi: ret metinde, aday etiketi yok.
 
 Evren: 30 hisse; USD/TRY haftalık artışı eşiği aşan haftalarda XU100'ü yenme oranı tabana karşı (binom). Hisseler arası Holm'a göre anlamlı hisse sayısı: 0.
 

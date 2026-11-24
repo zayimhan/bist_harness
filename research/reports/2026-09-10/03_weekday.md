@@ -1,7 +1,7 @@
 # 03 — Haftanın günü ve çok günlü örüntü raporu
 
 - Analiz tarihi (as_of): 2026-09-10
-- Commit: `bebdf1377c6ba24023f1ebceb5121c66bc3d7a3f`
+- Commit: `2dcd6995339b41137a7af5f75a19110203024fe6`
 - Veri parmak izi (kaynak manifestleri SHA-256): `55708b48d6a5b96d551f46a0d66de5221b23d61dc82a422998f3fb204544cefe`
 - Strateji kuralları: strategies_v1
 - Araçlar: research.derived 1.0, test_weekday_pattern 1.0

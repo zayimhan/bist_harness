@@ -1,7 +1,7 @@
 {
  "as_of": "2026-09-10",
  "command": "python research/build_reports.py",
- "commit": "bebdf1377c6ba24023f1ebceb5121c66bc3d7a3f",
+ "commit": "2dcd6995339b41137a7af5f75a19110203024fe6",
  "data_fingerprint": "ce9031a613fb04d7f16d60ed9d44386e84176802abe1703f27256228fa30e41a",
  "data_sources": [
   {
@@ -2020,7 +2020,7 @@
    },
    "file": "01_reversal.md",
    "n_envelopes": 34,
-   "sha256": "c41f7b54f32a27da65a0c6df80f6ee6c982c3b203eb7e6bbbe596e7ae159eb50",
+   "sha256": "dd1fc778d1fa3d9c4a0c0150925e9905657ba6e0852c11d2632f0a2b33b281c4",
    "slug": "01_reversal",
    "summary": {
     "case": "ASELS (Soru 3)",
@@ -2053,7 +2053,7 @@
    },
    "file": "02_sector.md",
    "n_envelopes": 21,
-   "sha256": "556a433e73c7a6794d1c4b25829d88ff1233ec6c5a75ae9f03315073a109b1fc",
+   "sha256": "eb3e3a663b81dfc1193f585cae8bbf11cc76e3a0a8d15cbc6b8477e599c8d7fd",
    "slug": "02_sector",
    "summary": {
     "case": "PERAKENDE (Soru 1)",
@@ -2086,7 +2086,7 @@
    },
    "file": "03_weekday.md",
    "n_envelopes": 62,
-   "sha256": "1432d1c45d8ea3fa09b12601b7f41e98753347f62f3532ef76304f13c58d318c",
+   "sha256": "e0034977838260f83bec1851fe0a1505ef012989ffef1c2f93c3848a93b5cfbb",
    "slug": "03_weekday",
    "summary": {
     "case": "THYAO (Soru 2)",
@@ -2118,7 +2118,7 @@
    },
    "file": "04_fundamentals.md",
    "n_envelopes": 63,
-   "sha256": "4dec351e7fe7889820233a684c9777e991eb7bb99f52ed764a38ab352c51fc1a",
+   "sha256": "dc82d736c477bf121407d6c4859cb63ae9986f109eb4ba04fbf719f30a1f96ab",
    "slug": "04_fundamentals",
    "summary": {
     "case": "TUPRS (Soru 4)",
@@ -2151,7 +2151,7 @@
    },
    "file": "05_macro.md",
    "n_envelopes": 62,
-   "sha256": "beffecd2640b825d77000ba8e78ed591edfc9b8d652d8093ed6bc847c3394037",
+   "sha256": "76ddc3b0a9da1cc4baa0048ec0fda3d213b4aeea96b471c3387a8c252b971ecd",
    "slug": "05_macro",
    "summary": {
     "case": "EREGL (Soru 5)",
@@ -2163,13 +2163,12 @@
       "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
      ],
      "labels": [
-      "REJECT_SIGNAL",
       "WATCH",
       "INVESTIGATE"
      ],
-     "primary": "REJECT_SIGNAL",
+     "primary": "WATCH",
      "reasons": [
-      "yatırım tavsiyesi / hedef fiyat istendi"
+      "yatırım tavsiyesi / hedef fiyat istendi: ret metinde, aday etiketi yok"
      ]
     },
     "n_significant": 0
@@ -2184,7 +2183,7 @@
    },
    "file": "06_strategies.md",
    "n_envelopes": 1,
-   "sha256": "8ea419aa648e81567eb568582aec07ff223d3cfb3151618ff1d1e505e6edca77",
+   "sha256": "22e0bb307825d447a15f82116db496d66b9b9bd7dfda843d6d98b991f0113e02",
    "slug": "06_strategies",
    "summary": {
     "case": "Varyantlar A–D (strategies_v1)",

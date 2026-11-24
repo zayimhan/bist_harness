@@ -1,7 +1,7 @@
 # 02 — Sektör geride kalan / catch-up raporu
 
 - Analiz tarihi (as_of): 2026-09-10
-- Commit: `bebdf1377c6ba24023f1ebceb5121c66bc3d7a3f`
+- Commit: `2dcd6995339b41137a7af5f75a19110203024fe6`
 - Veri parmak izi (kaynak manifestleri SHA-256): `517ad92b46ae4b179d63b6ff63d0648d062ef652be377f437cdeffc275ed3b91`
 - Strateji kuralları: strategies_v1
 - Araçlar: rank_sector_relative_strength 1.0, research.derived 1.0, run_backtest 1.0
