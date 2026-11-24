@@ -163,6 +163,19 @@ C'ye çok yakın çıkması beklenir.
 Seçim kuralı aynıdır. Seçilen varyantın para piyasasına göre durumu (`BELOW_MONEY_MARKET`, para
 piyasasına göre fark) seçimin yanında **zorunlu olarak** raporlanır.
 
+## Kod
+
+- Hesap (saf): `bist.analytics.strategies` — `technical_flags`, `near_support`, `macro_ok`,
+  `variant_masks` (iç içelik kuruluşla), `count_signals`, `relax` (gevşetme sırası),
+  `DEV_PERIOD`, `TEST_PERIOD`, `MIN_SIGNALS`.
+- Girdiler: `bist.tools.strategies` — datastore'dan as_of'a göre teknik girdiler, peer lag,
+  `fundamental_ok` (her `available_from` gününde `fundamental_metrics(as_of=gün)` ile yeniden
+  kurulur), `macro_ok` (USD/TRY ileri taşıma, PPK artırımları) ve `feasibility`.
+- `feasibility` as_of = geliştirme dönemi sonu ile çalışır (test dönemi verisi okunmaz) ve yalnız
+  sayar: `tests/test_tools_strategies.py` getiri/isabet/p fonksiyonlarını hata fırlatacak şekilde
+  değiştirip fizibiliteyi çalıştırır; ayrıca datastore'a geliştirme sonundan geç bir tarih
+  istenmediğini denetler.
+
 ## Sürüm geçmişi
 
 | Sürüm | Tarih | Değişiklik |
