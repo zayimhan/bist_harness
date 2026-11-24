@@ -675,3 +675,35 @@ HF `apply_chat_template` render'ı = GGUF Jinja render'ı (bayt bayt) ve HF toke
   araç çağrısında aynı, iki araç çağrısında farklı (biri 512 token kesmesi; diğeri muhtemelen
   llama.cpp'nin araç çağrısında uyguladığı kısıtlı çözümleme). Sayım ve render eşitliği ölçüttür.
 
+
+## 11. İki dillilik (tr/en; 2026-11-24)
+
+Hoca örnek soruların İngilizcesini de verdi; final testin dili bilinmiyor. Tasarım:
+
+- **Dil algılama (router):** soru metninden `tr` veya `en` (Türkçe'ye özgü harfler ve sık Türkçe
+  ekler/sözcükler ile İngilizce işlev sözcüklerinin sayımı; kural tabanlı, deterministik).
+  `Route.lang`. Tür ve varlık kuralları iki dilde: İngilizce kalıplar genel kuraldır (ör.
+  "lagging/behind the sector median", "Bollinger … touch", "Monday … Friday", "balance sheet/
+  quarterly/EBITDA", "USD/TRY, policy rate, inflation"), soruya özel değildir. Tarih: GG.AA.YYYY,
+  YYYY-MM-DD ve "September 10, 2026" / "10 September 2026"; as_of işaretleri "as of", "until",
+  "today is". Tavsiye: "should I buy", "target price", "will definitely rise".
+- **Şablonlar:** `harness_system_v1` ve `[HARNESS]/[DURUM]/[DÜZELT]` mesajlarının `tr` ve `en`
+  sürümleri; seçim router'ın dili. Etiket adları, durum adları ve uyarı kodları dil bağımsızdır.
+  Cevap başlıkları: tr "Kısa cevap / Kanıt / Uyarılar / Etiket", en "Short answer / Evidence /
+  Warnings / Label". Biçim adı aynı kalır (`harness_fmt_v1`), dil örnek başına bir alandır.
+- **Doğrulayıcı ve kanıt paketi:** ondalık ve binlik ayırıcı dile göre normalize edilir (tr:
+  `0,11`, `6.424`; en: `0.11`, `6,424`). Yasak ifade ve olumsuzluk kalıplarının İngilizcesi
+  (definitely/guaranteed/should buy; not/cannot/unverified …).
+- **Araç uyarı metinleri (`message_tr`) — karar bekliyor:** İngilizce soruda model uyarıları
+  Türkçe görür. Ölçüm: S1–S5 öğretmen konuşmalarında araç görünümlerinin 8.210 token'ının 588'i
+  (%7,2) `message_tr`. Uyarı kodu İngilizce ve anlamın çoğunu taşıyor; risk, modelin İngilizce
+  cevapta Türkçe ifade karıştırması veya ayrıntıyı (dönem, sayı) yanlış okuması.
+  Seçenekler: (a) olduğu gibi bırak (bütçe 0); (b) `message_en`'i yanına ekle (+%7 görünüm;
+  `calculate_fundamental_change` 1.195 token ile bütçe sınırında, aşar); (c) tam zarfta iki dil,
+  model görünümünde sorunun dilindeki tek metin (bütçe ~0; ~36 uyarı kodu için İngilizce şablon
+  gerekir). **Öneri: (c)**; karar senin.
+- **Soru ve router setleri:** `eval/questions/sample_v2_en.jsonl` (hocanın İngilizce metni, S1–S5
+  golden_v3 ile eşli), `eval/router_set_v1_en.jsonl` ve `v2_en` (çeviriler, beklenen alanlar aynı)
+  router değişikliğinden önce commit'lenir; sonuç ham ve genel düzeltme sonrası ayrı raporlanır.
+- **Öğretmen verisi:** üreticide `lang` parametresi; S1–S5 ve hata/toparlanma örnekleri
+  İngilizce de üretilir; golden_v3 soru başına iki dilli zorunlu ifade taşır.
