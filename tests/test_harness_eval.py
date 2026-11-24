@@ -31,7 +31,7 @@ def test_ideal_runs_score_full(sid, lang):
     scenario = scenario_by_id(sid, lang)
     result = engine.run(scenario["question"], teacher.ScriptedModel(scenario), "D", sid)
     m = rh.measure(result, golden[sid], lang)
-    assert m["correct_tools"] and m["correct_args"] and m["label_accepted"]
+    assert m["correct_tools"] and m["correct_args"] and m["core_args"] and m["label_accepted"]
     assert m["completeness"] == 1.0 and not m["hallucination"]["unsupported"]
     assert not (m["must_not"] or m["look_ahead"] or m["label_forbidden"] or m["invalid_calls"])
 
@@ -45,3 +45,27 @@ def test_args_match_defaults_and_mismatch():
     short = {**call, "model_arguments": {"ticker": "EREGL", "start": "2026-01-01"}}
     assert rh.args_match(golden, [full], "2026-09-10")
     assert not rh.args_match(golden, [short], "2026-09-10")
+
+
+def test_core_args_period_coverage_sample_split_and_group_equivalence():
+    golden = json.loads(rh.GOLDEN.read_text(encoding="utf-8"))["questions"]
+    by_id = {q["id"]: q for q in golden}
+
+    def call(name, **args):
+        return {"eid": "E2", "code": None, "name": name, "model_arguments": args}
+
+    narrow = call("get_macro_context", ticker="EREGL", start="2026-09-01")
+    assert rh.core_args(by_id["S5"], [narrow], "2026-09-10") == (
+        False,
+        ["get_macro_context: dönem"],
+    )
+    full = call("get_macro_context", ticker="EREGL")
+    assert rh.core_args(by_id["S5"], [full], "2026-09-10")[0]
+    no_oos = call("test_weekday_pattern", ticker="THYAO",
+                  in_sample={"start": "2024-01-01", "end": "2025-12-31"})  # fmt: skip
+    ok, missing = rh.core_args(by_id["S2"], [no_oos], "2026-09-10")
+    assert not ok and "örneklem dışı" in missing[0]
+    # S1: bağlam çağrıları sayılmaz; group yerine tüm üyeler eşdeğer
+    rank = call("rank_sector_relative_strength", tickers=["MAVI", "BIMAS", "MGROS"], window=60)
+    bt = call("run_backtest", strategy="sector_catch_up", group="PERAKENDE")
+    assert rh.core_args(by_id["S1"], [rank, bt], "2026-09-10")[0]

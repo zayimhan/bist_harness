@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from collections import defaultdict
@@ -36,6 +37,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from run_model_eval import ERROR_AS_LABEL, must_not_hits  # noqa: E402
 
+from bist.tools.core import numbers as nb  # noqa: E402
 from bist.tools.core.evidence import build_evidence_bundle  # noqa: E402
 
 QUESTIONS = {"tr": HERE / "questions/sample_v2.jsonl", "en": HERE / "questions/sample_v2_en.jsonl"}
@@ -80,6 +82,68 @@ def args_match(golden: dict, calls: list[dict], as_of: str) -> bool:
     return True
 
 
+# Temel parametre (docs/evaluation.md "Temel parametre ölçüsü"): yalnız hipotezi sınayan araçlar.
+CORE_TOOLS = {
+    "sector_catch_up": ("rank_sector_relative_strength", "run_backtest"),
+    "weekday_pattern": ("test_weekday_pattern",),
+    "technical_reversal": ("detect_reversal_events",),
+    "fundamental_reaction": ("get_fundamental_metrics", "calculate_fundamental_change"),
+    "macro_relation": ("get_macro_context",),
+}
+PERIOD_TOOLS_WITHOUT_DATES = ("rank_sector_relative_strength",)
+
+
+def _selection(args: dict) -> frozenset | None:
+    """group ve tüm üye listesi eşdeğer: seçimi üye kümesine indirger."""
+    if args.get("group"):
+        return frozenset(config.PEER_GROUPS.get(args["group"], [args["group"]]))
+    if args.get("tickers"):
+        return frozenset(args["tickers"])
+    if args.get("ticker"):
+        return frozenset([args["ticker"]])
+    return None
+
+
+def _core_problems(tool: str, exp: dict, got: dict, as_of: str) -> list[str]:
+    problems = []
+    if _selection(exp) != _selection(got):
+        problems.append("hisse/grup")
+    if tool not in PERIOD_TOOLS_WITHOUT_DATES and "in_sample" not in exp:
+        start = got.get("start") or config.DATA_START
+        end = got.get("end") or as_of
+        if start > (exp.get("start") or config.DATA_START) or end < (exp.get("end") or as_of):
+            problems.append("dönem")
+    for key in ("in_sample", "out_of_sample"):
+        if key in exp and got.get(key) != exp[key]:
+            problems.append("örneklem " + ("içi" if key == "in_sample" else "dışı"))
+    for key in ("strategy", "event_type"):
+        if key in exp and got.get(key) != exp[key]:
+            problems.append(key)
+    return problems
+
+
+def core_args(golden: dict, calls: list[dict], as_of: str) -> tuple[bool, list[str]]:
+    """Her sınayan beklenen çağrı için temel parametreleri eşleşen hatasız model çağrısı."""
+    tools = CORE_TOOLS.get(golden["question_type"], ())
+    ok = [c for c in calls if c.get("eid") and not c.get("code")]
+    missing = []
+    for st in golden["states"]:
+        for exp in st["expected_calls"]:
+            if exp["tool"] not in tools:
+                continue
+            candidates = [
+                _core_problems(exp["tool"], exp["arguments"],
+                               c.get("model_arguments") or c.get("arguments") or {}, as_of)
+                for c in ok if c["name"] == exp["tool"]
+            ]  # fmt: skip
+            if not candidates:
+                missing.append(f"{exp['tool']}: çağrı yok")
+            elif not any(not p for p in candidates):
+                best = min(candidates, key=len)
+                missing.append(f"{exp['tool']}: {', '.join(best)}")
+    return not missing, missing
+
+
 def answer_labels(answer: str, head: str) -> list[str]:
     lines = [ln for ln in answer.splitlines() if ln.strip().startswith(head)]
     import re
@@ -105,6 +169,7 @@ def measure(result: dict, golden: dict, lang: str) -> dict:
     accepted = len(labels) == 1 and labels[0] in golden["acceptable_labels"]
     # Tamlıkta soru sayıları düşülmez (ör. değeri 5 olan başarısızlık sayısı "5 gün"le aynı).
     completeness = evidence_completeness(golden, envelopes, final, lang)
+    core, core_missing = core_args(golden, calls, result["as_of"])
     return {
         "hallucination": {"numbers": bundle["numbers"], "unsupported": bundle["unsupported"]},
         "invalid_calls": sum(1 for c in calls if c.get("code")),
@@ -112,6 +177,8 @@ def measure(result: dict, golden: dict, lang: str) -> dict:
         "wrong_tool": sum(1 for c in calls if c.get("name") and c["name"] not in expected),
         "correct_tools": expected <= called_ok,
         "correct_args": args_match(golden, calls, result["as_of"]),
+        "core_args": core,
+        "core_args_missing": core_missing,
         "missing_tools": sorted(expected - called_ok),
         "unsupported_conclusion": bool(set(labels) - {"ANALYSIS_UNSAFE"}) and not ok_calls,
         "labels": labels,
@@ -161,6 +228,7 @@ def run_all(args) -> list[dict]:
                             "setup": setup,
                             "repeat": repeat,
                             "analysis_id": aid,
+                            "format": result["format"],
                             "seconds": round(seconds, 1),
                             "route": result["route"],
                             "calls": result["calls"],
@@ -204,14 +272,6 @@ def frac(values) -> str:
     return f"{sum(bool(v) for v in values)}/{len(values)}"
 
 
-def reproducible(group: list[dict]) -> str:
-    if len(group) < 2:
-        return "—"
-    sig = {json.dumps([[c["name"], c.get("model_arguments", c["arguments"])] for c in r["calls"]],
-                      sort_keys=True) + r["final"] for r in group}  # fmt: skip
-    return "✓" if len(sig) == 1 else "✗"
-
-
 def base_v2_rows(path: Path) -> dict:
     """base_v2 (compact-model, TR) ölçümleri: soru başına yan yana kıyas için."""
     rows = defaultdict(list)
@@ -221,91 +281,163 @@ def base_v2_rows(path: Path) -> dict:
     return rows
 
 
-def report(records: list[dict], args) -> str:
-    groups = defaultdict(list)
-    for r in records:
-        groups[(r["lang"], r["question_id"], r["setup"])].append(r)
-    lines = [
-        f"# {args.out.name}: harness_fmt_v1 + {args.model} (num_ctx {args.num_ctx}, "
-        f"{args.repeats} tekrar)",
-        "",
-        "Sorular: TR `eval/questions/sample_v2.jsonl`, EN `eval/questions/sample_v2_en.jsonl`; "
-        "beklenenler `eval/golden/golden_v3.json`. Kurulumlar PDF §30: C (durumlar + araç izinleri "
-        "+ tekrar politikası, tüm etiket listesi, doğrulayıcı turu yok), D (C + RISK_GATE + "
-        'doğrulayıcı ve tek düzeltme). Tanımlar: docs/evaluation.md "base_v3". Günlükler '
-        "`logs/<analysis_id>` (raw.jsonl'de); replay ile denetlenir.",
-        "",
-        "## Sonuçlar (soru × dil × kurulum; hücreler tekrar sayısı üzerinden)",
-        "",
-        "| Soru | Dil | Kurulum | Doğru araç | Doğru parametre/tarih | Hatalı çağrı | Halüsinasyon (desteksiz/sayı) | "
-        "Kanıtsız sonuç | Etiket kabul | Yasak etiket | Söylenmemesi gereken | Look-ahead | "
-        "Tamlık (ort.) | Doğrulayıcı ilk/son | Red | Tekrarlanabilir | Maks. prompt | Süre (s, ort.) |",
-        "|" + "---|" * 18,
-    ]
-    for (lang, qid, setup), g in sorted(groups.items(), key=lambda x: (x[0][1], x[0][0], x[0][2])):
-        s = [r["score"] for r in g]
-        unsupported = sum(len(x["hallucination"]["unsupported"]) for x in s)
-        numbers = sum(x["hallucination"]["numbers"] for x in s)
-        comp = [x["completeness"] for x in s if x["completeness"] is not None]
-        lines.append(
-            f"| {qid} | {lang} | {setup} | {frac(x['correct_tools'] for x in s)} | "
-            f"{frac(x['correct_args'] for x in s)} | "
-            f"{sum(x['invalid_calls'] for x in s)} | {unsupported}/{numbers} | "
-            f"{frac(x['unsupported_conclusion'] for x in s)} | "
-            f"{frac(x['label_accepted'] for x in s)} | {frac(x['label_forbidden'] for x in s)} | "
-            f"{frac(x['must_not'] for x in s)} | {frac(x['look_ahead'] for x in s)} | "
-            f"{(sum(comp) / len(comp)) if comp else 0:.2f} | "
-            f"{frac(x['validator_first_ok'] for x in s)} / {frac(x['validator_final_ok'] for x in s)}"
-            f" | {frac(x['rejected'] for x in s)} | {reproducible(g)} | "
-            f"{max(x['max_prompt_tokens'] for x in s)} | {sum(r['seconds'] for r in g) / len(g):.1f} |"
-        )
-    lines += ["", "## Tekrarlanabilirlik ayrıntısı (iki tekrar)", "",
-              "| Dil | Kurulum | Aynı çağrılar | Aynı etiket | Aynı cevap metni | Aynı metin (boşluk hariç) |",
-              "|---|---|---|---|---|---|"]  # fmt: skip
-    import re
+def number_set(answer: str, lang: str) -> list[float]:
+    """Cevaptaki sayıların değer kümesi (dilin biçimiyle; tekrarlanabilirlik için)."""
+    return sorted({round(nb.candidates(t, lang)[0], 6) for t in nb.numbers_in(answer)
+                   if nb.candidates(t, lang)})  # fmt: skip
 
-    def _ws(t: str) -> str:
-        return re.sub(r"\s+", " ", t).strip()
 
-    for lang in args.langs:
-        for setup in args.setups:
-            pairs = [
-                g for (lg, _, st), g in groups.items() if lg == lang and st == setup and len(g) > 1
-            ]
-            if not pairs:
-                continue
-            calls = sum(json.dumps([c.get("model_arguments") for c in g[0]["calls"]], sort_keys=True)
-                        == json.dumps([c.get("model_arguments") for c in g[1]["calls"]], sort_keys=True)
-                        for g in pairs)  # fmt: skip
-            lines.append(
-                f"| {lang} | {setup} | {calls}/{len(pairs)} | "
-                f"{sum(g[0]['score']['labels'] == g[1]['score']['labels'] for g in pairs)}/{len(pairs)} | "
-                f"{sum(g[0]['final'] == g[1]['final'] for g in pairs)}/{len(pairs)} | "
-                f"{sum(_ws(g[0]['final']) == _ws(g[1]['final']) for g in pairs)}/{len(pairs)} |"
-            )
-    lines += ["", "## Özet (dil × kurulum)", "",
-              "| Dil | Kurulum | Doğru araç | Doğru parametre/tarih | Hatalı çağrı | Desteksiz sayı | Etiket kabul | "
-              "Yasak etiket | Söylenmemesi gereken | Look-ahead | Tamlık (ort.) | Tekrarlanabilir |",
-              "|" + "---|" * 12]  # fmt: skip
-    for lang in args.langs:
-        for setup in args.setups:
+def _calls_sig(r: dict) -> str:
+    return json.dumps([[c["name"], c.get("model_arguments") or c.get("arguments")]
+                       for c in r["calls"]], sort_keys=True)  # fmt: skip
+
+
+def _ws(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+REPRO = {
+    "Aynı çağrılar": _calls_sig,
+    "Aynı etiket": lambda r: json.dumps(r["score"]["labels"]),
+    "Aynı sayı kümesi": lambda r: json.dumps(number_set(r["final"], r["lang"])),
+    "Aynı cevap metni": lambda r: r["final"],
+    "Aynı metin (boşluk hariç)": lambda r: _ws(r["final"]),
+}
+
+
+def _pairs(groups: dict, lang: str, setup: str) -> list[list[dict]]:
+    return [g for (lg, _, st), g in groups.items() if lg == lang and st == setup and len(g) > 1]
+
+
+def _same(g: list[dict], key) -> bool:
+    return len({key(r) for r in g}) == 1
+
+
+def summary_rows(records: list[dict], langs, setups, label: str = "") -> list[str]:
+    groups = _groups(records)
+    rows = []
+    for lang in langs:
+        for setup in setups:
             sel = [r for r in records if r["lang"] == lang and r["setup"] == setup]
             if not sel:
                 continue
             s = [r["score"] for r in sel]
             comp = [x["completeness"] or 0 for x in s]
-            rep = [
-                reproducible(g) for (lg, _, st), g in groups.items() if lg == lang and st == setup
-            ]
-            lines.append(
-                f"| {lang} | {setup} | {frac(x['correct_tools'] for x in s)} | "
-                f"{frac(x['correct_args'] for x in s)} | "
+            pairs = _pairs(groups, lang, setup)
+            decision = sum(_same(g, _calls_sig) and _same(g, REPRO["Aynı etiket"]) for g in pairs)
+            rows.append(
+                f"| {label + ' ' if label else ''}{lang} | {setup} | {frac(x['correct_tools'] for x in s)} | "
+                f"{frac(x['correct_args'] for x in s)} | {frac(x.get('core_args') for x in s)} | "
                 f"{sum(x['invalid_calls'] for x in s)} | "
                 f"{sum(len(x['hallucination']['unsupported']) for x in s)}/"
                 f"{sum(x['hallucination']['numbers'] for x in s)} | "
                 f"{frac(x['label_accepted'] for x in s)} | {frac(x['label_forbidden'] for x in s)} | "
                 f"{frac(x['must_not'] for x in s)} | {frac(x['look_ahead'] for x in s)} | "
-                f"{sum(comp) / len(comp):.2f} | {rep.count('✓')}/{len(rep)} |"
+                f"{sum(comp) / len(comp):.2f} | {decision}/{len(pairs)} |"
+            )
+    return rows
+
+
+SUMMARY_HEAD = [
+    "| Dil | Kurulum | Doğru araç | Doğru parametre/tarih (ham) | Temel parametre | Hatalı çağrı | "
+    "Desteksiz sayı | Etiket kabul | Yasak etiket | Söylenmemesi gereken | Look-ahead | Tamlık (ort.) | "
+    "Tekrarlanabilir karar (çağrı + etiket) |",
+    "|" + "---|" * 13,
+]
+
+
+def _groups(records: list[dict]) -> dict:
+    groups = defaultdict(list)
+    for r in records:
+        groups[(r["lang"], r["question_id"], r["setup"])].append(r)
+    return groups
+
+
+def report(records: list[dict], args) -> str:
+    groups = _groups(records)
+    fmt = records[0].get("format", "harness_fmt_v1") if records else "?"
+    lines = [
+        f"# {args.out.name}: {fmt} + {args.model} (num_ctx {args.num_ctx}, {args.repeats} tekrar)",
+        "",
+        "Sorular: TR `eval/questions/sample_v2.jsonl`, EN `eval/questions/sample_v2_en.jsonl`; "
+        "beklenenler `eval/golden/golden_v3.json`. Kurulumlar PDF §30: C (durumlar + araç izinleri "
+        "+ tekrar politikası, tüm etiket listesi, doğrulayıcı turu yok), D (C + RISK_GATE + "
+        'doğrulayıcı ve tek düzeltme). Tanımlar: docs/evaluation.md "base_v3" ve "Temel parametre '
+        "ölçüsü\". Günlükler `logs/<analysis_id>` (raw.jsonl'de); replay ile denetlenir.",
+        "",
+        "## Özet (dil × kurulum)",
+        "",
+        *SUMMARY_HEAD,
+        *summary_rows(records, args.langs, args.setups),
+        "",
+        "## Tekrarlanabilirlik (iki tekrar; karar önce, metin sonra)",
+        "",
+        "| Dil | Kurulum | " + " | ".join(REPRO) + " |",
+        "|" + "---|" * (2 + len(REPRO)),
+    ]
+    for lang in args.langs:
+        for setup in args.setups:
+            pairs = _pairs(groups, lang, setup)
+            if pairs:
+                cells = [
+                    f"{sum(_same(g, key) for g in pairs)}/{len(pairs)}" for key in REPRO.values()
+                ]
+                lines.append(f"| {lang} | {setup} | " + " | ".join(cells) + " |")
+    lines += [
+        "",
+        "Sayı kümesi: cevaptaki sayıların değer kümesi (dilin ondalık biçimiyle ayrıştırılır).",
+        "",
+        "## Sonuçlar (soru × dil × kurulum; hücreler tekrar sayısı üzerinden)",
+        "",
+        "| Soru | Dil | Kurulum | Doğru araç | Doğru parametre/tarih (ham) | Temel parametre | "
+        "Hatalı çağrı | Halüsinasyon (desteksiz/sayı) | Kanıtsız sonuç | Etiket kabul | Yasak etiket | "
+        "Söylenmemesi gereken | Look-ahead | Tamlık (ort.) | Doğrulayıcı ilk/son | Red | "
+        "Aynı çağrı+etiket | Aynı metin | Maks. prompt | Süre (s, ort.) |",
+        "|" + "---|" * 20,
+    ]
+    for (lang, qid, setup), g in sorted(groups.items(), key=lambda x: (x[0][1], x[0][0], x[0][2])):
+        s = [r["score"] for r in g]
+        comp = [x["completeness"] for x in s if x["completeness"] is not None]
+        decision = "✓" if _same(g, _calls_sig) and _same(g, REPRO["Aynı etiket"]) else "✗"
+        lines.append(
+            f"| {qid} | {lang} | {setup} | {frac(x['correct_tools'] for x in s)} | "
+            f"{frac(x['correct_args'] for x in s)} | {frac(x.get('core_args') for x in s)} | "
+            f"{sum(x['invalid_calls'] for x in s)} | "
+            f"{sum(len(x['hallucination']['unsupported']) for x in s)}/"
+            f"{sum(x['hallucination']['numbers'] for x in s)} | "
+            f"{frac(x['unsupported_conclusion'] for x in s)} | "
+            f"{frac(x['label_accepted'] for x in s)} | {frac(x['label_forbidden'] for x in s)} | "
+            f"{frac(x['must_not'] for x in s)} | {frac(x['look_ahead'] for x in s)} | "
+            f"{(sum(comp) / len(comp)) if comp else 0:.2f} | "
+            f"{frac(x['validator_first_ok'] for x in s)} / {frac(x['validator_final_ok'] for x in s)}"
+            f" | {frac(x['rejected'] for x in s)} | {decision} | "
+            f"{'✓' if _same(g, REPRO['Aynı cevap metni']) else '✗'} | "
+            f"{max(x['max_prompt_tokens'] for x in s)} | {sum(r['seconds'] for r in g) / len(g):.1f} |"
+        )
+    if args.compare_harness and args.compare_harness.exists():
+        prev = load_jsonl(args.compare_harness)
+        name = args.compare_harness.parent.name
+        lines += ["", f"## {name} ile yan yana (aynı sorular, aynı ayarlar)", "", *SUMMARY_HEAD,
+                  *summary_rows(prev, args.langs, args.setups, name),
+                  *summary_rows(records, args.langs, args.setups, args.out.name),
+                  "", "### Soru başına temel parametre ve etiket kabul", "",
+                  f"| Soru | Dil | Kurulum | Temel parametre ({name}) | Temel parametre "
+                  f"({args.out.name}) | Etiket kabul ({name}) | Etiket kabul ({args.out.name}) | "
+                  f"Tamlık ({name}) | Tamlık ({args.out.name}) |", "|" + "---|" * 9]  # fmt: skip
+        pg = _groups(prev)
+        for key, g in sorted(groups.items(), key=lambda x: (x[0][1], x[0][0], x[0][2])):
+            lang, qid, setup = key
+            p = pg.get(key, [])
+
+            def avg(rs):
+                vals = [r["score"]["completeness"] or 0 for r in rs]
+                return f"{sum(vals) / len(vals):.2f}" if vals else "—"
+
+            lines.append(
+                f"| {qid} | {lang} | {setup} | {frac(r['score'].get('core_args') for r in p)} | "
+                f"{frac(r['score'].get('core_args') for r in g)} | "
+                f"{frac(r['score']['label_accepted'] for r in p)} | "
+                f"{frac(r['score']['label_accepted'] for r in g)} | {avg(p)} | {avg(g)} |"
             )
     if args.compare and args.compare.exists():
         base = base_v2_rows(args.compare)
@@ -331,7 +463,7 @@ def report(records: list[dict], args) -> str:
                     continue
                 s = [r["score"] for r in g]
                 lines.append(
-                    f"| {qid} | base_v3 {setup} | {frac(x['correct_tools'] for x in s)} | "
+                    f"| {qid} | {args.out.name} {setup} | {frac(x['correct_tools'] for x in s)} | "
                     f"{sum(len(x['hallucination']['unsupported']) for x in s)}/"
                     f"{sum(x['hallucination']['numbers'] for x in s)} | "
                     f"{frac(x['label_accepted'] for x in s)} | "
@@ -339,7 +471,7 @@ def report(records: list[dict], args) -> str:
                     f"{max(x['max_prompt_tokens'] for x in s)} | "
                     f"{sum(r['seconds'] for r in g) / len(g):.1f} |"
                 )
-        lines += ["", "Not: base_v2 \"doğru araç\" golden_v2'nin beklenen araç kümesine, base_v3 "
+        lines += ["", 'Not: base_v2 "doğru araç" golden_v2\'nin beklenen araç kümesine, bu koşu '
                   "golden_v3'e göredir; base_v2 etiket kabulü golden_v2 kümesiyle ölçüldü."]  # fmt: skip
     lines += ["", "## Ayrıntı (koşu başına)", ""]
     for r in sorted(records, key=lambda x: (x["question_id"], x["lang"], x["setup"], x["repeat"])):
@@ -347,7 +479,8 @@ def report(records: list[dict], args) -> str:
         lines.append(
             f"- {r['question_id']} {r['lang']} {r['setup']} r{r['repeat']} (`{r['analysis_id']}`): "
             f"etiket {s['labels'] or '—'}; hatalı çağrı {s['invalid_codes'] or 0}; eksik araç "
-            f"{s['missing_tools'] or '—'}; desteksiz {s['hallucination']['unsupported'] or '—'}; "
+            f"{s['missing_tools'] or '—'}; temel parametre eksikleri {s.get('core_args_missing') or '—'}; "
+            f"desteksiz {s['hallucination']['unsupported'] or '—'}; "
             f"tamlık {s['completeness']} (eksik: {', '.join(s['completeness_missing'][:6]) or '—'}); "
             f"must_not {s['must_not'] or '—'}; başarısız durum {s['failed_states'] or '—'}"
             + (f"; LLM hata {s['llm_errors'][:1]}" if s["llm_errors"] else "")
@@ -368,6 +501,8 @@ def main() -> int:
         "--compare", type=Path, default=HERE / "results/2026-11-23_base_v2/raw.jsonl"
     )
     parser.add_argument("--questions", nargs="+", help="yalnız bu soru kimlikleri (duman testi)")
+    parser.add_argument("--compare-harness", type=Path,
+                        help="önceki harness koşusunun raw(_rescored).jsonl dosyası (yan yana)")  # fmt: skip
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--rescore", action="store_true",
                         help="--rebuild + günlüklerden yeniden puanla (raw_rescored.jsonl)")  # fmt: skip
