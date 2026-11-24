@@ -120,3 +120,12 @@ def test_out_of_scope_and_general_descriptive():
     general = lb.decide(lb.LabelEvidence("general_descriptive", 0.001, True))
     assert set(general["labels"]) == {"WATCH", "INVESTIGATE"}
     assert set(general["forbidden"]) == {c.value for c in lb.CANDIDATES}
+
+
+def test_error_envelope_of_decisive_tool_is_not_evidence():
+    """Sonucu olmayan karar aracı zarfı (ör. INVALID_RANGE) çökertmez; gate ANALYSIS_UNSAFE."""
+    warning = {"code": "INVALID_RANGE", "message_tr": "x", "message_en": "x"}
+    error = {"tool": "get_macro_context", "result": None, "gate": "ANALYSIS_UNSAFE",
+             "warnings": [warning]}  # fmt: skip
+    out = lb.labels_for("macro_relation", [error], advice_requested=True)
+    assert out["labels"] == ["ANALYSIS_UNSAFE"]

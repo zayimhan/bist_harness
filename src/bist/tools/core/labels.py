@@ -151,7 +151,8 @@ def evidence_from(
     """
     gate = Gate.worst([e.get("gate", Gate.PASS) for e in envelopes])
     tool = DECISIVE_TOOL.get(question_type)
-    decisive = [e for e in envelopes if e.get("tool") == tool]
+    # Hata zarfı (result yok, ör. INVALID_RANGE) karar kanıtı değildir; gate onu zaten taşır.
+    decisive = [e for e in envelopes if e.get("tool") == tool and e.get("result") is not None]
     if not decisive:
         return LabelEvidence(
             question_type, gate=gate, advice_requested=advice_requested,
