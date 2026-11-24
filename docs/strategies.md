@@ -132,6 +132,29 @@ tamamlar, değiştirmez; bu yüzden sürüm adı `strategies_v1` kalır.
 | İndikatör ısınması (SMA50, RSI, MACD, ATR değeri yok) | A.2, A.4 | Sağlanmadı |
 | Destek seviyesi yok (t'de en az 2 dokunuşlu seviye bulunmuyor) | A.4 destek | O teyit sağlanmadı (diğer teyitler geçerli) |
 
+### Evren: 30 hissenin 22'si (açıklama, 2026-11-24)
+
+Fizibilite ve sonuçlar 22 hissede hesaplanır. Bu, "Ortak kurallar"daki evren tanımının ("peer grubu
+olan evren hisseleri") doğrudan sonucudur; tanıma aykırı bir dışlama yoktur.
+
+| Dışarıda kalan | Gerekçe |
+|---|---|
+| ASELS, CCOLA, ENKAI, EKGYO, OYAKC, TRALT, TURSG, ISMEN | `config.PEER_GROUPS`'ta grubu yok (sektörde evrende ve sepette karşılaştırılabilir ikinci hisse yok; [data_dictionary.md](data_dictionary.md)) |
+
+- **Veri veya ısınma nedeniyle dışlanan hisse yoktur.** 22 hissenin hepsinde 2024-01-02'den itibaren
+  fiyat ve KAP raporu var. Isınma ve eksik veri hisseyi değil, ilgili günün koşulunu etkiler
+  (eksik veri tablosu): SMA50 ve SMA50_{t−5} için ilk ~55 işlem günü A sağlanamaz; GUBRF'de C hiç
+  sağlanmaz (UMS 29 belirsiz); KCHOL ve TCELL'de C sağlanmaz (`holding_ebitda_limited`); SASA'nın
+  hacmi NaN olan 135 günü (hepsi geliştirme dönemi sonrasında) A.3'ü sağlamaz.
+- **Gerekçe B'den gelir, A için de geçerlidir:** A'nın koşulları tek hisseyle hesaplanabilir, ama
+  B.5 (peer lag) grup gerektirir. A 30 hissede, B–D 22 hissede değerlendirilseydi A ile B
+  arasındaki fark iki etkiyi karıştırırdı: lag filtresinin katkısı ve evrenin değişmesi (8 hissenin
+  sinyalleri yalnız A'da olurdu). İç içelik D ⊆ C ⊆ B ⊆ A aynı (hisse, gün) kümesi üzerinde
+  tanımlıdır; varyantlar arası farkı yalnız eklenen kanıt katmanına bağlamak için dört varyant ve
+  referans satırları aynı 22 hissede hesaplanır. Taban oran da aynı 22 hissenin tüm günleridir.
+- Sonuç: A'nın sonuçları "peer grubu olan 22 hissede teknik strateji" olarak okunmalıdır; 30 hissenin
+  tamamı için bir teknik strateji sonucu değildir.
+
 ### Giriş ve çıkış (motorla aynı)
 
 Mevcut `run_backtest` motoru: sinyal t kapanışında oluşur, giriş t+1 **açılışı** (düzeltilmiş;
