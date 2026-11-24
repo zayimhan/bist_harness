@@ -1,7 +1,7 @@
 # 01 — Teknik dönüş olayı raporu
 
 - Analiz tarihi (as_of): 2026-09-10
-- Commit: `e1c11c9cbe949a72efe9a3a638aa3207a1ad1305`
+- Commit: `2e658a125d9bd4931aaf704ec37d432d48605699`
 - Veri parmak izi (kaynak manifestleri SHA-256): `760adaa62f987257527b2a5697d6a977fda3de004109ac91d130d6da8eebc7b7`
 - Strateji kuralları: strategies_v1
 - Araçlar: calculate_indicators 1.0, detect_reversal_events 1.0, research.derived 1.0

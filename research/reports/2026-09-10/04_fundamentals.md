@@ -1,7 +1,7 @@
 # 04 — Çeyreklik temel veri ve açıklama sonrası fiyat tepkisi raporu
 
 - Analiz tarihi (as_of): 2026-09-10
-- Commit: `e1c11c9cbe949a72efe9a3a638aa3207a1ad1305`
+- Commit: `2e658a125d9bd4931aaf704ec37d432d48605699`
 - Veri parmak izi (kaynak manifestleri SHA-256): `620f33785e07ae811830df8edb26775cdaa9998505c149cea3bdd05249c4ebcd`
 - Strateji kuralları: strategies_v1
 - Araçlar: calculate_fundamental_change 1.0, get_fundamental_metrics 1.0, research.derived 1.0

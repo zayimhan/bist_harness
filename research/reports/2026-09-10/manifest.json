@@ -1,7 +1,7 @@
 {
  "as_of": "2026-09-10",
  "command": "python research/build_reports.py",
- "commit": "e1c11c9cbe949a72efe9a3a638aa3207a1ad1305",
+ "commit": "2e658a125d9bd4931aaf704ec37d432d48605699",
  "data_fingerprint": "ce9031a613fb04d7f16d60ed9d44386e84176802abe1703f27256228fa30e41a",
  "data_sources": [
   {
@@ -2020,7 +2020,7 @@
    },
    "file": "01_reversal.md",
    "n_envelopes": 34,
-   "sha256": "e003a507bcc357bb13400cd9ea36d5e4d0b45da9cbd25e63573e9eebbdb83903",
+   "sha256": "c09c45d7ef34ebefc2f9ddfa449ec5c491160b09fca4c515b175f0123c2c120d",
    "slug": "01_reversal",
    "summary": {
     "case": "ASELS (Soru 3)",
@@ -2053,7 +2053,7 @@
    },
    "file": "02_sector.md",
    "n_envelopes": 21,
-   "sha256": "5be2745b723dc9e0416790968e888e09f7e9fbf8a9e2a21fbcd2193388a78c7b",
+   "sha256": "f04341159e63c1f25c00af5146637d91b3c88fa43aa8013a65fe72766cb4502b",
    "slug": "02_sector",
    "summary": {
     "case": "PERAKENDE (Soru 1)",
@@ -2086,7 +2086,7 @@
    },
    "file": "03_weekday.md",
    "n_envelopes": 62,
-   "sha256": "d78c698845a6a5ffbe883154b720a2bb0f1ce7b8aaf5357e4df9153ef02ad9c2",
+   "sha256": "6bba64ba5cca62b7259ad21245dbe2492649935bfdf379ee74dc45bc019e5a02",
    "slug": "03_weekday",
    "summary": {
     "case": "THYAO (Soru 2)",
@@ -2118,7 +2118,7 @@
    },
    "file": "04_fundamentals.md",
    "n_envelopes": 63,
-   "sha256": "532850678143ba1ef9077a5e5c7d93113955761b5bad9220dcf21e0c2003cf70",
+   "sha256": "5eacb40a4ee31c74fe7faef5dde2e4f0e6ec05030809d813820477043e73b1fb",
    "slug": "04_fundamentals",
    "summary": {
     "case": "TUPRS (Soru 4)",
@@ -2151,7 +2151,7 @@
    },
    "file": "05_macro.md",
    "n_envelopes": 62,
-   "sha256": "fd247555263f946f476d6c52b904c9979ef5c63b4dad6e56994a4c0dc0f32c1b",
+   "sha256": "aa56962d489a76b5b692796f1655100559ae9c07b340a20cb019df8ed5eb7255",
    "slug": "05_macro",
    "summary": {
     "case": "EREGL (Soru 5)",
@@ -2184,7 +2184,7 @@
    },
    "file": "06_strategies.md",
    "n_envelopes": 1,
-   "sha256": "ddd4c88740d81e156f4d1a771997d6c0d69f067937c5b79355e11fcc835ae7dc",
+   "sha256": "24b502af686889cb6f005ff66fab038228878ccbfbe408b9b8f57f07dad198fb",
    "slug": "06_strategies",
    "summary": {
     "case": "Varyantlar A–D (strategies_v1)",

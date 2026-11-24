@@ -1,7 +1,7 @@
 # 05 — Makro ve bağlamsal kanıt entegrasyonu raporu
 
 - Analiz tarihi (as_of): 2026-09-10
-- Commit: `e1c11c9cbe949a72efe9a3a638aa3207a1ad1305`
+- Commit: `2e658a125d9bd4931aaf704ec37d432d48605699`
 - Veri parmak izi (kaynak manifestleri SHA-256): `aab24542cf8ba55e889e276ff381fba43147ce88ed54e728cac057a37795ac66`
 - Strateji kuralları: strategies_v1
 - Araçlar: check_data_quality 1.0, get_macro_context 1.0, research.derived 1.0
