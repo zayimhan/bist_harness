@@ -481,6 +481,15 @@ beslenmez (deney E, sonraya).
 C ile D arasındaki tek fark kanıt/kapı katmanıdır; biçim aynı kalır (C'de GENERATE_EXPLANATION
 mesajında etiket satırları yerine tam etiket listesi verilir).
 
+**"Doğru araç" metriği (base_v3 ve sonrası):** harness'li kurulumlarda (C, D) doğru araç ve
+doğru parametre, soru türünün **harness planına** göre ölçülür: her model durumunda çağrılan
+araç o durumun alt kümesinde mi, zorunlu durumlar başarılı çağrıyla kapandı mı, argümanlar
+öğretmen senaryosunun (`eval/teacher/teacher_v1.jsonl`) argümanlarıyla uyumlu mu (tarih
+aralığı, seçici, enum). **golden_v2 zinciri yalnız base_v2 ile karşılaştırma** (serbest sıralı
+B kurulumu) içindir. **golden_v3** harness planlarıyla S2–S5 öğretmen senaryolarıyla birlikte
+üretilir (S1 dahil): durum başına beklenen araç/argüman, beklenen etiket kümesi
+(`labels_for`), zorunlu uyarılar, zorunlu kanıt alanları ve must_not.
+
 **Evidence completeness (§30):** soru türü başına zorunlu kanıt alanları (golden_v2 zincirlerinden;
 ör. sector_catch_up: laggard.lag_pp, karar ufku hit_rate_pct / base_hit_rate_pct / p_holm,
 false_positive_rate_pct, money_market farkı, walk_forward.summary.folds_above_base).
@@ -610,11 +619,11 @@ Bilinen farklar (eğitimi bozabilecek):
   `tojson` uygulamasına bağlı), Go `{"type": "function", "function": {{ .Function }}}`.
 - `tool_call` argümanları: Jinja `arguments | tojson`, Go `{{ .Function.Arguments }}`.
 
-**Test planı** (`tests/test_chat_template.py` + `finetune/check_template.py`, Faz 5 başında,
-FT verisi üretilmeden önce):
+**Test planı** (`finetune/check_template.py`; FT verisi üretilmeden önce koşulur; betik hazır,
+jinja2 + transformers kurulumu ve HF tokenizer indirmesi onay bekliyor):
 
-1. Aynı konuşma (S1 karar noktası 4: system + user + [HARNESS] + tool_calls + tool + [DURUM] +
-   `tools`) üç yolla render edilir: (a) `transformers` `apply_chat_template` + Unsloth'a verilecek
+1. S1 altın konuşmasının **her karar noktası** (bağlam + o turun `tools` alt kümesi) üç yolla
+   render edilir: (a) `transformers` `apply_chat_template` + Unsloth'a verilecek
    şablon, (b) Python `jinja2` ile kayıtlı GGUF şablonu, (c) Ollama çalışma anı.
 2. (a) ve (b) bayt bayt karşılaştırılır (aynı şablon metni, aynı `tojson` davranışı; fark varsa
    `tojson` filtresi Ollama'nın ürettiği biçime sabitlenir).
@@ -622,6 +631,12 @@ FT verisi üretilmeden önce):
    (a)'nın metni `/api/generate` `raw=true` ile gönderilir; `prompt_eval_count` eşit ve
    `temperature=0, seed=0, num_predict=64` açgözlü çıktı aynı olmalı. Eşit değilse Go şablonu
    adayıyla tekrarlanır; hangisi tutarsa çalışma anı şablonu odur.
+   Ayrıca HF tokenizer sayısı (`apply_chat_template`, add_generation_prompt=True) ile Ollama'nın
+   iki `prompt_eval_count` değeri **birebir eşit** olmalıdır; değilse render metinleri
+   `finetune/template_check/` altına yan yana yazılır.
+3b. `<think>` kanıtı: eğitim render'ı (hedef tur dahil) = çıkarım render'ı (üretim istemi) + hedef
+   metni olmalı (`train_prefix_equals_inference`). Jinja şablonu hedef tura `<think>` öneki
+   ekliyorsa bu denetim düşer ve fark dosyada görünür.
 4. Karar: eğitimde ve çıkarımda **aynı, sabitlenmiş şablon** kullanılır. Gerekirse kendi
    Modelfile'ımız (`finetune/Modelfile.harness_chat_v1`, `TEMPLATE` açıkça yazılı) hem temel hem
    ince ayarlı model için kurulur; `<think>` öneki için tek bir tercih yapılır (önerim: öneksiz;
