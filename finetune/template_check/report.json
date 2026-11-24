@@ -1,13 +1,13 @@
 {
  "hf_template_equals_ollama_gguf": false,
  "conversations": {
-  "harness_fmt_v1/S1": {
+  "harness_fmt_v2/S1": {
    "decisions": [
     {
      "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
-     "hf_tokens": 1120,
-     "ollama_chat_prompt_eval_count": 1120,
-     "ollama_raw_prompt_eval_count": 1120,
+     "hf_tokens": 1206,
+     "ollama_chat_prompt_eval_count": 1206,
+     "ollama_raw_prompt_eval_count": 1206,
      "jinja_equals_hf": true,
      "train_prefix_equals_inference": true,
      "greedy_equal": true,
@@ -16,20 +16,20 @@
     },
     {
      "state": "LOAD_FUNDAMENTALS",
-     "hf_tokens": 2164,
-     "ollama_chat_prompt_eval_count": 2164,
-     "ollama_raw_prompt_eval_count": 2164,
+     "hf_tokens": 2336,
+     "ollama_chat_prompt_eval_count": 2336,
+     "ollama_raw_prompt_eval_count": 2336,
      "jinja_equals_hf": true,
      "train_prefix_equals_inference": true,
-     "greedy_equal": false,
+     "greedy_equal": true,
      "gguf_train_think_prefix": true,
      "ok": true
     },
     {
      "state": "LOAD_MACRO_CONTEXT",
-     "hf_tokens": 3263,
-     "ollama_chat_prompt_eval_count": 3263,
-     "ollama_raw_prompt_eval_count": 3263,
+     "hf_tokens": 3521,
+     "ollama_chat_prompt_eval_count": 3521,
+     "ollama_raw_prompt_eval_count": 3521,
      "jinja_equals_hf": true,
      "train_prefix_equals_inference": true,
      "greedy_equal": true,
@@ -38,9 +38,9 @@
     },
     {
      "state": "RUN_BACKTEST",
-     "hf_tokens": 4307,
-     "ollama_chat_prompt_eval_count": 4307,
-     "ollama_raw_prompt_eval_count": 4307,
+     "hf_tokens": 4651,
+     "ollama_chat_prompt_eval_count": 4651,
+     "ollama_raw_prompt_eval_count": 4651,
      "jinja_equals_hf": true,
      "train_prefix_equals_inference": true,
      "greedy_equal": false,
@@ -49,9 +49,9 @@
     },
     {
      "state": "GENERATE_EXPLANATION",
-     "hf_tokens": 5471,
-     "ollama_chat_prompt_eval_count": 5471,
-     "ollama_raw_prompt_eval_count": 5471,
+     "hf_tokens": 5815,
+     "ollama_chat_prompt_eval_count": 5815,
+     "ollama_raw_prompt_eval_count": 5815,
      "jinja_equals_hf": true,
      "train_prefix_equals_inference": true,
      "greedy_equal": true,
@@ -61,13 +61,13 @@
    ],
    "ok": true
   },
-  "harness_fmt_v1_en/S1": {
+  "harness_fmt_v2_en/S1": {
    "decisions": [
     {
      "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
-     "hf_tokens": 952,
-     "ollama_chat_prompt_eval_count": 952,
-     "ollama_raw_prompt_eval_count": 952,
+     "hf_tokens": 1027,
+     "ollama_chat_prompt_eval_count": 1027,
+     "ollama_raw_prompt_eval_count": 1027,
      "jinja_equals_hf": true,
      "train_prefix_equals_inference": true,
      "greedy_equal": true,
@@ -76,20 +76,20 @@
     },
     {
      "state": "LOAD_FUNDAMENTALS",
-     "hf_tokens": 1968,
-     "ollama_chat_prompt_eval_count": 1968,
-     "ollama_raw_prompt_eval_count": 1968,
+     "hf_tokens": 2118,
+     "ollama_chat_prompt_eval_count": 2118,
+     "ollama_raw_prompt_eval_count": 2118,
      "jinja_equals_hf": true,
      "train_prefix_equals_inference": true,
-     "greedy_equal": false,
+     "greedy_equal": true,
      "gguf_train_think_prefix": true,
      "ok": true
     },
     {
      "state": "LOAD_MACRO_CONTEXT",
-     "hf_tokens": 2989,
-     "ollama_chat_prompt_eval_count": 2989,
-     "ollama_raw_prompt_eval_count": 2989,
+     "hf_tokens": 3214,
+     "ollama_chat_prompt_eval_count": 3214,
+     "ollama_raw_prompt_eval_count": 3214,
      "jinja_equals_hf": true,
      "train_prefix_equals_inference": true,
      "greedy_equal": true,
@@ -98,9 +98,9 @@
     },
     {
      "state": "RUN_BACKTEST",
-     "hf_tokens": 4012,
-     "ollama_chat_prompt_eval_count": 4012,
-     "ollama_raw_prompt_eval_count": 4012,
+     "hf_tokens": 4312,
+     "ollama_chat_prompt_eval_count": 4312,
+     "ollama_raw_prompt_eval_count": 4312,
      "jinja_equals_hf": true,
      "train_prefix_equals_inference": true,
      "greedy_equal": false,
@@ -109,9 +109,9 @@
     },
     {
      "state": "GENERATE_EXPLANATION",
-     "hf_tokens": 5090,
-     "ollama_chat_prompt_eval_count": 5090,
-     "ollama_raw_prompt_eval_count": 5090,
+     "hf_tokens": 5390,
+     "ollama_chat_prompt_eval_count": 5390,
+     "ollama_raw_prompt_eval_count": 5390,
      "jinja_equals_hf": true,
      "train_prefix_equals_inference": true,
      "greedy_equal": true,
