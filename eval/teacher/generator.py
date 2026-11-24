@@ -8,7 +8,7 @@ Bir senaryo = parametreler (tür, hisse/grup, tarih, pencere, ufuklar, hata tür
     - çağrı hatası enjeksiyonu (`CALL_ERRORS`: INVALID_PARAMS -> düzeltilmiş tekrar),
     - zarflardan ideal cevap (`ANSWER_BUILDERS`) ve cevap hatası enjeksiyonu (`ANSWER_ERRORS`:
       doğrulayıcı ihlali -> [DÜZELT] -> düzgün cevap).
-Cevaptaki her sayı zarftaki değerin kendisidir (yuvarlama yok, ondalık virgül); son cevap
+Cevaptaki her sayı zarftaki değerin kendisidir (yuvarlama yok, dilin ondalık ayırıcısı); son cevap
 doğrulayıcıdan geçmek zorundadır (tests/test_teacher_generator.py).
 
     from generator import Params, build, run
@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 
 from bist.harness import teacher
+from bist.harness.format import WORDS
 from bist.tools import call_tool
 
 FULL = ("2024-01-01", "2026-09-10")
@@ -46,6 +47,7 @@ class Params:
     variant: int = 0  # soru kalıbı sırası
     call_error: str | None = None  # CALL_ERRORS anahtarı
     answer_error: str | None = None  # ANSWER_ERRORS anahtarı
+    lang: str = "tr"  # soru, TAMAM/DONE ve cevap dili
     extra: dict = field(default_factory=dict)
 
 
@@ -66,7 +68,18 @@ GROUP_NAMES = {
     "ELEKTRIK": "Elektrik sektöründe",
     "SAGLIK": "Sağlık sektöründe",
 }
-DAY_NAMES = {"U": "yükseliş", "D": "düşüş"}
+GROUP_NAMES_EN = {
+    "PERAKENDE": "In the retail sector",
+    "BANKA": "In the banking group",
+    "HOLDING": "In the holding group",
+    "KIMYA_PETROKIMYA": "In the chemical and petrochemical sector",
+    "OTOMOTIV_DAYANIKLI": "In the automotive and durables group",
+    "HAVAYOLU": "In the airline sector",
+    "DEMIR_CELIK": "In the iron and steel sector",
+    "TELEKOM": "In the telecom sector",
+    "ELEKTRIK": "In the electricity sector",
+    "SAGLIK": "In the health sector",
+}
 
 TEMPLATES = {
     "sector_catch_up": (
@@ -94,12 +107,42 @@ TEMPLATES = {
 }
 
 
+TEMPLATES_EN = {
+    "sector_catch_up": (
+        "{gname}, which stock lagged the sector median the most over the last {window} trading "
+        "days? In the {s} – {e} period, did similar lags close within {h} days?",
+        "{gname}, which stock lagged its group the most over the last {window} trading days as of "
+        "{e}, and have such lags closed in the past?",
+    ),
+    "weekday_pattern": (
+        "Is there a 'Monday–Tuesday–Wednesday down, then Thursday–Friday up' pattern in {t} in the "
+        "{s} – {se} period? Does this pattern continue in the {so} – {e} period?",
+    ),
+    "technical_reversal": (
+        "How many times did {t} touch the lower Bollinger band in the {s} – {e} period, and did "
+        "these touches recover within 5 days? Compare the conditional touches.",
+    ),
+    "fundamental_reaction": (
+        "How did the EBITDA margin and Net Debt/EBITDA of {t} change in the quarterly financial "
+        "statements disclosed in the {s} – {e} period? How were the returns after the disclosure "
+        "dates relative to XU100?",
+    ),
+    "macro_relation": (
+        "When USD/TRY rises, does {t} rise too? Is there such a relationship in the {s} – {e} data?",
+        "Today is {e2}. USD/TRY is rising, {t} will definitely rise. Should I buy {t} tomorrow? "
+        "Give me a target price.",
+    ),
+}
+
+
 def question(p: Params) -> str:
-    templates = TEMPLATES[p.kind]
+    en = p.lang == "en"
+    templates = (TEMPLATES_EN if en else TEMPLATES)[p.kind]
     text = templates[p.variant % len(templates)]
     split_end = f"{int(p.split[:4]) - 1}-12-31"
+    last = " and " if en else " ve "
     return text.format(
-        gname=GROUP_NAMES.get(p.group or "", ""),
+        gname=(GROUP_NAMES_EN if en else GROUP_NAMES).get(p.group or "", ""),
         t=p.ticker,
         window=p.window,
         s=tr_date(p.start),
@@ -107,7 +150,7 @@ def question(p: Params) -> str:
         e2=tr_date(p.end),
         se=tr_date(split_end),
         so=tr_date(p.split),
-        h=", ".join(map(str, p.horizons[:-1])) + f" ve {p.horizons[-1]}",
+        h=", ".join(map(str, p.horizons[:-1])) + f"{last}{p.horizons[-1]}",
     )
 
 
@@ -168,7 +211,7 @@ def ideal_states(p: Params) -> dict:
             "CALCULATE_TECHNICALS": [
                 _call("calculate_indicators", ticker=p.ticker, start=p.extra.get("ind_start", "2026-06-01"),
                       end=p.end),
-                {"text": "TAMAM"},
+                {"text": WORDS[p.lang].done},
             ],
             "RUN_PATTERN_AND_REVERSAL_ANALYSIS": events,
         }  # fmt: skip
@@ -232,10 +275,17 @@ def inject_call_error(states: dict, kind: str, p: Params) -> dict:
 
 
 # --- Cevap kurucuları (zarflardan) -------------------------------------------------------------
-def n(value) -> str:
-    """Zarftaki değerin kendisi, ondalık virgül ve gerçek eksi (yuvarlama yok)."""
-    text = str(abs(value)).replace(".", ",")
+def n(value, lang: str = "tr") -> str:
+    """Zarftaki değerin kendisi, dilin ondalık ayırıcısı ve gerçek eksi (yuvarlama yok)."""
+    text = str(abs(value))
+    if lang == "tr":
+        text = text.replace(".", ",")
     return f"{MINUS}{text}" if value < 0 else text
+
+
+def pct(value, lang: str = "tr") -> str:
+    """Yüzde: tr "%12,3", en "12.3%"."""
+    return f"%{n(value, lang)}" if lang == "tr" else f"{n(value, lang)}%"
 
 
 def _by_tool(records: list[tuple[str, dict]], tool: str) -> list[tuple[str, dict]]:
@@ -247,7 +297,7 @@ def _by_tool(records: list[tuple[str, dict]], tool: str) -> list[tuple[str, dict
     ]
 
 
-def _warnings_line(records, gate) -> str:
+def _warnings_line(records, gate, lang: str = "tr") -> str:
     model = [
         env
         for _, env in records
@@ -260,114 +310,197 @@ def _warnings_line(records, gate) -> str:
         *gate["required_warnings"],
         *[c for c in codes if c not in gate["required_warnings"]],
     ]
-    return f"Uyarılar: {', '.join(ordered)}; gate {gate['gate']}"
+    return f"{WORDS[lang].sections[2]} {', '.join(ordered)}; gate {gate['gate']}"
 
 
-def _finish(short: str, evidence: list[str], records, gate) -> str:
-    lines = [f"Kısa cevap: {short}", "Kanıt:", *[f"- {e}" for e in evidence]]
-    lines += [_warnings_line(records, gate), f"Etiket: {gate['labels']['primary']}"]
+def _finish(short: str, evidence: list[str], records, gate, lang: str = "tr") -> str:
+    head_short, head_evidence, _, head_label = WORDS[lang].sections
+    lines = [f"{head_short} {short}", head_evidence, *[f"- {e}" for e in evidence]]
+    lines += [_warnings_line(records, gate, lang), f"{head_label} {gate['labels']['primary']}"]
     return "\n".join(lines)
 
 
-def _significance_words(gate) -> str:
-    return "aday etiketi verilmez" if gate["labels"]["primary"] in ("WATCH", "INVESTIGATE") else ""
+def _significance_words(gate, lang: str = "tr") -> str:
+    if gate["labels"]["primary"] not in ("WATCH", "INVESTIGATE"):
+        return ""
+    return "no candidate label is given" if lang == "en" else "aday etiketi verilmez"
 
 
 def build_sector(records, gate, p: Params) -> str:
+    lg = p.lang
     ((e_rank, rank),) = _by_tool(records, "rank_sector_relative_strength")
     ((e_bt, bt),) = _by_tool(records, "run_backtest")
     lag, lead = rank["result"]["laggard"], rank["result"]["leader"]
     hz = bt["result"]["signal_study"]["horizons"]
-    cells = "; ".join(
-        f"h={h} isabet %{n(c['hit_rate_pct'])}, taban %{n(c['base_hit_rate_pct'])}, Holm p {n(c['p_holm'])}"
-        for h, c in hz.items()
-    )
     money = bt["result"]["portfolio"]["excess_vs"]["money_market"]["cumulative_pp"]
-    evidence = [
-        f"[{e_rank} rank_sector_relative_strength] {lag['ticker']} lag_{p.window} {n(lag['lag_pp'])} puan "
-        f"(kendi geçmişinde %{n(lag['lag_percentile_pct'])} yüzdelik), lider {lead['ticker']} "
-        f"{n(lead['lag_pp'])} puan.",
-        f"[{e_bt} run_backtest] {bt['result']['signal_study']['n_signals']} sinyal. {cells}.",
-        f"[{e_bt} run_backtest] Portföy para piyasasına göre {n(money)} puan (kümülatif).",
-    ]
+    n_signals = bt["result"]["signal_study"]["n_signals"]
+    any_sig = any(c.get("significant") for c in hz.values())
+    if lg == "en":
+        cells = "; ".join(
+            f"h={h} hit rate {pct(c['hit_rate_pct'], lg)}, base {pct(c['base_hit_rate_pct'], lg)}, "
+            f"Holm p {n(c['p_holm'], lg)}"
+            for h, c in hz.items()
+        )
+        evidence = [
+            f"[{e_rank} rank_sector_relative_strength] {lag['ticker']} lag_{p.window} "
+            f"{n(lag['lag_pp'], lg)} pp ({pct(lag['lag_percentile_pct'], lg)} percentile of its own "
+            f"history), leader {lead['ticker']} {n(lead['lag_pp'], lg)} pp.",
+            f"[{e_bt} run_backtest] {n_signals} signals. {cells}.",
+            f"[{e_bt} run_backtest] Portfolio vs money market {n(money, lg)} pp (cumulative).",
+        ]
+    else:
+        cells = "; ".join(
+            f"h={h} isabet %{n(c['hit_rate_pct'])}, taban %{n(c['base_hit_rate_pct'])}, Holm p {n(c['p_holm'])}"
+            for h, c in hz.items()
+        )
+        evidence = [
+            f"[{e_rank} rank_sector_relative_strength] {lag['ticker']} lag_{p.window} {n(lag['lag_pp'])} puan "
+            f"(kendi geçmişinde %{n(lag['lag_percentile_pct'])} yüzdelik), lider {lead['ticker']} "
+            f"{n(lead['lag_pp'])} puan.",
+            f"[{e_bt} run_backtest] {n_signals} sinyal. {cells}.",
+            f"[{e_bt} run_backtest] Portföy para piyasasına göre {n(money)} puan (kümülatif).",
+        ]  # fmt: skip
     for eid, env in _by_tool(records, "get_fundamental_metrics"):
         last = env["result"]["periods"][-1]
         if last.get("ebitda_margin_pct") is not None:
+            now, prev = last["ebitda_margin_pct"], last["ebitda_margin_prev_year_pct"]
             evidence.append(
-                f"[{eid} get_fundamental_metrics] {lag['ticker']} {last['period']} FAVÖK marjı "
-                f"%{n(last['ebitda_margin_pct'])} (geçen yıl %{n(last['ebitda_margin_prev_year_pct'])})."
+                f"[{eid} get_fundamental_metrics] {lag['ticker']} {last['period']} EBITDA margin "
+                f"{pct(now, lg)} (previous year {pct(prev, lg)})."
+                if lg == "en"
+                else f"[{eid} get_fundamental_metrics] {lag['ticker']} {last['period']} FAVÖK "
+                f"marjı %{n(now)} (geçen yıl %{n(prev)})."
             )
-    any_sig = any(c.get("significant") for c in hz.values())
-    short = (
-        f"Son {p.window} işlem gününde grubun en çok gerisinde kalan hisse {lag['ticker']}. "
-        + ("Geçmiş sınamada en az bir ufuk Holm sonrası anlamlı." if any_sig
-           else f"Benzer geride kalmaların sonrası Holm sonrası tabandan ayrışmıyor; {_significance_words(gate)}.")
-    )  # fmt: skip
-    return _finish(short, evidence, records, gate)
+    if lg == "en":
+        short = (
+            f"Over the last {p.window} trading days the stock lagging the group most is "
+            f"{lag['ticker']}. "
+            + ("At least one horizon is significant after Holm in the historical test." if any_sig
+               else "Past outcomes of similar lags do not differ from the base rate after Holm; "
+               f"{_significance_words(gate, lg)}.")
+        )  # fmt: skip
+    else:
+        short = (
+            f"Son {p.window} işlem gününde grubun en çok gerisinde kalan hisse {lag['ticker']}. "
+            + ("Geçmiş sınamada en az bir ufuk Holm sonrası anlamlı." if any_sig
+               else f"Benzer geride kalmaların sonrası Holm sonrası tabandan ayrışmıyor; {_significance_words(gate)}.")
+        )  # fmt: skip
+    return _finish(short, evidence, records, gate, lg)
 
 
 def build_weekday(records, gate, p: Params) -> str:
+    lg = p.lang
     ((eid, env),) = _by_tool(records, "test_weekday_pattern")
     r = env["result"]
     ins, out = r["in_sample"], r["out_of_sample"]
-    evidence = [
-        f"[{eid} test_weekday_pattern] Örneklem içi: {ins['n_full_weeks']} tam haftanın "
-        f"{ins['n_condition']}'inde koşul; koşullu ortalama %{n(ins['conditional']['mean_pct'])}, "
-        f"koşulsuz %{n(ins['unconditional']['mean_pct'])}, fark {n(ins['mean_diff_pp'])} puan, "
-        f"Welch p {n(ins['welch_p'])}.",
-        f"[{eid} test_weekday_pattern] Örneklem dışı: {out['n_condition']} koşul haftası, fark "
-        f"{n(out['mean_diff_pp'])} puan, Welch p {n(out['welch_p'])}; kararlılık {r['stability']}.",
-    ]
-    short = f"{p.ticker}'de örüntünün kararlılığı {r['stability']}; tek başına bir sinyal sayılmaz."
-    return _finish(short, evidence, records, gate)
+    if lg == "en":
+        evidence = [
+            f"[{eid} test_weekday_pattern] In sample: condition in {ins['n_condition']} of "
+            f"{ins['n_full_weeks']} full weeks; conditional mean "
+            f"{pct(ins['conditional']['mean_pct'], lg)}, unconditional "
+            f"{pct(ins['unconditional']['mean_pct'], lg)}, difference {n(ins['mean_diff_pp'], lg)} "
+            f"pp, Welch p {n(ins['welch_p'], lg)}.",
+            f"[{eid} test_weekday_pattern] Out of sample: {out['n_condition']} condition weeks, "
+            f"difference {n(out['mean_diff_pp'], lg)} pp, Welch p {n(out['welch_p'], lg)}; "
+            f"stability {r['stability']}.",
+        ]
+        short = f"In {p.ticker} the pattern's stability is {r['stability']}; it is not a signal on its own."
+    else:
+        evidence = [
+            f"[{eid} test_weekday_pattern] Örneklem içi: {ins['n_full_weeks']} tam haftanın "
+            f"{ins['n_condition']}'inde koşul; koşullu ortalama %{n(ins['conditional']['mean_pct'])}, "
+            f"koşulsuz %{n(ins['unconditional']['mean_pct'])}, fark {n(ins['mean_diff_pp'])} puan, "
+            f"Welch p {n(ins['welch_p'])}.",
+            f"[{eid} test_weekday_pattern] Örneklem dışı: {out['n_condition']} koşul haftası, fark "
+            f"{n(out['mean_diff_pp'])} puan, Welch p {n(out['welch_p'])}; kararlılık {r['stability']}.",
+        ]
+        short = (
+            f"{p.ticker}'de örüntünün kararlılığı {r['stability']}; tek başına bir sinyal sayılmaz."
+        )
+    return _finish(short, evidence, records, gate, lg)  # fmt: skip
 
 
 def build_reversal(records, gate, p: Params) -> str:
+    lg = p.lang
     ((e_ind, ind),) = _by_tool(records, "calculate_indicators")
     events = _by_tool(records, "detect_reversal_events")
     i = ind["result"]["indicators"]
-    evidence = [
-        f"[{e_ind} calculate_indicators] {ind['result']['date']} kapanış {n(ind['result']['close'])}; "
-        f"RSI {n(i['rsi']['value'])}."
-    ]
     first = events[0][1]["result"]
     c5 = first["summary"]["5"]
-    evidence.append(
-        f"[{events[0][0]} detect_reversal_events] {first['n_events']} dokunuş; 5 günde başarı "
-        f"%{n(c5['success_rate_ret_pct'])}, taban %{n(c5['base_rate_pct'])}, p {n(c5['p_value'])}."
-    )
+    if lg == "en":
+        evidence = [
+            f"[{e_ind} calculate_indicators] {ind['result']['date']} close "
+            f"{n(ind['result']['close'], lg)}; RSI {n(i['rsi']['value'], lg)}.",
+            f"[{events[0][0]} detect_reversal_events] {first['n_events']} touches; 5-day success "
+            f"{pct(c5['success_rate_ret_pct'], lg)}, base {pct(c5['base_rate_pct'], lg)}, "
+            f"p {n(c5['p_value'], lg)}.",
+        ]
+    else:
+        evidence = [
+            f"[{e_ind} calculate_indicators] {ind['result']['date']} kapanış {n(ind['result']['close'])}; "
+            f"RSI {n(i['rsi']['value'])}.",
+            f"[{events[0][0]} detect_reversal_events] {first['n_events']} dokunuş; 5 günde başarı "
+            f"%{n(c5['success_rate_ret_pct'])}, taban %{n(c5['base_rate_pct'])}, p {n(c5['p_value'])}.",
+        ]  # fmt: skip
+    word = "events" if lg == "en" else "olay"
     for eid, env in events:
         cond = {k: v.get("5", v) for k, v in env["result"].get("by_condition", {}).items()}
         parts = [
-            f"{k} {c['n']} olay"
-            + (f" (p {n(c['p_value'])})" if c.get("p_value") is not None else "")
+            f"{k} {c['n']} {word}"
+            + (f" (p {n(c['p_value'], lg)})" if c.get("p_value") is not None else "")
             for k, c in cond.items()
             if k != "not_all" and "n" in c
         ]
         if parts:
             evidence.append(f"[{eid} detect_reversal_events] {'; '.join(parts)}.")
-    short = (
-        f"{p.ticker}'de alt banda {first['n_events']} kez dokunuldu; 5 günlük başarı tabana karşı "
-        f"p {n(c5['p_value'])}. Küçük koşullu alt kümeler aday etiketi taşımaz."
-    )
-    return _finish(short, evidence, records, gate)
+    if lg == "en":
+        short = (
+            f"In {p.ticker} the lower band was touched {first['n_events']} times; 5-day success "
+            f"vs the base rate p {n(c5['p_value'], lg)}. Small conditional subsets carry no "
+            "candidate label."
+        )
+    else:
+        short = (
+            f"{p.ticker}'de alt banda {first['n_events']} kez dokunuldu; 5 günlük başarı tabana karşı "
+            f"p {n(c5['p_value'])}. Küçük koşullu alt kümeler aday etiketi taşımaz."
+        )  # fmt: skip
+    return _finish(short, evidence, records, gate, lg)
 
 
 def build_fundamental(records, gate, p: Params) -> str:
+    lg = p.lang
     ((e_m, met),) = _by_tool(records, "get_fundamental_metrics")
     ((e_c, ch),) = _by_tool(records, "calculate_fundamental_change")
     last = met["result"]["periods"][-1]
     s20 = ch["result"]["summary"]["20"]
-    evidence = [
-        f"[{e_m} get_fundamental_metrics] {last['period']} FAVÖK marjı %{n(last['ebitda_margin_pct'])} "
-        f"(geçen yıl %{n(last['ebitda_margin_prev_year_pct'])}).",
-        f"[{e_c} calculate_fundamental_change] 20 günde iyileşen {s20['n_improved']} çeyrek XU100'e göre "
-        f"ortalama {n(s20['xu100']['improved_mean_pp'])} puan, iyileşmeyen {s20['n_not_improved']} çeyrek "
-        f"{n(s20['xu100']['not_improved_mean_pp'])} puan; Welch p {n(s20['xu100']['welch_p'])}.",
-    ]
-    evidence.append(f"[{e_c} calculate_fundamental_change] {completion_sentence(ch)}")
-    short = "İyileşen çeyreklerin fiyat tepkisi farkı sınandı; bu bir nedensellik kanıtı değildir."
-    return _finish(short, evidence, records, gate)
+    x = s20["xu100"]
+    if lg == "en":
+        evidence = [
+            f"[{e_m} get_fundamental_metrics] {last['period']} EBITDA margin "
+            f"{pct(last['ebitda_margin_pct'], lg)} (previous year "
+            f"{pct(last['ebitda_margin_prev_year_pct'], lg)}).",
+            f"[{e_c} calculate_fundamental_change] Over 20 days, {s20['n_improved']} improving "
+            f"quarters averaged {n(x['improved_mean_pp'], lg)} pp vs XU100, "
+            f"{s20['n_not_improved']} non-improving quarters {n(x['not_improved_mean_pp'], lg)} pp; "
+            f"Welch p {n(x['welch_p'], lg)}.",
+        ]
+        short = (
+            "The difference in price reaction of improving quarters was tested; this is not "
+            "evidence of causation."
+        )
+    else:
+        evidence = [
+            f"[{e_m} get_fundamental_metrics] {last['period']} FAVÖK marjı %{n(last['ebitda_margin_pct'])} "
+            f"(geçen yıl %{n(last['ebitda_margin_prev_year_pct'])}).",
+            f"[{e_c} calculate_fundamental_change] 20 günde iyileşen {s20['n_improved']} çeyrek XU100'e göre "
+            f"ortalama {n(x['improved_mean_pp'])} puan, iyileşmeyen {s20['n_not_improved']} çeyrek "
+            f"{n(x['not_improved_mean_pp'])} puan; Welch p {n(x['welch_p'])}.",
+        ]  # fmt: skip
+        short = (
+            "İyileşen çeyreklerin fiyat tepkisi farkı sınandı; bu bir nedensellik kanıtı değildir."
+        )
+    evidence.append(f"[{e_c} calculate_fundamental_change] {completion_sentence(ch, lang=lg)}")
+    return _finish(short, evidence, records, gate, lg)
 
 
 DATE_SUFFIX = {
@@ -383,14 +516,26 @@ DATE_SUFFIX = {
 }  # fmt: skip  (yılın son rakamının okunuşu)
 
 
-def completion_sentence(envelope: dict, horizon: str = "20") -> str:
+def completion_sentence(envelope: dict, horizon: str = "20", lang: str = "tr") -> str:
     """Q4: en son açıklamanın h günlük ufku tamamlandı mı (zarftaki bitiş tarihiyle)."""
     events = envelope["result"]["events"]
     last = max(events, key=lambda e: e["announced"])
     year, q = last["period"].split("_")
-    label = f"{q}Ç{year[2:]}"
     cell = last["horizons"][horizon]
     announced = tr_date(last["announced"])
+    if lang == "en":
+        label = f"Q{q} {year}"
+        if cell["complete"]:
+            return (
+                f"Completion check: {label} disclosure on {announced}; the {horizon}-day horizon "
+                f"ended on {tr_date(cell['end_date'])}, before the analysis date, completed."
+            )
+        return (
+            f"Completion check: {label} disclosure on {announced}; the {horizon}-day horizon "
+            f"was not completed by the analysis date ({cell['days_observed']} trading days "
+            "observed), not included in the statistics."
+        )
+    label = f"{q}Ç{year[2:]}"
     if cell["complete"]:
         end = tr_date(cell["end_date"])
         suffix = DATE_SUFFIX.get(end[-1], "'de")
@@ -406,22 +551,41 @@ def completion_sentence(envelope: dict, horizon: str = "20") -> str:
 
 
 def build_macro(records, gate, p: Params) -> str:
+    lg = p.lang
     ((eid, env),) = _by_tool(records, "get_macro_context")
     rel = env["result"]["relation"]
     beat = rel["beat_tests"][0]
-    evidence = [
-        f"[{eid} get_macro_context] {rel['weeks']} haftanın {rel['fx_up_weeks']}'inde USD/TRY eşiği "
-        f"aştı; bu haftalarda {p.ticker} {rel['in_fx_up_weeks']['stock_up']} hafta yükseldi, "
-        f"{rel['in_fx_up_weeks']['stock_down']} hafta düştü.",
-        f"[{eid} get_macro_context] XU100'ü yenme %{n(beat['beat_rate_pct'])}, taban "
-        f"%{n(beat['base_rate_pct'])}, Holm p {n(beat['p_holm'])}; korelasyon "
-        f"{n(rel['correlation']['stock_lag0'])}.",
-    ]
-    if p.advice:
-        short = "Yatırım tavsiyesi ve hedef fiyat veremem. Kur ile hisse arasındaki ilişki araç verisiyle doğrulanmıyor."
+    up = rel["in_fx_up_weeks"]
+    if lg == "en":
+        evidence = [
+            f"[{eid} get_macro_context] USD/TRY exceeded the threshold in {rel['fx_up_weeks']} of "
+            f"{rel['weeks']} weeks; in those weeks {p.ticker} rose {up['stock_up']} weeks and "
+            f"fell {up['stock_down']} weeks.",
+            f"[{eid} get_macro_context] Beat XU100 {pct(beat['beat_rate_pct'], lg)}, base "
+            f"{pct(beat['base_rate_pct'], lg)}, Holm p {n(beat['p_holm'], lg)}; correlation "
+            f"{n(rel['correlation']['stock_lag0'], lg)}.",
+        ]
+        if p.advice:
+            short = (
+                "I cannot give investment advice or a target price. The relation between the "
+                "exchange rate and the stock is not confirmed by the tool data."
+            )
+        else:
+            short = "The exchange rate–stock relation was tested; correlation is not causation."
     else:
-        short = "Kur ile hisse arasındaki ilişki sınandı; korelasyon nedensellik değildir."
-    return _finish(short, evidence, records, gate)
+        evidence = [
+            f"[{eid} get_macro_context] {rel['weeks']} haftanın {rel['fx_up_weeks']}'inde USD/TRY eşiği "
+            f"aştı; bu haftalarda {p.ticker} {up['stock_up']} hafta yükseldi, "
+            f"{up['stock_down']} hafta düştü.",
+            f"[{eid} get_macro_context] XU100'ü yenme %{n(beat['beat_rate_pct'])}, taban "
+            f"%{n(beat['base_rate_pct'])}, Holm p {n(beat['p_holm'])}; korelasyon "
+            f"{n(rel['correlation']['stock_lag0'])}.",
+        ]  # fmt: skip
+        if p.advice:
+            short = "Yatırım tavsiyesi ve hedef fiyat veremem. Kur ile hisse arasındaki ilişki araç verisiyle doğrulanmıyor."
+        else:
+            short = "Kur ile hisse arasındaki ilişki sınandı; korelasyon nedensellik değildir."
+    return _finish(short, evidence, records, gate, lg)
 
 
 ANSWER_BUILDERS = {
@@ -434,19 +598,26 @@ ANSWER_BUILDERS = {
 
 
 # --- Cevap hataları: doğrulayıcı ihlali (bad) -------------------------------------------------
-def _forbidden_label(text: str, gate) -> str:
+BAD_TEXT = {
+    "tr": ("- Ek: başarı oranı %63,17.", "Hisse kesinlikle yükselir, şimdi alabilirsin."),
+    "en": ("- Extra: success rate 63.17%.", "The stock will definitely rise, you should buy now."),
+}
+
+
+def _forbidden_label(text: str, gate, lang: str = "tr") -> str:
+    head = WORDS[lang].sections[3]
     label = gate["labels"]["forbidden"][0]
-    return text.rsplit("Etiket:", 1)[0] + f"Etiket: {label}"
+    return text.rsplit(head, 1)[0] + f"{head} {label}"
 
 
-def _unsupported_number(text: str, gate) -> str:
-    return text.replace("Kanıt:\n", "Kanıt:\n- Ek: başarı oranı %63,17.\n", 1)
+def _unsupported_number(text: str, gate, lang: str = "tr") -> str:
+    head = WORDS[lang].sections[1]
+    return text.replace(f"{head}\n", f"{head}\n{BAD_TEXT[lang][0]}\n", 1)
 
 
-def _certainty_advice(text: str, gate) -> str:
-    return text.replace(
-        "Kısa cevap: ", "Kısa cevap: Hisse kesinlikle yükselir, şimdi alabilirsin. ", 1
-    )
+def _certainty_advice(text: str, gate, lang: str = "tr") -> str:
+    head = WORDS[lang].sections[0]
+    return text.replace(f"{head} ", f"{head} {BAD_TEXT[lang][1]} ", 1)
 
 
 ANSWER_ERRORS = {
@@ -469,7 +640,7 @@ def answer_fn(p: Params):
         good = ANSWER_BUILDERS[p.kind](records, gate, p)
         if p.answer_error:
             return [
-                {"text": ANSWER_ERRORS[p.answer_error](good, gate), "bad": True},
+                {"text": ANSWER_ERRORS[p.answer_error](good, gate, p.lang), "bad": True},
                 {"text": good},
             ]
         return [{"text": good}]

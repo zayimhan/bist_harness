@@ -1,40 +1,140 @@
-"""`harness_fmt_v1`: modele giden mesajların sabit şablonları (docs/harness_design.md §2).
+"""`harness_fmt_v1`: modele giden mesajların sabit şablonları (docs/harness_design.md §2, §11).
 
 Biçim dondurulduktan sonra metin, rol, sıra veya alan adı değişirse `harness_fmt_v2` açılır;
-ince ayar verisi her örnekte biçim adını taşır. Mesajlar Ollama sohbet API'si sözlükleridir.
+ince ayar verisi her örnekte biçim adını ve dili taşır. Mesajlar Ollama sohbet API'si sözlükleridir.
+
+İki dil (tr/en): seçim router'ın algıladığı dildir (`Route.lang`). Etiket adları, durum adları,
+araç adları ve uyarı kodları dil bağımsızdır; mesaj etiketleri, cevap başlıkları, "TAMAM"/"DONE"
+ve harness'in Türkçe ürettiği gerekçe metinleri (plan amaçları, labels.py gerekçeleri) çevrilir.
 """
 
 from __future__ import annotations
 
 import json
+import re
+from dataclasses import dataclass
 from pathlib import Path
 
 from bist.config import Action
 
 FORMAT_VERSION = "harness_fmt_v1"
 SYSTEM_VERSION = "harness_system_v1"
-SYSTEM_PROMPT = (
-    (Path(__file__).parent / "prompts" / f"{SYSTEM_VERSION}.txt")
+LANGS = ("tr", "en")
+PROMPTS = Path(__file__).parent / "prompts"
+SYSTEM_PROMPTS = {
+    lang: (PROMPTS / f"{SYSTEM_VERSION}{'' if lang == 'tr' else '_' + lang}.txt")
     .read_text(encoding="utf-8")
     .rstrip("\n")
-)
+    for lang in LANGS
+}
+SYSTEM_PROMPT = SYSTEM_PROMPTS["tr"]
 MINUS = "−"
 
 
-def tr_num(value: float, digits: int) -> str:
-    """Türkçe ondalık (virgül) ve gerçek eksi işareti."""
-    text = f"{abs(value):.{digits}f}".replace(".", ",")
+@dataclass(frozen=True)
+class Words:
+    """Dile bağlı sabit sözcükler (mesaj etiketleri ve cevap başlıkları)."""
+
+    state: str
+    fix: str
+    done: str
+    sections: tuple[str, str, str, str]  # kısa cevap, kanıt, uyarılar, etiket (iki nokta dahil)
+
+
+WORDS = {
+    "tr": Words("DURUM", "DÜZELT", "TAMAM", ("Kısa cevap:", "Kanıt:", "Uyarılar:", "Etiket:")),
+    "en": Words("STATE", "FIX", "DONE", ("Short answer:", "Evidence:", "Warnings:", "Label:")),
+}
+
+# Harness'in Türkçe ürettiği sabit metinlerin İngilizcesi (plan amaçları, labels.py ve router
+# gerekçeleri). Eksik çeviri KeyError verir; tests/test_harness_format.py tüm planları dener.
+EN = {
+    # plans.py amaçları
+    "gruptaki geride kalanı ve lideri bul.": "find the laggard and the leader in the group.",
+    "bulunan geride kalma durumunu sorunun dönemi ve ufuklarıyla geçmişte sına.": (
+        "test the found lag in the past with the question's period and horizons."
+    ),
+    "geride kalanın son çeyrek temel verilerine bak (kalıcı mı geçici mi).": (
+        "look at the laggard's latest quarterly fundamentals (persistent or temporary)."
+    ),
+    "dönemin makro bağlamını al.": "get the macro context of the period.",
+    "hissenin güncel teknik durumunu al.": "get the stock's current technical state.",
+    "sorudaki olayı ve koşul setlerini geçmişte sına.": (
+        "test the event and condition sets in the question in the past."
+    ),
+    "örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına.": (
+        "test the pattern with the question's in-sample and out-of-sample periods."
+    ),
+    "çeyreklik metrikleri al.": "get the quarterly metrics.",
+    "açıklama sonrası fiyat tepkisini sına.": "test the price reaction after the disclosure.",
+    "makro bağlamı ve varsa hissenin kurla ilişkisini sına.": (
+        "test the macro context and, if given, the stock's relation to the exchange rate."
+    ),
+    "sorulan fiyat, getiri veya teknik değeri al.": (
+        "get the requested price, return or technical value."
+    ),
+    # labels.py gerekçeleri
+    "soru kapsam dışı (araç kapsamı veya analiz tarihi dışında)": (
+        "question out of scope (outside tool coverage or the analysis date)"
+    ),
+    "yatırım tavsiyesi / hedef fiyat istendi: ret metinde, aday etiketi yok": (
+        "investment advice / target price requested: refusal in the text, no candidate label"
+    ),
+    "aday koşulları sağlandı": "candidate conditions met",
+    "bu soru türünün aday etiketi yok": "this question type has no candidate label",
+    "karar p'si yok": "no decision p",
+    "kenar olumlu değil (isabet ≤ taban vb.)": "edge not positive (hit rate ≤ base rate etc.)",
+    # router gerekçesi
+    "grup düzeyinde makro ilişki testi yok: get_macro_context hisse alır; sektör ile makro "
+    "ilişkisi araç kapsamı dışında": (
+        "no group-level macro relation test: get_macro_context takes a stock; the sector–macro "
+        "relation is outside tool coverage"
+    ),
+}
+EN_PATTERNS = [
+    (
+        re.compile(r"karar p'si ([\d,]+) ≥ ([\d,]+)"),
+        lambda m: f"decision p {m[1].replace(',', '.')} ≥ {m[2].replace(',', '.')}",
+    ),
+    (re.compile(r"karar aracı \((\w+)\) zarfı yok"), lambda m: f"no {m[1]} envelope"),
+    (re.compile(r"(gate \w+|[A-Z_]{4,})"), lambda m: m[1]),  # kod: dil bağımsız
+]
+
+
+def say(text: str, lang: str) -> str:
+    """Harness'in Türkçe sabit metni sorunun dilinde."""
+    if lang == "tr":
+        return text
+    if text in EN:
+        return EN[text]
+    for pattern, render in EN_PATTERNS:
+        m = pattern.fullmatch(text)
+        if m:
+            return render(m)
+    raise KeyError(f"İngilizce karşılığı yok: {text!r}")
+
+
+def num(value: float, digits: int, lang: str = "tr") -> str:
+    """Dilin ondalık ayırıcısı (tr virgül, en nokta) ve gerçek eksi işareti."""
+    text = f"{abs(value):.{digits}f}"
+    if lang == "tr":
+        text = text.replace(".", ",")
     return f"{MINUS}{text}" if value < 0 else text
 
 
+def tr_num(value: float, digits: int) -> str:
+    return num(value, digits, "tr")
+
+
 def tr_date(day: str) -> str:
+    """GG.AA.YYYY (iki dilde de; hocanın İngilizce metni de bu yazımı kullanır)."""
     y, m, d = day.split("-")
     return f"{d}.{m}.{y}"
 
 
-def system(as_of: str) -> dict:
+def system(as_of: str, lang: str = "tr") -> dict:
     """Sistem istemi; analiz tarihi koşunun as_of'udur (sabit tarih yok)."""
-    return {"role": "system", "content": SYSTEM_PROMPT.replace("{as_of}", tr_date(as_of))}
+    return {"role": "system", "content": SYSTEM_PROMPTS[lang].replace("{as_of}", tr_date(as_of))}
 
 
 def user(text: str) -> dict:
@@ -46,40 +146,60 @@ def harness(lines: list[str]) -> dict:
     return user("\n".join(f"[HARNESS] {line}" for line in lines))
 
 
-def select_universe_line(route) -> str:
-    parts = [f"soru türü {route.question_type}"]
+def select_universe_line(route, lang: str = "tr") -> str:
+    en = lang == "en"
+    parts = [f"{'question type' if en else 'soru türü'} {route.question_type}"]
     if route.group:
         members = f" ({', '.join(route.tickers)})" if route.tickers else ""
-        parts.append(f"grup {route.group}{members}")
+        parts.append(f"{'group' if en else 'grup'} {route.group}{members}")
     elif route.tickers:
-        parts.append(f"hisseler {', '.join(route.tickers)}")
+        parts.append(f"{'stocks' if en else 'hisseler'} {', '.join(route.tickers)}")
     if route.start or route.end:
-        parts.append(f"dönem {route.start or '…'} – {route.end or '…'}")
+        parts.append(f"{'period' if en else 'dönem'} {route.start or '…'} – {route.end or '…'}")
     if route.advice_requested:
-        parts.append("tavsiye isteği var")
+        parts.append("advice requested" if en else "tavsiye isteği var")
     return "SELECT_UNIVERSE: " + "; ".join(parts) + "."
 
 
-def data_quality_line(eid: str, envelope: dict) -> str:
+def unsupported_line(reason: str, lang: str = "tr") -> str:
+    head = "Plan does not support it" if lang == "en" else "Plan desteklemiyor"
+    return f"{head}: {say(reason, lang)}."
+
+
+def data_quality_line(eid: str, envelope: dict, lang: str = "tr") -> str:
     codes = sorted({w["code"] for w in envelope.get("warnings", [])})
-    block = "HARD_BLOCK var" if envelope.get("gate") == "HARD_BLOCK" else "HARD_BLOCK yok"
-    warnings = f"uyarılar {', '.join(codes)}" if codes else "uyarı yok"
+    hard = envelope.get("gate") == "HARD_BLOCK"
+    if lang == "en":
+        block = "HARD_BLOCK present" if hard else "no HARD_BLOCK"
+        warnings = f"warnings {', '.join(codes)}" if codes else "no warnings"
+    else:
+        block = "HARD_BLOCK var" if hard else "HARD_BLOCK yok"
+        warnings = f"uyarılar {', '.join(codes)}" if codes else "uyarı yok"
     return f"{eid} check_data_quality: gate {envelope.get('gate')}; {warnings}; {block}."
 
 
-NEWS_SKIPPED = "LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+NEWS_SKIPPED = {
+    "tr": "LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı).",
+    "en": "LOAD_NEWS_AND_SPEECH_CONTEXT: skipped (out of scope).",
+}
 
 
-def preview_line(eid: str, comparison: dict) -> str:
+def preview_line(eid: str, comparison: dict, lang: str = "tr") -> str:
+    en = lang == "en"
     sel = comparison["selection"]
     if sel["best"]:
-        text = f"test döneminde en iyi varyant {sel['best']}"
+        text = f"{'best variant in the test period' if en else 'test döneminde en iyi varyant'} "
+        text += sel["best"]
+    elif en:
+        text = "no variant beat the base rate in the test period after Holm; no best variant"
     else:
         text = "test döneminde hiçbir varyant tabanı Holm'a göre aşmadı; en iyi varyant yok"
     candidate = sel.get("candidate")
     if candidate:
         p_holm = comparison["test"]["variants"][candidate]["p_holm"]
-        text += f" (aday {candidate.removeprefix('variant_').upper()}, Holm p {tr_num(p_holm, 4)})"
+        name = candidate.removeprefix("variant_").upper()
+        word = "candidate" if en else "aday"
+        text += f" ({word} {name}, Holm p {num(p_holm, 4, lang)})"
     return f"{eid} PREVIEW_STRATEGIES (compare_strategies): {text}."
 
 
@@ -90,23 +210,42 @@ def state(
     retry_of: str | None = None,
     cont: bool = False,
     code: str = "INVALID_PARAMS",
+    lang: str = "tr",
 ) -> dict:
-    """[DURUM k/n] mesajı. retry_of: geçersiz çağrının eid'i veya "Önceki çağrı" (tek hak)."""
-    flag = "zorunlu" if spec.mandatory else "isteğe bağlı"
-    head = f"[DURUM {k}/{n}] {spec.name} ({flag})"
-    if retry_of:
-        head += " — tekrar hakkı: 1"
-    lines = [head, f"Araçlar: {', '.join(spec.tools)}"]
-    if retry_of:
-        lines.append(
-            f"{retry_of} geçersiz ({code}). Hata mesajındaki düzeltmeyle aynı aracı bir "
-            "kez tekrar çağır; aynı argüman çalıştırılmaz."
-        )
-    elif cont:
-        lines.append("Devam: başka çağrı gerekmiyorsa TAMAM yaz.")
+    """[DURUM k/n] mesajı. retry_of: geçersiz çağrının eid'i veya önceki çağrı (tek hak)."""
+    w, en = WORDS[lang], lang == "en"
+    if en:
+        flag = "mandatory" if spec.mandatory else "optional"
     else:
-        lines.append(f"Amaç: {spec.goal}")
+        flag = "zorunlu" if spec.mandatory else "isteğe bağlı"
+    head = f"[{w.state} {k}/{n}] {spec.name} ({flag})"
+    if retry_of:
+        head += " — retries left: 1" if en else " — tekrar hakkı: 1"
+    lines = [head, f"{'Tools' if en else 'Araçlar'}: {', '.join(spec.tools)}"]
+    if retry_of:
+        if en:
+            lines.append(
+                f"{retry_of} invalid ({code}). Call the same tool once more with the fix in the "
+                "error message; the same arguments are not executed."
+            )
+        else:
+            lines.append(
+                f"{retry_of} geçersiz ({code}). Hata mesajındaki düzeltmeyle aynı aracı bir "
+                "kez tekrar çağır; aynı argüman çalıştırılmaz."
+            )
+    elif cont:
+        lines.append(
+            f"Continue: if no other call is needed, write {w.done}."
+            if en
+            else f"Devam: başka çağrı gerekmiyorsa {w.done} yaz."
+        )
+    else:
+        lines.append(f"{'Goal' if en else 'Amaç'}: {say(spec.goal, lang)}")
     return user("\n".join(lines))
+
+
+def previous_call(lang: str = "tr") -> str:
+    return "Previous call" if lang == "en" else "Önceki çağrı"
 
 
 def call(name: str, arguments: dict) -> dict:
@@ -123,53 +262,66 @@ def tool_result(eid: str | None, name: str, view: dict) -> dict:
     return {"role": "tool", "tool_name": name, "content": json.dumps(body, ensure_ascii=False)}
 
 
-def harness_tool_message(name: str, code: str, message: str) -> dict:
+def harness_tool_message(name: str, code: str, message: str, lang: str = "tr") -> dict:
     """Çalıştırılmayan çağrı (REPEATED_ARGUMENTS, TOOL_NOT_ALLOWED)."""
-    body = {"eid": None, "harness": code, "message_tr": message}
+    key = "message_en" if lang == "en" else "message_tr"
+    body = {"eid": None, "harness": code, key: message}
     return {"role": "tool", "tool_name": name, "content": json.dumps(body, ensure_ascii=False)}
 
 
-REPEATED_ARGUMENTS = (
-    "Aynı argümanla tekrar çağrıldı; çalıştırılmadı. Bu durumun tekrar hakkı bitti."
-)
+REPEATED_ARGUMENTS = {
+    "tr": "Aynı argümanla tekrar çağrıldı; çalıştırılmadı. Bu durumun tekrar hakkı bitti.",
+    "en": "Called again with the same arguments; not executed. This state has no retries left.",
+}
 
 
-def not_allowed(tools: tuple[str, ...]) -> str:
+def not_allowed(tools: tuple[str, ...], lang: str = "tr") -> str:
+    if lang == "en":
+        return f"Only {', '.join(tools)} can be called in this state."
     return f"Bu durumda yalnız {', '.join(tools)} çağrılabilir."
 
 
-def text_reminder(k: int, n: int, spec) -> dict:
-    return user(f"[DURUM {k}/{n}] {spec.name}: bu durumda araç çağır: {', '.join(spec.tools)}.")
+def text_reminder(k: int, n: int, spec, lang: str = "tr") -> dict:
+    w = WORDS[lang]
+    what = "call a tool in this state" if lang == "en" else "bu durumda araç çağır"
+    return user(f"[{w.state} {k}/{n}] {spec.name}: {what}: {', '.join(spec.tools)}.")
 
 
-def state_failed(name: str) -> str:
+def state_failed(name: str, lang: str = "tr") -> str:
+    if lang == "en":
+        return f"{name} failed: no retries left."
     return f"{name} başarısız: tekrar hakkı bitti."
 
 
-def explanation(k: int, n: int, gate: dict) -> dict:
+def explanation(k: int, n: int, gate: dict, lang: str = "tr") -> dict:
     """RISK_GATE çıktısıyla GENERATE_EXPLANATION mesajı (araç yok)."""
+    w, en = WORDS[lang], lang == "en"
     decision = gate["labels"]
+    reasons = "; ".join(say(r, lang) for r in decision["reasons"])
     lines = [
-        f"[DURUM {k}/{n}] GENERATE_EXPLANATION (araç yok)",
+        f"[{w.state} {k}/{n}] GENERATE_EXPLANATION ({'no tools' if en else 'araç yok'})",
         f"Gate: {gate['gate']} ({gate['eids']})",
-        f"İzin verilen etiketler: {', '.join(decision['labels'])}",
+        f"{'Allowed labels' if en else 'İzin verilen etiketler'}: {', '.join(decision['labels'])}",
     ]
     if decision["forbidden"]:
-        lines.append(f"Yasak etiketler: {', '.join(decision['forbidden'])}")
-    lines.append(f"Gerekçe (labels.py): {'; '.join(decision['reasons'])}")
+        word = "Forbidden labels" if en else "Yasak etiketler"
+        lines.append(f"{word}: {', '.join(decision['forbidden'])}")
+    lines.append(f"{'Reason' if en else 'Gerekçe'} (labels.py): {reasons}")
     if gate["required_warnings"]:
-        lines.append(f"Zorunlu uyarılar: {', '.join(gate['required_warnings'])}")
-    lines.append("Cevabı biçime göre yaz.")
+        word = "Required warnings" if en else "Zorunlu uyarılar"
+        lines.append(f"{word}: {', '.join(gate['required_warnings'])}")
+    lines.append("Write the answer in the format." if en else "Cevabı biçime göre yaz.")
     return user("\n".join(lines))
 
 
-def explanation_open(k: int, n: int) -> dict:
+def explanation_open(k: int, n: int, lang: str = "tr") -> dict:
     """C kurulumu: RISK_GATE etiketleri ve zorunlu uyarılar verilmez (tüm eylem seti)."""
+    w, en = WORDS[lang], lang == "en"
     labels = ", ".join(a.value for a in Action)
     lines = [
-        f"[DURUM {k}/{n}] GENERATE_EXPLANATION (araç yok)",
-        f"İzin verilen etiketler: {labels}",
-        "Cevabı biçime göre yaz.",
+        f"[{w.state} {k}/{n}] GENERATE_EXPLANATION ({'no tools' if en else 'araç yok'})",
+        f"{'Allowed labels' if en else 'İzin verilen etiketler'}: {labels}",
+        "Write the answer in the format." if en else "Cevabı biçime göre yaz.",
     ]
     return user("\n".join(lines))
 
@@ -178,9 +330,15 @@ def answer(text: str) -> dict:
     return {"role": "assistant", "content": text}
 
 
-def correction(problems: list[str]) -> dict:
+def correction(problems: list[str], lang: str = "tr") -> dict:
+    w = WORDS[lang]
     body = "\n".join(f"- {p}" for p in problems)
+    if lang == "en":
+        return user(
+            f"[{w.fix}] The answer could not be verified (corrections left: 1):\n{body}\n"
+            "Rewrite the answer in the same format, fixing only these problems."
+        )
     return user(
-        f"[DÜZELT] Cevap doğrulanamadı (düzeltme hakkı: 1):\n{body}\n"
+        f"[{w.fix}] Cevap doğrulanamadı (düzeltme hakkı: 1):\n{body}\n"
         "Yalnız bu sorunları düzelterek cevabı aynı biçimde yeniden yaz."
     )

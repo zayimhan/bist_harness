@@ -84,15 +84,29 @@ def _decision(messages: list[dict], tools: tuple[str, ...], name: str, train: bo
     }
 
 
-def fallback_answer(gate: dict, check: dict) -> str:
+FALLBACK = {
+    "tr": (
+        "Model cevabı doğrulanamadı; sonuç insan incelemesine bırakıldı.",
+        "Doğrulayıcı ihlalleri",
+    ),
+    "en": (
+        "The model answer could not be verified; the result is left to human review.",
+        "Validator violations",
+    ),
+}
+
+
+def fallback_answer(gate: dict, check: dict, lang: str = "tr") -> str:
     """D kurulumunda sert ihlal kalırsa kullanıcıya giden deterministik şablon cevap."""
+    short, head, warnings, label = fm.WORDS[lang].sections
+    text, violations = FALLBACK[lang]
     return "\n".join(
         [
-            "Kısa cevap: Model cevabı doğrulanamadı; sonuç insan incelemesine bırakıldı.",
-            "Kanıt:",
-            f"- Doğrulayıcı ihlalleri: {'; '.join(check['hard'])}",
-            f"Uyarılar: {', '.join(gate['required_warnings']) or '—'}; gate {gate['gate']}",
-            f"Etiket: {gate['labels']['primary']}",
+            f"{short} {text}",
+            head,
+            f"- {violations}: {'; '.join(check['hard'])}",
+            f"{warnings} {', '.join(gate['required_warnings']) or '—'}; gate {gate['gate']}",
+            f"{label} {gate['labels']['primary']}",
         ]
     )
 
@@ -108,6 +122,7 @@ def run(
     if setup not in SETUPS:
         raise ValueError(f"kurulum {setup}; geçerli: {SETUPS}")
     r = route(question, as_of)
+    lang = r.lang
     as_of = str(check_as_of(r.as_of).date())
     effective = "out_of_scope" if r.unsupported else r.question_type
     plan = PLANS[effective]
@@ -121,18 +136,18 @@ def run(
         return eid
 
     ctx = Context(r, records)
-    messages = [fm.system(as_of), fm.user(question)]
-    lines = [fm.select_universe_line(r)]
+    messages = [fm.system(as_of, lang), fm.user(question)]
+    lines = [fm.select_universe_line(r, lang)]
     if r.unsupported:
-        lines.append(f"Plan desteklemiyor: {r.unsupported}.")
+        lines.append(fm.unsupported_line(r.unsupported, lang))
     quality = _quality_args(r) if effective != "out_of_scope" else None
     if quality:
         quality = {**quality, "as_of": as_of}
         envelope = call_tool("check_data_quality", quality)
         eid = store(envelope)
         harness_calls.append({"eid": eid, "tool": "check_data_quality", "arguments": quality})
-        lines.append(fm.data_quality_line(eid, envelope))
-    lines.append(fm.NEWS_SKIPPED)
+        lines.append(fm.data_quality_line(eid, envelope, lang))
+    lines.append(fm.NEWS_SKIPPED[lang])
     messages.append(fm.harness(lines))
 
     decisions: list[dict] = []
@@ -155,14 +170,14 @@ def run(
         harness_calls.append(
             {"eid": eid, "tool": "compare_strategies", "arguments": {"as_of": as_of}}
         )
-        messages.append(fm.harness([fm.preview_line(eid, comparison)]))
+        messages.append(fm.harness([fm.preview_line(eid, comparison, lang)]))
 
     for k, spec in enumerate(plan.states, start=1):
         if not preview_done and spec.name == "RUN_BACKTEST":  # PDF sırası: önizleme önce
             preview()
             preview_done = True
         attempts = po.StateAttempts(spec)
-        messages.append(fm.state(k, n, spec))
+        messages.append(fm.state(k, n, spec, lang=lang))
         while attempts.status == "open":
             turn = model.act(messages, spec.tools, spec.name, ctx)
             if turn is None:  # betik bitti
@@ -172,11 +187,11 @@ def run(
             if turn.tool is None:
                 text = (turn.text or "").strip()
                 messages.append(fm.answer(turn.text or ""))
-                if text == "TAMAM" and attempts.successes:
+                if text == fm.WORDS[lang].done and attempts.successes:
                     attempts.finish()
                     break
                 outcome = attempts.invalid_call(po.TEXT_INSTEAD_OF_CALL)
-                retry_of, code = "Önceki çağrı", po.TEXT_INSTEAD_OF_CALL
+                retry_of, code = fm.previous_call(lang), po.TEXT_INSTEAD_OF_CALL
                 calls.append({"state": spec.name, "name": None, "arguments": None, "code": code})
             else:
                 tool, args = turn.tool, turn.arguments or {}
@@ -184,12 +199,12 @@ def run(
                 code = attempts.precheck(tool, args)
                 if code:
                     text = (
-                        fm.REPEATED_ARGUMENTS
+                        fm.REPEATED_ARGUMENTS[lang]
                         if code == po.REPEATED_ARGUMENTS
-                        else fm.not_allowed(spec.tools)
+                        else fm.not_allowed(spec.tools, lang)
                     )
-                    messages.append(fm.harness_tool_message(tool, code, text))
-                    outcome, retry_of = attempts.invalid_call(code), "Önceki çağrı"
+                    messages.append(fm.harness_tool_message(tool, code, text, lang))
+                    outcome, retry_of = attempts.invalid_call(code), fm.previous_call(lang)
                     calls.append(
                         {"state": spec.name, "name": tool, "arguments": args, "code": code}
                     )
@@ -216,11 +231,11 @@ def run(
                         }
                     )
             if outcome == po.RETRY:
-                messages.append(fm.state(k, n, spec, retry_of=retry_of, code=code))
+                messages.append(fm.state(k, n, spec, retry_of=retry_of, code=code, lang=lang))
             elif outcome == po.FAILED:
-                messages.append(fm.harness([fm.state_failed(spec.name)]))
-            elif attempts.status == "open":  # max_calls > 1: devam veya TAMAM
-                messages.append(fm.state(k, n, spec, cont=True))
+                messages.append(fm.harness([fm.state_failed(spec.name, lang)]))
+            elif attempts.status == "open":  # max_calls > 1: devam veya TAMAM/DONE
+                messages.append(fm.state(k, n, spec, cont=True, lang=lang))
         invalid += attempts.invalid
         if attempts.status != "done" and spec.mandatory:
             failed.append(spec.name)
@@ -229,7 +244,9 @@ def run(
 
     gate = risk_gate(effective, records, r.advice_requested, failed)
     ctx.gate = gate
-    messages.append(fm.explanation(n, n, gate) if setup == "D" else fm.explanation_open(n, n))
+    messages.append(
+        fm.explanation(n, n, gate, lang) if setup == "D" else fm.explanation_open(n, n, lang)
+    )
     allowed_text = "\n".join(m["content"] for m in messages if m["role"] == "user")
     validations, answers = [], []
     for attempt in range(MAX_ANSWERS):
@@ -241,15 +258,15 @@ def run(
         text = turn.text or ""
         messages.append(fm.answer(text))
         answers.append(text)
-        check = validate(text, records, gate, allowed_text, as_of)
+        check = validate(text, records, gate, allowed_text, as_of, lang)
         validations.append({k: check[k] for k in ("ok", "hard", "soft", "label")})
         if setup == "C" or check["ok"] or attempt == MAX_ANSWERS - 1:
             break
-        messages.append(fm.correction(check["problems"]))
+        messages.append(fm.correction(check["problems"], lang))
         allowed_text += "\n" + messages[-1]["content"]
     final = answers[-1] if answers else ""
     rejected = bool(setup == "D" and validations and validations[-1]["hard"])
-    delivered = fallback_answer(gate, validations[-1]) if rejected else final
+    delivered = fallback_answer(gate, validations[-1], lang) if rejected else final
     review = "REQUIRED" if setup == "D" and validations and not validations[-1]["ok"] else "PENDING"
     return {
         "format": fm.FORMAT_VERSION,
@@ -257,6 +274,7 @@ def run(
         "id": run_id,
         "setup": setup,
         "as_of": as_of,
+        "lang": lang,
         "question": question,
         "route": r.as_dict(),
         "messages": messages,
@@ -284,6 +302,7 @@ def training_examples(conversation: dict) -> list[dict]:
     return [
         {
             "format": conversation["format"],
+            "lang": conversation["route"]["lang"],
             "id": f"{conversation['id']}#{i + 1}",
             "state": d["state"],
             "tools": schemas(tuple(d["tools"])),

@@ -142,7 +142,7 @@ def replay(aid: str, root: Path = LOGS) -> dict:
         zip(log["answers"], log["validations"], strict=True)
     ):
         allowed = allowed_before_answer(messages, i)
-        check = validate(answer, records, gate, allowed, log["as_of"])
+        check = validate(answer, records, gate, allowed, log["as_of"], log.get("lang", "tr"))
         if {k: check[k] for k in stored_check} != stored_check:
             mismatches.append(f"doğrulama {i + 1} farklı")
     return {"analysis_id": aid, "replay_ok": not mismatches, "mismatches": mismatches}
@@ -166,7 +166,8 @@ def evidence(aid: str, root: Path = LOGS) -> dict:
     """build_evidence_bundle(analysis_id): kayıtlı zarflar ve teslim edilen cevap üzerinden."""
     log, messages, records = load(aid, root)
     allowed = "\n".join(m["content"] for m in messages if m["role"] == "user")
-    return build_evidence_bundle([env for _, env in records], log["delivered"], allowed)
+    envelopes = [env for _, env in records]
+    return build_evidence_bundle(envelopes, log["delivered"], allowed, log.get("lang", "tr"))
 
 
 def add_review(aid: str, decision: str, reason: str, root: Path = LOGS) -> dict:

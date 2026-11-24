@@ -62,10 +62,12 @@ def _leaves(node: Any, path: str = "") -> list[tuple[str, float]]:
     return []
 
 
-def _matches(token: str, leaves: list[tuple[int, str, str, float]]) -> list[dict]:
+def _matches(
+    token: str, leaves: list[tuple[int, str, str, float]], lang: str | None = None
+) -> list[dict]:
     """Yuvarlama toleransıyla (son basamağın yarısı) eşleşen zarf alanları; işaret yok sayılır."""
-    tolerance = 0.5 * 10 ** (-decimals(token)) + 1e-9
-    values = candidates(token)
+    tolerance = 0.5 * 10 ** (-decimals(token, lang)) + 1e-9
+    values = candidates(token, lang)
     return [
         {"envelope": i, "tool": tool, "path": path, "value": value}
         for i, tool, path, value in leaves
@@ -73,17 +75,20 @@ def _matches(token: str, leaves: list[tuple[int, str, str, float]]) -> list[dict
     ]
 
 
-def allowed_values(allowed_text: str) -> set[float]:
+def allowed_values(allowed_text: str, lang: str | None = None) -> set[float]:
     """Kanıt gerektirmeyen sayılar: soru ve istemdeki sayılar, tarihlerin yılları, dönem yılları."""
-    numbers = {abs(v) for t in numbers_in(allowed_text) for v in candidates(t)}
+    numbers = {abs(v) for t in numbers_in(allowed_text) for v in candidates(t, lang)}
     return numbers | date_years(allowed_text) | PERIOD_YEARS
 
 
-def build_evidence_bundle(envelopes: list[dict], answer: str, allowed_text: str = "") -> dict:
+def build_evidence_bundle(
+    envelopes: list[dict], answer: str, allowed_text: str = "", lang: str | None = None
+) -> dict:
     """Tam ve taahhüt edilmiş kanıt seti.
 
     envelopes: modele gösterilen zarflar (oturum sırasıyla). allowed_text: soru ve istem; burada
-    geçen sayılar (tarih aralığı, ufuk) kanıt gerektirmez.
+    geçen sayılar (tarih aralığı, ufuk) kanıt gerektirmez. lang: cevabın dili ("tr"/"en");
+    ondalık ve binlik ayırıcı buna göre okunur (None: iki yorum da aday, eski ölçümler).
     """
     full = [{k: env.get(k) for k in FULL_KEYS if k in env} for env in envelopes]
     leaves = [
@@ -91,11 +96,11 @@ def build_evidence_bundle(envelopes: list[dict], answer: str, allowed_text: str 
         for i, env in enumerate(envelopes)
         for path, value in _leaves(env)  # tüm zarf: sonuç, uyarı metinleri, pencere
     ]
-    given = allowed_values(allowed_text)
+    given = allowed_values(allowed_text, lang)
     periods = {f"{y}_{q}" for env in envelopes for y, q in PERIOD_CODE.findall(json.dumps(env))}
     committed, unsupported = [], []
     for token in numbers_in(answer):
-        values = candidates(token)
+        values = candidates(token, lang)
         if not values:
             continue  # ayrıştırılamayan belirteç (ör. "1,3,5" listesi) sayı sayılmaz
         code = period_code(token)
@@ -105,7 +110,7 @@ def build_evidence_bundle(envelopes: list[dict], answer: str, allowed_text: str 
             found = [{"envelope": None, "tool": None, "path": "period", "value": code}]
             found = found if code in periods else []
         else:
-            found = _matches(token, leaves)
+            found = _matches(token, leaves, lang)
         committed.append({"token": token, "sources": found})
         if not found:
             unsupported.append(token)

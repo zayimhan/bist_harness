@@ -256,3 +256,22 @@ out_of_scope), harness'in check_data_quality ve compare_strategies çağrıları
 Denetim (2026-11-24): harness, router, planlar, şablonlar ve labels'ta sabit 2026-09-10 kalmadı
 (sistem istemindeki tarih `{as_of}` yer tutucusu; "2027+" kalıpları as_of yılına göre).
 Test: `tests/test_teacher_generator.py::test_s1_flow_with_other_as_of_end_to_end` (S1, 31.12.2025).
+
+## İki dilli şablonlar, doğrulayıcı ve öğretmen verisi (2026-11-24)
+
+- **Seçim:** `Route.lang` (router). Motor istemi, `[HARNESS]`, `[DURUM]/[STATE]`, `[DÜZELT]/[FIX]`,
+  `TAMAM/DONE`, şablon cevabı ve doğrulayıcı sorunlarını bu dilde üretir; koşu sonucu, günlük ve FT
+  örneği `lang` taşır. Biçim adı aynı (`harness_fmt_v1`); istem `prompts/harness_system_v1_en.txt`.
+- **Çeviri:** etiket, durum, araç adı ve uyarı kodları dil bağımsız. Harness'in Türkçe ürettiği sabit
+  metinler (plan amaçları, labels.py ve router gerekçeleri) `format.say` tablosundan çevrilir; eksik
+  çeviri KeyError verir (test tüm planları dener). Tarih iki dilde GG.AA.YYYY.
+- **Sayı:** `numbers.candidates(token, lang)`: üç haneli grup o dilin binlik ayırıcısıyla okunur
+  (tr 6.424 = 6424, en 6,424 = 6424); tek yorumlu yabancı biçim ondalıktır. `lang=None` eski
+  davranış (base_v1/v2 yeniden puanlaması değişmez). Kanıt paketi ve doğrulayıcı cevabın dilini alır.
+- **Doğrulayıcı:** İngilizce başlıklar (Short answer / Evidence / Warnings / Label), olumsuzluk,
+  kesinlik (definitely, guaranteed …), tavsiye (you should buy, target price …) kalıpları.
+- **Üretici:** `Params.lang`; İngilizce soru kalıpları, cevap kurucuları, hata enjeksiyonları ve S4
+  tamamlanma cümlesi ("Completion check: Q2 2026 disclosure on 05.08.2026; the 20-day horizon ended
+  on 01.09.2026, before the analysis date, completed."). Türkçe konuşmalar birebir aynı kaldı.
+- **Bekleyen:** hocanın İngilizce metni (`sample_v2_en.jsonl`) gelince golden_v3'ün İngilizce S1–S5
+  konuşmaları ve iki dilli zorunlu ifadeleri; `message_tr` kararı (öneri c).

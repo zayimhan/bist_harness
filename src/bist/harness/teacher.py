@@ -6,8 +6,9 @@ tekrar politikası ve doğrulayıcı aynıdır. Her karar noktası bir ince ayar
 (`training_examples`; docs/harness_design.md §10). Faz 5 veri üreticisinin çekirdeği.
 
 Senaryo biçimi: {"id", "question", "states": {DURUM: [adım, …]}, "answer" | "answers"}.
-Adım: {"tool", "arguments"} veya {"text": "TAMAM"}; `"bad": true` bilinçli hata turudur (bağlamda
-kalır, öğretilmez). "answers": [{"text", "bad"?}, …] doğrulayıcı ihlali → [DÜZELT] → düzgün cevap.
+Adım: {"tool", "arguments"} veya {"text": "TAMAM"} (en: "DONE"); `"bad": true` bilinçli hata
+turudur (bağlamda kalır, öğretilmez). "answers": [{"text", "bad"?}, …] doğrulayıcı ihlali →
+[DÜZELT] → düzgün cevap.
 """
 
 from __future__ import annotations
