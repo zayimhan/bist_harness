@@ -48,6 +48,8 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "N"]
 # Öğretmen senaryolarındaki ideal cevaplar tek satırlık uzun Türkçe metindir.
 "eval/teacher/*.py" = ["E501"]
 "eval/make_router_sets_en.py" = ["E501"]
+# Rapor tablolarının satır şablonları (markdown satırı bölünmeden okunur).
+"eval/run_harness_eval.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["bist"]

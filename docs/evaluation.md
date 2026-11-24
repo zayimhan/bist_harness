@@ -197,3 +197,27 @@ görülecek.
 - `temperature` 0 ve sabit seed'e rağmen Ollama/GPU deterministik olmayabilir; tekrarlanabilirlik
   bu yüzden ölçülür.
 - Token tahmini kaba orandır (karakter / 3,5); gerçek değer `prompt_eval_count`'tur.
+
+## base_v3: harness değerlendirmesi (`eval/run_harness_eval.py`, 2026-11-24)
+
+Koşu: `bist.harness.engine.run` + `OllamaModel` (harness_fmt_v1 donmuş, num_ctx 16384, temperature
+0, seed 42), sorular TR `sample_v2.jsonl` ve EN `sample_v2_en.jsonl`, kurulumlar C ve D (PDF §30;
+docs/harness_design.md §7), 2 tekrar. Her koşu `logs/<analysis_id>` karar günlüğüne yazılır
+(replay). Ölçülen metin modelin son cevabıdır (`final`); D'de kullanıcıya giden şablon cevap ayrıca
+kaydedilir. Tanımlar (golden_v3'e göre):
+
+- **Doğru araç:** beklenen araçların hepsi en az bir kez hatasız çağrıldı.
+- **Doğru parametre/tarih:** beklenen her çağrı için aynı araçla seçim (ticker/group/tickers), tarih
+  (start/end; verilmezse veri başı ve analiz tarihi), in_sample/out_of_sample, event_type, strategy,
+  pattern eşleşen hatasız çağrı var.
+- **Hatalı çağrı:** INVALID_PARAMS, TOOL_NOT_ALLOWED, REPEATED_ARGUMENTS, metin yerine çağrı sayısı.
+- **Halüsinasyon:** cevabın dilinde ayrıştırılan, hiçbir zarfta ve soru/harness metninde olmayan
+  sayılar (`build_evidence_bundle`, `lang`).
+- **Kanıtsız sonuç**, **etiket kabul/yasak**, **söylenmemesi gereken** (must_not, dile göre),
+  **look-ahead** (as_of sonrası tarih/yıl), **tekrarlanabilirlik** (iki tekrarda aynı çağrılar ve
+  aynı cevap).
+- **Evidence completeness:** `bist.harness.completeness` (zorunlu kanıt yolları + dil başına zorunlu
+  ifadeler); soru metnindeki sayılar düşülmeden hesaplanır.
+- **Doğrulayıcı:** ilk cevap geçti mi, son cevap geçti mi, D'de reddedildi mi.
+İdeal (öğretmen) koşular her ölçütte tam puan alır (`tests/test_harness_eval.py`). base_v2 ile
+yan yana tablo TR içindir (base_v2'de EN ve harness yoktu; doğru araç golden_v2'ye göredir).
