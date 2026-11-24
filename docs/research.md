@@ -13,6 +13,7 @@ girer (`.gitignore`).
 | Dosya | PDF §36 | Vaka | Evren tablosu |
 |---|---|---|---|
 | `01_reversal.md` | Technical reversal-event report | ASELS (Soru 3) | 30 hisse, bb_lower_touch h=5 |
+| `02_sector.md` | Sector laggard/catch-up research report | PERAKENDE (Soru 1) | 10 grup sector_catch_up h=10 (aile birimi grup: sinyaller grup içinde birleşir) + 30 hisse güncel lag_20 (testsiz; grubu olmayan 8 hisse işaretli) |
 
 ## Kurallar
 

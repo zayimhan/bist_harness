@@ -45,10 +45,10 @@ def adjust(run: Run, name: str, rows: list[dict], p_keys: list[str]) -> list[dic
     return rows
 
 
-def family_note(p_keys_labels: dict[str, str]) -> str:
+def family_note(p_keys_labels: dict[str, str], unit: str = "hisse") -> str:
     names = ", ".join(p_keys_labels.values())
     return (
-        f"Hisseler arası çoklu test: {names} sütunları evrendeki hisseler ailesinde Holm ile "
-        "düzeltildi (`tools.core.multiple.holm_across`; p'si olmayan hisse aileye girmez). "
+        f"Çoklu test: {names} sütunları evrendeki {unit} ailesinde Holm ile düzeltildi "
+        f"(`tools.core.multiple.holm_across`; p'si olmayan {unit} aileye girmez). "
         '"Anlamlı" sütunu Holm p < 0,05\'e göredir; ham p yalnız bilgi içindir.'
     )
