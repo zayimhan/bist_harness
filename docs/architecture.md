@@ -121,5 +121,6 @@ import eder** (araç çağrıları, `compare_strategies`, `core.labels`, `core.m
 
 ## İleride eklenecek klasörler
 
-Faz geldiğinde açılır: `finetune/` (eğitim verisi ve Colab, Faz 5–6), `logs/` (karar
-günlükleri, Faz 4).
+Faz geldiğinde açılır: `finetune/` (eğitim verisi ve Colab, Faz 5–6; şimdilik yalnız
+`finetune/templates/`: Ollama'dan alınan sohbet şablonları, harness_design.md §10.3), `logs/`
+(karar günlükleri, Faz 4).
