@@ -221,3 +221,21 @@ kaydedilir. Tanımlar (golden_v3'e göre):
 - **Doğrulayıcı:** ilk cevap geçti mi, son cevap geçti mi, D'de reddedildi mi.
 İdeal (öğretmen) koşular her ölçütte tam puan alır (`tests/test_harness_eval.py`). base_v2 ile
 yan yana tablo TR içindir (base_v2'de EN ve harness yoktu; doğru araç golden_v2'ye göredir).
+
+### Temel parametre ölçüsü (2026-11-25; base_v3 yeniden puanlamadan önce tanımlandı)
+
+Ham "doğru parametre/tarih" ölçüsü aynen kalır. Ek ölçü yalnız sorunun hipotezini sınayan
+çağrılara bakar ve hocanın ölçütündeki dört öğeyi denetler. Tüm koşullar sağlanırsa doğru:
+
+- **Kapsam (sınayan araçlar):** sector_catch_up → rank_sector_relative_strength, run_backtest;
+  weekday_pattern → test_weekday_pattern; technical_reversal → detect_reversal_events;
+  fundamental_reaction → get_fundamental_metrics, calculate_fundamental_change; macro_relation →
+  get_macro_context. Bağlam çağrıları sayılmaz: calculate_indicators (güncel teknik durum) ve S1'de
+  geride kalanın temel/makro bağlamı (get_fundamental_metrics, get_macro_context).
+- golden_v3'teki her sınayan çağrı için aynı araçla hatasız bir model çağrısı olmalı ve:
+  1. **Hisse/grup:** ticker, group veya tickers aynı; group, o grubun tüm üyelerinin listesine eşdeğer.
+  2. **Dönem:** modelin [start, end] aralığı (verilmezse veri başı ve analiz tarihi) beklenen aralığı
+     kapsar (start ≤ beklenen start, end ≥ beklenen end). Aracın dönemi yoksa (rank) denetlenmez.
+  3. **Örneklem içi/dışı:** beklenen çağrıda varsa model ikisini de verir ve tarihleri eşittir.
+  4. **Strateji / olay türü:** strategy ve event_type beklenenle aynı.
+- Sayılmayanlar: window, horizons, metrics, conditions, improvement, pattern ayrıntıları.
