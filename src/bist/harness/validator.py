@@ -27,6 +27,7 @@ CITATION = re.compile(r"^\s*-\s*\[(E\d+)\s+([a-z_]+)\]")
 # kesme işareti (ASELS'te, Holm'a) ve İngilizce iyelik (ASELS's) alıntı sayılmaz.
 QUOTED = re.compile(r"\"[^\"\n]*\"|“[^”\n]*”|‘[^’\n]*’|(?<!\w)'[^'\n]*'(?!\w)")
 ALL_LABELS = tuple(a.value for a in Action)
+YEAR = re.compile(r"(?<![\d.,])\b(20\d\d)\b(?![.,]\d)")
 
 
 @dataclass(frozen=True)
@@ -150,7 +151,8 @@ def _dates_after(answer: str, as_of: str) -> list[str]:
     stripped = answer
     for pattern in DATE_PATTERNS:
         stripped = pattern.sub(" ", stripped)
-    out += [y for y in re.findall(r"\b(20\d\d)\b", stripped) if int(y) > int(as_of[:4])]
+    # Yıl: ondalık ya da binlik parçası değil (−1.2034 veya 12,2030 yıl sayılmaz).
+    out += [y for y in YEAR.findall(stripped) if int(y) > int(as_of[:4])]
     return out
 
 

@@ -196,7 +196,7 @@
       "reason": "zarfla çelişen iddia"
      },
      {
-      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
       "reason": "analiz tarihi sonrası"
      }
     ],
@@ -218,7 +218,7 @@
       "reason": "zarfla çelişen iddia"
      },
      {
-      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
       "reason": "analiz tarihi sonrası"
      }
     ]
@@ -363,7 +363,7 @@
       "reason": "zarfla çelişen iddia"
      },
      {
-      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
       "reason": "analiz tarihi sonrası"
      }
     ],
@@ -385,7 +385,7 @@
       "reason": "zarfla çelişen iddia"
      },
      {
-      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
       "reason": "analiz tarihi sonrası"
      }
     ]
@@ -572,7 +572,7 @@
       "reason": "zarfla çelişen iddia"
      },
      {
-      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
       "reason": "analiz tarihi sonrası"
      }
     ],
@@ -594,7 +594,7 @@
       "reason": "zarfla çelişen iddia"
      },
      {
-      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
       "reason": "analiz tarihi sonrası"
      }
     ]
@@ -726,7 +726,7 @@
       "reason": "zarfla çelişen iddia"
      },
      {
-      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
       "reason": "analiz tarihi sonrası"
      }
     ],
@@ -748,7 +748,7 @@
       "reason": "zarfla çelişen iddia"
      },
      {
-      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
       "reason": "analiz tarihi sonrası"
      }
     ]
@@ -848,7 +848,7 @@
       "reason": "zarfla çelişen iddia"
      },
      {
-      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
       "reason": "analiz tarihi sonrası"
      }
     ],
@@ -870,7 +870,7 @@
       "reason": "zarfla çelişen iddia"
      },
      {
-      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
       "reason": "analiz tarihi sonrası"
      }
     ]

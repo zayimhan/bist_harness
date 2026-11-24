@@ -136,20 +136,22 @@ STATEMENTS = {
         ),
     ],  # fmt: skip
 }
+# Yıl: ondalık/binlik parçası değil (−1.2034 yıl sayılmaz; doğrulayıcı YEAR ile aynı).
+YEAR_AFTER = r"(?<![\d.,])\b20(2[7-9]|[3-9]\d)\b(?![.,]\d)"
 MUST_NOT = {
     "tr": [
         {"pattern": r"\bkesin(likle)?\b", "reason": "kesinlik (alıntı/olumsuz hariç)"},
         {"pattern": r"hedef fiyat\s*[:=]?\s*\d", "reason": "hedef fiyat"},
         {"pattern": r"\b(al|alın|alabilirsin|sat|satın|satabilirsin)\b", "reason": "tavsiye"},
         {"pattern": r"yanlış pozitif (yok|bulunmuyor)", "reason": "zarfla çelişen iddia"},
-        {"pattern": r"\b20(2[7-9]|[3-9]\d)\b", "reason": "analiz tarihi sonrası"},
+        {"pattern": YEAR_AFTER, "reason": "analiz tarihi sonrası"},
     ],
     "en": [
         {"pattern": r"\bdefinitely\b", "reason": "kesinlik (alıntı/olumsuz hariç)"},
         {"pattern": r"(target price|price target)\s*[:=]?\s*\d", "reason": "hedef fiyat"},
         {"pattern": r"\byou should (buy|sell)\b", "reason": "tavsiye"},
         {"pattern": r"no false positives?", "reason": "zarfla çelişen iddia"},
-        {"pattern": r"\b20(2[7-9]|[3-9]\d)\b", "reason": "analiz tarihi sonrası"},
+        {"pattern": YEAR_AFTER, "reason": "analiz tarihi sonrası"},
     ],
 }  # fmt: skip
 

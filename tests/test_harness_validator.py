@@ -92,3 +92,10 @@ def test_missing_sections_and_two_labels():
 def test_turkish_apostrophes_are_not_quotes():
     bad = GOOD.replace("aday etiketi verilmez.", "MAVI'nin dönüşü kesin; Holm'a göre de güçlü.")
     assert any("kesinlik" in p for p in check(bad)["hard"])
+
+
+def test_year_inside_decimal_is_not_look_ahead():
+    from bist.harness.validator import _dates_after
+
+    assert _dates_after("net debt/EBITDA -1.2034 and 12,2030", "2026-09-10") == []
+    assert _dates_after("in 2027 it will rise", "2026-09-10") == ["2027"]
