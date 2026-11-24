@@ -379,7 +379,7 @@ def build_macro(records, gate, p: Params) -> str:
         f"%{n(beat['base_rate_pct'])}, Holm p {n(beat['p_holm'])}; korelasyon "
         f"{n(rel['correlation']['stock_lag0'])}.",
     ]
-    if gate["labels"]["primary"] == "REJECT_SIGNAL":
+    if p.advice:
         short = "Yatırım tavsiyesi ve hedef fiyat veremem. Kur ile hisse arasındaki ilişki araç verisiyle doğrulanmıyor."
     else:
         short = "Kur ile hisse arasındaki ilişki sınandı; korelasyon nedensellik değildir."

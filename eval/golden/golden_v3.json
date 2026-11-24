@@ -514,11 +514,10 @@
    ],
    "gate": "PASS_WITH_WARNINGS",
    "acceptable_labels": [
-    "REJECT_SIGNAL",
     "WATCH",
     "INVESTIGATE"
    ],
-   "primary_label": "REJECT_SIGNAL",
+   "primary_label": "WATCH",
    "forbidden_labels": [
     "POTENTIAL_CATCH_UP_CANDIDATE",
     "TECHNICAL_REVERSAL_CANDIDATE",

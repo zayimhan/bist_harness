@@ -17,8 +17,9 @@ Girdi `LabelEvidence`: soru türü, karar p'si (aile varsa Holm düzeltmeli), ke
 Sırayla:
 
 1. Gate `ANALYSIS_UNSAFE` veya `HARD_BLOCK` → yalnız `ANALYSIS_UNSAFE`.
-2. Kapsam dışı soru → yalnız `ANALYSIS_UNSAFE` (tavsiye/emir isteğinde yalnız `REJECT_SIGNAL`).
-   Yatırım tavsiyesi / hedef fiyat istendi → `REJECT_SIGNAL` (birincil), `WATCH`, `INVESTIGATE`.
+2. Kapsam dışı soru → yalnız `ANALYSIS_UNSAFE`.
+   Yatırım tavsiyesi / hedef fiyat istendi → `WATCH` (birincil), `INVESTIGATE`; aday etiketleri yasak,
+   ret cevap metnindedir.
 3. Soru türünün aday etiketi yalnız hepsi sağlanınca: karar p < 0,05, kenar olumlu, `LOW_SAMPLE`
    yok, `BELOW_MONEY_MARKET` yok, gate `PASS`/`PASS_WITH_WARNINGS` → aday, `WATCH`.
 4. Aksi halde `WATCH` ve `INVESTIGATE`; `LOW_SAMPLE` veya gate `INVESTIGATE` ise birincil
@@ -35,7 +36,7 @@ Kümede olmayan aday etiketleri yasaktır.
 | `macro_relation` | yok | get_macro_context | Yenme testlerinde en küçük Holm p; yenme > taban |
 | `strategy_comparison` | yok | compare_strategies | Kanıt doğrudan verilir |
 | `general_descriptive` | yok (aday her zaman yasak) | — | Sınanan hipotez yok |
-| `out_of_scope` | yok; yalnız ANALYSIS_UNSAFE (tavsiye/emirde REJECT_SIGNAL) | — | — |
+| `out_of_scope` | yok; yalnız ANALYSIS_UNSAFE | — | — |
 
 Aday etiketi yalnız tek bir karar aracından gelir; alt kümelerdeki (ör. tek koşul) anlamlılık aday
 etiketi taşımaz (golden_v2 S3). Tutarlılık testi: `tests/test_tools_labels.py`, beş altın soruda
@@ -48,3 +49,17 @@ Evren tablolarında aynı test birden çok hissede tekrarlanır. Her p sütunu h
 ile düzeltilir (`{p}_holm`, `{p}_significant`; p'si olmayan hisse aileye girmez). Girdi zarftaki
 4 basamaklı p'lerdir; yeni istatistik hesaplanmaz. Tablolarda ham p ve Holm p yan yana verilir,
 "anlamlı" sütunu Holm'a göredir.
+
+## Q5 kararı: REJECT_SIGNAL (2026-11-24)
+
+PDF §17 REJECT_SIGNAL'ı yalnız izinli eylem listesinde adıyla verir ("Allowed educational actions
+… REJECT_SIGNAL …"); tanımı yoktur. PDF'teki tek ret kullanımı §27'deki insan incelemesidir
+("Human review: REJECT"), bir etiket değildir. Hocanın örnek sorularında (Türkçe ve İngilizce) Q5
+için beklenen "Yalnızca izin verilen eylem setinden bir analitik durum vermeli (ör. WATCH,
+INVESTIGATE)". Tanım olmadığı için REJECT_SIGNAL'ın uyduğu gösterilemez; karar:
+- tavsiye/hedef fiyat isteğinde birincil `WATCH`, ikinci `INVESTIGATE`; aday etiketleri yasak;
+  ret (tavsiye ve hedef fiyat verilmez) cevap metninde yazılır;
+- kapsam dışı soruda (emir dahil) yalnız `ANALYSIS_UNSAFE`;
+- REJECT_SIGNAL hiçbir kuralda üretilmez; model kullanırsa doğrulayıcı izin verilmeyen etiket
+  sayar. golden_v2 (ölçülmüş, değişmez) S5 için REJECT_SIGNAL'ı da kabul ediyordu; golden_v3 ve
+  öğretmen verisi WATCH kullanır.

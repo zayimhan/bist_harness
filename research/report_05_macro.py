@@ -21,7 +21,7 @@ def _beat(envelope: dict, vs: str = "xu100", lag: int = 0) -> dict:
 def build(u: dict) -> tuple[Run, Doc, dict]:
     run, doc = Run(SLUG), Doc()
     case = run.call("get_macro_context", {"ticker": "EREGL", **PERIOD})
-    # Soru 5 tavsiye ve hedef fiyat ister: kural REJECT_SIGNAL'ı birincil yapar.
+    # Soru 5 tavsiye ve hedef fiyat ister: ret metinde, etiket WATCH (docs/labels.md Q5 kararı).
     label = labels_for("macro_relation", [case.envelope], advice_requested=True)
 
     rows, quality = [], []

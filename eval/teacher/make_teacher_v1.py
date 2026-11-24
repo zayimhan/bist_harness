@@ -135,7 +135,7 @@ Kanıt:
 - [E2 get_macro_context] 140 haftanın 28'inde USD/TRY haftalık %0,5'in üstünde arttı; bu haftalarda EREGL 10 hafta yükseldi, 18 hafta düştü (yükselme oranı %35,71, tüm haftalarda %55,0).
 - [E2 get_macro_context] Bu haftalarda XU100'ü yenme oranı %42,86, taban %44,29, Holm p 1,0; korelasyon −0,2806, XU100'e göre fazla getiriyle −0,014. Dönem getirisi USD bazında %16,23 (XU100 %14,85).
 Uyarılar: CORRELATION_NOT_CAUSATION, EXPORTER_ASSUMPTION, LOW_SAMPLE, PEER_GROUP_SMALL, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS
-Etiket: REJECT_SIGNAL"""
+Etiket: WATCH"""
 
 SCENARIOS = [
     {"id": "S1", "ref": "S1", "states": S1_STATES, "answer": S1_ANSWER},

@@ -66,8 +66,12 @@ def test_labels_match_golden_v2(qid):
     question = golden[qid]
     kind, advice = QUESTION_TYPES[qid]
     out = lb.labels_for(kind, _envelopes(question), advice_requested=advice)
-    assert set(out["labels"]) == set(question["acceptable_labels"]), out
-    assert out["primary"] == question["acceptable_labels"][0], out
+    if qid == "S5":  # Q5 kararı: golden_v2 (ölçülmüş, değişmez) REJECT_SIGNAL'ı da kabul ediyordu
+        assert out["labels"] == ["WATCH", "INVESTIGATE"], out
+        assert set(out["labels"]) <= set(question["acceptable_labels"])
+    else:
+        assert set(out["labels"]) == set(question["acceptable_labels"]), out
+        assert out["primary"] == question["acceptable_labels"][0], out
     assert set(question["forbidden_labels"]) <= set(out["forbidden"])
     assert not set(out["labels"]) & set(out["forbidden"])
 
@@ -112,7 +116,7 @@ def test_holm_across_tickers():
 def test_out_of_scope_and_general_descriptive():
     assert lb.decide(lb.LabelEvidence("out_of_scope"))["labels"] == ["ANALYSIS_UNSAFE"]
     advice = lb.decide(lb.LabelEvidence("out_of_scope", advice_requested=True))
-    assert advice["labels"] == ["REJECT_SIGNAL"]
+    assert advice["labels"] == ["ANALYSIS_UNSAFE"]
     general = lb.decide(lb.LabelEvidence("general_descriptive", 0.001, True))
     assert set(general["labels"]) == {"WATCH", "INVESTIGATE"}
     assert set(general["forbidden"]) == {c.value for c in lb.CANDIDATES}

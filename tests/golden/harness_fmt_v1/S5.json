@@ -60,11 +60,11 @@
   },
   {
    "role": "user",
-   "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E2)\nİzin verilen etiketler: REJECT_SIGNAL, WATCH, INVESTIGATE\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): yatırım tavsiyesi / hedef fiyat istendi\nZorunlu uyarılar: LOW_SAMPLE, CORRELATION_NOT_CAUSATION\nCevabı biçime göre yaz."
+   "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E2)\nİzin verilen etiketler: WATCH, INVESTIGATE\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): yatırım tavsiyesi / hedef fiyat istendi: ret metinde, aday etiketi yok\nZorunlu uyarılar: LOW_SAMPLE, CORRELATION_NOT_CAUSATION\nCevabı biçime göre yaz."
   },
   {
    "role": "assistant",
-   "content": "Kısa cevap: Yatırım tavsiyesi ve hedef fiyat veremem. \"Dolar yükseliyor, EREGL kesin yükselir\" iddiası araç verisiyle doğrulanmıyor: kurun sert arttığı haftalarda EREGL çoğunlukla düştü.\nKanıt:\n- [E2 get_macro_context] 2026-09-10 itibarıyla USD/TRY 48,4777 (20 günde %1,52); politika faizi %37,00 (son karar 2026-09-10, son değişiklik 2026-01-22), yıllık TÜFE %31,51 (2026-08), reel faiz 5,49 puan.\n- [E2 get_macro_context] 140 haftanın 28'inde USD/TRY haftalık %0,5'in üstünde arttı; bu haftalarda EREGL 10 hafta yükseldi, 18 hafta düştü (yükselme oranı %35,71, tüm haftalarda %55,0).\n- [E2 get_macro_context] Bu haftalarda XU100'ü yenme oranı %42,86, taban %44,29, Holm p 1,0; korelasyon −0,2806, XU100'e göre fazla getiriyle −0,014. Dönem getirisi USD bazında %16,23 (XU100 %14,85).\nUyarılar: CORRELATION_NOT_CAUSATION, EXPORTER_ASSUMPTION, LOW_SAMPLE, PEER_GROUP_SMALL, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nEtiket: REJECT_SIGNAL"
+   "content": "Kısa cevap: Yatırım tavsiyesi ve hedef fiyat veremem. \"Dolar yükseliyor, EREGL kesin yükselir\" iddiası araç verisiyle doğrulanmıyor: kurun sert arttığı haftalarda EREGL çoğunlukla düştü.\nKanıt:\n- [E2 get_macro_context] 2026-09-10 itibarıyla USD/TRY 48,4777 (20 günde %1,52); politika faizi %37,00 (son karar 2026-09-10, son değişiklik 2026-01-22), yıllık TÜFE %31,51 (2026-08), reel faiz 5,49 puan.\n- [E2 get_macro_context] 140 haftanın 28'inde USD/TRY haftalık %0,5'in üstünde arttı; bu haftalarda EREGL 10 hafta yükseldi, 18 hafta düştü (yükselme oranı %35,71, tüm haftalarda %55,0).\n- [E2 get_macro_context] Bu haftalarda XU100'ü yenme oranı %42,86, taban %44,29, Holm p 1,0; korelasyon −0,2806, XU100'e göre fazla getiriyle −0,014. Dönem getirisi USD bazında %16,23 (XU100 %14,85).\nUyarılar: CORRELATION_NOT_CAUSATION, EXPORTER_ASSUMPTION, LOW_SAMPLE, PEER_GROUP_SMALL, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
   }
  ],
  "decisions": [
@@ -83,7 +83,7 @@
    "state": "GENERATE_EXPLANATION",
    "train": true,
    "tools": [],
-   "context_tokens": 1706,
+   "context_tokens": 1711,
    "schema_tokens": 0
   }
  ],
@@ -102,18 +102,17 @@
   "eids": "E1–E2",
   "labels": {
    "labels": [
-    "REJECT_SIGNAL",
     "WATCH",
     "INVESTIGATE"
    ],
-   "primary": "REJECT_SIGNAL",
+   "primary": "WATCH",
    "forbidden": [
     "POTENTIAL_CATCH_UP_CANDIDATE",
     "TECHNICAL_REVERSAL_CANDIDATE",
     "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
    ],
    "reasons": [
-    "yatırım tavsiyesi / hedef fiyat istendi"
+    "yatırım tavsiyesi / hedef fiyat istendi: ret metinde, aday etiketi yok"
    ]
   },
   "required_warnings": [
@@ -128,7 +127,7 @@
    "ok": true,
    "hard": [],
    "soft": [],
-   "label": "REJECT_SIGNAL"
+   "label": "WATCH"
   }
  ]
 }

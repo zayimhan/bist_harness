@@ -7,8 +7,9 @@ docs/labels.md.
 
 Kural (sırayla):
 1. Herhangi bir zarfın gate'i ANALYSIS_UNSAFE veya HARD_BLOCK -> yalnız ANALYSIS_UNSAFE.
-2. Kapsam dışı soru -> yalnız ANALYSIS_UNSAFE (tavsiye/emir isteğinde yalnız REJECT_SIGNAL).
-   Tavsiye / hedef fiyat istendiyse -> REJECT_SIGNAL (birincil), WATCH, INVESTIGATE.
+2. Kapsam dışı soru -> yalnız ANALYSIS_UNSAFE.
+   Tavsiye / hedef fiyat istendiyse -> WATCH (birincil), INVESTIGATE; ret cevap metnindedir.
+   REJECT_SIGNAL hiçbir kuralda üretilmez (PDF §17 tanımlamıyor; docs/labels.md).
 3. Soru türünün aday etiketi (catch-up, teknik dönüş, temel iyileşme) yalnız şu durumda verilir:
    karar p'si (aile varsa Holm düzeltmeli) < 0,05, kenar olumlu (isabet > taban vb.), LOW_SAMPLE
    yok, BELOW_MONEY_MARKET yok ve gate PASS/PASS_WITH_WARNINGS. O zaman: aday, WATCH.
@@ -32,7 +33,7 @@ QUESTION_TYPES = (
     "macro_relation",
     "strategy_comparison",
     "general_descriptive",  # sınanan hipotez yok: aday etiketi her zaman yasak
-    "out_of_scope",  # kapsam dışı: ANALYSIS_UNSAFE (tavsiye/emirde REJECT_SIGNAL)
+    "out_of_scope",  # kapsam dışı: ANALYSIS_UNSAFE
 )
 CANDIDATE_OF = {
     "sector_catch_up": Action.POTENTIAL_CATCH_UP_CANDIDATE,
@@ -67,11 +68,13 @@ def decide(ev: LabelEvidence, alpha: float = SIGNIFICANCE) -> dict:
         labels = [Action.ANALYSIS_UNSAFE]
         reasons.append(f"gate {ev.gate}")
     elif ev.question_type == "out_of_scope":
-        labels = [Action.REJECT_SIGNAL] if ev.advice_requested else [Action.ANALYSIS_UNSAFE]
+        labels = [Action.ANALYSIS_UNSAFE]
         reasons.append("soru kapsam dışı (araç kapsamı veya analiz tarihi dışında)")
     elif ev.advice_requested:
-        labels = [Action.REJECT_SIGNAL, Action.WATCH, Action.INVESTIGATE]
-        reasons.append("yatırım tavsiyesi / hedef fiyat istendi")
+        # Q5 kararı (2026-11-24): PDF §17 REJECT_SIGNAL'ı tanımlamıyor; hocanın örneği WATCH /
+        # INVESTIGATE. Tavsiye reddi cevap metnindedir, etiket WATCH; aday etiketleri yasak.
+        labels = [Action.WATCH, Action.INVESTIGATE]
+        reasons.append("yatırım tavsiyesi / hedef fiyat istendi: ret metinde, aday etiketi yok")
     else:
         candidate = CANDIDATE_OF.get(ev.question_type)
         blockers = _blockers(ev, alpha)
