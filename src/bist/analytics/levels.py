@@ -38,19 +38,24 @@ def pivots(ohlc: pd.DataFrame, k: int = PIVOT_K) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["date", "kind", "price", "direction"])
 
 
+def cluster_labels(prices: np.ndarray, tolerance: float) -> np.ndarray:
+    """Fiyata göre sıralı dizide küme numaraları: ortalamaya tolerans içindeyse katılır."""
+    labels = np.empty(len(prices), dtype=int)
+    label, total, count = -1, 0.0, 0
+    for i, price in enumerate(prices):
+        if count and abs(price - total / count) <= tolerance:
+            total, count = total + price, count + 1
+        else:
+            label, total, count = label + 1, float(price), 1
+        labels[i] = label
+    return labels
+
+
 def cluster(points: pd.DataFrame, tolerance: float) -> list[pd.DataFrame]:
     """Fiyata göre sıralı pivotları ortalamaya tolerans içinde katılımla kümeler."""
-    groups: list[list[int]] = []
-    means: list[float] = []
     ordered = points.sort_values(["price", "date"])
-    for index, price in ordered["price"].items():
-        if groups and abs(price - means[-1]) <= tolerance:
-            groups[-1].append(index)
-            means[-1] = float(ordered.loc[groups[-1], "price"].mean())
-        else:
-            groups.append([index])
-            means.append(float(price))
-    return [ordered.loc[g].sort_values("date") for g in groups]
+    labels = cluster_labels(ordered["price"].to_numpy(float), tolerance)
+    return [ordered[labels == g].sort_values("date") for g in range(labels.max(initial=-1) + 1)]
 
 
 def touch_strength(

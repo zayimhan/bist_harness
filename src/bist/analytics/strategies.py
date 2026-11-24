@@ -56,7 +56,9 @@ def near_support(
     k = lv.PIVOT_K
     points = lv.pivots(ohlc, k)
     position = {day: i for i, day in enumerate(ohlc.index)}
-    points["pos"] = points["date"].map(position)
+    points = points.assign(pos=points["date"].map(position)).sort_values(["price", "date"])
+    prices = points["price"].to_numpy(float)
+    pos = points["pos"].to_numpy(int)
     close = ohlc["close"].to_numpy(float)
     atr_values = atr.to_numpy(float)
     out = np.zeros(len(ohlc), dtype=bool)
@@ -64,16 +66,15 @@ def near_support(
         if np.isnan(atr_values[t]) or np.isnan(close[t]):
             continue
         start = max(0, t - p.support_window + 1)
-        known = points[(points["pos"] - k >= start) & (points["pos"] + k <= t)]
+        known = prices[(pos - k >= start) & (pos + k <= t)]  # fiyata göre sıralı kalır
         if len(known) < lv.MIN_TOUCHES:
             continue
-        supports = [
-            g["price"].mean()
-            for g in lv.cluster(known, 0.5 * atr_values[t])
-            if len(g) >= lv.MIN_TOUCHES and g["price"].mean() < close[t]
-        ]
-        if supports:
-            nearest = max(supports)
+        labels = lv.cluster_labels(known, 0.5 * atr_values[t])
+        counts = np.bincount(labels)
+        means = np.bincount(labels, weights=known) / counts
+        supports = means[(counts >= lv.MIN_TOUCHES) & (means < close[t])]
+        if len(supports):
+            nearest = supports.max()
             out[t] = close[t] <= nearest * (1 + p.support_atr * atr_values[t] / close[t])
     return pd.Series(out, index=ohlc.index)
 
@@ -156,3 +157,32 @@ def count_signals(masks: dict[str, pd.DataFrame], start, end) -> dict[str, int]:
         for variant in VARIANTS:
             counts[variant] += int(window[variant].sum())
     return counts
+
+
+# Değerlendirme protokolü (docs/strategies.md): sabit dönemler ve fizibilite eşiği.
+DEV_PERIOD = ("2024-01-01", "2025-06-30")
+TEST_PERIOD = ("2025-07-01", "2026-09-10")
+MIN_SIGNALS = 30
+
+
+def relax(count, p: VariantParams = DEFAULT_VARIANT_PARAMS) -> dict:
+    """Fizibilite: sayım, eşik altında varyant varsa sıradaki gevşetme adımı, yeniden sayım.
+
+    count(p) -> {varyant: sinyal sayısı}; yalnız sayım yapan bir fonksiyon olmalıdır. Adımlar
+    tüm varyantlara birlikte ve yalnız RELAXATION_STEPS sırasıyla uygulanır.
+    """
+    rounds = [{"params": p.as_dict(), "counts": count(p)}]
+    applied = []
+    for name, value in RELAXATION_STEPS:
+        if min(rounds[-1]["counts"].values()) >= MIN_SIGNALS:
+            break
+        p = VariantParams(**{**p.as_dict(), name: value})
+        applied.append({name: value})
+        rounds.append({"params": p.as_dict(), "counts": count(p)})
+    return {
+        "min_signals": MIN_SIGNALS,
+        "applied": applied,
+        "rounds": rounds,
+        "final": p,
+        "below_min": [v for v, n in rounds[-1]["counts"].items() if n < MIN_SIGNALS],
+    }

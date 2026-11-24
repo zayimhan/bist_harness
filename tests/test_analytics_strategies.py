@@ -103,3 +103,26 @@ def test_relaxation_order_is_fixed():
     assert st.RELAXATION_STEPS == (("support_atr", 1.0), ("lag_threshold", 0.03))
     assert st.DEFAULT_VARIANT_PARAMS.support_atr == pytest.approx(0.5)
     assert st.DEFAULT_VARIANT_PARAMS.lag_threshold == pytest.approx(0.05)
+
+
+def test_relax_applies_steps_in_order_only_when_needed():
+    seen = []
+
+    def counter(counts_by_step):
+        def count(p):
+            seen.append((p.support_atr, p.lag_threshold))
+            return counts_by_step[len(seen) - 1]
+
+        return count
+
+    ok = {v: 40 for v in st.VARIANTS}
+    low = ok | {"variant_d": 10}
+    out = st.relax(counter([ok]))
+    assert out["applied"] == [] and seen == [(0.5, 0.05)]
+    seen.clear()
+    out = st.relax(counter([low, ok]))
+    assert out["applied"] == [{"support_atr": 1.0}] and seen == [(0.5, 0.05), (1.0, 0.05)]
+    seen.clear()
+    out = st.relax(counter([low, low, low]))
+    assert seen == [(0.5, 0.05), (1.0, 0.05), (1.0, 0.03)]
+    assert out["below_min"] == ["variant_d"] and out["final"].lag_threshold == 0.03
