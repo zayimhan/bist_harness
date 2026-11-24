@@ -7,6 +7,8 @@ tabloda olmayan kod KeyError verir (tests/test_tools_messages.py kaynaktaki tüm
 
 from __future__ import annotations
 
+import re
+
 WARNING_EN = {
     # Araç ve parametre hataları
     "INVALID_PARAMS": "Invalid parameter; fix the arguments as described and call again.",
@@ -84,3 +86,67 @@ WARNING_EN = {
 def english(code: str, message_en: str | None = None) -> str:
     """Çağrı yerinin İngilizce metni, yoksa kodun genel metni (eksik kod KeyError)."""
     return message_en if message_en is not None else WARNING_EN[code]
+
+
+# Sonuç alanlarındaki sabit Türkçe metinlerin İngilizcesi (model görünümünde görünen biçimleriyle:
+# kısaltılmış ilk cümle). Tam zarf Türkçe kalır; çeviri yalnız İngilizce model görünümündedir.
+DAYS_EN = {"Pzt": "Mon", "Sal": "Tue", "Çar": "Wed", "Per": "Thu", "Cum": "Fri"}
+RESULT_EN = {
+    "milyar TL (_bn_try), yüzde (_pct)": "billion TRY (_bn_try), percent (_pct)",
+    "FAVÖK marjı: 1Ç çeyreklik, 2Ç–3Ç yıl başından kümülatif, 4Ç yıllık, "
+    "ebitda_margin_prev_year aynı raporun önceki yılı.": (
+        "EBITDA margin: Q1 quarterly, Q2–Q3 year-to-date cumulative, Q4 annual; "
+        "ebitda_margin_prev_year is the prior-year column of the same report."
+    ),
+    "Geçen yılın aynı dönemi": "Same period of the previous year",
+    "Geçen yılın aynı dönem raporundaki oran; düşüş iyileşmedir.": (
+        "Ratio in the previous year's same-period report; a decrease is an improvement."
+    ),
+    "Yıllık büyüme > 0: 1-3Ç çeyrek (aynı rapor)": (
+        "Annual growth > 0: Q1-Q3 quarterly (same report)"
+    ),
+    "Olay çalışmasıdır, nedensellik değildir.": "This is an event study, not causation.",
+    "Korelasyon ve koşullu oranlar nedensellik değildir.": (
+        "Correlation and conditional rates are not causation."
+    ),
+    "Grup benchmark'ı XU100; sektör karşılaştırması grup medyanıdır.": (
+        "Group benchmark is XU100; the sector comparison is the group median."
+    ),
+    "Tek hipotez test edildi.": "A single hypothesis was tested.",
+    "5 hafta günü ayrı ayrı test edildi; Holm düzeltmeli p-değerleri (welch_p_holm) raporlandı.": (
+        "The 5 weekdays were tested separately; Holm-adjusted p-values (welch_p_holm) reported."
+    ),
+    "5 hafta günü ayrı ayrı test edildi.": "The 5 weekdays were tested separately.",
+}
+RESULT_EN_PATTERNS = [
+    (
+        re.compile(r"(\d+) ufuk test edildi; Holm düzeltmeli p-değerleri raporlandı\."),
+        lambda m: f"{m[1]} horizons were tested; Holm-adjusted p-values reported.",
+    ),
+]
+TURKISH = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
+
+
+def _text_en(text: str) -> str:
+    if text in DAYS_EN:
+        return DAYS_EN[text]
+    if text in RESULT_EN:
+        return RESULT_EN[text]
+    for pattern, render in RESULT_EN_PATTERNS:
+        m = pattern.fullmatch(text)
+        if m:
+            return render(m)
+    return text
+
+
+def localize(value, lang: str):
+    """İngilizce görünümde sabit Türkçe sonuç metinleri ve gün adları (anahtarlar dahil)."""
+    if lang != "en":
+        return value
+    if isinstance(value, dict):
+        return {DAYS_EN.get(k, k): localize(v, lang) for k, v in value.items()}
+    if isinstance(value, list):
+        return [localize(v, lang) for v in value]
+    if isinstance(value, str):
+        return _text_en(value)
+    return value

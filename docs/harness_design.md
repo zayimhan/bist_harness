@@ -702,6 +702,11 @@ Hoca örnek soruların İngilizcesini de verdi; final testin dili bilinmiyor. Ta
   `calculate_fundamental_change` 1.195 token ile bütçe sınırında, aşar); (c) tam zarfta iki dil,
   model görünümünde sorunun dilindeki tek metin (bütçe ~0; ~36 uyarı kodu için İngilizce şablon
   gerekir). **Öneri: (c)**; karar senin.
+  **Karar (2026-11-24): (c), uygulandı.** Tam zarf her uyarıda `message_tr` ve `message_en`
+  taşır (`tools/core/messages.py`: 47 kodun genel metni, ayrıntılı uyarılarda açık metin;
+  doğrulayıcı hataları `ParamError` ile iki dilli). Model görünümü yalnız sorunun dilindekini
+  gösterir; İngilizce görünümde sabit Türkçe sonuç metinleri (notlar, birim, gün adları) de
+  çevrilir (`localize`). Eksik kod veya İngilizce görünümde kalan Türkçe harf test hatasıdır.
 - **Soru ve router setleri:** `eval/questions/sample_v2_en.jsonl` (hocanın İngilizce metni, S1–S5
   golden_v3 ile eşli), `eval/router_set_v1_en.jsonl` ve `v2_en` (çeviriler, beklenen alanlar aynı)
   router değişikliğinden önce commit'lenir; sonuç ham ve genel düzeltme sonrası ayrı raporlanır.

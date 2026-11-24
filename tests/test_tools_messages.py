@@ -52,3 +52,30 @@ def test_invalid_params_fix_hint_in_english():
     message = view["warnings"][0]["message_en"]
     assert message.startswith("Invalid parameter:") and "Give only one of" in message
     assert "yalnız" not in message
+
+
+def test_english_views_have_no_turkish_text():
+    """Sabit Türkçe sonuç metinleri İngilizce görünümde çevrilir (eksik çeviri test hatası)."""
+    import json
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).parent))
+    import test_tools_view as tv
+    from bist.tools.core.messages import TURKISH
+
+    extra = {
+        "fund": ("get_fundamental_metrics", {"ticker": "TUPRS", "start": "2024-01-01",
+                 "metrics": ["ebitda_margin", "net_debt_to_ebitda"]}),
+        "change": ("calculate_fundamental_change", {"ticker": "KCHOL", "start": "2024-01-01"}),
+        "macro": ("get_macro_context", {"ticker": "KCHOL", "start": "2024-01-01"}),
+        "week": ("test_weekday_pattern", {"ticker": "THYAO", "pattern": {"type": "week_sequence",
+                 "signs": "DDDUU"}, "in_sample": {"start": "2024-01-01", "end": "2025-12-31"}}),
+    }  # fmt: skip
+    found = []
+    for stock, group, index in [("THYAO", "BANKA", "XU100"), ("TUPRS", "PERAKENDE", "XBANK")]:
+        for key, (tool, args) in {**tv._calls(stock, group, index), **extra}.items():
+            view = call_tool(tool, args, view="model", lang="en")
+            text = json.dumps(view, ensure_ascii=False)
+            if TURKISH.search(text):
+                found.append((key, TURKISH.findall(text)[:3]))
+    assert not found, found

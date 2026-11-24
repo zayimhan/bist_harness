@@ -19,6 +19,7 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 from bist.tools.core.envelope import to_json
+from bist.tools.core.messages import localize
 
 WARNING_CHARS = 160
 CHARS_PER_TOKEN = 3.5
@@ -87,7 +88,8 @@ def model_view(
         return view
     params = envelope.get("params") or {}
     result = result_view(envelope["result"], params) if result_view else envelope["result"]
-    view = {k: v for k, v in envelope.items() if k not in DROP_KEYS} | {"result": result}
+    view = {k: v for k, v in envelope.items() if k not in DROP_KEYS}
+    view["result"] = localize(result, lang)
     view["warnings"] = _warnings(envelope, lang)
     if not (view.get("incomplete") or {}).get("count"):
         view.pop("incomplete", None)
