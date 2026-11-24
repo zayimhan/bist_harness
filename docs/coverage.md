@@ -155,6 +155,20 @@ Durum: **tamam** (karşılanıyor), **kısmi** (karşılık var, PDF'ten farklı
 | İzin verilen eylem seti dışı | eval izinli/izinsiz etiket | tamam (ölçüm) |
 | Tekrarlanabilirlik | eval tekrar ölçüsü | tamam |
 
+## §36 Final Deliverables (araştırma raporları, Faz 3.4)
+
+| PDF §36 | Karşılık | Durum |
+|---|---|---|
+| Technical reversal-event report | `research/reports/2026-09-10/01_reversal.md` | tamam |
+| Sector laggard/catch-up research report | `02_sector.md` | tamam |
+| Weekday and multi-day pattern research report | `03_weekday.md` | tamam |
+| Quarterly fundamentals and post-disclosure price-reaction report | `04_fundamentals.md` | tamam |
+| Macro and contextual evidence integration report | `05_macro.md` | kısmi (haber/konuşma bağlamı kapsam dışı) |
+| Backtesting results and benchmark comparisons | `06_strategies.md` | tamam |
+| Decision-log and replay demonstration, MCP harness, agent-harness experiment | — | Faz 4 |
+
+Üretim ve kurallar: [research.md](research.md).
+
 ## PDF'te olup karşılığı hiç olmayanlar (Faz 3 ve Faz 4 girdisi)
 
 Karar (Faz 3 başlangıcı): haber ve konuşma katmanı (1–3, 12) şimdilik kapsam dışı. Faz 3 sırası: run_backtest eksikleri (§31/§18) → strateji varyantları A–D (§29) → PREVIEW_STRATEGIES karşılaştırma fonksiyonu → beş senaryo raporu (§36).
@@ -162,7 +176,7 @@ Karar (Faz 3 başlangıcı): haber ve konuşma katmanı (1–3, 12) şimdilik ka
 1. `get_news_events` (§22), `extract_news_events` (§32), haber katmanı (§16) — kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor.
 2. `get_speech_features` (§22), `transcribe_finance_video_segment`, `extract_speech_features` (§32) — kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor.
 3. Harness durumu `LOAD_NEWS_AND_SPEECH_CONTEXT` (§23) — kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor.
-4. Harness durumu `PREVIEW_STRATEGIES`, `generate_strategy_variants` (§32), strateji varyantları A–E (§29).
+4. Harness durumu `PREVIEW_STRATEGIES` (fonksiyon `compare_strategies` var, durum Faz 4); varyant E (haber/konuşma) kapsam dışı. Varyantlar A–D tamam (Faz 3.2).
 5. Durum makinesi ve "each state should expose only a defined subset of MCP tools" (§23).
 6. `HUMAN_REVIEW` durumu ve insan onayı (§23, §27).
 7. `LOG_AND_CLOSE`, karar günlüğü ve replay, `log_decision`, `replay_analysis` (§23, §28, §32).
