@@ -18,6 +18,7 @@ import json
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+from bist.datastore import check_as_of
 from bist.harness import format as fm
 from bist.harness import policy as po
 from bist.harness.plans import PLANS
@@ -52,9 +53,9 @@ class Context:
     gate: dict | None = None
 
 
-@lru_cache(maxsize=1)
-def _comparison() -> dict:
-    return json.loads(to_json(compare_strategies()))
+@lru_cache(maxsize=4)
+def _comparison(as_of: str) -> dict:
+    return json.loads(to_json(compare_strategies(as_of=as_of)))
 
 
 def schemas(names: tuple[str, ...]) -> list[dict]:
@@ -96,11 +97,18 @@ def fallback_answer(gate: dict, check: dict) -> str:
     )
 
 
-def run(question: str, model, setup: str = "D", run_id: str = "run") -> dict:
-    """Soruyu harness ile koşar; sonuç sözlüğü karar günlüğünün ve FT örneklerinin girdisidir."""
+def run(
+    question: str, model, setup: str = "D", run_id: str = "run", as_of: str | None = None
+) -> dict:
+    """Soruyu harness ile koşar; sonuç sözlüğü karar günlüğünün ve FT örneklerinin girdisidir.
+
+    as_of: kullanıcının verdiği analiz tarihi; yoksa sorudaki ("Bugün X", "X itibarıyla"), o da
+    yoksa config.ANALYSIS_DATE (router). Harness her araç çağrısına bu as_of'u yazar.
+    """
     if setup not in SETUPS:
         raise ValueError(f"kurulum {setup}; geçerli: {SETUPS}")
-    r = route(question)
+    r = route(question, as_of)
+    as_of = str(check_as_of(r.as_of).date())
     effective = "out_of_scope" if r.unsupported else r.question_type
     plan = PLANS[effective]
     records: list[tuple[str, dict]] = []
@@ -113,12 +121,13 @@ def run(question: str, model, setup: str = "D", run_id: str = "run") -> dict:
         return eid
 
     ctx = Context(r, records)
-    messages = [fm.system(), fm.user(question)]
+    messages = [fm.system(as_of), fm.user(question)]
     lines = [fm.select_universe_line(r)]
     if r.unsupported:
         lines.append(f"Plan desteklemiyor: {r.unsupported}.")
     quality = _quality_args(r) if effective != "out_of_scope" else None
     if quality:
+        quality = {**quality, "as_of": as_of}
         envelope = call_tool("check_data_quality", quality)
         eid = store(envelope)
         harness_calls.append({"eid": eid, "tool": "check_data_quality", "arguments": quality})
@@ -134,7 +143,7 @@ def run(question: str, model, setup: str = "D", run_id: str = "run") -> dict:
     preview_done = not plan.preview_strategies
 
     def preview() -> None:
-        comparison = _comparison()
+        comparison = _comparison(as_of)
         envelope = {
             "tool": "compare_strategies",
             "version": comparison["rules"],
@@ -143,7 +152,9 @@ def run(question: str, model, setup: str = "D", run_id: str = "run") -> dict:
             "gate": "PASS",
         }
         eid = store(envelope)
-        harness_calls.append({"eid": eid, "tool": "compare_strategies", "arguments": {}})
+        harness_calls.append(
+            {"eid": eid, "tool": "compare_strategies", "arguments": {"as_of": as_of}}
+        )
         messages.append(fm.harness([fm.preview_line(eid, comparison)]))
 
     for k, spec in enumerate(plan.states, start=1):
@@ -183,7 +194,9 @@ def run(question: str, model, setup: str = "D", run_id: str = "run") -> dict:
                         {"state": spec.name, "name": tool, "arguments": args, "code": code}
                     )
                 else:
-                    envelope = call_tool(tool, args)
+                    # Analiz tarihi harness'indir: modelin as_of'u yok sayılır, koşununki yazılır.
+                    effective_args = {**args, "as_of": as_of}
+                    envelope = call_tool(tool, effective_args)
                     eid = store(envelope)
                     view = to_model_view(tool, envelope)
                     messages.append(fm.tool_result(eid, tool, view))
@@ -194,7 +207,8 @@ def run(question: str, model, setup: str = "D", run_id: str = "run") -> dict:
                         {
                             "state": spec.name,
                             "name": tool,
-                            "arguments": args,
+                            "arguments": effective_args,
+                            "model_arguments": args,
                             "eid": eid,
                             "code": error,
                             "gate": envelope.get("gate"),
@@ -227,7 +241,7 @@ def run(question: str, model, setup: str = "D", run_id: str = "run") -> dict:
         text = turn.text or ""
         messages.append(fm.answer(text))
         answers.append(text)
-        check = validate(text, records, gate, allowed_text)
+        check = validate(text, records, gate, allowed_text, as_of)
         validations.append({k: check[k] for k in ("ok", "hard", "soft", "label")})
         if setup == "C" or check["ok"] or attempt == MAX_ANSWERS - 1:
             break
@@ -242,6 +256,7 @@ def run(question: str, model, setup: str = "D", run_id: str = "run") -> dict:
         "system": fm.SYSTEM_VERSION,
         "id": run_id,
         "setup": setup,
+        "as_of": as_of,
         "question": question,
         "route": r.as_dict(),
         "messages": messages,

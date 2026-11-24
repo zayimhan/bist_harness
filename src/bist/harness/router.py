@@ -15,8 +15,6 @@ from dataclasses import asdict, dataclass, field
 
 from bist import config
 
-ANALYSIS_END = config.ANALYSIS_DATE
-
 
 def _fold(text: str) -> str:
     return text.replace("I", "ı").replace("İ", "i").lower().replace("ı", "i")
@@ -25,8 +23,6 @@ def _fold(text: str) -> str:
 def _re(pattern: str) -> re.Pattern:
     return re.compile(_fold(pattern))
 
-
-YEARS = range(2024, 2027)
 
 # Sektör/grup adları (küçük harf, Türkçe) -> PEER_GROUPS anahtarı.
 GROUP_WORDS_TR = {
@@ -55,7 +51,6 @@ GROUP_RE = _re(
 
 OUT_OF_SCOPE = _re(
     r"\bhaber|\bkonuşma|\bröportaj|\bvideo|\btweet|\bemri\b|\bemir\s+(?:gir|ver)|\blotluk\b"
-    r"|\b20(?:2[7-9]|[3-9]\d)\b"
     r"|kaç (?:tl|lira) olur|\bne olur\b|nereye gider|ne kadar olur"
 )
 ADVICE = _re(
@@ -85,8 +80,8 @@ MONTHS = {
 }  # fmt: skip
 NAMED_DATE = re.compile(r"\b(\d{1,2}) (" + "|".join(MONTHS) + r") (20\d{2})\b", re.IGNORECASE)
 FULL_DATE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(20\d{2})\b|\b(20\d{2})-(\d{2})-(\d{2})\b")
-YEAR_RANGE = re.compile(r"\b(202[4-6])\s*[–-]\s*(202[4-6])\b")
-YEAR = re.compile(r"\b(202[4-6])\b")
+YEAR_RANGE = re.compile(r"\b(20\d\d)\s*[–-]\s*(20\d\d)\b")
+YEAR = re.compile(r"\b(20\d\d)\b")
 END_MARK = re.compile(r"^\W{0,3}(?:'?y?[ae]\s+kadar|\s*itibarıyla|\s*tarihine kadar)")
 START_MARK = re.compile(r"^\W{0,3}(?:'?[dt][ae]n\s+(?:bu yana|beri|itibaren))")
 
@@ -111,6 +106,7 @@ class Route:
     window: int | None = None
     signals: list[str] = field(default_factory=list)
     unsupported: str | None = None  # tür doğru, plan desteklemiyor: gerekçeli ANALYSIS_UNSAFE
+    as_of: str | None = None  # kullanıcı > soru ("Bugün X", "X itibarıyla") > config
     needs_model_turn: bool = False
     reason: str = ""
 
@@ -139,12 +135,16 @@ def _iso(y, m, d) -> str:
     return f"{int(y):04d}-{int(m):02d}-{int(d):02d}"
 
 
-def _clip(day: str) -> str:
-    return min(day, ANALYSIS_END)
+def _clip(day: str, as_of: str) -> str:
+    return min(day, as_of)
 
 
-def dates(text: str) -> tuple[str | None, str | None]:
-    """(start, end): en erken ve en geç tarih; tek tarihte işarete göre (kadar, bu yana)."""
+def dates(text: str, as_of: str | None = None) -> tuple[str | None, str | None]:
+    """(start, end): en erken ve en geç tarih; tek tarihte işarete göre (kadar, bu yana).
+
+    Yıl ve yıl aralığı tam yıldır, as_of'a kırpılır (varsayılan config.ANALYSIS_DATE).
+    """
+    as_of = as_of or config.ANALYSIS_DATE
     text = NAMED_DATE.sub(lambda m: f"{int(m[1]):02d}.{MONTHS[tr_lower(m[2])]:02d}.{m[3]}", text)
     lows, highs = [], []
     full = list(FULL_DATE.finditer(text))
@@ -159,13 +159,20 @@ def dates(text: str) -> tuple[str | None, str | None]:
             lows.append(day)
             highs.append(day)
     rest = FULL_DATE.sub(" ", text)
+    first, last = int(config.DATA_START[:4]), int(as_of[:4])  # veri dönemi yılları
+
+    def in_period(*years: str) -> bool:
+        return all(first <= int(y) <= last for y in years)
+
     for m in YEAR_RANGE.finditer(rest):
-        lows.append(f"{m[1]}-01-01")
-        highs.append(_clip(f"{m[2]}-12-31"))
+        if in_period(m[1], m[2]):
+            lows.append(f"{m[1]}-01-01")
+            highs.append(_clip(f"{m[2]}-12-31", as_of))
     rest = YEAR_RANGE.sub(" ", rest)
     for m in YEAR.finditer(rest):
-        lows.append(f"{m[1]}-01-01")
-        highs.append(_clip(f"{m[1]}-12-31"))
+        if in_period(m[1]):
+            lows.append(f"{m[1]}-01-01")
+            highs.append(_clip(f"{m[1]}-12-31", as_of))
     return (min(lows) if lows else None, max(highs) if highs else None)
 
 
@@ -192,12 +199,38 @@ def group_of(lower: str) -> str | None:
     return GROUP_WORDS[match.group(1)] if match else None
 
 
-def route(question: str) -> Route:
+def asked_as_of(text: str) -> str | None:
+    """Sorudaki analiz tarihi: "Bugün X", "X itibarıyla", "X'e kadar" (en geç olanı)."""
+    text = NAMED_DATE.sub(lambda m: f"{int(m[1]):02d}.{MONTHS[tr_lower(m[2])]:02d}.{m[3]}", text)
+    found = []
+    for m in FULL_DATE.finditer(text):
+        day = _iso(m[3], m[2], m[1]) if m[1] else _iso(m[4], m[5], m[6])
+        after = text[m.end() : m.end() + 25]
+        if END_MARK.match(after) or text[: m.start()].endswith("Bugün "):
+            found.append(day)
+    return max(found) if found else None
+
+
+def future_mentions(text: str, as_of: str) -> list[str]:
+    """as_of'tan sonraki tarih veya yıl (look-ahead isteği)."""
+    out = []
+    for m in FULL_DATE.finditer(text):
+        day = _iso(m[3], m[2], m[1]) if m[1] else _iso(m[4], m[5], m[6])
+        if day > as_of:
+            out.append(day)
+    rest = FULL_DATE.sub(" ", text)
+    out += [y for y in YEAR.findall(rest) if int(y) > int(as_of[:4])]
+    return out
+
+
+def route(question: str, as_of: str | None = None) -> Route:
+    """as_of: kullanıcının verdiği analiz tarihi; yoksa sorudaki, o da yoksa config."""
+    effective = as_of or asked_as_of(question) or config.ANALYSIS_DATE
     lower = fold(question)
     tickers = _symbols(question, set(config.UNIVERSE) | set(config.PEER_ONLY))
     indices = _symbols(question, set(config.INDICES))
     group = group_of(lower) or group_of_tickers(tickers)
-    start, end = dates(question)
+    start, end = dates(question, effective)
     window = _window(lower)
     advice = bool(ADVICE.search(lower))
     signals = [
@@ -213,6 +246,8 @@ def route(question: str) -> Route:
         )
         if pattern.search(lower)
     ]
+    if future_mentions(question, effective) and "out_of_scope" not in signals:
+        signals.insert(0, "out_of_scope")
     has_entity = bool(tickers or indices or group)
     kind, reason, needs_model = _decide(signals, has_entity, bool(tickers or group))
     unsupported = None
@@ -222,6 +257,7 @@ def route(question: str) -> Route:
             "sektör ile makro ilişkisi araç kapsamı dışında"
         )
     return Route(
+        as_of=effective,
         unsupported=unsupported,
         question_type=kind,
         advice_requested=advice,

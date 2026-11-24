@@ -117,7 +117,9 @@ def _call(tool: str, **arguments) -> dict:
 
 def _laggard(p: Params) -> str:
     """Bağımlı argüman: geride kalan hisse, rank aracının gerçek çıktısından."""
-    env = call_tool("rank_sector_relative_strength", {"group": p.group, "window": p.window})
+    env = call_tool(
+        "rank_sector_relative_strength", {"group": p.group, "window": p.window, "as_of": p.end}
+    )
     return env["result"]["laggard"]["ticker"]
 
 

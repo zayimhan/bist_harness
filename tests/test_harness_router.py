@@ -111,3 +111,14 @@ def test_state_tool_subsets_within_budget():
 def test_group_from_full_member_list():
     assert route("KCHOL ile SAHOL arasında son 20 günde açılan makas").group == "HOLDING"
     assert route("BIMAS ve MGROS geride kaldı mı?").group is None  # grubun bir kısmı
+
+
+def test_as_of_from_user_question_or_config():
+    from bist import config
+
+    assert route("ASELS nasıl?").as_of == config.ANALYSIS_DATE
+    assert route("31.12.2025 itibarıyla ASELS'in RSI değeri").as_of == "2025-12-31"
+    assert route("ASELS'in RSI değeri", as_of="2025-06-30").as_of == "2025-06-30"
+    # as_of'tan sonraki yıl/tarih look-ahead isteğidir
+    assert route("ASELS 2026'da ne yaptı?", as_of="2025-06-30").question_type == "out_of_scope"
+    assert route("ASELS 2026'da ne yaptı?").question_type != "out_of_scope"

@@ -20,6 +20,7 @@
    "event"
   ],
   "unsupported": null,
+  "as_of": "2026-09-10",
   "needs_model_turn": false,
   "reason": "öncelik kuralı: fundamental_reaction"
  },

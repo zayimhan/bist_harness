@@ -54,16 +54,20 @@ def _label_line(answer: str) -> list[str]:
     return [w for w in re.findall(r"[A-Z_]{4,}", lines[-1]) if w in ALL_LABELS]
 
 
-def _dates_after(answer: str) -> list[str]:
+def _dates_after(answer: str, as_of: str) -> list[str]:
+    """as_of'tan sonraki tarihler ve yıllar (look-ahead)."""
     out = []
     for pattern in DATE_PATTERNS:
         for m in pattern.finditer(answer):
             a, b, c = m.groups()
             y, mth, d = (c, b, a) if len(a) <= 2 else (a, b, c)
             day = f"{int(y):04d}-{int(mth):02d}-{int(d):02d}"
-            if day > config.ANALYSIS_DATE:
+            if day > as_of:
                 out.append(m.group())
-    out += re.findall(r"\b20(?:2[7-9]|[3-9]\d)\b", answer)
+    stripped = answer
+    for pattern in DATE_PATTERNS:
+        stripped = pattern.sub(" ", stripped)
+    out += [y for y in re.findall(r"\b(20\d\d)\b", stripped) if int(y) > int(as_of[:4])]
     return out
 
 
@@ -83,8 +87,18 @@ def _below_money(envelopes: list[dict]) -> bool:
     )
 
 
-def validate(answer: str, records: list[tuple[str, dict]], gate: dict, allowed_text: str) -> dict:
-    """records: (eid, tam zarf); gate: risk_gate çıktısı; allowed_text: soru + harness mesajları."""
+def validate(
+    answer: str,
+    records: list[tuple[str, dict]],
+    gate: dict,
+    allowed_text: str,
+    as_of: str | None = None,
+) -> dict:
+    """records: (eid, tam zarf); gate: risk_gate çıktısı; allowed_text: soru + harness mesajları.
+
+    as_of: koşunun analiz tarihi (varsayılan config.ANALYSIS_DATE); look-ahead buna göre.
+    """
+    as_of = as_of or config.ANALYSIS_DATE
     hard, soft = [], []
     by_eid = dict(records)
     envelopes = [env for _, env in records]
@@ -128,8 +142,8 @@ def validate(answer: str, records: list[tuple[str, dict]], gate: dict, allowed_t
         hard.append("Zarfla çelişen iddia: strateji para piyasasının altında (BELOW_MONEY_MARKET)")
 
     # Look-ahead
-    for token in _dates_after(answer):
-        hard.append(f"Analiz tarihi ({config.ANALYSIS_DATE}) sonrası tarih: {token}")
+    for token in _dates_after(answer, as_of):
+        hard.append(f"Analiz tarihi ({as_of}) sonrası tarih: {token}")
 
     # Desteksiz sayılar
     summary = build_evidence_bundle(envelopes, answer, allowed_text)["summary"]

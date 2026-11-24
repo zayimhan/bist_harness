@@ -18,7 +18,6 @@ import subprocess
 from datetime import date
 from pathlib import Path
 
-from bist import config
 from bist.harness import format as fm
 from bist.harness.risk_gate import risk_gate
 from bist.harness.router import route
@@ -77,7 +76,6 @@ def write(result: dict, meta: dict, root: Path = LOGS) -> str:
         "system": fm.SYSTEM_VERSION,
         "procedural_version": procedural_version(),
         "commit": git_commit(),
-        "analysis_date": config.ANALYSIS_DATE,
         **meta,
     }
     seq = 0
@@ -89,6 +87,7 @@ def write(result: dict, meta: dict, root: Path = LOGS) -> str:
         (folder / "envelopes" / f"{eid}.json").write_text(to_json(env) + "\n", encoding="utf-8")
     log = {
         "analysis_id": aid,
+        "analysis_date": result["as_of"],
         "meta": meta,
         "data_fingerprint": data_fingerprint(result["_store"]),
         **{k: v for k, v in result.items() if k not in ("messages", "_store")},
@@ -126,12 +125,13 @@ def replay(aid: str, root: Path = LOGS) -> dict:
         if not eid:
             continue  # çalıştırılmayan çağrı (izin dışı, aynı argüman)
         if name == "compare_strategies":
-            same = json.loads(to_json(compare_strategies())) == stored[eid]["result"]
+            fresh = json.loads(to_json(compare_strategies(**call["arguments"])))
+            same = fresh == stored[eid]["result"]
         else:
             same = json.loads(to_json(call_tool(name, call["arguments"]))) == stored[eid]
         if not same:
             mismatches.append(f"{eid} {name}: zarf farklı")
-    r = route(log["question"])
+    r = route(log["question"], log["as_of"])
     if r.as_dict() != log["route"]:
         mismatches.append("router farklı")
     effective = "out_of_scope" if r.unsupported else r.question_type
@@ -141,7 +141,8 @@ def replay(aid: str, root: Path = LOGS) -> dict:
     for i, (answer, stored_check) in enumerate(
         zip(log["answers"], log["validations"], strict=True)
     ):
-        check = validate(answer, records, gate, allowed_before_answer(messages, i))
+        allowed = allowed_before_answer(messages, i)
+        check = validate(answer, records, gate, allowed, log["as_of"])
         if {k: check[k] for k in stored_check} != stored_check:
             mismatches.append(f"doğrulama {i + 1} farklı")
     return {"analysis_id": aid, "replay_ok": not mismatches, "mismatches": mismatches}

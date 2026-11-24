@@ -19,6 +19,7 @@
    "sector_catch_up"
   ],
   "unsupported": null,
+  "as_of": "2026-09-10",
   "needs_model_turn": false,
   "reason": "öncelik kuralı: sector_catch_up"
  },
@@ -62,7 +63,7 @@
   {
    "role": "tool",
    "tool_name": "rank_sector_relative_strength",
-   "content": "{\"eid\": \"E2\", \"tool\": \"rank_sector_relative_strength\", \"as_of\": null, \"data_window\": {\"start\": null, \"end\": null}, \"result\": null, \"n_observations\": 0, \"incomplete\": {\"count\": 0, \"reason\": null}, \"warnings\": [{\"code\": \"INVALID_PARAMS\", \"message_tr\": \"Geçersiz parametre: girdi: group, tickers ve ticker'dan yalnız birini ver. Grup sorusu ise yalnız group='PERAKENDE' kullan, tickers çıkar; özel hisse listesi ise yalnız tickers=['BIMAS', 'MGROS', 'MAVI'] kullan, group çıkar.\"}], \"gate\": \"ANALYSIS_UNSAFE\"}"
+   "content": "{\"eid\": \"E2\", \"tool\": \"rank_sector_relative_strength\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": null, \"end\": null}, \"result\": null, \"n_observations\": 0, \"incomplete\": {\"count\": 0, \"reason\": null}, \"warnings\": [{\"code\": \"INVALID_PARAMS\", \"message_tr\": \"Geçersiz parametre: girdi: group, tickers ve ticker'dan yalnız birini ver. Grup sorusu ise yalnız group='PERAKENDE' kullan, tickers çıkar; özel hisse listesi ise yalnız tickers=['BIMAS', 'MGROS', 'MAVI'] kullan, group çıkar.\"}], \"gate\": \"ANALYSIS_UNSAFE\"}"
   },
   {
    "role": "user",
@@ -205,7 +206,7 @@
    "tools": [
     "rank_sector_relative_strength"
    ],
-   "context_tokens": 972,
+   "context_tokens": 975,
    "schema_tokens": 227
   },
   {
@@ -216,7 +217,7 @@
     "get_fundamental_metrics",
     "calculate_fundamental_change"
    ],
-   "context_tokens": 1451,
+   "context_tokens": 1454,
    "schema_tokens": 595
   },
   {
@@ -226,7 +227,7 @@
    "tools": [
     "get_macro_context"
    ],
-   "context_tokens": 2527,
+   "context_tokens": 2530,
    "schema_tokens": 253
   },
   {
@@ -236,7 +237,7 @@
    "tools": [
     "run_backtest"
    ],
-   "context_tokens": 2938,
+   "context_tokens": 2941,
    "schema_tokens": 657
   },
   {
@@ -244,7 +245,7 @@
    "state": "GENERATE_EXPLANATION",
    "train": true,
    "tools": [],
-   "context_tokens": 4379,
+   "context_tokens": 4382,
    "schema_tokens": 0
   }
  ],

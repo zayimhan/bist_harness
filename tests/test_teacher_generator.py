@@ -70,3 +70,19 @@ def test_generated_answers_and_error_variants(sid):
         if params.call_error:
             assert conv["invalid_calls"] == ["INVALID_PARAMS"]
             assert any(not d["train"] for d in conv["decisions"])
+
+
+@real
+def test_s1_flow_with_other_as_of_end_to_end():
+    """Sabit tarih yok: as_of sorudan gelir (2025-12-31 itibarıyla) ve tüm akışa yayılır."""
+    params = gen.Params("sector_catch_up", group="PERAKENDE", end="2025-12-31", variant=1)
+    q = gen.question(params)
+    assert "31.12.2025 itibarıyla" in q
+    conv = gen.run(params, "S1-as-of")
+    assert conv["route"]["as_of"] == "2025-12-31"
+    assert "Analiz tarihi 31.12.2025" in conv["messages"][0]["content"]
+    for _, env in conv["_store"]:
+        if env.get("tool") != "compare_strategies":
+            assert env["as_of"] == "2025-12-31", env["tool"]
+    assert conv["validations"][-1]["ok"], conv["validations"][-1]
+    assert conv["failed_states"] == []

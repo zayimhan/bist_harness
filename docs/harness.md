@@ -219,3 +219,16 @@ ufuklar, örneklem ayrımı, koşul setleri, metrikler, soru kalıbı, hata tür
   doğrulayıcıyı kayıtlı cevaplarda yeniden koşar. `log.evidence(analysis_id)` kanıt paketi
   (MCP aracı için), `log.add_review` insan kararı (§27). Test: `tests/test_harness_log.py`
   (replay_ok, bozulmuş zarf yakalanır, insan kararı replay'i bozmaz, C kurulumu).
+
+## Analiz tarihi (as_of): sabit tarih yok
+
+Analiz tarihi yalnız `config.ANALYSIS_DATE`'te tanımlıdır ve yalnız varsayılandır. Koşunun as_of'u:
+kullanıcının verdiği değer (`engine.run(..., as_of=)`) > sorudaki ifade ("Bugün X", "X itibarıyla",
+"X'e kadar"; `router.asked_as_of`) > config. Bu as_of: sistem isteminde ("Analiz tarihi …"),
+router'ın yıl kırpmasında ve look-ahead tetikleyicisinde (as_of'tan sonraki tarih/yıl →
+out_of_scope), harness'in check_data_quality ve compare_strategies çağrılarında, **modelin her araç
+çağrısına harness tarafından yazılan `as_of`'ta** (modelin verdiği değer yok sayılır; günlükte
+`model_arguments` ayrıca), doğrulayıcının look-ahead denetiminde ve günlükte (`analysis_date`).
+Denetim (2026-11-24): harness, router, planlar, şablonlar ve labels'ta sabit 2026-09-10 kalmadı
+(sistem istemindeki tarih `{as_of}` yer tutucusu; "2027+" kalıpları as_of yılına göre).
+Test: `tests/test_teacher_generator.py::test_s1_flow_with_other_as_of_end_to_end` (S1, 31.12.2025).

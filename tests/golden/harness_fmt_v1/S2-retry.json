@@ -17,6 +17,7 @@
    "weekday_pattern"
   ],
   "unsupported": null,
+  "as_of": "2026-09-10",
   "needs_model_turn": false,
   "reason": "öncelik kuralı: weekday_pattern"
  },
@@ -60,7 +61,7 @@
   {
    "role": "tool",
    "tool_name": "test_weekday_pattern",
-   "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": null, \"data_window\": {\"start\": null, \"end\": null}, \"result\": null, \"n_observations\": 0, \"incomplete\": {\"count\": 0, \"reason\": null}, \"warnings\": [{\"code\": \"INVALID_PARAMS\", \"message_tr\": \"Geçersiz parametre: in_sample: Field required; start: Extra inputs are not permitted; end: Extra inputs are not permitted\"}], \"gate\": \"ANALYSIS_UNSAFE\"}"
+   "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": null, \"end\": null}, \"result\": null, \"n_observations\": 0, \"incomplete\": {\"count\": 0, \"reason\": null}, \"warnings\": [{\"code\": \"INVALID_PARAMS\", \"message_tr\": \"Geçersiz parametre: in_sample: Field required; start: Extra inputs are not permitted; end: Extra inputs are not permitted\"}], \"gate\": \"ANALYSIS_UNSAFE\"}"
   },
   {
    "role": "user",
@@ -124,7 +125,7 @@
    "tools": [
     "test_weekday_pattern"
    ],
-   "context_tokens": 883,
+   "context_tokens": 886,
    "schema_tokens": 414
   },
   {
@@ -132,7 +133,7 @@
    "state": "GENERATE_EXPLANATION",
    "train": true,
    "tools": [],
-   "context_tokens": 1721,
+   "context_tokens": 1724,
    "schema_tokens": 0
   }
  ],

@@ -27,8 +27,14 @@ def tr_num(value: float, digits: int) -> str:
     return f"{MINUS}{text}" if value < 0 else text
 
 
-def system() -> dict:
-    return {"role": "system", "content": SYSTEM_PROMPT}
+def tr_date(day: str) -> str:
+    y, m, d = day.split("-")
+    return f"{d}.{m}.{y}"
+
+
+def system(as_of: str) -> dict:
+    """Sistem istemi; analiz tarihi koşunun as_of'udur (sabit tarih yok)."""
+    return {"role": "system", "content": SYSTEM_PROMPT.replace("{as_of}", tr_date(as_of))}
 
 
 def user(text: str) -> dict:
