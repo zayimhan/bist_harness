@@ -18,6 +18,10 @@ data/raw/**
 data/processed/
 logs/
 
+# Araştırma raporları: yalnız analiz tarihindeki çıktı Git'e girer
+research/reports/*
+!research/reports/2026-09-10/
+
 # Model dosyaları
 *.gguf
 *.safetensors

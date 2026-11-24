@@ -104,7 +104,22 @@ Ayrıntı ve deney eşlemesi: [evaluation.md](evaluation.md).
 Bu ölçüm Faz 7'deki "temel vs ince ayarlı model" karşılaştırmasında da kullanılır. Harness (Faz 4)
 geldiğinde, buradaki `compact` görünümü harness'e taşınır.
 
+## Araştırma raporları (`research/`)
+
+`research/` PDF §36 araştırma raporlarını üretir ve `src/` dışındadır. **Yalnız `bist.tools`
+import eder** (araç çağrıları, `compare_strategies`, `core.labels`, `core.multiple`,
+`core.evidence`); datastore, analytics ve config'e doğrudan erişmez
+(`tests/test_architecture.py`). Sayılar yalnız araç zarflarından gelir. Ayrıntı:
+[research.md](research.md).
+
+| Yol | İçerik |
+|---|---|
+| `research/build_reports.py` | Tek komut; başlık, kanıt denetimi, manifest |
+| `research/common.py`, `holm_table.py` | Çağrı kaydı, sayı biçimi, Markdown, hisseler arası Holm zarfı |
+| `research/report_0N_*.py` | Rapor başına araç çağrıları ve metin |
+| `research/reports/2026-09-10/` | Üretilmiş raporlar, `envelopes/`, `manifest.json` (Git'te yalnız bu klasör) |
+
 ## İleride eklenecek klasörler
 
-Faz geldiğinde açılır: `research/` (senaryo notebook'ları, Faz 3),
-`finetune/` (eğitim verisi ve Colab, Faz 5–6), `logs/` (karar günlükleri, Faz 4).
+Faz geldiğinde açılır: `finetune/` (eğitim verisi ve Colab, Faz 5–6), `logs/` (karar
+günlükleri, Faz 4).

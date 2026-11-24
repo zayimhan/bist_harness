@@ -47,3 +47,19 @@ def test_analytics_is_pure():
         if module.startswith(forbidden)
     ]
     assert not violations, f"analytics saf değil: {violations}"
+
+
+def test_research_imports_only_bist_tools():
+    """research/ yalnız bist.tools'u kullanır (sayılar araç zarflarından gelir)."""
+    research = SRC.parents[1] / "research"
+    local = {p.stem for p in research.glob("*.py")}
+    violations = [
+        f"{path.name}: {module}"
+        for path in research.glob("*.py")
+        for module in _imported_modules(path)
+        if module.startswith("bist")
+        and not module.startswith("bist.tools")
+        or module.startswith(FORBIDDEN_PREFIXES)
+        or (module.split(".")[0] not in local and module.startswith(("pandas", "numpy")))
+    ]
+    assert not violations, f"research/ izin verilmeyen import: {violations}"

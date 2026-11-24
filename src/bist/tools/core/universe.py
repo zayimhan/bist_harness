@@ -139,3 +139,18 @@ def sector_benchmark(mode: str, group: str | None, members: list[str]) -> tuple[
         config.DEFAULT_BENCHMARK,
         f"Özel liste: üyeler aynı grupta değil; {config.DEFAULT_BENCHMARK} kullanıldı.",
     )
+
+
+def study_universe() -> dict:
+    """Çalışma evreni (research/ ve harness için; config'e doğrudan erişmeden).
+
+    analysis_date, universe (30 hisse, sabit sıra), peer_groups (sepet dahil), peer_only,
+    data_start.
+    """
+    return {
+        "analysis_date": config.ANALYSIS_DATE,
+        "data_start": config.DATA_START,
+        "universe": list(config.UNIVERSE),
+        "peer_groups": {name: list(members) for name, members in config.PEER_GROUPS.items()},
+        "peer_only": list(config.PEER_ONLY),
+    }

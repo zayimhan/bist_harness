@@ -1,0 +1,38 @@
+# Araştırma raporları (PDF §36)
+
+`research/` altında, tek komutla üretilir:
+
+```powershell
+python research/build_reports.py
+```
+
+Çıktı `research/reports/2026-09-10/`: `00_index.md`, rapor başına `0N_*.md`, `envelopes/`
+(her araç zarfı, deterministik JSON) ve `manifest.json`. Git'e yalnız analiz tarihindeki çıktı
+girer (`.gitignore`).
+
+| Dosya | PDF §36 | Vaka | Evren tablosu |
+|---|---|---|---|
+| `01_reversal.md` | Technical reversal-event report | ASELS (Soru 3) | 30 hisse, bb_lower_touch h=5 |
+
+## Kurallar
+
+- **Başlık:** as_of, commit (`git rev-parse HEAD`), çalışma ağacı kirliyse işaret, veri parmak
+  izi (kullanılan kaynak manifestlerinin SHA-256 listesinin SHA-256'sı), strateji kuralları
+  (`strategies_v1`), araç sürümleri, üretim komutu. Üretim saati yazılmaz.
+- **Kirli ağaç:** `research/reports/` dışında commit'lenmemiş değişiklik varsa komut durur;
+  `--allow-dirty` ile üretilirse başlıkta işaretlenir.
+- **Sayılar yalnız zarflardan:** rapor kodu yeni istatistik hesaplamaz. Zarf dışı değerler
+  (hisseler arası Holm, anlamlı hisse sayısı, hisse sayısı) `research.derived` zarfına yazılır ve
+  `envelopes/` içinde saklanır.
+- **Kanıt denetimi:** gövde `build_evidence_bundle` ile denetlenir; desteksiz tek sayı varsa
+  üretim başarısız olur. Sabit metindeki sayılar (ufuk, eşik, tarih; `Doc.text` ve tablo
+  başlıkları) izinlidir; veri sayıları `Doc.data` ve tablo hücreleridir. Başlık bloğu (commit,
+  SHA-256) meta veridir, denetim dışıdır. Sınırlama: eşleşme yuvarlama toleransıyla herhangi bir
+  zarf alanına yapılır (eval sadakat kuralıyla aynı); bir sayının yanlış alandan eşleşmesi
+  yakalanmaz.
+- **Hisseler arası Holm:** evren tablolarında her p sütunu hisseler ailesinde Holm ile düzeltilir
+  (`tools.core.multiple`, docs/labels.md). Ham p ve Holm p yan yana; "Anlamlı" Holm'a göre.
+- **Etiket:** vaka etiketi `tools.core.labels` kuralından gelir (docs/labels.md).
+- **Determinizm:** aynı commit ve veriyle çıktı bayt bayt aynıdır (`tests/test_research.py`).
+- **Bağımlılık:** `research/` yalnız `bist.tools` import eder (`tests/test_architecture.py`).
+- Grafik yok (Faz 8).
