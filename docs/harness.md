@@ -125,3 +125,13 @@ assistant turu). Altın: `tests/golden/harness_fmt_v1_s1.json`.
 
 Karar noktaları (5 örnek): bağlam 631 / 1.110 / 2.186 / 2.597 / 4.038 token, şema 227 / 595 /
 253 / 657 / 0. İdeal cevaptaki 26 sayının 26'sı kanıt paketinde destekli.
+
+## Tekrar politikası (`policy.py`)
+
+`StateAttempts` durum başına: `precheck(araç, argümanlar)` çalıştırmadan önce TOOL_NOT_ALLOWED
+veya REPEATED_ARGUMENTS (kanonik JSON: anahtar sıralı, None atılmış); `result(...)` INVALID_PARAMS
+ise geçersiz sayar. Tek düzeltme hakkı: ilk geçersiz çağrı (INVALID_PARAMS, izin dışı araç,
+araç yerine metin) → RETRY (durum `— tekrar hakkı: 1` ile yeniden), ikinci geçersiz çağrı veya
+aynı argümanla tekrar → FAILED. `max_calls > 1` durumunda model `TAMAM` yazınca `finish()`.
+Zorunlu durum başarısız olursa RISK_GATE gate'i ANALYSIS_UNSAFE yapar, izin verilen etiket yalnız
+ANALYSIS_UNSAFE (gerekçe "zorunlu durum başarısız: …"). Test: `tests/test_harness_policy.py`.

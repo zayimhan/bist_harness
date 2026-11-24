@@ -75,8 +75,15 @@ def preview_line(eid: str, comparison: dict) -> str:
     return f"{eid} PREVIEW_STRATEGIES (compare_strategies): {text}."
 
 
-def state(k: int, n: int, spec, retry_of: str | None = None, cont: bool = False) -> dict:
-    """[DURUM k/n] mesajı. retry_of: geçersiz çağrının eid'i (tek tekrar hakkı)."""
+def state(
+    k: int,
+    n: int,
+    spec,
+    retry_of: str | None = None,
+    cont: bool = False,
+    code: str = "INVALID_PARAMS",
+) -> dict:
+    """[DURUM k/n] mesajı. retry_of: geçersiz çağrının eid'i veya "Önceki çağrı" (tek hak)."""
     flag = "zorunlu" if spec.mandatory else "isteğe bağlı"
     head = f"[DURUM {k}/{n}] {spec.name} ({flag})"
     if retry_of:
@@ -84,7 +91,7 @@ def state(k: int, n: int, spec, retry_of: str | None = None, cont: bool = False)
     lines = [head, f"Araçlar: {', '.join(spec.tools)}"]
     if retry_of:
         lines.append(
-            f"{retry_of} geçersiz (INVALID_PARAMS). Hata mesajındaki düzeltmeyle aynı aracı bir "
+            f"{retry_of} geçersiz ({code}). Hata mesajındaki düzeltmeyle aynı aracı bir "
             "kez tekrar çağır; aynı argüman çalıştırılmaz."
         )
     elif cont:

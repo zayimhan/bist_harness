@@ -21,20 +21,44 @@ REQUIRED_WARNINGS = (
 )
 
 
+def _labels(question_type, envelopes, advice, failed_states) -> dict:
+    labels = labels_for(question_type, envelopes, advice_requested=advice)
+    if failed_states:  # zarflar başarılı olsa da zorunlu durum düştü
+        labels = labels_for(
+            question_type,
+            [*envelopes, {"tool": "harness", "gate": "ANALYSIS_UNSAFE", "warnings": []}],
+            advice_requested=advice,
+        )
+        labels["reasons"] = [f"zorunlu durum başarısız: {', '.join(failed_states)}"]
+    return labels
+
+
 def _valid(envelope: dict) -> bool:
     return not any(w["code"] == "INVALID_PARAMS" for w in envelope.get("warnings", []))
 
 
-def risk_gate(question_type: str, records: list[tuple[str, dict]], advice: bool) -> dict:
-    """records: (eid, tam zarf) — harness ve model çağrıları, kayıt sırasıyla."""
+def risk_gate(
+    question_type: str,
+    records: list[tuple[str, dict]],
+    advice: bool,
+    failed_states: list[str] | None = None,
+) -> dict:
+    """records: (eid, tam zarf) — harness ve model çağrıları, kayıt sırasıyla.
+
+    failed_states: tekrar hakkı biten zorunlu durumlar; varsa gate ANALYSIS_UNSAFE (PDF §23:
+    zorunlu durum atlanamaz, başarısızlık güvenli başarısızlıktır).
+    """
     valid = [(eid, env) for eid, env in records if _valid(env)]
     envelopes = [env for _, env in valid]
-    gate = Gate.worst([env.get("gate", Gate.PASS) for env in envelopes])
+    statuses = [env.get("gate", Gate.PASS) for env in envelopes]
+    if failed_states:
+        statuses.append(Gate.ANALYSIS_UNSAFE)
+    gate = Gate.worst(statuses)
     codes = {w["code"] for env in envelopes for w in env.get("warnings", [])}
     eids = [eid for eid, _ in records]
     return {
         "gate": str(gate),
         "eids": f"{eids[0]}–{eids[-1]}" if len(eids) > 1 else (eids[0] if eids else "—"),
-        "labels": labels_for(question_type, envelopes, advice_requested=advice),
+        "labels": _labels(question_type, envelopes, advice, failed_states),
         "required_warnings": [c for c in REQUIRED_WARNINGS if c in codes],
     }
