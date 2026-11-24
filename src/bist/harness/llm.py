@@ -16,21 +16,36 @@ DEFAULT_OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 16384, "num_gpu": 99
 
 
 class OllamaModel:
-    def __init__(self, model: str = DEFAULT_MODEL, options: dict | None = None) -> None:
+    def __init__(
+        self,
+        model: str = DEFAULT_MODEL,
+        options: dict | None = None,
+        answer_options: dict | None = None,
+        fresh_answer: bool = False,
+    ) -> None:
+        """answer_options: yalnız GENERATE_EXPLANATION turunda eklenen seçenekler (ör. top_k 1);
+        fresh_answer: cevap turundan önce model boşaltılır (istem önbelleği taşınmaz). İkisi
+        tekrarlanabilirlik deneyi içindir (docs/evaluation.md); varsayılan kapalı."""
         import ollama  # noqa: PLC0415  (isteğe bağlı bağımlılık)
 
         self.client = ollama
         self.model = model
         self.options = {**DEFAULT_OPTIONS, **(options or {})}
+        self.answer_options = answer_options or {}
+        self.fresh_answer = fresh_answer
 
     def act(self, messages, tools, state, ctx) -> Turn:
+        answer = state == "GENERATE_EXPLANATION"
+        if answer and self.fresh_answer:
+            self.client.generate(model=self.model, prompt="", keep_alive=0)  # boşalt
+        options = {**self.options, **(self.answer_options if answer else {})}
         started = time.perf_counter()
         try:
             response = self.client.chat(
                 model=self.model,
                 messages=messages,
                 tools=schemas(tuple(tools)) or None,
-                options=self.options,
+                options=options,
             )
         except self.client.ResponseError as error:  # bağlam taşması vb.: ölçüm olarak kaydedilir
             return Turn(text="", metrics={"llm_error": str(error), "state": state})

@@ -205,7 +205,8 @@ def run_all(args) -> list[dict]:
     from bist.harness.llm import OllamaModel
 
     golden = {q["id"]: q for q in json.loads(GOLDEN.read_text(encoding="utf-8"))["questions"]}
-    model = OllamaModel(args.model, {"num_ctx": args.num_ctx})
+    answer_options = {"top_k": args.answer_top_k} if args.answer_top_k else None
+    model = OllamaModel(args.model, {"num_ctx": args.num_ctx}, answer_options, args.fresh_answer)
     out_raw = args.out / "raw.jsonl"
     records = []
     with out_raw.open("w", encoding="utf-8", newline="\n") as f:
@@ -503,6 +504,9 @@ def main() -> int:
     parser.add_argument("--questions", nargs="+", help="yalnız bu soru kimlikleri (duman testi)")
     parser.add_argument("--compare-harness", type=Path,
                         help="önceki harness koşusunun raw(_rescored).jsonl dosyası (yan yana)")  # fmt: skip
+    parser.add_argument("--answer-top-k", type=int, help="deney: cevap turunda top_k")
+    parser.add_argument("--fresh-answer", action="store_true",
+                        help="deney: cevap turundan önce model boşaltılır (önbelleksiz)")  # fmt: skip
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--rescore", action="store_true",
                         help="--rebuild + günlüklerden yeniden puanla (raw_rescored.jsonl)")  # fmt: skip
