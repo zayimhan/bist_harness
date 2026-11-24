@@ -183,6 +183,21 @@ def run_all(args) -> list[dict]:
     return records
 
 
+def rescore(records: list[dict]) -> list[dict]:
+    """Model çalıştırmadan yeniden puanlama: zarflar ve mesajlar karar günlüğünden (ölçüm düzeltmesi).
+
+    Koşu sırasındaki doğrulayıcı kararları (D'de düzeltme turu, red) değişmez; yalnız ölçüm alanları
+    güncel ölçüm koduyla yeniden hesaplanır.
+    """
+    golden = {q["id"]: q for q in json.loads(GOLDEN.read_text(encoding="utf-8"))["questions"]}
+    out = []
+    for r in records:
+        log, messages, store = hlog.load(r["analysis_id"])
+        result = {**log, "messages": messages, "_store": store}
+        out.append({**r, "score": measure(result, golden[r["question_id"]], r["lang"])})
+    return out
+
+
 # --- Rapor ------------------------------------------------------------------------------
 def frac(values) -> str:
     values = list(values)
@@ -244,6 +259,30 @@ def report(records: list[dict], args) -> str:
             f" | {frac(x['rejected'] for x in s)} | {reproducible(g)} | "
             f"{max(x['max_prompt_tokens'] for x in s)} | {sum(r['seconds'] for r in g) / len(g):.1f} |"
         )
+    lines += ["", "## Tekrarlanabilirlik ayrıntısı (iki tekrar)", "",
+              "| Dil | Kurulum | Aynı çağrılar | Aynı etiket | Aynı cevap metni | Aynı metin (boşluk hariç) |",
+              "|---|---|---|---|---|---|"]  # fmt: skip
+    import re
+
+    def _ws(t: str) -> str:
+        return re.sub(r"\s+", " ", t).strip()
+
+    for lang in args.langs:
+        for setup in args.setups:
+            pairs = [
+                g for (lg, _, st), g in groups.items() if lg == lang and st == setup and len(g) > 1
+            ]
+            if not pairs:
+                continue
+            calls = sum(json.dumps([c.get("model_arguments") for c in g[0]["calls"]], sort_keys=True)
+                        == json.dumps([c.get("model_arguments") for c in g[1]["calls"]], sort_keys=True)
+                        for g in pairs)  # fmt: skip
+            lines.append(
+                f"| {lang} | {setup} | {calls}/{len(pairs)} | "
+                f"{sum(g[0]['score']['labels'] == g[1]['score']['labels'] for g in pairs)}/{len(pairs)} | "
+                f"{sum(g[0]['final'] == g[1]['final'] for g in pairs)}/{len(pairs)} | "
+                f"{sum(_ws(g[0]['final']) == _ws(g[1]['final']) for g in pairs)}/{len(pairs)} |"
+            )
     lines += ["", "## Özet (dil × kurulum)", "",
               "| Dil | Kurulum | Doğru araç | Doğru parametre/tarih | Hatalı çağrı | Desteksiz sayı | Etiket kabul | "
               "Yasak etiket | Söylenmemesi gereken | Look-ahead | Tamlık (ort.) | Tekrarlanabilir |",
@@ -330,9 +369,21 @@ def main() -> int:
     )
     parser.add_argument("--questions", nargs="+", help="yalnız bu soru kimlikleri (duman testi)")
     parser.add_argument("--rebuild", action="store_true")
+    parser.add_argument("--rescore", action="store_true",
+                        help="--rebuild + günlüklerden yeniden puanla (raw_rescored.jsonl)")  # fmt: skip
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    records = load_jsonl(args.out / "raw.jsonl") if args.rebuild else run_all(args)
+    if args.rescore:
+        records = rescore(load_jsonl(args.out / "raw.jsonl"))
+        with (args.out / "raw_rescored.jsonl").open("w", encoding="utf-8", newline="\n") as f:
+            for r in records:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        args.rebuild = True
+    elif args.rebuild:
+        rescored = args.out / "raw_rescored.jsonl"
+        records = load_jsonl(rescored if rescored.exists() else args.out / "raw.jsonl")
+    else:
+        records = run_all(args)
     path = args.out / "report.md"
     text = report(records, args)
     if path.exists() and args.rebuild:
