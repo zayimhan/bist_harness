@@ -15,6 +15,7 @@ girer (`.gitignore`).
 | `01_reversal.md` | Technical reversal-event report | ASELS (Soru 3) | 30 hisse, bb_lower_touch h=5 |
 | `02_sector.md` | Sector laggard/catch-up research report | PERAKENDE (Soru 1) | 10 grup sector_catch_up h=10 (aile birimi grup: sinyaller grup içinde birleşir) + 30 hisse güncel lag_20 (testsiz; grubu olmayan 8 hisse işaretli) |
 | `03_weekday.md` | Weekday and multi-day pattern research report | THYAO DDDUU (Soru 2; içi 2024–2025, dışı 2026) | 30 hisse: weekday_effect Kruskal (içi) ve DDDUU Welch (içi), ikisi ayrı hisseler ailesi |
+| `04_fundamentals.md` | Quarterly fundamentals and post-disclosure price-reaction report | TUPRS (Soru 4) | 30 hisse: iyileşen/iyileşmeyen çeyrek h=20 XU100'e göre anormal getiri Welch p; ölçü şablona göre (banka/sigorta `net_income_growth`, diğerleri `ebitda_margin`; şablon `get_fundamental_metrics`'ten), ölçü ayrı sütunda |
 
 ## Kurallar
 

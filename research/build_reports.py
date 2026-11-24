@@ -27,7 +27,12 @@ from bist.tools import to_json  # noqa: E402
 from bist.tools.core.universe import study_universe  # noqa: E402
 
 ROOT = HERE.parent
-REPORTS = ["report_01_reversal", "report_02_sector", "report_03_weekday"]
+REPORTS = [
+    "report_01_reversal",
+    "report_02_sector",
+    "report_03_weekday",
+    "report_04_fundamentals",
+]
 OUTPUT_IGNORED = "research/reports/"
 
 
