@@ -256,3 +256,17 @@ def test_descriptions_carry_usage_rules():
     )
     assert tools["get_fundamental_metrics"]["description"].startswith("En fazla 6 metrikle")
     assert "ayrı sektör sıralaması gerekmez" in tools["calculate_fundamental_change"]["description"]
+
+
+def test_compact_schema_uses_ollama_key_order():
+    """Ollama şemayı type, items, description, enum sırasıyla yazar; biz de öyle üretiriz."""
+    from bist.tools.core.schema import PROPERTY_ORDER
+
+    for tool in to_ollama_tools(compact=True):
+        params = tool["function"]["parameters"]
+        assert list(params)[0] == "type"
+        for prop in params["properties"].values():
+            keys = [k for k in prop if k in PROPERTY_ORDER]
+            assert keys == [k for k in PROPERTY_ORDER if k in prop]
+            extras = [i for i, k in enumerate(prop) if k not in PROPERTY_ORDER]
+            assert all(i >= len(keys) for i in extras)  # format vb. en sonda

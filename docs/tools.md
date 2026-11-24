@@ -205,6 +205,11 @@ görünüm 1.135 token.
 - `$ref`'ler gömülür; `title`, `default`, sayısal sınırlar, `additionalProperties`
   çıkar; `X | None` → `X`; nesne birleşimleri (strateji, örüntü türleri) tek nesneye
   birleşir, ayırt edici alan (`type`) enum olur; açıklamalar ilk cümleye iner.
+- **Anahtar sırası Ollama'nınkiyle aynı** (`ollama_order`): parametreler `type`, `required`,
+  `properties`; her özellik `type`, `items`, `description`, `enum`, `properties`, sonra kalanlar
+  (`format` …). Ollama 0.40 şemayı bu sırayla yeniden yazıyor; farklı sırada verilen şema araç
+  başına ±1 token farklı render ediliyordu. Aynı sırayla ince ayar (HF şablonu) ve çıkarım (Ollama)
+  aynı metni görür (finetune/check_template.py; docs/harness_design.md §10.3).
 - **Seçim parametreleri kalır** (enum): `strategy`, `event_type`, `conditions`, örüntü
   `type`/`signs`, `technical_confirm` vb.
 - **Sayısal ince ayar parametreleri çıkar** (`advanced`): `calculate_indicators.params`,

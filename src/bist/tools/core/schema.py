@@ -104,10 +104,35 @@ def _drop_path(schema: dict, path: str) -> None:
             node.pop("required")
 
 
+# Ollama (0.40) araç şemasını kendi yapısına çevirip yeniden yazar: özellik anahtarları type,
+# items, description, enum, properties sırasına girer, kalanlar (format …) sonra gelir.
+# Sıkıştırılmış şema aynı sırada üretilir; böylece ince ayarda (HF şablonu) ve çıkarımda
+# (Ollama) render edilen metin aynıdır (finetune/check_template.py, harness_design.md §10.3).
+PROPERTY_ORDER = ("type", "items", "description", "enum", "properties")
+
+
+def ollama_order(node: dict) -> dict:
+    """Parametre şemasını Ollama'nın yazdığı anahtar sırasına getirir (içerik değişmez)."""
+    out = {"type": node.get("type", "object")}
+    if "required" in node:
+        out["required"] = node["required"]
+    out["properties"] = {k: _ordered_property(v) for k, v in node.get("properties", {}).items()}
+    out.update({k: v for k, v in node.items() if k not in out})
+    return out
+
+
+def _ordered_property(prop: dict) -> dict:
+    out = {k: prop[k] for k in PROPERTY_ORDER if k in prop}
+    if "properties" in out:
+        out["properties"] = {k: _ordered_property(v) for k, v in out["properties"].items()}
+    out.update({k: v for k, v in prop.items() if k not in out})
+    return out
+
+
 def compact_schema(schema: dict, advanced: tuple[str, ...] = ()) -> dict:
     """Pydantic şemasının sıkıştırılmış hali (advanced: noktalı alan yolları çıkarılır)."""
     resolved = _resolve(copy.deepcopy(schema), schema.get("$defs", {}))
     simple = _simplify(resolved)
     for path in advanced:
         _drop_path(simple, path)
-    return simple
+    return ollama_order(simple)
