@@ -159,3 +159,19 @@ sonraki tam koşudur.
 - (c) Tekrarlanabilirlik: Ollama'da aynı bağlamda cevap metni değişiyor; kararın (çağrılar, etiket,
   kanıt sayıları) tekrarlandığı ayrıca raporlanıyor. Metin eşitliği için deneme: cevap turunda
   `num_predict` sabit + önbelleksiz istek (keep_alive 0) — ölçüp öneririm.
+
+## Ek: S4-en D, düzeltilmiş doğrulayıcıyla yeniden koşu (2026-11-25)
+
+Ana tablolar ve `report_initial.md` değişmedi. Yıl kalıbı düzeltmesinden (5d58b62) sonra S4-en D 4
+tekrar koşuldu (aynı model ve ayarlar; ayrıntı `ek_s4_en_D/report.md`, `ek_s4_en_D/raw.jsonl`).
+Not: bu koşuda tekrar politikası genişletilmişti (ad9b9d2); S4'te geçersiz çağrı olmadığından etkisi
+yok. harness_fmt_v1 aynı.
+
+| Koşu | Doğru araç | Doğru parametre (ham) | Temel parametre | Desteksiz sayı | Etiket kabul | Doğrulayıcı ilk/son | Red | Tamlık |
+|---|---|---|---|---|---|---|---|---|
+| base_v3 S4-en D (2 koşu, eski doğrulayıcı) | 2/2 | 2/2 | 2/2 | 0/56 | 2/2 | 0/2 / 0/2 | 2/2 | 0.36 |
+| Ek (4 koşu, düzeltilmiş doğrulayıcı) | 4/4 | 4/4 | 4/4 | 0/108 | 4/4 (WATCH) | 4/4 / 4/4 | 0/4 | 0.29 |
+
+Eski koşulardaki iki red yalnız yanlış look-ahead alarmından ("−1.2034" → 2034) geliyordu;
+düzeltilmiş doğrulayıcıyla cevaplar ilk turda geçti, şablon cevaba düşülmedi. Dört tekrarın
+çağrıları, etiketi, sayı kümesi ve cevap metni birebir aynı (ilk koşu 20 s, sonrakiler 12 s).
