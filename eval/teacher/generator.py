@@ -365,8 +365,44 @@ def build_fundamental(records, gate, p: Params) -> str:
         f"ortalama {n(s20['xu100']['improved_mean_pp'])} puan, iyileşmeyen {s20['n_not_improved']} çeyrek "
         f"{n(s20['xu100']['not_improved_mean_pp'])} puan; Welch p {n(s20['xu100']['welch_p'])}.",
     ]
+    evidence.append(f"[{e_c} calculate_fundamental_change] {completion_sentence(ch)}")
     short = "İyileşen çeyreklerin fiyat tepkisi farkı sınandı; bu bir nedensellik kanıtı değildir."
     return _finish(short, evidence, records, gate)
+
+
+DATE_SUFFIX = {
+    "1": "'de",
+    "2": "'de",
+    "3": "'te",
+    "4": "'te",
+    "5": "'te",
+    "6": "'da",
+    "7": "'de",
+    "8": "'de",
+    "9": "'da",
+}  # fmt: skip  (yılın son rakamının okunuşu)
+
+
+def completion_sentence(envelope: dict, horizon: str = "20") -> str:
+    """Q4: en son açıklamanın h günlük ufku tamamlandı mı (zarftaki bitiş tarihiyle)."""
+    events = envelope["result"]["events"]
+    last = max(events, key=lambda e: e["announced"])
+    year, q = last["period"].split("_")
+    label = f"{q}Ç{year[2:]}"
+    cell = last["horizons"][horizon]
+    announced = tr_date(last["announced"])
+    if cell["complete"]:
+        end = tr_date(cell["end_date"])
+        suffix = DATE_SUFFIX.get(end[-1], "'de")
+        return (
+            f"Tamamlanma kontrolü: {label} açıklaması {announced}; {horizon} günlük ufuk "
+            f"{end}{suffix} bitti, analiz tarihinden önce, tamamlandı."
+        )
+    return (
+        f"Tamamlanma kontrolü: {label} açıklaması {announced}; {horizon} günlük ufuk analiz "
+        f"tarihine kadar tamamlanmadı ({cell['days_observed']} işlem günü gözlendi), "
+        "istatistiğe girmedi."
+    )
 
 
 def build_macro(records, gate, p: Params) -> str:

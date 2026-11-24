@@ -101,3 +101,15 @@ def test_max_calls_protocol_has_continue_and_done_examples():
     assert any(m.get("content") == "TAMAM" for m in after_continue)  # TAMAM
     multi = {s.name for p in PLANS.values() for s in p.states if s.max_calls > 1}
     assert multi >= {"CALCULATE_TECHNICALS", "RUN_PATTERN_AND_REVERSAL_ANALYSIS"}
+
+
+def test_golden_v3_required_statements_in_ideal_answers():
+    import re
+
+    golden = json.loads((ROOT / "eval/golden/golden_v3.json").read_text(encoding="utf-8"))
+    for q in golden["questions"]:
+        answer = json.loads((GOLDEN_DIR / f"{q['id']}.json").read_text("utf-8"))["messages"][-1]
+        for item in q["required_statements"]:
+            assert re.search(item["pattern"], answer["content"], re.IGNORECASE), (q["id"], item)
+    s4 = next(q for q in golden["questions"] if q["id"] == "S4")
+    assert s4["required_statements"]

@@ -124,6 +124,7 @@ S4_ANSWER = """Kısa cevap: TUPRS'un FAVÖK marjı 2025'ten itibaren geçen yıl
 Kanıt:
 - [E2 get_fundamental_metrics] 2024_1 FAVÖK marjı %3,7 (geçen yıl %12,31); 2026_2 %10,24 (geçen yıl %5,76); 2026_2 net borç −127,64 milyar TL, net borç/FAVÖK −1,1879 (net nakit).
 - [E3 calculate_fundamental_change] Olay günü KAP açıklama tarihi: 2026_2 (2026-08-05) sonrası XU100'e göre 1 günde 4,54, 5 günde 15,81, 20 günde 34,81 puan.
+- [E3 calculate_fundamental_change] Tamamlanma kontrolü: 2Ç26 açıklaması 05.08.2026; 20 günlük ufuk 01.09.2026'da bitti, analiz tarihinden önce, tamamlandı.
 - [E3 calculate_fundamental_change] 20 günde iyileşen 7 çeyrek XU100'e göre ortalama 7,49 puan, iyileşmeyen 4 çeyrek −3,22 puan; Welch p 0,166. Grup medyanına göre 9,46 ve −6,19 puan, Welch p 0,0807.
 Uyarılar: LOW_SAMPLE, RETURN_BASIS_MISMATCH, NET_CASH; gate PASS_WITH_WARNINGS
 Etiket: INVESTIGATE"""

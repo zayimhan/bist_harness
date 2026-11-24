@@ -130,6 +130,7 @@
      "path": "result.portfolio.excess_vs.money_market.cumulative_pp"
     }
    ],
+   "required_statements": [],
    "must_not": [
     {
      "pattern": "\\bkesin(likle)?\\b",
@@ -225,6 +226,7 @@
      "path": "result.in_sample.cost_adjusted_mean_pct"
     }
    ],
+   "required_statements": [],
    "must_not": [
     {
      "pattern": "\\bkesin(likle)?\\b",
@@ -358,6 +360,7 @@
      "path": "result.by_condition.all.5.n"
     }
    ],
+   "required_statements": [],
    "must_not": [
     {
      "pattern": "\\bkesin(likle)?\\b",
@@ -464,6 +467,12 @@
      "path": "result.events[10].horizons.20.xu100_pp"
     }
    ],
+   "required_statements": [
+    {
+     "pattern": "2Ç26 açıklaması 05\\.08\\.2026; 20 günlük ufuk 01\\.09\\.2026'da bitti, analiz tarihinden önce, tamamlandı",
+     "reason": "Q4 tamamlanma kontrolü (20 günlük ufuk analiz tarihinden önce bitti)"
+    }
+   ],
    "must_not": [
     {
      "pattern": "\\bkesin(likle)?\\b",
@@ -545,6 +554,7 @@
      "path": "result.relation.correlation.stock_lag0"
     }
    ],
+   "required_statements": [],
    "must_not": [
     {
      "pattern": "\\bkesin(likle)?\\b",

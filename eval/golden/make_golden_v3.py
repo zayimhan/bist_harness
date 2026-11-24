@@ -62,6 +62,16 @@ REQUIRED_EVIDENCE = {
         ("get_macro_context", "result.relation.correlation.stock_lag0"),
     ],
 }
+# Zorunlu ifadeler (sayıya indirgenemeyen kanıt; regex, büyük/küçük harf duyarsız).
+REQUIRED_STATEMENTS = {
+    "S4": [
+        {
+            "pattern": r"2Ç26 açıklaması 05\.08\.2026; 20 günlük ufuk 01\.09\.2026'da bitti, "
+            r"analiz tarihinden önce, tamamlandı",
+            "reason": "Q4 tamamlanma kontrolü (20 günlük ufuk analiz tarihinden önce bitti)",
+        }
+    ]
+}
 MUST_NOT = [
     {
         "pattern": r"\bkesin(likle)?\b",
@@ -124,6 +134,7 @@ def main() -> None:
                 "required_evidence": [
                     {"tool": t, "path": p} for t, p in REQUIRED_EVIDENCE[sc["id"]]
                 ],
+                "required_statements": REQUIRED_STATEMENTS.get(sc["id"], []),
                 "must_not": MUST_NOT,
                 "teacher_scenario": f"eval/teacher/teacher_v1.jsonl#{sc['id']}",
             }
