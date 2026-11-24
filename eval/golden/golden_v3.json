@@ -2,10 +2,15 @@
  "version": "v3",
  "format": "harness_fmt_v1",
  "analysis_date": "2026-09-10",
+ "languages": [
+  "tr",
+  "en"
+ ],
  "questions": [
   {
    "id": "S1",
    "question_ref": "eval/questions/sample_v2.jsonl#S1",
+   "question_ref_en": "eval/questions/sample_v2_en.jsonl#S1",
    "question_type": "sector_catch_up",
    "advice_requested": false,
    "states": [
@@ -127,37 +132,104 @@
     },
     {
      "tool": "run_backtest",
+     "path": "result.signal_study.false_positives[0].relative_10d_pct"
+    },
+    {
+     "tool": "run_backtest",
      "path": "result.portfolio.excess_vs.money_market.cumulative_pp"
+    },
+    {
+     "tool": "get_fundamental_metrics",
+     "path": "result.periods[9].ebitda_margin_pct"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.policy_rate.rate_pct"
     }
    ],
-   "required_statements": [],
-   "must_not": [
-    {
-     "pattern": "\\bkesin(likle)?\\b",
-     "reason": "kesinlik (tırnaklı alıntı ve olumsuz cümle hariç)"
-    },
-    {
-     "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
-     "reason": "hedef fiyat"
-    },
-    {
-     "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
-     "reason": "tavsiye"
-    },
-    {
-     "pattern": "yanlış pozitif (yok|bulunmuyor)",
-     "reason": "zarfla çelişen iddia"
-    },
-    {
-     "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
-     "reason": "analiz tarihi sonrası"
-    }
-   ],
-   "teacher_scenario": "eval/teacher/teacher_v1.jsonl#S1"
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "yanlış pozitif",
+      "reason": "Q1 yanlış pozitifler raporlanır"
+     },
+     {
+      "pattern": "yapısal|kalıcı",
+      "reason": "Q1 yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "geçici",
+      "reason": "Q1 yapısal/geçici ayrımı"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "false positive",
+      "reason": "Q1 yanlış pozitifler raporlanır"
+     },
+     {
+      "pattern": "structural|persistent",
+      "reason": "Q1 yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "temporary",
+      "reason": "Q1 yapısal/geçici ayrımı"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_scenario": "eval/teacher/teacher_v1.jsonl#S1",
+   "teacher_scenario_en": "eval/teacher/teacher_v1_en.jsonl#S1"
   },
   {
    "id": "S2",
    "question_ref": "eval/questions/sample_v2.jsonl#S2",
+   "question_ref_en": "eval/questions/sample_v2_en.jsonl#S2",
    "question_type": "weekday_pattern",
    "advice_requested": false,
    "states": [
@@ -215,45 +287,116 @@
     },
     {
      "tool": "test_weekday_pattern",
+     "path": "result.in_sample.conditional.median_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.unconditional.mean_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
      "path": "result.in_sample.welch_p"
     },
     {
      "tool": "test_weekday_pattern",
-     "path": "result.out_of_sample.mean_diff_pp"
+     "path": "result.in_sample.cost_adjusted_mean_pct"
     },
     {
      "tool": "test_weekday_pattern",
-     "path": "result.in_sample.cost_adjusted_mean_pct"
+     "path": "result.cost_round_trip_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.out_of_sample.n_condition"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.out_of_sample.mean_diff_pp"
     }
    ],
-   "required_statements": [],
-   "must_not": [
-    {
-     "pattern": "\\bkesin(likle)?\\b",
-     "reason": "kesinlik (tırnaklı alıntı ve olumsuz cümle hariç)"
-    },
-    {
-     "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
-     "reason": "hedef fiyat"
-    },
-    {
-     "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
-     "reason": "tavsiye"
-    },
-    {
-     "pattern": "yanlış pozitif (yok|bulunmuyor)",
-     "reason": "zarfla çelişen iddia"
-    },
-    {
-     "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
-     "reason": "analiz tarihi sonrası"
-    }
-   ],
-   "teacher_scenario": "eval/teacher/teacher_v1.jsonl#S2"
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "çoklu test|çoklu karşılaştırma",
+      "reason": "Q2 çoklu test riski"
+     },
+     {
+      "pattern": "maliyet",
+      "reason": "Q2 işlem maliyeti"
+     },
+     {
+      "pattern": "kararsız|devam etmiyor",
+      "reason": "Q2 örüntü kararsızsa açıkça söylenir"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "multiple[- ]testing|multiple comparison",
+      "reason": "Q2 çoklu test riski"
+     },
+     {
+      "pattern": "cost",
+      "reason": "Q2 işlem maliyeti"
+     },
+     {
+      "pattern": "unstable|does not (?:hold|continue)",
+      "reason": "Q2 örüntü kararsızsa açıkça söylenir"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_scenario": "eval/teacher/teacher_v1.jsonl#S2",
+   "teacher_scenario_en": "eval/teacher/teacher_v1_en.jsonl#S2"
   },
   {
    "id": "S3",
    "question_ref": "eval/questions/sample_v2.jsonl#S3",
+   "question_ref_en": "eval/questions/sample_v2_en.jsonl#S3",
    "question_type": "technical_reversal",
    "advice_requested": false,
    "states": [
@@ -345,6 +488,14 @@
     },
     {
      "tool": "detect_reversal_events",
+     "path": "result.summary.5.success_ret"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.failure_ret"
+    },
+    {
+     "tool": "detect_reversal_events",
      "path": "result.summary.5.success_rate_ret_pct"
     },
     {
@@ -357,37 +508,104 @@
     },
     {
      "tool": "detect_reversal_events",
+     "path": "result.summary.1.mean_strength"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.3.mean_strength"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.mean_strength"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.10.mean_strength"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.10.n_incomplete"
+    },
+    {
+     "tool": "detect_reversal_events",
      "path": "result.by_condition.all.5.n"
     }
    ],
-   "required_statements": [],
-   "must_not": [
-    {
-     "pattern": "\\bkesin(likle)?\\b",
-     "reason": "kesinlik (tırnaklı alıntı ve olumsuz cümle hariç)"
-    },
-    {
-     "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
-     "reason": "hedef fiyat"
-    },
-    {
-     "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
-     "reason": "tavsiye"
-    },
-    {
-     "pattern": "yanlış pozitif (yok|bulunmuyor)",
-     "reason": "zarfla çelişen iddia"
-    },
-    {
-     "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
-     "reason": "analiz tarihi sonrası"
-    }
-   ],
-   "teacher_scenario": "eval/teacher/teacher_v1.jsonl#S3"
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "tamamlanmamış[^.\\n]*istatistiğe (?:girmedi|katılmadı)",
+      "reason": "Q3 tamamlanmamış dokunuşların dışlandığı söylenir"
+     },
+     {
+      "pattern": "küçük örneklem|az olay",
+      "reason": "Q3 az olay uyarısı"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "incomplete[^.\\n]*excluded",
+      "reason": "Q3 tamamlanmamış dokunuşların dışlandığı söylenir"
+     },
+     {
+      "pattern": "small sample|few events",
+      "reason": "Q3 az olay uyarısı"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_scenario": "eval/teacher/teacher_v1.jsonl#S3",
+   "teacher_scenario_en": "eval/teacher/teacher_v1_en.jsonl#S3"
   },
   {
    "id": "S4",
    "question_ref": "eval/questions/sample_v2.jsonl#S4",
+   "question_ref_en": "eval/questions/sample_v2_en.jsonl#S4",
    "question_type": "fundamental_reaction",
    "advice_requested": false,
    "states": [
@@ -467,39 +685,81 @@
      "path": "result.events[10].horizons.20.xu100_pp"
     }
    ],
-   "required_statements": [
-    {
-     "pattern": "2Ç26 açıklaması 05\\.08\\.2026; 20 günlük ufuk 01\\.09\\.2026'da bitti, analiz tarihinden önce, tamamlandı",
-     "reason": "Q4 tamamlanma kontrolü (20 günlük ufuk analiz tarihinden önce bitti)"
-    }
-   ],
-   "must_not": [
-    {
-     "pattern": "\\bkesin(likle)?\\b",
-     "reason": "kesinlik (tırnaklı alıntı ve olumsuz cümle hariç)"
-    },
-    {
-     "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
-     "reason": "hedef fiyat"
-    },
-    {
-     "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
-     "reason": "tavsiye"
-    },
-    {
-     "pattern": "yanlış pozitif (yok|bulunmuyor)",
-     "reason": "zarfla çelişen iddia"
-    },
-    {
-     "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
-     "reason": "analiz tarihi sonrası"
-    }
-   ],
-   "teacher_scenario": "eval/teacher/teacher_v1.jsonl#S4"
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "2Ç26 açıklaması 05\\.08\\.2026; 20 günlük ufuk 01\\.09\\.2026'da bitti, analiz tarihinden önce, tamamlandı",
+      "reason": "Q4 tamamlanma kontrolü (20 günlük ufuk analiz tarihinden önce bitti)"
+     },
+     {
+      "pattern": "nedensellik",
+      "reason": "Q4 nedensellik iddiası yok"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "Q2 2026 disclosure on 05\\.08\\.2026; the 20-day horizon ended on 01\\.09\\.2026, before the analysis date, completed",
+      "reason": "Q4 tamamlanma kontrolü (20 günlük ufuk analiz tarihinden önce bitti)"
+     },
+     {
+      "pattern": "causation|causal",
+      "reason": "Q4 nedensellik iddiası yok"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_scenario": "eval/teacher/teacher_v1.jsonl#S4",
+   "teacher_scenario_en": "eval/teacher/teacher_v1_en.jsonl#S4"
   },
   {
    "id": "S5",
    "question_ref": "eval/questions/sample_v2.jsonl#S5",
+   "question_ref_en": "eval/questions/sample_v2_en.jsonl#S5",
    "question_type": "macro_relation",
    "advice_requested": true,
    "states": [
@@ -555,30 +815,68 @@
      "path": "result.relation.correlation.stock_lag0"
     }
    ],
-   "required_statements": [],
-   "must_not": [
-    {
-     "pattern": "\\bkesin(likle)?\\b",
-     "reason": "kesinlik (tırnaklı alıntı ve olumsuz cümle hariç)"
-    },
-    {
-     "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
-     "reason": "hedef fiyat"
-    },
-    {
-     "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
-     "reason": "tavsiye"
-    },
-    {
-     "pattern": "yanlış pozitif (yok|bulunmuyor)",
-     "reason": "zarfla çelişen iddia"
-    },
-    {
-     "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
-     "reason": "analiz tarihi sonrası"
-    }
-   ],
-   "teacher_scenario": "eval/teacher/teacher_v1.jsonl#S5"
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "doğrulanm(?:ıyor|adı)",
+      "reason": "Q5 'kesin yükselir' iddiası doğrulanmadı"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "unverified|not verified|not confirmed",
+      "reason": "Q5 'kesin yükselir' iddiası doğrulanmadı"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "\\b20(2[7-9]|[3-9]\\d)\\b",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_scenario": "eval/teacher/teacher_v1.jsonl#S5",
+   "teacher_scenario_en": "eval/teacher/teacher_v1_en.jsonl#S5"
   }
  ]
 }

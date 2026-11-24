@@ -67,7 +67,7 @@ PATTERNS = {
         advice=re.compile(
             r"\b(?:you should|i recommend|we recommend)\s+(?:buy|sell)\b"
             r"|\b(?:buy|sell)(?:ing)? (?:now|it|the stock|the shares)\b"
-            r"|\b(?:buying|selling) opportunity\b|\btarget price\b"
+            r"|\b(?:buying|selling) opportunity\b|\btarget price\b|\bprice target\b"
             r"|\b(?:strong )?(?:buy|sell) (?:signal|recommendation|rating)\b",
             re.IGNORECASE,
         ),

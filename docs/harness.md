@@ -282,3 +282,16 @@ Test: `tests/test_teacher_generator.py::test_s1_flow_with_other_as_of_end_to_end
   on 01.09.2026, before the analysis date, completed."). Türkçe konuşmalar birebir aynı kaldı.
 - **Bekleyen:** hocanın İngilizce metni (`sample_v2_en.jsonl`) gelince golden_v3'ün İngilizce S1–S5
   konuşmaları ve iki dilli zorunlu ifadeleri; `message_tr` kararı (öneri c).
+
+## golden_v3 iki dilli, zorunlu kanıt ve ifadeler (2026-11-24)
+
+Hocanın "Expected" maddeleri (eval/questions/sample_v2_en.jsonl) zorunlu kanıt (araç + tam zarf
+yolu) veya dil başına zorunlu ifade (regex) oldu: Q1 yanlış pozitif oranı ve örneği, yapısal/geçici
+ayrımı (temel ve makro kanıt); Q2 koşullu ortalama ve medyan, koşulsuz ortalama, maliyet sonrası
+ortalama, gidiş-dönüş maliyet, örneklem dışı n, çoklu test riski, kararsızlık; Q3 başarı/başarısızlık
+sayısı, 1/3/5/10 gün ortalama güç, tamamlanmamış dokunuş sayısı ve dışlandığı ifadesi, az olay
+uyarısı; Q4 tamamlanma cümlesi ve nedensellik yok; Q5 iddianın doğrulanmadığı. Tamlık
+`bist.harness.completeness.evidence_completeness` (karşılanan / zorunlu); ideal TR ve EN cevaplar
+1,0 (üretici ve test denetler). Öğretmen verisi `teacher_v1.jsonl` ve `teacher_v1_en.jsonl`
+(aynı akış, cevaplar ve bilinçli hatalar dile göre); altın konuşmalar `tests/golden/harness_fmt_v1`
+ve `harness_fmt_v1_en`. must_not dil başına.
