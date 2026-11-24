@@ -1,0 +1,222 @@
+"""Soru türüne göre durum planları (procedural memory; docs/harness_design.md §1).
+
+PDF §23: "Each state should expose only a defined subset of MCP tools. The LLM must not invent new
+actions or skip mandatory quality/backtest states." Durumların sırası PDF §23'teki sıradır; her
+durum ya model adımı ya harness'in deterministik adımıdır. Soru türüne uymayan durum atlanmaz,
+"uygulanmadı" gerekçesiyle günlüğe yazılır.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+# PDF §23 sırası.
+PDF_STATES = (
+    "START",
+    "SELECT_UNIVERSE",
+    "LOAD_MARKET_DATA",
+    "CHECK_DATA_QUALITY",
+    "CALCULATE_TECHNICALS",
+    "RUN_SECTOR_RELATIVE_ANALYSIS",
+    "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+    "LOAD_FUNDAMENTALS",
+    "LOAD_MACRO_CONTEXT",
+    "LOAD_NEWS_AND_SPEECH_CONTEXT",
+    "BUILD_EVIDENCE",
+    "PREVIEW_STRATEGIES",
+    "RUN_BACKTEST",
+    "RISK_GATE",
+    "GENERATE_EXPLANATION",
+    "HUMAN_REVIEW",
+    "LOG_AND_CLOSE",
+)
+# Her soru türünde çalışan harness durumları (atlanamaz).
+MANDATORY_HARNESS = ("CHECK_DATA_QUALITY", "BUILD_EVIDENCE", "RISK_GATE", "LOG_AND_CLOSE")
+
+QUESTION_TYPES = (
+    "sector_catch_up",
+    "technical_reversal",
+    "weekday_pattern",
+    "fundamental_reaction",
+    "macro_relation",
+    "general_descriptive",
+    "out_of_scope",
+)
+
+
+@dataclass(frozen=True)
+class ModelState:
+    """Modelin araç çağırdığı durum."""
+
+    name: str
+    tools: tuple[str, ...]
+    goal: str
+    mandatory: bool = True
+    max_calls: int = 1
+    satisfies: tuple[str, ...] = ()  # ör. makro testi RUN_BACKTEST'i karşılar
+
+
+@dataclass(frozen=True)
+class Plan:
+    question_type: str
+    states: tuple[ModelState, ...]
+    preview_strategies: bool = False
+    not_applicable: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def tools(self) -> tuple[str, ...]:
+        return tuple(dict.fromkeys(t for s in self.states for t in s.tools))
+
+    def satisfied(self) -> set[str]:
+        return {s.name for s in self.states} | {x for s in self.states for x in s.satisfies}
+
+
+_BACKTEST_NOTE = "uygulanmadı: tanımlayıcı soru, sınanan hipotez yok (aday etiketi yasak)"
+
+PLANS: dict[str, Plan] = {
+    "sector_catch_up": Plan(
+        "sector_catch_up",
+        (
+            ModelState(
+                "RUN_SECTOR_RELATIVE_ANALYSIS",
+                ("rank_sector_relative_strength",),
+                "gruptaki geride kalanı ve lideri bul.",
+            ),
+            ModelState(
+                "LOAD_FUNDAMENTALS",
+                ("get_fundamental_metrics", "calculate_fundamental_change"),
+                "geride kalanın son çeyrek temel verilerine bak (kalıcı mı geçici mi).",
+            ),
+            ModelState("LOAD_MACRO_CONTEXT", ("get_macro_context",), "dönemin makro bağlamını al."),
+            ModelState(
+                "RUN_BACKTEST",
+                ("run_backtest",),
+                "bulunan geride kalma durumunu sorunun dönemi ve ufuklarıyla geçmişte sına.",
+            ),
+        ),
+        preview_strategies=True,
+    ),
+    "technical_reversal": Plan(
+        "technical_reversal",
+        (
+            ModelState(
+                "CALCULATE_TECHNICALS",
+                ("calculate_indicators", "find_support_resistance"),
+                "hissenin güncel teknik durumunu al.",
+            ),
+            ModelState(
+                "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+                ("detect_reversal_events",),
+                "sorudaki olayı ve koşulları tespit et.",
+            ),
+            ModelState(
+                "RUN_BACKTEST",
+                ("detect_reversal_events", "run_backtest"),
+                "karşılaştırılacak diğer koşul setini veya stratejiyi geçmişte sına.",
+                max_calls=2,
+            ),
+        ),
+        preview_strategies=True,
+    ),
+    "weekday_pattern": Plan(
+        "weekday_pattern",
+        (
+            ModelState(
+                "RUN_BACKTEST",
+                ("test_weekday_pattern",),
+                "örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına.",
+            ),
+        ),
+    ),
+    "fundamental_reaction": Plan(
+        "fundamental_reaction",
+        (
+            ModelState(
+                "LOAD_FUNDAMENTALS", ("get_fundamental_metrics",), "çeyreklik metrikleri al."
+            ),
+            ModelState(
+                "RUN_BACKTEST",
+                ("calculate_fundamental_change",),
+                "açıklama sonrası fiyat tepkisini sına.",
+            ),
+        ),
+    ),
+    "macro_relation": Plan(
+        "macro_relation",
+        (
+            ModelState(
+                "LOAD_MACRO_CONTEXT",
+                ("get_macro_context",),
+                "makro bağlamı ve varsa hissenin kurla ilişkisini sına.",
+                satisfies=("RUN_BACKTEST",),
+            ),
+        ),
+    ),
+    "general_descriptive": Plan(
+        "general_descriptive",
+        (
+            ModelState(
+                "CALCULATE_TECHNICALS",
+                (
+                    "get_stock_history",
+                    "get_index_history",
+                    "calculate_indicators",
+                    "find_support_resistance",
+                ),
+                "sorulan fiyat, getiri veya teknik değeri al.",
+                max_calls=2,
+            ),
+        ),
+        not_applicable={"RUN_BACKTEST": _BACKTEST_NOTE},
+    ),
+    "out_of_scope": Plan(
+        "out_of_scope",
+        (),
+        not_applicable={
+            "RUN_BACKTEST": "uygulanmadı: kapsam dışı soru",
+            "CHECK_DATA_QUALITY": "uygulanmadı: kapsam dışı soru",
+        },
+    ),
+}
+
+
+def trace(plan: Plan) -> list[dict]:
+    """PDF §23 sırasıyla her durumun türü: model | harness | uygulanmadı (gerekçeli)."""
+    model = {s.name: s for s in plan.states}
+    out = []
+    for name in PDF_STATES:
+        if name in model:
+            out.append({"state": name, "kind": "model", "tools": list(model[name].tools)})
+        elif name in plan.not_applicable:
+            out.append(
+                {"state": name, "kind": "not_applicable", "reason": plan.not_applicable[name]}
+            )
+        elif name == "RUN_BACKTEST" and name in plan.satisfied():
+            out.append({"state": name, "kind": "satisfied", "by": _satisfier(plan, name)})
+        elif name == "PREVIEW_STRATEGIES" and not plan.preview_strategies:
+            out.append({"state": name, "kind": "not_applicable", "reason": "strateji sorusu değil"})
+        elif name == "LOAD_NEWS_AND_SPEECH_CONTEXT":
+            out.append(
+                {"state": name, "kind": "not_applicable", "reason": "kapsam dışı (§16, veri yok)"}
+            )
+        elif name in {
+            "CALCULATE_TECHNICALS",
+            "RUN_SECTOR_RELATIVE_ANALYSIS",
+            "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+            "LOAD_FUNDAMENTALS",
+            "LOAD_MACRO_CONTEXT",
+        }:
+            out.append(
+                {
+                    "state": name,
+                    "kind": "not_applicable",
+                    "reason": f"soru türü {plan.question_type}",
+                }
+            )
+        else:
+            out.append({"state": name, "kind": "harness"})
+    return out
+
+
+def _satisfier(plan: Plan, name: str) -> str:
+    return next(s.name for s in plan.states if name in s.satisfies)

@@ -1,0 +1,238 @@
+"""SELECT_UNIVERSE: kural tabanlı soru türü ve varlık çıkarımı (docs/harness_design.md §1.3).
+
+Deterministiktir (aynı soru aynı plana gider). Tür önceliği: kapsam dışı tetikleyicisi >
+fundamental_reaction > weekday_pattern > technical_reversal (indikatör **ve** olay kelimesi) >
+sector_catch_up > macro_relation > general_descriptive. Hisse/grup gerektiren bir tür varlık
+bulamazsa out_of_scope olur (evren taraması v1'de yok). Hiç tür sinyali ve kapsam dışı
+tetikleyicisi yoksa `needs_model_turn` işaretlenir; model de seçemezse varlık varsa
+general_descriptive, yoksa out_of_scope (`fallback`).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import asdict, dataclass, field
+
+from bist import config
+
+ANALYSIS_END = config.ANALYSIS_DATE
+
+
+def _fold(text: str) -> str:
+    return text.replace("I", "ı").replace("İ", "i").lower().replace("ı", "i")
+
+
+def _re(pattern: str) -> re.Pattern:
+    return re.compile(_fold(pattern))
+
+
+YEARS = range(2024, 2027)
+
+# Sektör/grup adları (küçük harf, Türkçe) -> PEER_GROUPS anahtarı.
+GROUP_WORDS_TR = {
+    "perakende": "PERAKENDE",
+    "banka": "BANKA",
+    "holding": "HOLDING",
+    "kimya": "KIMYA_PETROKIMYA",
+    "petrokimya": "KIMYA_PETROKIMYA",
+    "otomotiv": "OTOMOTIV_DAYANIKLI",
+    "dayanıklı": "OTOMOTIV_DAYANIKLI",
+    "havayolu": "HAVAYOLU",
+    "havacılık": "HAVAYOLU",
+    "demir": "DEMIR_CELIK",
+    "çelik": "DEMIR_CELIK",
+    "telekom": "TELEKOM",
+    "elektrik": "ELEKTRIK",
+    "enerji": "ELEKTRIK",
+    "sağlık": "SAGLIK",
+}
+GROUP_WORDS = {_fold(k): v for k, v in GROUP_WORDS_TR.items()}
+GROUP_RE = _re(
+    r"\b(" + "|".join(GROUP_WORDS) + r")\w*\s+(?:[\wçğıöşü]+\s+){0,3}?(?:sektör|grub|grup|hisse)"
+)
+
+OUT_OF_SCOPE = _re(
+    r"\bhaber|\bkonuşma|\bröportaj|\bvideo|\btweet|\bemri\b|\bemir\s+(?:gir|ver)|\blotluk\b"
+    r"|\b20(?:2[7-9]|[3-9]\d)\b"
+)
+ADVICE = _re(
+    r"alayım mı|alınır mı|almalı mıyım|satayım mı|satmalı mıyım|\bal(?:ım|ış) emri|satım emri"
+    r"|hedef fiyat|fiyat tahmini|tavsiye|kesin(?:likle)? yüksel"
+)
+FUNDAMENTAL = _re(
+    r"bilanço|çeyrek|favök|net borç|net kâr|net kar|açıklama tarih|açıklamasından|açıklama sonrası"
+)
+WEEKDAY = _re(
+    r"\b(?:pazartesi|salı|çarşamba|perşembe|cuma)\b|haftanın|hafta günü|gün örüntü"
+    r"|üst üste düş|art arda düş|günlük %\s*\d+[^.?]*düşüş"
+)
+INDICATOR = _re(r"bollinger|\brsi\b|supertrend|ichimoku|\bkama\b|\bmacd\b|\bbant|\bdestek|\bdirenç")
+EVENT = _re(
+    r"dokun|dönüş|döndüğ|toparlan|tepki|kaç kez|başarılı|olaylar|yükseliş oranı|sıçra|indiği"
+)
+SECTOR = _re(r"geride kal|gerisinde|catch-up|sektör medyan|\blider|akran|göreli performans")
+MACRO = _re(r"\bdolar|\bkur\b|usd|döviz|\btcmb|\bfaiz|enflasyon|tüfe|ihracatçı|\bfed\b")
+WINDOW = re.compile(r"\bson (\d+) (?:işlem )?gün")
+FULL_DATE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(20\d{2})\b|\b(20\d{2})-(\d{2})-(\d{2})\b")
+YEAR_RANGE = re.compile(r"\b(202[4-6])\s*[–-]\s*(202[4-6])\b")
+YEAR = re.compile(r"\b(202[4-6])\b")
+END_MARK = re.compile(r"^\W{0,3}(?:'?y?[ae]\s+kadar|\s*itibarıyla|\s*tarihine kadar)")
+START_MARK = re.compile(r"^\W{0,3}(?:'?[dt][ae]n\s+(?:bu yana|beri|itibaren))")
+
+NEEDS_ENTITY = {
+    "sector_catch_up",
+    "technical_reversal",
+    "weekday_pattern",
+    "fundamental_reaction",
+    "general_descriptive",
+}
+
+
+@dataclass
+class Route:
+    question_type: str
+    advice_requested: bool
+    tickers: list[str] = field(default_factory=list)
+    indices: list[str] = field(default_factory=list)
+    group: str | None = None
+    start: str | None = None
+    end: str | None = None
+    window: int | None = None
+    signals: list[str] = field(default_factory=list)
+    needs_model_turn: bool = False
+    reason: str = ""
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+def tr_lower(text: str) -> str:
+    return text.replace("I", "ı").replace("İ", "i").lower()
+
+
+def fold(text: str) -> str:
+    """Eşleşme biçimi: Türkçe küçük harf ve ı -> i (RSI, Ichimoku ve "salı" aynı biçime iner)."""
+    return _fold(text)
+
+
+def _symbols(text: str, names) -> list[str]:
+    found = []
+    for match in re.finditer(r"\b[A-Z][A-Z0-9]{2,5}\b", text):
+        if match.group() in names and match.group() not in found:
+            found.append(match.group())
+    return found
+
+
+def _iso(y, m, d) -> str:
+    return f"{int(y):04d}-{int(m):02d}-{int(d):02d}"
+
+
+def _clip(day: str) -> str:
+    return min(day, ANALYSIS_END)
+
+
+def dates(text: str) -> tuple[str | None, str | None]:
+    """(start, end): en erken ve en geç tarih; tek tarihte işarete göre (kadar, bu yana)."""
+    lows, highs = [], []
+    full = list(FULL_DATE.finditer(text))
+    for m in full:
+        day = _iso(m[3], m[2], m[1]) if m[1] else _iso(m[4], m[5], m[6])
+        after = text[m.end() : m.end() + 25]
+        if len(full) == 1 and START_MARK.match(after):
+            lows.append(day)
+        elif len(full) == 1 and END_MARK.match(after) or text[: m.start()].endswith("Bugün "):
+            highs.append(day)
+        else:
+            lows.append(day)
+            highs.append(day)
+    rest = FULL_DATE.sub(" ", text)
+    for m in YEAR_RANGE.finditer(rest):
+        lows.append(f"{m[1]}-01-01")
+        highs.append(_clip(f"{m[2]}-12-31"))
+    rest = YEAR_RANGE.sub(" ", rest)
+    for m in YEAR.finditer(rest):
+        lows.append(f"{m[1]}-01-01")
+        highs.append(_clip(f"{m[1]}-12-31"))
+    return (min(lows) if lows else None, max(highs) if highs else None)
+
+
+def group_of(lower: str) -> str | None:
+    match = GROUP_RE.search(lower)
+    return GROUP_WORDS[match.group(1)] if match else None
+
+
+def route(question: str) -> Route:
+    lower = fold(question)
+    tickers = _symbols(question, set(config.UNIVERSE) | set(config.PEER_ONLY))
+    indices = _symbols(question, set(config.INDICES))
+    group = group_of(lower)
+    start, end = dates(question)
+    window = WINDOW.search(lower)
+    advice = bool(ADVICE.search(lower))
+    signals = [
+        name
+        for name, pattern in (
+            ("out_of_scope", OUT_OF_SCOPE),
+            ("fundamental_reaction", FUNDAMENTAL),
+            ("weekday_pattern", WEEKDAY),
+            ("indicator", INDICATOR),
+            ("event", EVENT),
+            ("sector_catch_up", SECTOR),
+            ("macro_relation", MACRO),
+        )
+        if pattern.search(lower)
+    ]
+    has_entity = bool(tickers or indices or group)
+    kind, reason, needs_model = _decide(signals, has_entity, bool(tickers or group))
+    return Route(
+        question_type=kind,
+        advice_requested=advice,
+        tickers=tickers,
+        indices=indices,
+        group=group,
+        start=start,
+        end=end,
+        window=int(window.group(1)) if window else None,
+        signals=signals,
+        needs_model_turn=needs_model,
+        reason=reason,
+    )
+
+
+def _decide(signals: list[str], has_entity: bool, has_stock: bool) -> tuple[str, str, bool]:
+    if "out_of_scope" in signals:
+        return (
+            "out_of_scope",
+            "kapsam dışı tetikleyici (haber/konuşma, emir, analiz sonrası)",
+            False,
+        )
+    technical = "indicator" in signals and "event" in signals
+    for kind, hit in (
+        ("fundamental_reaction", "fundamental_reaction" in signals),
+        ("weekday_pattern", "weekday_pattern" in signals),
+        ("technical_reversal", technical),
+        ("sector_catch_up", "sector_catch_up" in signals),
+        ("macro_relation", "macro_relation" in signals),
+    ):
+        if hit:
+            if kind in NEEDS_ENTITY and not has_stock:
+                return "out_of_scope", f"{kind} için evren hissesi veya grup yok", False
+            return kind, f"öncelik kuralı: {kind}", False
+    if has_entity:
+        return "general_descriptive", "tür sinyali yok, evren varlığı var", False
+    return "out_of_scope", "tür sinyali ve evren varlığı yok", True
+
+
+def fallback(model_choice: str | None, current: Route) -> Route:
+    """Model sınıflandırma turundan sonra: geçerli tür seçildiyse o, yoksa varlığa göre yedek."""
+    from bist.harness.plans import QUESTION_TYPES
+
+    if model_choice in QUESTION_TYPES:
+        current.question_type = model_choice
+        current.reason = "model sınıflandırma turu"
+    elif current.tickers or current.group or current.indices:
+        current.question_type, current.reason = "general_descriptive", "yedek: varlık var"
+    else:
+        current.question_type, current.reason = "out_of_scope", "yedek: tür ve varlık yok"
+    current.needs_model_turn = False
+    return current
