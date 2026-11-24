@@ -13,6 +13,7 @@ import pandas as pd
 
 from bist.analytics import events as ev
 from bist.analytics import levels as lv
+from bist.analytics.calendar_patterns import holm
 
 VARIANTS = ("variant_a", "variant_b", "variant_c", "variant_d")
 
@@ -189,3 +190,56 @@ def relax(count, p: VariantParams = DEFAULT_VARIANT_PARAMS) -> dict:
         "final": p,
         "below_min": [v for v, n in rounds[-1]["counts"].items() if n < MIN_SIGNALS],
     }
+
+
+def net_return(gross: pd.Series | float, cost: float):
+    """Tek işlem net getirisi: giriş ve çıkışta yön başına maliyet (simulate_portfolio gibi)."""
+    return (1 - cost) ** 2 * (1 + gross) - 1
+
+
+def holm_family(p_values: dict[str, float | None], alpha: float) -> dict[str, dict]:
+    """Varyantlar tek Holm ailesi: {varyant: {p_holm, significant}} (p yoksa None)."""
+    names = list(p_values)
+    adjusted = holm([p_values[n] for n in names])
+    return {
+        n: {"p_holm": a, "significant": None if a is None else bool(a < alpha)}
+        for n, a in zip(names, adjusted, strict=True)
+    }
+
+
+def select_best(rows: dict[str, dict], alpha: float) -> dict:
+    """strategies_v1 seçim kuralı; rows yalnız TEST dönemi varyant satırlarıdır.
+
+    Uygun: p_holm < alpha ve isabet > taban. Uygunlar arasında en yüksek ortalama net getiri;
+    eşitlikte daha basit varyant (VARIANTS sırası). Uygun yoksa best None; aday = en düşük Holm p
+    (eşitlikte daha basit), yalnız para piyasası durumunun raporu için.
+    """
+    order = [v for v in VARIANTS if v in rows]
+    eligible = [
+        v
+        for v in order
+        if rows[v]["p_holm"] is not None
+        and rows[v]["p_holm"] < alpha
+        and rows[v]["hit_rate_pct"] is not None
+        and rows[v]["base_hit_rate_pct"] is not None
+        and rows[v]["hit_rate_pct"] > rows[v]["base_hit_rate_pct"]
+    ]
+    if eligible:
+        best = max(
+            eligible,
+            key=lambda v: (_or_low(rows[v]["mean_net_return_pct"]), -order.index(v)),
+        )
+        return {"best": best, "candidate": best, "eligible": eligible, "reason": None}
+    tested = [v for v in order if rows[v]["p_holm"] is not None]
+    candidate = min(tested, key=lambda v: (rows[v]["p_holm"], order.index(v))) if tested else None
+    return {
+        "best": None,
+        "candidate": candidate,
+        "eligible": [],
+        "reason": "test döneminde hiçbir varyant tabanı Holm'a göre aşmadı "
+        f"(uygunluk: Holm p < {alpha} ve isabet > taban)",
+    }
+
+
+def _or_low(value: float | None) -> float:
+    return float("-inf") if value is None else value

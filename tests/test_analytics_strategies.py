@@ -126,3 +126,8 @@ def test_relax_applies_steps_in_order_only_when_needed():
     out = st.relax(counter([low, low, low]))
     assert seen == [(0.5, 0.05), (1.0, 0.05), (1.0, 0.03)]
     assert out["below_min"] == ["variant_d"] and out["final"].lag_threshold == 0.03
+
+
+def test_net_return_charges_both_sides():
+    assert st.net_return(0.0, 0.0025) == pytest.approx(0.9975**2 - 1)
+    assert st.net_return(0.10, 0.0) == pytest.approx(0.10)

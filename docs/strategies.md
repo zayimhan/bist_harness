@@ -206,6 +206,39 @@ C'ye çok yakın çıkması beklenir.
 Seçim kuralı aynıdır. Seçilen varyantın para piyasasına göre durumu (`BELOW_MONEY_MARKET`, para
 piyasasına göre fark) seçimin yanında **zorunlu olarak** raporlanır.
 
+## Karşılaştırma (3.3, PREVIEW_STRATEGIES)
+
+`bist.tools.compare.compare_strategies(variants=A–D, as_of=None)`; kayıt defterine eklenmez,
+modele açılmaz (Faz 4 harness'i çağırır).
+
+- **Evren ve motor:** 22 hisse (yukarıdaki açıklama), `run_backtest` ile aynı sinyal çalışması,
+  portföy, walk-forward ve uyarı fonksiyonları (`tools.backtest`), hold = 10, maliyet %0,2 +
+  slippage 0,0005, yönlü mutlak ölçü (yalnız uzun).
+- **Bloklar:** `test` (2025-07-01 – 2026-09-10, seçim buradan) ve `development_descriptive`
+  (2024-01-01 – 2025-06-30, yalnız betimsel, seçimde kullanılmaz). Her blokta varyantlar tek Holm
+  ailesidir.
+- **Varyant satırı:** `n_signals`, `n` (ufku tamamlanan), `hit_rate_pct`, `base_hit_rate_pct`,
+  `p_value` (tek taraflı binom), `p_holm`, `significant`, `mean_net_return_pct`,
+  `median_net_return_pct`, `false_positive_rate_pct`, `walk_forward` (özet), `portfolio`
+  (kümülatif, yıllık, Sharpe, maks. düşüş, para piyasası ve XU100'e göre fark),
+  `below_money_market`, `low_sample`, `warnings`.
+- **Net getiri:** sinyal başına (1 − c)² × (1 + brüt) − 1, c = yön başına maliyet (portföy
+  simülasyonuyla aynı). İsabet ve p brüt getiriyle (run_backtest ile aynı).
+- **Referans satırları** (Holm ailesine girmez, seçime katılmaz):
+  - `sector_catch_up`: varsayılan ayarlar (lag_20 ≤ −5 puan bölgesine giriş), grupların birleşimi,
+    varyantlarla aynı yönlü mutlak ölçü; B'nin lag katmanının tek başına ne verdiğini okumak için;
+  - `all_days`: 22 hissenin dönemdeki tüm günleri sahte uzun sinyal (taban oran ve net getiri).
+- **Fark testi yok:** iç içe varyantların sinyalleri ortak (D ⊆ C ⊆ B ⊆ A); örneklemler bağımsız
+  olmadığı için varyantlar arasında formal fark testi yapılmaz. Varyant–varyant ve varyant–referans
+  farkları yalnız betimseldir.
+- **Seçim** (`analytics.strategies.select_best`, yalnız test bloğu): değerlendirme protokolündeki
+  kural aynen. Uygun varyant yoksa `best = null` ve `reason`. `candidate`: seçilen varyant; uygun
+  yoksa en düşük Holm p'li varyant (eşitlikte daha basit). Seçilen veya aday varyantın para
+  piyasası durumu (`below_money_market`, para piyasasına göre fark) `selection.money_market`'ta
+  zorunlu olarak verilir.
+- **Testler:** `tests/test_tools_compare.py` (sentetik: Holm, seçim, eşitlikte basit varyant,
+  uygun yoksa null, geliştirme satırları seçimi değiştirmez).
+
 ## Kod
 
 - Hesap (saf): `bist.analytics.strategies` — `technical_flags`, `near_support`, `macro_ok`,

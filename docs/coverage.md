@@ -24,7 +24,7 @@ Durum: **tamam** (karşılanıyor), **kısmi** (karşılık var, PDF'ten farklı
 | `get_macro_context` date_range → "FX, rates, inflation and publication metadata" | `tools/macro_context.py` | tamam | Ek: `ticker` ile kur–hisse ilişkisi |
 | `get_news_events` ticker/topic, date_range → "timestamped legally accessible event metadata" | — | kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor | §16 "The system may enrich…"; lisanslı haber kaynağı yok, KAP'a otomatik istek atılmaz |
 | `get_speech_features` video/source id → "timestamped transcript-derived topics/claims/stance" | — | kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor | §16: hocanın onayladığı sabit video listesi gerekir |
-| `run_backtest` strategy spec, universe, period → "performance + trade/event log" | `tools/backtest.py` | tamam | 2 strateji şablonu |
+| `run_backtest` strategy spec, universe, period → "performance + trade/event log" | `tools/backtest.py` | tamam | 2 strateji şablonu + varyantlar `variant_a`…`variant_d` |
 | `check_data_quality` analysis bundle → "warnings, blocks, stale/leakage flags" | `tools/data_quality.py` | kısmi | Girdi hisse düzeyi (analysis bundle değil); alan adları PDF terimleri |
 | `build_evidence_bundle` analysis id → "full and committed evidence sets" | `tools/core/evidence.py` | kısmi | Saf fonksiyon; analysis_id alan MCP aracı Faz 4 |
 | MCP sunucusu (araçların MCP üzerinden sunulması) | `to_mcp_tools()` şemaları | Faz 4 | Sunucu yok; şemalar hazır |
@@ -43,7 +43,7 @@ Durum: **tamam** (karşılanıyor), **kısmi** (karşılık var, PDF'ten farklı
 | LOAD_MACRO_CONTEXT | `get_macro_context` | kısmi | Araç var; durum Faz 4 |
 | LOAD_NEWS_AND_SPEECH_CONTEXT | — | kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor | Haber/konuşma katmanına bağlı |
 | BUILD_EVIDENCE | `tools/core/evidence.py` | kısmi | Saf fonksiyon; durum Faz 4 |
-| PREVIEW_STRATEGIES | — | Faz 3–4 | Strateji varyantları (§29) yok |
+| PREVIEW_STRATEGIES | `tools/compare.py` `compare_strategies` | kısmi | Saf karşılaştırma fonksiyonu (kayıt defterinde değil); harness durumu Faz 4 |
 | RUN_BACKTEST | `run_backtest` | kısmi | Araç var; zorunlu durum Faz 4 |
 | RISK_GATE | Zarf `gate`, `config.Gate` | kısmi | Araç başına gate var; oturum düzeyi kapı Faz 4 |
 | GENERATE_EXPLANATION | Model + `eval/prompts/system_v2.txt` | kısmi | Cevap biçimi istemde; harness Faz 4 |
@@ -71,7 +71,7 @@ Durum: **tamam** (karşılanıyor), **kısmi** (karşılık var, PDF'ten farklı
 | §26 Gate outputs PASS … HARD_BLOCK | `config.Gate` | tamam | |
 | §27 Human-in-the-loop | — | Faz 4 | Karşılığı yok |
 | §28 Decision log and replay (11 alan) | Zarf: araç, parametre, `as_of`, kaynaklar, SHA-256, gate | kısmi | Günlük ve replay Faz 4 |
-| §29 Strategy variants A–E | `run_backtest` 2 şablon | Faz 3 | Varyant karşılaştırması yok |
+| §29 Strategy variants A–E | `run_backtest` variant_a…d, `compare_strategies` | kısmi | A–D tamam ([strategies.md](strategies.md)); E kapsam dışı (haber/konuşma) |
 
 ## §30 Agent Harness Experiments
 
@@ -118,7 +118,7 @@ Durum: **tamam** (karşılanıyor), **kısmi** (karşılık var, PDF'ten farklı
 | get_macro_context | `tools/macro_context.py` | tamam |
 | extract_news_events, transcribe_finance_video_segment, extract_speech_features | — | kapsam dışı: isteğe bağlı (§16), veri yok, hoca onayı bekleniyor |
 | build_evidence_bundle | `tools/core/evidence.py` | kısmi |
-| generate_strategy_variants | — | Faz 3 |
+| generate_strategy_variants | `analytics/strategies.py` (sabit A–D, `strategies_v1`) | kısmi |
 | run_backtest, calculate_performance | `analytics/backtest.py` | tamam |
 | check_data_quality | `datastore/quality.py`, `tools/data_quality.py` | tamam |
 | log_decision, replay_analysis | — | Faz 4 |
