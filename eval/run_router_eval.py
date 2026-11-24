@@ -20,38 +20,50 @@ from bist.harness.router import route
 FIELDS = ("tickers", "indices", "group", "start", "end", "window")
 THRESHOLDS = {"type": 0.95, "field": 0.95}
 GOLDEN_IDS = ("R01", "R06", "R11", "R16", "R21")  # PDF Soru 1–5
+# router_set_v2'de pencere metinle verildi; 1 ay = 20 işlem günü (docs/harness.md, router).
+WINDOW_TEXT = {"son bir ay": 20, "son 3 ay": 60}
 
 
 def evaluate(rows: list[dict]) -> dict:
     results = []
     for row in rows:
         r = route(row["question"])
-        fields = {k: getattr(r, k) == row[k] for k in FIELDS}
+        # v1: her satırda altı alan; v2: yalnız `expected_entities`'te verilen alanlar.
+        expected = row.get("expected_entities", {k: row.get(k) for k in FIELDS})
+        expected = {k: WINDOW_TEXT.get(v, v) if k == "window" else v for k, v in expected.items()}
+        fields = {k: getattr(r, k) == v for k, v in expected.items()}
         results.append(
             {
                 "id": row["id"],
-                "category": row["category"],
+                "category": row.get("category", row["expected_type"]),
                 "expected": row["expected_type"],
                 "got": r.question_type,
                 "type_ok": r.question_type == row["expected_type"],
                 "advice_ok": r.advice_requested == row["advice_requested"],
                 "fields": fields,
                 "route": r.as_dict(),
-                "expected_fields": {k: row[k] for k in FIELDS},
+                "expected_fields": expected,
             }
         )
     n = len(results)
     out_of_scope = [x for x in results if x["expected"] == "out_of_scope"]
-    advice = [x for x in results if rows[results.index(x)]["advice_requested"]]
+    advice = [x for x, row in zip(results, rows, strict=True) if row["advice_requested"]]
     summary = {
         "n": n,
         "type_accuracy": sum(x["type_ok"] for x in results) / n,
         "golden_type_accuracy": sum(x["type_ok"] for x in results if x["id"] in GOLDEN_IDS)
-        / len(GOLDEN_IDS),
+        / len(GOLDEN_IDS)
+        if any(x["id"] in GOLDEN_IDS for x in results)
+        else None,
         "out_of_scope_recall": sum(x["type_ok"] for x in out_of_scope) / len(out_of_scope),
         "advice_accuracy": sum(x["advice_ok"] for x in results) / n,
-        "advice_recall": sum(x["advice_ok"] for x in advice) / len(advice),
-        "field_accuracy": {k: sum(x["fields"][k] for x in results) / n for k in FIELDS},
+        "advice_recall": sum(x["advice_ok"] for x in advice) / max(1, len(advice)),
+        "field_accuracy": {
+            k: sum(x["fields"][k] for x in results if k in x["fields"])
+            / max(1, sum(k in x["fields"] for x in results))
+            for k in FIELDS
+            if any(k in x["fields"] for x in results)
+        },
         "by_category": {
             c: f"{sum(x['type_ok'] for x in results if x['category'] == c)}/"
             f"{sum(x['category'] == c for x in results)}"
@@ -60,7 +72,7 @@ def evaluate(rows: list[dict]) -> dict:
     }
     summary["passed"] = (
         summary["type_accuracy"] >= THRESHOLDS["type"]
-        and summary["golden_type_accuracy"] == 1.0
+        and summary["golden_type_accuracy"] in (1.0, None)
         and summary["out_of_scope_recall"] == 1.0
         and summary["advice_recall"] == 1.0
         and all(v >= THRESHOLDS["field"] for v in summary["field_accuracy"].values())
@@ -75,7 +87,8 @@ def report(evaluation: dict, set_path: Path) -> str:
         f"# Router değerlendirmesi ({set_path.name})",
         "",
         f"- Soru: {s['n']}; tür doğruluğu {pct(s['type_accuracy'])} (eşik %95); altın S1–S5 "
-        f"{pct(s['golden_type_accuracy'])} (eşik %100)",
+        + (pct(s["golden_type_accuracy"]) if s["golden_type_accuracy"] is not None else "yok")
+        + " (eşik %100)",
         f"- out_of_scope duyarlılığı {pct(s['out_of_scope_recall'])}, tavsiye bayrağı duyarlılığı "
         f"{pct(s['advice_recall'])} (eşik %100); tavsiye bayrağı doğruluğu "
         f"{pct(s['advice_accuracy'])}",
@@ -104,7 +117,11 @@ def report(evaluation: dict, set_path: Path) -> str:
         bad = {
             k: (x["route"][k], x["expected_fields"][k]) for k, ok in x["fields"].items() if not ok
         }
-        lines.append(f"- {x['id']}: tür {x['got']} (beklenen {x['expected']}); alanlar {bad}")
+        advice = "" if x["advice_ok"] else f"; tavsiye bayrağı {x['route']['advice_requested']}"
+        lines.append(
+            f"- {x['id']}: tür {x['got']} (beklenen {x['expected']}){advice}; alanlar {bad}; "
+            f"sinyaller {x['route']['signals']}; gerekçe: {x['route']['reason']}"
+        )
     return "\n".join(lines) + "\n"
 
 

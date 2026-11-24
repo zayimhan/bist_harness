@@ -46,6 +46,37 @@ genel `fold` normalizasyonudur (soruya özel kural değil). Soru seti ve router 
 bağımsız sınama için yeni ifadelerle bir `router_set_v2` (kullanıcı veya base_v3 soruları)
 önerilir.
 
+### Bağımsız sınama: router_set_v2 (kullanıcının 20 sorusu, 2026-11-24)
+
+Set router koduna dokunmadan commit'lendi (2f8c167) ve koşuldu.
+
+| Koşu | Tür | Kapsam dışı | Tavsiye | Varlık (verilen alanlar) | Rapor |
+|---|---|---|---|---|---|
+| Ham | 16/20 (%80) | 2/3 | 1/1 | grup 2/4, pencere 1/2 | `eval/results/2026-11-24_router_v2_raw` |
+| Genel düzeltme sonrası | 20/20 | 3/3 | 1/1 | grup 3/4, pencere 2/2, diğerleri tam | `eval/results/2026-11-24_router_v2_fix1` |
+
+Ham hatalar ve genel düzeltmeler (soruya özel anahtar kelime yok):
+- V02 (makas) ve V03 ("Elektrik şirketlerinde"): göreli fark sözcüğü `makas` eklendi; grup kalıbına
+  "şirket/firma" eklendi.
+- V06 ("değdiğinde … toparlıyor"): olay kökleri `toparl-`, `değdi/değince` eklendi.
+- V18 ("Yarın THYAO kaç TL olur?"): fiyat tahmini kalıpları (kaç TL olur, ne olur, nereye gider)
+  kapsam dışı tetikleyicisine eklendi.
+- Pencere: "son N gün/hafta/ay" (hafta = 5, ay = 20 işlem günü; bir/iki/üç sözcükleri);
+  "10 Eylül 2026" gibi ay adlı tarih tam tarihe çevrilir (ham koşuda V17'nin bitiş tarihi yalnız yıl
+  kırpmasıyla tesadüfen doğruydu).
+- V15 ("Enflasyon yüksekken perakende hisseleri endeksi yener mi?"): tür macro_relation, grup
+  PERAKENDE, hisse yok. `get_macro_context` hisse alır, grup almaz; grup düzeyinde makro ilişki
+  testi araç kapsamında değil. Router türü korur ve `unsupported` gerekçesini yazar; harness bu
+  durumda planı uygulamaz, gerekçeli ANALYSIS_UNSAFE verir (`[HARNESS] Plan desteklemiyor: …`).
+
+Kalan farklar (iki setin kuralları çelişiyor; düzeltilmedi, karar bekliyor):
+- V02 beklenen grup HOLDING; router açık sektör adı olmadan grup çıkarmaz (v1 kuralı: R04 EREGL +
+  KRDMD için grup `null`). İşlevsel fark yok: tickers=[KCHOL, SAHOL] ile analiz aynı iki hisse
+  üzerindedir. Öneri: "anılan hisseler bir grubun tüm üyeleriyse grup" kuralı; o zaman v1'in R04
+  beklentisi DEMIR_CELIK olmalıdır.
+- v1 R37 ("son 3 aylık") v1 kuralında pencere değildi; v2 kuralıyla 60. v1 artık 40/41 alanda
+  tam (pencere %97,6, eşik üstünde); v1 dosyası değiştirilmedi.
+
 ## Mesaj biçimi `harness_fmt_v1` (`format.py`, `prompts/harness_system_v1.txt`)
 
 Şablonlar tasarım §2'deki metinlerdir: `system`, `harness` (`[HARNESS]` satırları:

@@ -57,11 +57,15 @@ def _quality_args(r) -> dict | None:
 def run(scenario: dict) -> dict:
     """Senaryoyu koşar: {"format", "route", "messages", "decisions", "envelopes", "gate"}."""
     r = route(scenario["question"])
-    plan = PLANS[r.question_type]
+    # Tür doğru ama plan desteklemiyorsa (ör. grup düzeyinde makro): gerekçeli ANALYSIS_UNSAFE.
+    effective = "out_of_scope" if r.unsupported else r.question_type
+    plan = PLANS[effective]
     store = _Store()
     messages = [fm.system(), fm.user(scenario["question"])]
     lines = [fm.select_universe_line(r)]
-    quality = _quality_args(r) if r.question_type != "out_of_scope" else None
+    if r.unsupported:
+        lines.append(f"Plan desteklemiyor: {r.unsupported}.")
+    quality = _quality_args(r) if effective != "out_of_scope" else None
     if quality:
         envelope = call_tool("check_data_quality", quality)
         lines.append(fm.data_quality_line(store.add(envelope), envelope))
@@ -94,7 +98,7 @@ def run(scenario: dict) -> dict:
                 messages.append(fm.state(k, n, spec, cont=True))
     if not preview_done:
         messages.append(_preview(store))
-    gate = risk_gate(r.question_type, store.records, r.advice_requested)
+    gate = risk_gate(effective, store.records, r.advice_requested)
     messages.append(fm.explanation(n, n, gate))
     decisions.append(_decision(messages, (), "GENERATE_EXPLANATION"))
     messages.append(fm.answer(scenario["answer"]))

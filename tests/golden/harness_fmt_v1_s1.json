@@ -18,6 +18,7 @@
   "signals": [
    "sector_catch_up"
   ],
+  "unsupported": null,
   "needs_model_turn": false,
   "reason": "öncelik kuralı: sector_catch_up"
  },

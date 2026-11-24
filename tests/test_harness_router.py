@@ -23,6 +23,26 @@ spec.loader.exec_module(ev)
 STATE_SCHEMA_BUDGET = 2500
 
 
+def test_router_set_v2_independent_types():
+    """Kullanıcının bağımsız seti: tür, kapsam dışı ve tavsiye %100 (grup alanı farkı belgeli)."""
+    rows = [
+        json.loads(line)
+        for line in (ROOT / "eval" / "router_set_v2.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    summary = ev.evaluate(rows)["summary"]
+    assert summary["type_accuracy"] == 1.0, summary
+    assert summary["out_of_scope_recall"] == 1.0 and summary["advice_recall"] == 1.0
+
+
+def test_group_macro_unsupported_named_dates_and_month_windows():
+    r = route("Enflasyon yüksekken perakende hisseleri endeksi yener mi?")
+    assert r.question_type == "macro_relation" and r.group == "PERAKENDE" and r.unsupported
+    assert route("TUPRS'un 10 Eylül 2026 kapanışı").start == "2026-09-10"
+    assert route("ASELS'in son 3 aydaki hareketi").window == 60
+    assert route("BANKA grubunda son bir ayda geride kalan").window == 20
+    assert route("Yarın THYAO kaç TL olur?").question_type == "out_of_scope"
+
+
 def test_router_set_v1_meets_thresholds():
     rows = [
         json.loads(line)

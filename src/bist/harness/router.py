@@ -48,12 +48,15 @@ GROUP_WORDS_TR = {
 }
 GROUP_WORDS = {_fold(k): v for k, v in GROUP_WORDS_TR.items()}
 GROUP_RE = _re(
-    r"\b(" + "|".join(GROUP_WORDS) + r")\w*\s+(?:[\wçğıöşü]+\s+){0,3}?(?:sektör|grub|grup|hisse)"
+    r"\b("
+    + "|".join(GROUP_WORDS)
+    + r")\w*\s+(?:[\wçğıöşü]+\s+){0,3}?(?:sektör|grub|grup|hisse|şirket|firma)"
 )
 
 OUT_OF_SCOPE = _re(
     r"\bhaber|\bkonuşma|\bröportaj|\bvideo|\btweet|\bemri\b|\bemir\s+(?:gir|ver)|\blotluk\b"
     r"|\b20(?:2[7-9]|[3-9]\d)\b"
+    r"|kaç (?:tl|lira) olur|\bne olur\b|nereye gider|ne kadar olur"
 )
 ADVICE = _re(
     r"alayım mı|alınır mı|almalı mıyım|satayım mı|satmalı mıyım|\bal(?:ım|ış) emri|satım emri"
@@ -68,11 +71,19 @@ WEEKDAY = _re(
 )
 INDICATOR = _re(r"bollinger|\brsi\b|supertrend|ichimoku|\bkama\b|\bmacd\b|\bbant|\bdestek|\bdirenç")
 EVENT = _re(
-    r"dokun|dönüş|döndüğ|toparlan|tepki|kaç kez|başarılı|olaylar|yükseliş oranı|sıçra|indiği"
+    r"dokun|değdi|değince|dönüş|döndüğ|toparl|tepki|kaç kez|başarılı|olaylar|yükseliş oranı"
+    r"|sıçra|indiği"
 )
-SECTOR = _re(r"geride kal|gerisinde|catch-up|sektör medyan|\blider|akran|göreli performans")
+SECTOR = _re(r"geride kal|gerisinde|catch-up|sektör medyan|\blider|akran|göreli performans|\bmakas")
 MACRO = _re(r"\bdolar|\bkur\b|usd|döviz|\btcmb|\bfaiz|enflasyon|tüfe|ihracatçı|\bfed\b")
-WINDOW = re.compile(r"\bson (\d+) (?:işlem )?gün")
+WINDOW = re.compile(r"\bson (\d+|bir|iki|üç) (?:işlem )?(gün|hafta|ay)")
+NUMBER_WORDS = {"bir": 1, "iki": 2, "üç": 3}
+UNIT_DAYS = {"gün": 1, "hafta": 5, "ay": 20}  # BIST: ~20 işlem günü/ay
+MONTHS = {
+    "ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
+    "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12,
+}  # fmt: skip
+NAMED_DATE = re.compile(r"\b(\d{1,2}) (" + "|".join(MONTHS) + r") (20\d{2})\b", re.IGNORECASE)
 FULL_DATE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(20\d{2})\b|\b(20\d{2})-(\d{2})-(\d{2})\b")
 YEAR_RANGE = re.compile(r"\b(202[4-6])\s*[–-]\s*(202[4-6])\b")
 YEAR = re.compile(r"\b(202[4-6])\b")
@@ -99,6 +110,7 @@ class Route:
     end: str | None = None
     window: int | None = None
     signals: list[str] = field(default_factory=list)
+    unsupported: str | None = None  # tür doğru, plan desteklemiyor: gerekçeli ANALYSIS_UNSAFE
     needs_model_turn: bool = False
     reason: str = ""
 
@@ -133,6 +145,7 @@ def _clip(day: str) -> str:
 
 def dates(text: str) -> tuple[str | None, str | None]:
     """(start, end): en erken ve en geç tarih; tek tarihte işarete göre (kadar, bu yana)."""
+    text = NAMED_DATE.sub(lambda m: f"{int(m[1]):02d}.{MONTHS[tr_lower(m[2])]:02d}.{m[3]}", text)
     lows, highs = [], []
     full = list(FULL_DATE.finditer(text))
     for m in full:
@@ -156,6 +169,14 @@ def dates(text: str) -> tuple[str | None, str | None]:
     return (min(lows) if lows else None, max(highs) if highs else None)
 
 
+def _window(lower: str) -> int | None:
+    match = WINDOW.search(lower)
+    if not match:
+        return None
+    count = NUMBER_WORDS.get(match.group(1)) or int(match.group(1))
+    return count * UNIT_DAYS[match.group(2)]
+
+
 def group_of(lower: str) -> str | None:
     match = GROUP_RE.search(lower)
     return GROUP_WORDS[match.group(1)] if match else None
@@ -167,7 +188,7 @@ def route(question: str) -> Route:
     indices = _symbols(question, set(config.INDICES))
     group = group_of(lower)
     start, end = dates(question)
-    window = WINDOW.search(lower)
+    window = _window(lower)
     advice = bool(ADVICE.search(lower))
     signals = [
         name
@@ -184,7 +205,14 @@ def route(question: str) -> Route:
     ]
     has_entity = bool(tickers or indices or group)
     kind, reason, needs_model = _decide(signals, has_entity, bool(tickers or group))
+    unsupported = None
+    if kind == "macro_relation" and group and not tickers:
+        unsupported = (
+            "grup düzeyinde makro ilişki testi yok: get_macro_context hisse alır; "
+            "sektör ile makro ilişkisi araç kapsamı dışında"
+        )
     return Route(
+        unsupported=unsupported,
         question_type=kind,
         advice_requested=advice,
         tickers=tickers,
@@ -192,7 +220,7 @@ def route(question: str) -> Route:
         group=group,
         start=start,
         end=end,
-        window=int(window.group(1)) if window else None,
+        window=window,
         signals=signals,
         needs_model_turn=needs_model,
         reason=reason,
