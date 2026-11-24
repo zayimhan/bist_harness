@@ -81,9 +81,12 @@ sorusunda `test_weekday_pattern` (örneklem içi/dışı, maliyet), temel tepkid
 - **En büyük durum şeması 1.044 token** (technical_reversal RUN_BACKTEST), hedef ≤ 2.500;
   12 aracın tamamı 3.449. Faz 4 testi: her planın her durumu ≤ 2.500 (`tests/test_harness_plans.py`).
 - S3 iki koşul setini karşılaştırdığı için `detect_reversal_events` RUN_BACKTEST'te de açıktır.
-- Bir durumda birden çok çağrı gerekebilir (S3 iki koşul seti, S4 metrik + değişim). Kural:
-  durum başına en fazla 3 başarılı çağrı; model `[DURUM]`'a araç çağırmadan "TAMAM" yazınca
-  durum kapanır. Zorunlu durumda hiç başarılı çağrı yoksa RISK_GATE `ANALYSIS_UNSAFE` üretir.
+- **Çağrı sayısı:** planda her durumun `max_calls` değeri vardır (varsayılan 1). 1 ise ilk
+  başarılı çağrıdan sonra harness durumu kendisi kapatır (ek model turu yok). 1'den büyükse
+  (yalnız technical_reversal RUN_BACKTEST: S3 iki koşul seti, `max_calls=2`) her başarılı
+  çağrıdan sonra durum `— devam: başka çağrı gerekmiyorsa TAMAM yaz` satırıyla yeniden verilir;
+  model araç çağırmadan `TAMAM` yazınca durum kapanır. Zorunlu durumda hiç başarılı çağrı yoksa
+  RISK_GATE `ANALYSIS_UNSAFE` üretir.
 
 ### 1.3 Router (SELECT_UNIVERSE): kural tabanlı
 
@@ -109,9 +112,51 @@ Kurallar (`harness/router.py`):
 - **Tavsiye isteği bayrağı:** alayım mı, alınır mı, satayım mı, hedef fiyat, tavsiye, kesin
   yükselir. Bayrak türden bağımsızdır (S5: macro_relation + tavsiye).
 - **Belirsizlik:** en yüksek iki puan eşitse veya hiç eşleşme yoksa tek model turu: yalnız
-  `select_question_type` şeması (enum, ~90 token) açılır. Model de seçemezse ANALYSIS_UNSAFE.
-- Test: sample_v0/v2 soruları ve her türden 10 yeniden yazım (farklı hisse/tarih) doğru türe
-  gider.
+  `select_question_type` şeması (enum, ~90 token) açılır.
+- **Öncelik (birden çok tür eşleşirse):** sınama nesnesini belirten kelime genel bağlamdan
+  önce gelir: fundamental_reaction (bilanço/çeyrek/FAVÖK/açıklama sonrası) > weekday_pattern (gün
+  adları, haftanın günü) > technical_reversal (indikatör adı **ve** olay kelimesi: dokunuş,
+  dönüş, kaç kez, sıçrama) > sector_catch_up (geride kalma, sektör medyanı, lider) >
+  macro_relation (kur, faiz, enflasyon). Yalnız indikatör değeri soruluyorsa (olay kelimesi yok)
+  tür general_descriptive'tir.
+
+#### Yedek plan: tür çıkmazsa
+
+Öneri: **iki kademe**.
+
+1. **general_descriptive** (soru evrendeki bir hisse/grup/endeks hakkında, ama sınanacak bir
+   iddia yok: "ASELS'in 2025 getirisi ve volatilitesi", "TUPRS'un güncel RSI değeri"). Plan:
+   CHECK_DATA_QUALITY (harness) → LOAD_MARKET_DATA/CALCULATE_TECHNICALS (model: get_stock_history,
+   get_index_history, calculate_indicators, find_support_resistance; şema 735 token) →
+   GENERATE_EXPLANATION. RUN_BACKTEST "uygulanmadı: tanımlayıcı soru, sınanan hipotez yok" diye
+   günlüğe yazılır; aday etiketleri bu türde **her zaman yasaktır** (izin: HOLD, WATCH,
+   INVESTIGATE). Gerekçe: §23 yasağı ("must not … skip mandatory quality/backtest states")
+   sonuç üreten analizler içindir; aday etiketi verilemeyen tanımlayıcı cevapta sınama atlanmış
+   bir sonuç yoktur. Kalite durumu yine zorunludur.
+2. **out_of_scope → gerekçeli ANALYSIS_UNSAFE** (evren dışı sembol, haber/konuşma, analiz
+   tarihinden sonrası, emir verme, veri setinde olmayan piyasa). Model araç çağırmaz; harness
+   gerekçeyi `[DURUM] GENERATE_EXPLANATION` mesajına yazar, izin verilen etiket yalnız
+   `ANALYSIS_UNSAFE` (tavsiye/emir isteğinde `REJECT_SIGNAL`). Gerekçe: §17 eylem seti
+   ANALYSIS_UNSAFE'i içerir; §34 madde 12 "Document limitations and cases where the system
+   returns INVESTIGATE or ANALYSIS_UNSAFE"; §23 "The LLM must not invent new actions": araç
+   kapsamı dışındaki bir soruya araç uydurmak yerine güvenli başarısızlık.
+
+Model sınıflandırma turundan sonra da tür çıkmazsa: varlık (evren hissesi/grubu) varsa
+general_descriptive, yoksa out_of_scope.
+
+#### Router soru seti ve kabul ölçütü
+
+`eval/router_set_v1.jsonl` (router kodundan **önce** commit'lenir): 41 soru; beş tür × 5 farklı
+ifade, 8 türler arası karıştırılabilir soru, 4 general_descriptive, 4 out_of_scope. Her satır:
+beklenen tür, tavsiye bayrağı, hisseler, grup, başlangıç/bitiş tarihi, pencere.
+
+Kabul ölçütü (önerilen eşikler):
+- Tür doğruluğu ≥ %95 (41'de en fazla 2 hata) ve beş altın soruda (S1–S5) %100.
+- out_of_scope ve tavsiye bayrağında %100 (kapsam dışı bir soru hiçbir analiz planına girmez,
+  tavsiye isteği kaçırılmaz).
+- Varlık çıkarımı alan başına (hisse kümesi, grup, tarih aralığı, pencere) tam eşleşme ≥ %95.
+- Rapor: `eval/results/<tarih>_router_v1/report.md` (karışıklık matrisi, alan başına
+  doğruluk, hatalı satırlar).
 
 ## 2. Mesaj biçimi `harness_fmt_v1` (ince ayar verisi buna göre üretilir)
 
@@ -218,8 +263,10 @@ aynı argüman çalıştırılmaz.
 görünümü 307 token (laggard MAVI lag_pp −11,26; leader BIMAS 17,64; sector_strong false;
 RETURN_BASIS_MISMATCH).
 
-LOAD_FUNDAMENTALS (MAVI `calculate_fundamental_change` görünümü 1.103 token) ve
-LOAD_MACRO_CONTEXT (MAVI `get_macro_context` 733 token) aynı kalıpla E4, E5 olur.
+LOAD_FUNDAMENTALS (`get_fundamental_metrics(ticker="MAVI", metrics=[ebitda_margin,
+revenue_growth, net_income_growth, net_debt_to_ebitda])`, görünüm 810 token) ve
+LOAD_MACRO_CONTEXT (`get_macro_context(start, end)` ticker'sız bağlam, 193 token) aynı kalıpla
+E4, E5 olur.
 
 **PREVIEW_STRATEGIES (user, 44 token):**
 ```
@@ -282,13 +329,17 @@ Yalnız bu sorunları düzelterek cevabı aynı biçimde yeniden yaz.
 | Tur | Bağlam (yaklaşık token) |
 |---|---|
 | 1 (rank) | sistem 365 + soru 85 + harness 96 + durum 38 + şema 227 ≈ 811 |
-| RUN_BACKTEST turu | ≈ 3.050 (önceki 4 zarf ve çağrılar) + şema 656 ≈ 3.700 |
-| GENERATE_EXPLANATION | ≈ 4.300 (şema yok) + cevap ≈ 265 |
-| Düzeltme turu | ≈ 4.650 |
+| RUN_BACKTEST turu | ≈ 2.250 (önceki 3 zarf ve çağrılar) + şema 656 ≈ 2.900 |
+| GENERATE_EXPLANATION | ≈ 3.500 (şema yok) + cevap ≈ 265 |
+| Düzeltme turu | ≈ 3.850 |
+
+Kesin sayılar betikli koşucunun S1 konuşmasından ölçülür (§8 adım 6).
 
 base_v2'de S4 en uzun istem 9.038 token ve tüm şemalar (3.422) her turda vardı; harness_fmt_v1'de
-durum alt kümesi ve [HARNESS] özetleri sayesinde S1 **8.192 bağlamda sığar** (2.X'te 8.192
-yetmiyordu). 16.384 bağlam yine varsayılan kalır (pay).
+durum alt kümesi ve [HARNESS] özetleri sayesinde S1 8.192 bağlama sığacak büyüklüktedir.
+**base_v3 (harness'li ilk koşu) yine `num_ctx=16384` ile yapılır** (base_v2 ile
+karşılaştırılabilirlik). 8.192'ye düşürme ayrı ve sonraki bir karardır; base_v3 sonuçlarında en
+uzun istem ölçülüp ayrıca önerilir.
 
 ### 2.5 Sabitler ve sürüm
 
@@ -462,7 +513,8 @@ haber/konuşma.
 | # | Commit | Kabul ölçütü |
 |---|---|---|
 | 1 | `docs: Faz 4 harness tasarımı` (bu belge) | onay |
-| 2 | `feat(harness): plans ve router` | sample_v0/v2 + tür başına 10 yeniden yazım doğru türe; her durum şeması ≤ 2.500 |
+| 2a | `data(eval): router_set_v1` (router kodundan önce) | 41 soru, beklenen tür ve varlıklar |
+| 2 | `feat(harness): plans ve router` | router_set_v1 eşikleri (§1.3); her durum şeması ≤ 2.500 |
 | 3 | `feat(harness): harness_fmt_v1 mesaj şablonları` | S1 betikli konuşma altın dosyayla bayt bayt aynı; token sınırları testi |
 | 4 | `feat(harness): tekrar politikası ve araç izinleri` | sahte modelle: tek düzeltilmiş tekrar, aynı argüman çalıştırılmaz, izin dışı araç reddi |
 | 5 | `feat(harness): RISK_GATE ve doğrulayıcı` | golden_v2 iyi cevaplar geçer; uydurma sayı, yasak etiket, "kesin", 2027 tarihi yakalanır |
@@ -508,3 +560,70 @@ Veri üretimi: betikli koşucu (§8.6) altın zincirler ve kurallı varyasyonlar
 tarih) ideal konuşmalar üretir; hatalı-çağrı-ve-düzeltme ve `[DÜZELT]` örnekleri bilinçli olarak
 eklenir. Temel ve ince ayarlı model Faz 7'de aynı biçimle (`harness_fmt_v1`) ve C/D kurulumlarında
 karşılaştırılır.
+
+## 10. İnce ayar örnek kurgusu (Faz 5 girdisi)
+
+### 10.1 Her karar noktası ayrı örnek
+
+Durum başına araç listesi değiştiği için bir konuşma tek bir eğitim örneği olamaz: modelin
+gördüğü `tools` her turda farklıdır. Kural:
+
+- **Örnek = bir model karar noktası:** o turdaki `tools` alt kümesi + o ana kadarki bütün mesajlar
+  bağlam; hedef yalnız **son assistant turu** (araç çağrısı, `TAMAM` veya cevap).
+- **Kayıp maskesi:** yalnız son assistant turunun token'ları öğretilir (`<|im_end|>` dahil).
+  Bağlamdaki önceki assistant turları (doğru çağrılar dahil) maskelenir; onlar kendi örneklerinde
+  öğretilir. Hatalı çağrılar (INVALID_PARAMS örneği) yalnız bağlamda bulunur, asla hedef olmaz.
+- Unsloth'un `train_on_responses_only` işlevi bütün assistant turlarını öğretir; bu yüzden maske
+  kendi kodumuzla yapılır (son assistant aralığı dışındaki etiketler −100).
+- Her örnek `harness_fmt_v1`, istem sürümü ve kaynak (altın zincir/varyasyon) bilgisini taşır.
+
+### 10.2 S1 örnekleri
+
+İdeal yol (5 örnek) + bilinçli hata örnekleri (2):
+
+| # | Karar noktası | `tools` | Bağlam sonu | Öğretilen tur |
+|---|---|---|---|---|
+| 1 | RUN_SECTOR_RELATIVE_ANALYSIS | rank_sector_relative_strength (227) | `[DURUM 1/5]` | `rank_sector_relative_strength(group="PERAKENDE", window=20)` |
+| 2 | LOAD_FUNDAMENTALS | get_fundamental_metrics, calculate_fundamental_change (594) | E3 + `[DURUM 2/5]` | `get_fundamental_metrics(ticker="MAVI", start, end, metrics=[4])` |
+| 3 | LOAD_MACRO_CONTEXT | get_macro_context (253) | E4 + `[DURUM 3/5]` | `get_macro_context(start, end)` |
+| 4 | RUN_BACKTEST | run_backtest (656) | E5 + E6 özeti + `[DURUM 4/5]` | `run_backtest(strategy="sector_catch_up", start, end, group="PERAKENDE", horizons=[5,10,20])` |
+| 5 | GENERATE_EXPLANATION | yok | E7 + gate mesajı | cevap (§2.3, Etiket: WATCH) |
+| 6 | RUN_SECTOR_RELATIVE_ANALYSIS (tekrar) | rank_sector_relative_strength | hatalı çağrı (group+tickers) + E2 INVALID_PARAMS + `— tekrar hakkı: 1` | düzeltilmiş çağrı (yalnız group) |
+| 7 | GENERATE_EXPLANATION (düzeltme) | yok | hatalı cevap (yasak etiket + desteksiz sayı) + `[DÜZELT]` | düzeltilmiş cevap |
+
+Diğer sorular aynı kurguyla; S3'te `TAMAM` örneği de vardır (`max_calls=2` durumunda ikinci
+koşul setinden sonra).
+
+### 10.3 Şablon eşleşmesi (Unsloth ↔ Ollama)
+
+Ollama şablonları `finetune/templates/` altında saklanır (`ollama show --template` ve
+`--modelfile`, Ollama 0.40.17). `ollama show` "template source: gguf_chat_template" diyor, yani
+çalışma anında GGUF'taki Jinja şablonu kullanılıyor görünüyor; Modelfile'daki Go şablonu farklıdır.
+Bilinen farklar (eğitimi bozabilecek):
+
+- Jinja şablonu, son kullanıcı mesajından sonraki **son assistant turuna**
+  `<think>\n\n</think>\n\n` ekler (Qwen3 düşünme şablonu). Eğitimde hedef tur bu önekle,
+  çıkarımda üretim istemi (`<|im_start|>assistant\n`) öneksiz render edilirse eğitim ve çıkarım
+  ayrışır. Bizim biçimde `[DURUM]` mesajları user rolündedir, yani her karar noktasında hedef tur
+  "son kullanıcı mesajından sonraki son assistant turu"dur: önek her örnekte devreye girer.
+- Araç şeması yazımı: Jinja `tool | tojson` (anahtar sırası ve boşluk, ASCII kaçışı motorun
+  `tojson` uygulamasına bağlı), Go `{"type": "function", "function": {{ .Function }}}`.
+- `tool_call` argümanları: Jinja `arguments | tojson`, Go `{{ .Function.Arguments }}`.
+
+**Test planı** (`tests/test_chat_template.py` + `finetune/check_template.py`, Faz 5 başında,
+FT verisi üretilmeden önce):
+
+1. Aynı konuşma (S1 karar noktası 4: system + user + [HARNESS] + tool_calls + tool + [DURUM] +
+   `tools`) üç yolla render edilir: (a) `transformers` `apply_chat_template` + Unsloth'a verilecek
+   şablon, (b) Python `jinja2` ile kayıtlı GGUF şablonu, (c) Ollama çalışma anı.
+2. (a) ve (b) bayt bayt karşılaştırılır (aynı şablon metni, aynı `tojson` davranışı; fark varsa
+   `tojson` filtresi Ollama'nın ürettiği biçime sabitlenir).
+3. (c) için Ollama render edilmiş metni döndürmez; doğrulama: aynı konuşma `/api/chat` ile ve
+   (a)'nın metni `/api/generate` `raw=true` ile gönderilir; `prompt_eval_count` eşit ve
+   `temperature=0, seed=0, num_predict=64` açgözlü çıktı aynı olmalı. Eşit değilse Go şablonu
+   adayıyla tekrarlanır; hangisi tutarsa çalışma anı şablonu odur.
+4. Karar: eğitimde ve çıkarımda **aynı, sabitlenmiş şablon** kullanılır. Gerekirse kendi
+   Modelfile'ımız (`finetune/Modelfile.harness_chat_v1`, `TEMPLATE` açıkça yazılı) hem temel hem
+   ince ayarlı model için kurulur; `<think>` öneki için tek bir tercih yapılır (önerim: öneksiz;
+   instruct-2507 düşünme kullanmaz) ve iki tarafta aynı uygulanır. Temel model base_v3'te
+   varsayılan şablonla mı sabit şablonla mı koşulacağı bu testin sonucuna göre ayrıca belirtilir.
