@@ -223,6 +223,8 @@ modele açılmaz (Faz 4 harness'i çağırır).
   (kümülatif, yıllık, Sharpe, maks. düşüş, para piyasası ve XU100'e göre fark),
   `below_money_market`, `low_sample` (ufku tamamlanan sinyal < 30, fizibilite eşiği; ya da
   run_backtest `LOW_SAMPLE` < 20), `warnings`.
+  low_sample eşiğinin 20 → 30 düzeltmesi ilk sonuç görüldükten sonra fark edildi (4d03e23).
+  Uygulama sonuç öncesi yazılmış tanıma uyduruldu. Seçim kuralı bu alanı kullanmaz.
 - **Net getiri:** sinyal başına (1 − c)² × (1 + brüt) − 1, c = yön başına maliyet (portföy
   simülasyonuyla aynı). İsabet ve p brüt getiriyle (run_backtest ile aynı).
 - **Referans satırları** (Holm ailesine girmez, seçime katılmaz):
@@ -241,6 +243,9 @@ modele açılmaz (Faz 4 harness'i çağırır).
   uygun yoksa null, geliştirme satırları seçimi değiştirmez).
 
 ## Sonuçlar (`strategies_v1`)
+
+Ön kayıtlı protokol, test dönemindeki görünür başarıyı (A: ham p 0,016) Holm sonrası (0,062)
+doğrulanmamış olarak işaretledi. Geliştirme döneminde A tabanın altındaydı.
 
 `compare_strategies()`, as_of 2026-09-10, 22 hisse, hold = 10, maliyet yön başına %0,25
 (%0,2 + 0,0005), `V1_PARAMS` (destek 1 × ATR, lag −3 puan). Tam çıktı:
