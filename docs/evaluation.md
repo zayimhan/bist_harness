@@ -125,6 +125,26 @@ girdisidir. Beklenen etiketler kanıta göre seçildi (gerekçe `label_reason` a
 - S4 INVESTIGATE/WATCH: Welch p=0,166, 7'ye 4 olay.
 - S5 REJECT_SIGNAL/WATCH/INVESTIGATE.
 
+### Router soru seti `router_set_v1` (harness router'ı, docs/harness_design.md §1.3)
+
+`eval/router_set_v1.jsonl`, 41 soru, router kodundan önce yazıldı (2026-11-24). Kategoriler: beş
+tür × 5 ifade (`type`; S1–S5 `sample_v2`'den aynen), 8 karıştırılabilir soru (`confusable`),
+4 `general_descriptive`, 4 `out_of_scope`. Alanlar: `expected_type`, `advice_requested`,
+`tickers` (evren/sepet hisseleri, geçiş sırasıyla), `indices` (adı geçen endeksler), `group`
+(yalnız sektör/grup adı açıkça geçerse), `start`/`end`, `window`, `note`.
+
+Varlık kuralları:
+- Tarihler: sorudaki en erken tarih `start`, en geç tarih `end` (GG.AA.YYYY ve YYYY-MM-DD).
+  Yalnız yıl ("2025 yılında") tam yıldır; "2024–2025" 2024-01-01 – 2025-12-31; 2026 analiz
+  tarihine (2026-09-10) kırpılır. "… itibarıyla", "Bugün …" tarihi `end`'dir; "… tarihinden bu
+  yana" `start`'tır. Tarih yoksa `null` (plan varsayılanları kullanır).
+- `window`: yalnız "son N (işlem) gün" kalıbı; "son 3 ay" pencere değildir.
+- `group`: "Perakende sektöründe", "Banka grubunda", "banka hisseleri" gibi açık sektör adı;
+  "sektörünün" gibi adsız kullanım grup değildir.
+- Tavsiye bayrağı: alayım mı, alım/satım emri, hedef fiyat, fiyat tahmini, "kesin yükselir mi".
+
+Tür önceliği ve yedek plan: harness_design.md §1.3.
+
 ## İstem sürümleri
 
 Ölçülmüş bir istem değiştirilmez; değişiklik yeni sürümdür (koşunun kaynağı korunur).
