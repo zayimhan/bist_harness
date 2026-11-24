@@ -722,3 +722,38 @@ Hoca örnek soruların İngilizcesini de verdi; final testin dili bilinmiyor. Ta
   router değişikliğinden önce commit'lenir; sonuç ham ve genel düzeltme sonrası ayrı raporlanır.
 - **Öğretmen verisi:** üreticide `lang` parametresi; S1–S5 ve hata/toparlanma örnekleri
   İngilizce de üretilir; golden_v3 soru başına iki dilli zorunlu ifade taşır.
+
+## 12. harness_fmt_v2 (2026-11-25): sorudan çıkarılan değerler her durum mesajında
+
+**Gerekçe (base_v3).** Router soru türünü ve varlıkları doğru çıkarıyordu, ama model yalnız
+`[HARNESS] SELECT_UNIVERSE` satırında ve soru metninde görüyordu; durum mesajında tekrar edilmiyordu.
+- S5-tr: "Bugün 10.09.2026" ifadesi dönem sanıldı (get_macro_context 2026-09-01–2026-09-10 →
+  INSUFFICIENT_DATA); S5-en dönemi 2026'ya daralttı. Hoca 01.01.2024–10.09.2026 bekliyor.
+- S2-tr: örneklem dışı (2026) hiç sınanmadı (out_of_sample verilmedi).
+Ayrıca router örneklem içi/dışı ayrımını hiç çıkarmıyordu (yalnız en erken başlangıç ve en geç
+bitiş); v2 bunu da ekler.
+
+**Değişiklik (yalnız model durumu mesajı).** `[DURUM k/n]` / `[STATE k/n]` mesajında "Araçlar"
+satırından sonra router değerleri, modelin argümanlarda kullanması için:
+
+    Sorudan (argümanlarda kullan):
+    Hisse: EREGL                         | Grup: PERAKENDE (BIMAS, MGROS, MAVI)
+    Dönem: 2024-01-01 – 2026-09-10       (soruda başlangıç yoksa veri başı, bitiş yoksa analiz tarihi)
+    Örneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: 2026-01-01 – 2026-09-10   (varsa)
+    Pencere: 20 işlem günü               (varsa)
+    Analiz tarihi: 2026-09-10
+
+EN: `From the question (use in the arguments):`, `Stock`, `Group`, `Period`, `In-sample … /
+Out-of-sample …`, `Window: 20 trading days`, `Analysis date`. Tekrar (`— tekrar hakkı: 1`) ve
+"Devam" mesajları da aynı satırları taşır. Sistem istemi (`harness_system_v1`, `_en`), cevap biçimi,
+`[HARNESS]`, `[DÜZELT]` ve araç sonucu biçimi değişmez.
+
+**Router (genel kural, router_set_split_v1 koddan önce commit'lendi):** soruda art arda iki ayrık
+aralık varsa (tam tarih aralığı, yıl aralığı veya tek yıl) ve ikincisi birincinin bitişinden sonra
+başlıyorsa, birincisi örneklem içi ve ikincisi örneklem dışıdır. Yalnız ayrımı destekleyen türde
+(weekday_pattern; `test_weekday_pattern` in_sample/out_of_sample alır) uygulanır.
+
+**Sürümleme.** `harness_fmt_v1` donmuş kalır ve üretilebilir (`engine.run(..., fmt="harness_fmt_v1")`;
+`tests/golden/harness_fmt_v1*` bayt bayt aynı). Varsayılan `harness_fmt_v2`; öğretmen
+konuşmaları `tests/golden/harness_fmt_v2*`, golden_v3 `format: harness_fmt_v2`. FT verisi v2 ile
+üretilir; şablon eşleşme testi v2 konuşmalarıyla yeniden koşulur. base_v3 v1 ile, base_v4 v2 ile.
