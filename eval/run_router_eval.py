@@ -43,7 +43,7 @@ def evaluate(rows: list[dict]) -> dict:
         # v1: her satırda altı alan; v2: yalnız `expected_entities`'te verilen alanlar.
         expected = row.get("expected_entities", {k: row.get(k) for k in FIELDS})
         expected = {k: WINDOW_TEXT.get(v, v) if k == "window" else v for k, v in expected.items()}
-        fields = {k: getattr(r, k) == v for k, v in expected.items()}
+        fields = {k: getattr(r, k, None) == v for k, v in expected.items()}
         results.append(
             {
                 "id": row["id"],
