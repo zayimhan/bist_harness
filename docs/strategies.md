@@ -195,6 +195,12 @@ piyasasına göre fark) seçimin yanında **zorunlu olarak** raporlanır.
   sayar: `tests/test_tools_strategies.py` getiri/isabet/p fonksiyonlarını hata fırlatacak şekilde
   değiştirip fizibiliteyi çalıştırır; ayrıca datastore'a geliştirme sonundan geç bir tarih
   istenmediğini denetler.
+- Sonuç: `run_backtest(strategy="variant_a" … "variant_d")` aynı motor, maliyet ve metriklerle;
+  kurallar `V1_PARAMS` ile sabit (`strategy_params` verilmez), seçimin (grubun) üyelerine göre lag.
+  `tests/test_tools_backtest_variants.py`: D ⊆ C ⊆ B ⊆ A (maske ve hisse başına sinyal sayısı),
+  point-in-time (as_of 2025-06-30 ve 2026-03-31'de kurulan maskeler analiz tarihindekilerin aynı
+  dilimi), GUBRF'de C hiç sağlanmaz, model görünümü bütçesi. Dört varyantlı Holm ailesi ve en iyi
+  varyant seçimi 3.3'te (PREVIEW_STRATEGIES).
 
 ## Sürüm geçmişi
 

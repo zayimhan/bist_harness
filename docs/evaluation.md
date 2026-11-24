@@ -106,6 +106,7 @@ base_v2 → base_v3 (2.9b):
 | `calculate_fundamental_change` açıklaması: grup ve sektör karşılaştırmasını zaten içerir, ayrı sektör sıralaması gerekmez | S4 |
 | Şema toplamı (12 araç) 3.341 → 3.422 token | Hepsi |
 | `run_backtest`: `median_closed_share`, `false_positive_rate_pct` (görünümde `at_hold`), `walk_forward` (126 günlük dilimler, ayrı Holm ailesi); görünümden `n_overlapping` ve catch-up'ta `mean_absolute_pct` çıktı | S1 |
+| `run_backtest`: `strategy` enum'una `variant_a`…`variant_d` (strategies_v1, sabit kurallar; görünümde `rules`); açıklama varyantları anar. Şema 3.422 → 3.449 token (run_backtest 629 → 656) | S1 (seçim listesi uzadı) |
 
 ## Soru setleri ve altın çıktılar
 

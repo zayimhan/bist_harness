@@ -219,7 +219,8 @@ görünüm 1.135 token.
     verir; `tests/test_tools_view.py`).
   - İstek başına modele verilen alt küme ≤ **2.500 token**: Faz 4 router hedefi; testi Faz 4'te.
   - Yeni araçların açıklamaları yine kısa tutulur.
-- **Ölçüm (12 araç, 2.9b):** sıkıştırılmış **3.422** token (açıklama ve ipucu düzeltmeleri; somut
+- **Ölçüm (12 araç, 3.2):** sıkıştırılmış **3.449** token (run_backtest 656: `variant_a`…`variant_d`
+  enum'u ve açıklaması, +27); tam şema 7.096. 2.9b: 3.422 (açıklama ve ipucu düzeltmeleri; somut
   örnekler kaldırıldı). 2.8: 3.341 (check_data_quality 169, find_support_resistance 167). 2.7 (10 araç): 3.004 (get_macro_context 248). 2.6 (9 araç):
   2.756 (get_fundamental_metrics 271, calculate_fundamental_change 281). 2.Y ölçümü (7 araç): tam şema
   5.353 → sıkıştırılmış **2.204** token (calculate_indicators 242, detect_reversal_events 386,

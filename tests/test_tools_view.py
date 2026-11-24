@@ -206,7 +206,14 @@ def test_compact_schema_budget_and_content():
     assert "bb_lower_touch" in reversal["event_type"]["enum"]
     assert "rsi_low" in reversal["conditions"]["items"]["enum"]
     backtest = tools["run_backtest"]["parameters"]["properties"]
-    assert backtest["strategy"]["enum"] == ["sector_catch_up", "reversal_event"]
+    assert backtest["strategy"]["enum"] == [
+        "sector_catch_up",
+        "reversal_event",
+        "variant_a",
+        "variant_b",
+        "variant_c",
+        "variant_d",
+    ]
     assert "technical_confirm" in backtest["strategy_params"]["properties"]
     assert "window" not in backtest["strategy_params"]["properties"]  # gelişmiş eşik
     assert "hold" not in backtest

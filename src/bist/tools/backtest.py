@@ -3,6 +3,7 @@
 Hesap bist.analytics.backtest'tedir. Şablonlar sabit sözlüktür (serbest DSL yok):
     sector_catch_up   grubun diğer üyelerinin medyanına göre geride kalan hisse
     reversal_event    detect_reversal_events'in olay ve koşul sözlüğü
+    variant_a..d      strateji varyantları A–D (strategies_v1, sabit kurallar; docs/strategies.md)
 Zamanlama: sinyal t kapanışı, giriş t+1 açılışı, çıkış t+h kapanışı; maliyet yön başına
 config.TRANSACTION_COST + slippage. Tanımlar ve basitleştirmeler: docs/backtest.md.
 """
@@ -20,6 +21,7 @@ from bist.analytics import backtest as bt
 from bist.analytics import events as ev
 from bist.analytics import indicators as ind
 from bist.analytics import relative as rel
+from bist.analytics import strategies as st
 from bist.analytics.calendar_patterns import SIGNIFICANCE, holm
 from bist.datastore import load_prices, policy_rate_decisions, trading_calendar
 from bist.datastore.sources import manifest_sha256
@@ -39,6 +41,7 @@ from bist.tools.core.universe import MARKET, UniverseFields, resolve_members, se
 from bist.tools.core.view import pick
 from bist.tools.core.window import WindowParams, resolve_window, validated
 from bist.tools.reversal import Condition, EventType
+from bist.tools.strategies import macro_ok, variant_inputs, variant_masks
 
 VERSION = "1.0"
 DEFAULT_HORIZONS = [5, 10, 20]
@@ -47,6 +50,7 @@ FEW_SIGNALS_N = 30
 HIGH_RETURN_EXCESS = 0.20  # XU100'e göre yıllık fark (20 puan)
 FALSE_POSITIVES = 10
 NO_UNIVERSE_MEMBER = "NO_UNIVERSE_MEMBER"
+RULES = "strategies_v1"  # varyant kuralları; parametreler st.V1_PARAMS (fizibilite sonrası)
 
 
 class CatchUpSettings(BaseModel):
@@ -81,9 +85,14 @@ SETTINGS = {"sector_catch_up": CatchUpSettings, "reversal_event": ReversalSettin
 
 
 class BacktestParams(WindowParams, UniverseFields):
-    strategy: Literal["sector_catch_up", "reversal_event"] = Field(description="Strateji şablonu.")
+    strategy: Literal[
+        "sector_catch_up", "reversal_event", "variant_a", "variant_b", "variant_c", "variant_d"
+    ] = Field(
+        description="Strateji şablonu veya varyant (A teknik, B +sektör, C +temel, D +makro)."
+    )
     strategy_params: CatchUpSettings | ReversalSettings | None = Field(
-        default=None, description="Şablon parametreleri; verilmezse varsayılanlar."
+        default=None,
+        description="Şablon parametreleri; verilmezse varsayılanlar. Varyantlarda verilmez.",
     )
     horizons: list[int] = Field(
         default=DEFAULT_HORIZONS,
@@ -119,17 +128,15 @@ class BacktestParams(WindowParams, UniverseFields):
     @model_validator(mode="after")
     def _check(self) -> BacktestParams:
         self.check_exactly_one()
-        if not isinstance(self.strategy_params, SETTINGS[self.strategy]):
+        if self.strategy in st.VARIANTS:
+            if self.strategy_params is not None:
+                raise ValueError(
+                    f"{self.strategy} için strategy_params verilmez (kurallar sabit: {RULES})"
+                )
+        elif not isinstance(self.strategy_params, SETTINGS[self.strategy]):
             raise ValueError(f"{self.strategy} için strategy_params uyumsuz")
         self.horizons = sorted(set(self.horizons) | {self.hold})
         return self
-
-    # Faz 2.6/2.7 kancaları: şemada yok, kullanılırsa NotImplementedError.
-    def fundamental_filter(self) -> None:
-        raise NotImplementedError("fundamental_filter Faz 2.6'da eklenecek")
-
-    def macro_filter(self) -> None:
-        raise NotImplementedError("macro_filter Faz 2.7'de eklenecek")
 
 
 def _load(symbols: list[str], as_of: pd.Timestamp, calendar: pd.DatetimeIndex) -> tuple:
@@ -189,6 +196,15 @@ def _reversal_signals(settings, universe, close, frames, market_close):
         direction.loc[events.index] = events
         directions[symbol] = direction.reindex(close.index).fillna(1).astype(int)
     return pd.DataFrame(masks), pd.DataFrame(directions)
+
+
+def _variant_signals(variant, group, members, close, frames, as_of):
+    """(varyant maskesi, yön): strategies_v1 kuralları, st.V1_PARAMS, girdiler as_of'a göre."""
+    inputs = variant_inputs({group or "selection": members}, frames, close, as_of)
+    macro = macro_ok(close.index, as_of, st.V1_PARAMS)
+    masks = variant_masks(inputs, macro, close.index, st.V1_PARAMS)
+    mask = pd.DataFrame({s: m[variant] for s, m in masks.items()})
+    return mask, pd.DataFrame(1, index=mask.index, columns=mask.columns)
 
 
 def _study(table, base_tables, horizons, measure, hold) -> dict:
@@ -569,6 +585,7 @@ def _model_view(result: dict, params: dict) -> dict:
         if money.get("cumulative_pp") is None
         else bool(money["cumulative_pp"] < 0),
         **pick(result, ("strategy", "group", "universe_tickers")),
+        **({"rules": result["variant_rules"]["version"]} if "variant_rules" in result else {}),
         "sector_benchmark": result["sector_benchmark"]["symbol"],
         **_section_view(result),
     }
@@ -604,13 +621,14 @@ def _model_view(result: dict, params: dict) -> dict:
     "run_backtest",
     VERSION,
     "Bir strateji şablonunu (sector_catch_up: grubunun gerisinde kalan hisse; reversal_event: "
-    "teknik dönüş olayı) geçmişte sınar: sinyal çalışması (isabet, kapanma, taban oran, "
-    "p-değeri, en kötü sinyaller) ve maliyetli portföy simülasyonu (getiri, Sharpe, düşüş, "
-    "al-tut / XU100 / sektör / para piyasası karşılaştırması).",
+    "teknik dönüş olayı) veya sabit kurallı varyantı (variant_a..variant_d) geçmişte sınar: "
+    "sinyal çalışması (isabet, kapanma, taban oran, p-değeri, en kötü sinyaller) ve maliyetli "
+    "portföy simülasyonu (getiri, Sharpe, düşüş, al-tut / XU100 / sektör / para piyasası "
+    "karşılaştırması).",
     BacktestParams,
     result_view=_model_view,
     short_description=(
-        "Strateji şablonunu (sector_catch_up veya reversal_event) geçmişte sınar; group, tickers "
+        "Strateji şablonunu veya varyantı (variant_a..d) geçmişte sınar; group, tickers "
         "veya ticker'dan yalnız biri verilir. Sinyal isabeti, taban oran, p-değeri ve maliyetli "
         "portföy sonucunu verir."
     ),
@@ -650,6 +668,9 @@ def run_run_backtest(params: BacktestParams) -> dict:
         )
         measure, family_direction = "relative", 1
         base_values = values
+    elif params.strategy in st.VARIANTS:
+        mask, direction = _variant_signals(params.strategy, group, members, close, frames, as_of)
+        values, measure, base_values, family_direction = None, "directional", None, 1
     else:
         mask, direction = _reversal_signals(settings, universe, close, frames, close[MARKET])
         values, measure, base_values = None, "directional", None
@@ -720,6 +741,8 @@ def run_run_backtest(params: BacktestParams) -> dict:
         "portfolio": _strip(full)["portfolio"],
         "walk_forward": walk_forward,
     }
+    if params.strategy in st.VARIANTS:
+        result["variant_rules"] = {"version": RULES, "params": st.V1_PARAMS.as_dict()}
     if walk_forward is None:
         warnings.append(
             warning(
@@ -766,10 +789,20 @@ def run_run_backtest(params: BacktestParams) -> dict:
         warnings=warnings,
         gate=gate,
         sources=[
-            {"dataset": "prices", "key": s, "manifest_sha256": manifest_sha256("prices", s)}
-            for s in symbols
+            {"dataset": d, "key": k, "manifest_sha256": manifest_sha256(d, k)}
+            for d, k in [*(("prices", s) for s in symbols), *_variant_sources(params.strategy)]
         ],
     )
+
+
+def _variant_sources(strategy: str) -> list[tuple[str, str]]:
+    """Varyantın ek veri kaynakları: C temel (KAP), D makro (USD/TRY; PPK referans tablosu)."""
+    extra = []
+    if strategy in ("variant_c", "variant_d"):
+        extra.append(("kap", "statements.parquet"))
+    if strategy == "variant_d":
+        extra.append(("macro", "usdtry"))
+    return extra
 
 
 def run_backtest(

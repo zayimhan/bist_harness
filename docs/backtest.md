@@ -11,11 +11,14 @@
 |---|---|---|
 | `sector_catch_up` | lag_w ≤ −threshold (grubun **diğer** üyelerinin medyanına göre), isteğe bağlı filtrelerle birlikte. Sinyal bu koşul bölgesine **giriş** günüdür: t−1'de koşul yoktur, t'de vardır. Bölgeden çıkıp tekrar girince yeni sinyal oluşur | `window` (20), `threshold_pp` (5), `require_sector_strong` (sektör getirisi − XU100 > 0), `technical_confirm`: `close_above_kama` \| `supertrend_up` |
 | `reversal_event` | Olay günü ve verilen koşulların hepsi t'de doğru | `event_type`, `conditions` ([events.md](events.md)) |
+| `variant_a` … `variant_d` | Strateji varyantları A–D (`strategies_v1`, fizibilite sonrası `V1_PARAMS`): A teknik, B + peer lag, C + temel iyileşme, D + makro risk yok; iç içe (D ⊆ C ⊆ B ⊆ A). Seçimin (grup) üyelerine göre lag; girdiler as_of'a göre point-in-time ([strategies.md](strategies.md)) | yok (sabit; `strategy_params` verilirse INVALID_PARAMS) |
 
 - Sinyal yalnız **UNIVERSE** hisselerinde üretilir. Sepet hisseleri (GARAN, ISCTR, YKBNK, SAHOL)
   yalnız medyan hesabına girer.
-- `fundamental_filter` ve `macro_filter` Faz 2.6/2.7 için iç kancalardır. Şemada yoktur; çağrılırsa
-  `NotImplementedError` verir.
+- Temel ve makro filtreler varyant C ve D'dedir (eski `fundamental_filter`/`macro_filter` iç
+  kancaları kaldırıldı). Varyantların ölçüsü yönlü mutlak getiridir (`directional_absolute`, yalnız
+  uzun); sonuçta `variant_rules` (sürüm ve parametreler), görünümde `rules` alanı vardır. Ek
+  kaynaklar: C ve D için `kap/statements.parquet`, D için `macro/usdtry`.
 
 ## Zamanlama ve maliyet
 

@@ -188,10 +188,11 @@ def test_validation_errors(market):
         {"strategy": "sector_catch_up", "start": "2025-01-01", "tickers": ["PPP", "QQQ"]},
     )
     assert env["warnings"][0]["code"] == "NO_UNIVERSE_MEMBER"
-    with pytest.raises(NotImplementedError):
-        tool.BacktestParams(
-            strategy="sector_catch_up", start="2025-01-01", group="G3"
-        ).fundamental_filter()
+    env = call_tool(  # varyant kuralları sabit: strategy_params verilmez
+        "run_backtest",
+        {"strategy": "variant_a", "start": "2025-01-01", "group": "G3", "strategy_params": {}},
+    )
+    assert env["warnings"][0]["code"] == "INVALID_PARAMS"
 
 
 def test_look_ahead(market):
