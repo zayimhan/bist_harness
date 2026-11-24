@@ -22,7 +22,8 @@ Kural tabanlı, deterministik. Eşleşme biçimi `fold`: Türkçe küçük harf 
 "RSI", "Ichimoku" ile "salı" aynı biçime iner).
 
 - **Varlıklar:** evren ve sepet hisseleri (büyük harf, kelime sınırı), endeksler, grup (sektör
-  adı + 3 kelime içinde "sektör/grup/hisse"), tarihler (en erken/en geç; tek tarihte "kadar",
+  adı + 3 kelime içinde "sektör/grup/hisse/şirket/firma"; açık ad yoksa anılan hisselerin tamamı
+  bir grubun tüm üyeleriyse o grup, en az iki hisse), tarihler (en erken/en geç; tek tarihte "kadar",
   "itibarıyla", "Bugün" → bitiş, "bu yana/beri" → başlangıç; yıl ve yıl aralığı tam yıl, 2026
   analiz tarihine kırpılır), pencere ("son N (işlem) gün").
 - **Tavsiye bayrağı:** alayım mı, alım/satım emri, hedef fiyat, fiyat tahmini, tavsiye, "kesin
@@ -69,13 +70,15 @@ Ham hatalar ve genel düzeltmeler (soruya özel anahtar kelime yok):
   testi araç kapsamında değil. Router türü korur ve `unsupported` gerekçesini yazar; harness bu
   durumda planı uygulamaz, gerekçeli ANALYSIS_UNSAFE verir (`[HARNESS] Plan desteklemiyor: …`).
 
-Kalan farklar (iki setin kuralları çelişiyor; düzeltilmedi, karar bekliyor):
-- V02 beklenen grup HOLDING; router açık sektör adı olmadan grup çıkarmaz (v1 kuralı: R04 EREGL +
-  KRDMD için grup `null`). İşlevsel fark yok: tickers=[KCHOL, SAHOL] ile analiz aynı iki hisse
-  üzerindedir. Öneri: "anılan hisseler bir grubun tüm üyeleriyse grup" kuralı; o zaman v1'in R04
-  beklentisi DEMIR_CELIK olmalıdır.
-- v1 R37 ("son 3 aylık") v1 kuralında pencere değildi; v2 kuralıyla 60. v1 artık 40/41 alanda
-  tam (pencere %97,6, eşik üstünde); v1 dosyası değiştirilmedi.
+Kural kararı (kullanıcı onayı, bb21bf6): açık sektör adı yoksa, anılan hisselerin tamamı bir grubun
+tüm üyeleriyse grup o gruptur (en az iki hisse). router_set_v1 değiştirilmedi; v1 raporunda R04
+(EREGL+KRDMD → DEMIR_CELIK) ve R37 (MPARK+ECILC → SAGLIK; "son 3 aylık" → 60, 66cbe17) "sonradan
+eklenen kural" notuyla gösterilir (`eval/results/2026-11-24_router_v1_fix2`: tür 41/41, grup
+%95,1, pencere %97,6 → GEÇTİ). router_set_v2: 20/20, tüm alanlar tam (`…_router_v2_fix2`).
+
+**Bağımsızlık:** router_set_v2 düzeltmelerde kullanıldığı için artık bağımsız değildir.
+Faz 7 öncesinde router kodu görülmeden yazılacak `router_set_v3` yalnız final koşusunda
+kullanılır (o koşudan sonra router değiştirilirse v3 de bağımsızlığını yitirir).
 
 ## Mesaj biçimi `harness_fmt_v1` (`format.py`, `prompts/harness_system_v1.txt`)
 

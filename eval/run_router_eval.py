@@ -20,6 +20,14 @@ from bist.harness.router import route
 FIELDS = ("tickers", "indices", "group", "start", "end", "window")
 THRESHOLDS = {"type": 0.95, "field": 0.95}
 GOLDEN_IDS = ("R01", "R06", "R11", "R16", "R21")  # PDF Soru 1–5
+# Soru seti yazıldıktan sonra eklenen router kuralları: set değişmez, farklar raporda bu notla
+# gösterilir (beklenen değer sette yazılı olandır).
+RULE_CHANGES = {
+    "router_set_v1.jsonl": {
+        "R04": "sonradan eklenen kural (bb21bf6): anılan hisseler grubun tüm üyeleri -> grup",
+        "R37": "sonradan eklenen kurallar (bb21bf6 grup; 66cbe17 'son N ay' penceresi = 20×N)",
+    }
+}
 # router_set_v2'de pencere metinle verildi; 1 ay = 20 işlem günü (docs/harness.md, router).
 WINDOW_TEXT = {"son bir ay": 20, "son 3 ay": 60}
 
@@ -118,9 +126,11 @@ def report(evaluation: dict, set_path: Path) -> str:
             k: (x["route"][k], x["expected_fields"][k]) for k, ok in x["fields"].items() if not ok
         }
         advice = "" if x["advice_ok"] else f"; tavsiye bayrağı {x['route']['advice_requested']}"
+        note = RULE_CHANGES.get(set_path.name, {}).get(x["id"])
         lines.append(
             f"- {x['id']}: tür {x['got']} (beklenen {x['expected']}){advice}; alanlar {bad}; "
             f"sinyaller {x['route']['signals']}; gerekçe: {x['route']['reason']}"
+            + (f" — **{note}**" if note else "")
         )
     return "\n".join(lines) + "\n"
 
