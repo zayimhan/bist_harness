@@ -230,6 +230,7 @@ def run_all(args) -> list[dict]:
                             "repeat": repeat,
                             "analysis_id": aid,
                             "format": result["format"],
+                            "options": model.options,
                             "seconds": round(seconds, 1),
                             "route": result["route"],
                             "calls": result["calls"],
@@ -359,6 +360,10 @@ def report(records: list[dict], args) -> str:
     fmt = records[0].get("format", "harness_fmt_v1") if records else "?"
     lines = [
         f"# {args.out.name}: {fmt} + {args.model} (num_ctx {args.num_ctx}, {args.repeats} tekrar)",
+        "",
+        f"Ollama seçenekleri: `{json.dumps(records[0].get('options'), sort_keys=True)}`"
+        if records and records[0].get("options")
+        else "Ollama seçenekleri: kayıtta yok (base_v4 ve öncesi: temperature 0, seed 42, top_k varsayılan)",
         "",
         "Sorular: TR `eval/questions/sample_v2.jsonl`, EN `eval/questions/sample_v2_en.jsonl`; "
         "beklenenler `eval/golden/golden_v3.json`. Kurulumlar PDF §30: C (durumlar + araç izinleri "

@@ -239,3 +239,12 @@ Ham "doğru parametre/tarih" ölçüsü aynen kalır. Ek ölçü yalnız sorunun
   3. **Örneklem içi/dışı:** beklenen çağrıda varsa model ikisini de verir ve tarihleri eşittir.
   4. **Strateji / olay türü:** strategy ve event_type beklenenle aynı.
 - Sayılmayanlar: window, horizons, metrics, conditions, improvement, pattern ayrıntıları.
+
+### Çözümleme ayarı: top_k 1 (2026-11-25)
+
+Harness (`bist.harness.llm.DEFAULT_OPTIONS`) ve eval varsayılanı: temperature 0, **top_k 1**, seed
+42, num_ctx 16384. Gerekçe: tekrarlanabilirlik deneyi (`eval/results/2026-11-25_repro_exp`): cevap
+turunda top_k 1 ile iki tekrarda cevap metni 1/6 → 6/6 aynı, kalite ölçüleri değişmedi. base_v4 ve
+öncesi top_k'sız (Ollama varsayılanı) koşuldu. **base_v5 referans base ölçümüdür; Faz 7'de ince
+ayarlı model aynı ayarla (top_k 1 dahil), aynı harness_fmt_v2 ve aynı soru setleriyle buna karşı
+kıyaslanır.** Ollama Modelfile'ında da `PARAMETER top_k 1` yer alır (docs/finetune_design.md).

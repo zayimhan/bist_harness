@@ -12,7 +12,9 @@ import time
 from bist.harness.engine import Turn, schemas
 
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
-DEFAULT_OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 16384, "num_gpu": 99}
+# top_k 1 (açgözlü çözümleme; 2026-11-25 kararı): tekrarlanabilirlik deneyinde metin eşleşmesi
+# 1/6 -> 6/6 (eval/results/2026-11-25_repro_exp). base_v5 ve FT karşılaştırması aynı ayarla.
+DEFAULT_OPTIONS = {"temperature": 0, "top_k": 1, "seed": 42, "num_ctx": 16384, "num_gpu": 99}
 
 
 class OllamaModel:
