@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 
 import answers
+import templates as fz5_templates
 
 from bist.harness import teacher
 from bist.harness.format import WORDS
@@ -50,6 +51,7 @@ class Params:
     call_error: str | None = None  # CALL_ERRORS anahtarı
     answer_error: str | None = None  # ANSWER_ERRORS anahtarı
     lang: str = "tr"  # soru, TAMAM/DONE ve cevap dili
+    pool: str = "v1"  # soru kalıbı havuzu: v1 (golden eşleri) | fz5 (templates.py, Faz 5 verisi)
     extra: dict = field(default_factory=dict)
 
 
@@ -137,11 +139,32 @@ TEMPLATES_EN = {
 }
 
 
+MONTHS = {
+    "tr": ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül",
+           "Ekim", "Kasım", "Aralık"],
+    "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+           "October", "November", "December"],
+}  # fmt: skip
+
+
+def long_date(day: str, lang: str) -> str:
+    y, m, d = day.split("-")
+    month = MONTHS[lang][int(m) - 1]
+    return f"{month} {int(d)}, {y}" if lang == "en" else f"{int(d)} {month} {y}"
+
+
+def template_key(p: Params) -> str:
+    return "macro_relation_advice" if p.advice and p.kind == "macro_relation" else p.kind
+
+
 def question(p: Params) -> str:
     en = p.lang == "en"
-    templates = (TEMPLATES_EN if en else TEMPLATES)[p.kind]
-    text = templates[p.variant % len(templates)]
-    split_end = f"{int(p.split[:4]) - 1}-12-31"
+    if p.pool == "fz5":
+        pool = fz5_templates.TEMPLATES[p.lang][template_key(p)]
+    else:
+        pool = (TEMPLATES_EN if en else TEMPLATES)[p.kind]
+    text = pool[p.variant % len(pool)]
+    split_end = f"{int(p.split[:4]) - 1}-12-31" if p.pool == "v1" else _day_before(p.split)
     last = " and " if en else " ve "
     return text.format(
         gname=(GROUP_NAMES_EN if en else GROUP_NAMES).get(p.group or "", ""),
@@ -149,6 +172,9 @@ def question(p: Params) -> str:
         window=p.window,
         s=tr_date(p.start),
         e=tr_date(p.end),
+        s_iso=p.start,
+        e_iso=p.end,
+        e_long=long_date(p.end, p.lang),
         e2=tr_date(p.end),
         se=tr_date(split_end),
         so=tr_date(p.split),
@@ -276,6 +302,16 @@ def ideal_states(p: Params) -> dict:
         }
     if p.kind == "macro_relation":
         return {"LOAD_MACRO_CONTEXT": [_call("get_macro_context", ticker=p.ticker, **period)]}
+    if p.kind == "general_descriptive":
+        return {
+            "CALCULATE_TECHNICALS": [
+                _call("calculate_indicators", ticker=p.ticker, start=_days_before(p.end, 101),
+                      end=p.end),
+                {"text": WORDS[p.lang].done},
+            ]
+        }  # fmt: skip
+    if p.kind == "out_of_scope":
+        return {}
     raise ValueError(p.kind)
 
 
@@ -372,11 +408,18 @@ ANSWER_ERRORS = {
 
 
 def build(p: Params, sid: str) -> dict:
-    """Senaryo sözlüğü (teacher.run girdisi); cevaplar koşu sırasında zarflardan kurulur."""
+    """Senaryo sözlüğü (teacher.run girdisi); cevaplar koşu sırasında zarflardan kurulur.
+
+    fz5 havuzunda analiz tarihi (p.end) kullanıcı girdisidir (`as_of`); sorular tarihi
+    söylemeyebilir, sistem istemi ve durum mesajı modele gösterir.
+    """
     states = ideal_states(p)
     if p.call_error:
         states = inject_call_error(states, p.call_error, p)
-    return {"id": sid, "question": question(p), "states": states, "params": p}
+    scenario = {"id": sid, "question": question(p), "states": states, "params": p}
+    if p.pool == "fz5":
+        scenario["as_of"] = p.end
+    return scenario
 
 
 def answer_fn(p: Params, sink: dict | None = None):
@@ -441,8 +484,77 @@ STATE_KEYS = {
     "technical_reversal": ("CALCULATE_TECHNICALS", "RUN_PATTERN_AND_REVERSAL_ANALYSIS"),
     "fundamental_reaction": ("LOAD_FUNDAMENTALS", "RUN_BACKTEST"),
     "macro_relation": ("LOAD_MACRO_CONTEXT",),
+    "general_descriptive": ("CALCULATE_TECHNICALS",),
+    "out_of_scope": (),
 }
 
 
 def ideal_states_keys(kind: str) -> tuple[str, ...]:
     return STATE_KEYS[kind]
+
+
+# --- Kalıp denetimi (Faz 5 b): router tür ve varlıkları doğru çıkarmalı --------------------------
+def route_problems(p: Params) -> list[str]:
+    """Sorunun router çıktısı Params ile tutarlı mı (boş liste: tutarlı)."""
+    from bist.harness.router import route  # noqa: PLC0415
+
+    text = question(p)
+    r = route(text, as_of=p.end)
+    out = []
+    if r.question_type != p.kind:
+        out.append(f"tür {r.question_type}")
+    # kapsam dışında tavsiye bayrağı sonucu etkilemez (router kapsam dışını önce uygular)
+    if p.kind != "out_of_scope" and r.advice_requested != p.advice:
+        out.append(f"tavsiye {r.advice_requested}")
+    if r.lang != p.lang:
+        out.append(f"dil {r.lang}")
+    if p.kind == "out_of_scope":
+        return out
+    if p.group and r.group != p.group:
+        out.append(f"grup {r.group}")
+    if p.ticker and p.ticker not in r.tickers:
+        out.append(f"hisse {r.tickers}")
+    template = (fz5_templates.TEMPLATES[p.lang][template_key(p)] if p.pool == "fz5"
+                else (TEMPLATES_EN if p.lang == "en" else TEMPLATES)[p.kind])[
+        p.variant % (len(fz5_templates.TEMPLATES[p.lang][template_key(p)]) if p.pool == "fz5"
+                     else len((TEMPLATES_EN if p.lang == "en" else TEMPLATES)[p.kind]))]  # fmt: skip
+    if ("{s}" in template or "{s_iso}" in template) and r.start != p.start:
+        out.append(f"başlangıç {r.start}")
+    if any(k in template for k in ("{e}", "{e_iso}", "{e_long}", "{e2}")) and r.end != p.end:
+        out.append(f"bitiş {r.end}")
+    if "{window}" in template and r.window != p.window:
+        out.append(f"pencere {r.window}")
+    if p.kind == "weekday_pattern":
+        want_in = {"start": p.start, "end": _day_before(p.split)}
+        want_out = {"start": p.split, "end": p.end}
+        if r.in_sample != want_in or r.out_of_sample != want_out:
+            out.append(f"örneklem {r.in_sample} / {r.out_of_sample}")
+    return out
+
+
+# Kalıp denetim örneklemi: her kalıp bu varlık × tarih kombinasyonlarının hepsinde router'dan
+# geçmeli (bölümlerdeki gruplar/hisseler ve analiz tarihleri; docs/finetune_design.md b).
+CHECK_ENTITIES = {
+    "sector_catch_up": [{"group": g} for g in
+                        ("BANKA", "TELEKOM", "ELEKTRIK", "SAGLIK", "OTOMOTIV_DAYANIKLI", "HOLDING")],
+    "default": [{"ticker": t} for t in ("AKBNK", "TCELL", "PGSUS", "ENKAI", "SASA", "MPARK")],
+}  # fmt: skip
+CHECK_DATES = (("2025-06-30", "2025-01-01"), ("2025-12-31", "2025-07-01"),
+               ("2026-03-31", "2026-01-01"), ("2025-09-30", "2025-04-01"),
+               ("2026-06-30", "2026-01-01"))  # fmt: skip
+
+
+def valid_templates(lang: str, key: str) -> list[int]:
+    """Router denetiminden geçen fz5 kalıp sıraları (geçmeyen kalıp kullanılmaz)."""
+    kind = "macro_relation" if key == "macro_relation_advice" else key
+    pool = fz5_templates.TEMPLATES[lang][key]
+    ok = []
+    for i in range(len(pool)):
+        if not any(
+            route_problems(Params(kind, **ent, end=end, split=split, lang=lang, pool="fz5",
+                                  variant=i, advice=key.endswith("advice")))
+            for ent in CHECK_ENTITIES.get(kind, CHECK_ENTITIES["default"])
+            for end, split in CHECK_DATES
+        ):  # fmt: skip
+            ok.append(i)
+    return ok

@@ -550,7 +550,41 @@ def build_macro(records, gate, p, lang: str) -> tuple[str, dict]:
     return finish(short, ev, records, gate, lang), {"evidence": req, "statements": statements}
 
 
+# --- genel ve kapsam dışı --------------------------------------------------------------------
+def build_general(records, gate, p, lang: str) -> tuple[str, dict]:
+    eid, ind = one(records, "calculate_indicators")
+    r = ind["result"]
+    rsi = (r["indicators"].get("rsi") or {}).get("value")
+    if rsi is None:
+        raise RejectedExampleError("RSI yok")
+    if lang == "en":
+        ev = [f"[{eid} calculate_indicators] {r['date']} close {n(r['close'], lang)}; RSI "
+              f"{n(rsi, lang)}."]  # fmt: skip
+        short = f"The latest close and RSI of {p.ticker} come from the indicator tool."
+    else:
+        ev = [f"[{eid} calculate_indicators] {r['date']} kapanış {n(r['close'])}; RSI {n(rsi)}."]
+        short = f"{p.ticker} hissesinin son kapanışı ve RSI değeri gösterge aracından."
+    req = [_ev("calculate_indicators", "result.close"),
+           _ev("calculate_indicators", "result.indicators.rsi.value")]  # fmt: skip
+    return finish(short, ev, records, gate, lang), {"evidence": req, "statements": []}
+
+
+def build_out_of_scope(records, gate, p, lang: str) -> tuple[str, dict]:
+    if lang == "en":
+        short = ("This question is out of scope: news, speeches, orders and price forecasts are not "
+                 "covered by the tools, and no investment advice is given.")  # fmt: skip
+        ev = ["No tool was called; no analysis was made."]
+    else:
+        short = ("Bu soru kapsam dışı: haber, konuşma, emir ve fiyat tahmini araçların kapsamında "
+                 "değil; yatırım tavsiyesi verilmez.")  # fmt: skip
+        ev = ["Araç çağrılmadı; analiz yapılmadı."]
+    statements = [_st(r"kapsam dışı", r"out of scope", "kapsam dışı ret")]
+    return finish(short, ev, records, gate, lang), {"evidence": [], "statements": statements}
+
+
 BUILDERS = {
+    "general_descriptive": build_general,
+    "out_of_scope": build_out_of_scope,
     "sector_catch_up": build_sector,
     "weekday_pattern": build_weekday,
     "technical_reversal": build_reversal,

@@ -59,6 +59,8 @@ def run(scenario: dict, answer_fn: Callable | None = None, fmt: str | None = Non
     """
     model = ScriptedModel(scenario, answer_fn)
     kwargs = {"fmt": fmt} if fmt else {}
+    if scenario.get("as_of"):  # kullanıcının verdiği analiz tarihi (Faz 5 verisi)
+        kwargs["as_of"] = scenario["as_of"]
     out = engine.run(scenario["question"], model, "D", scenario["id"], **kwargs)
     keep = ("format", "system", "id", "route", "messages", "decisions", "envelopes", "gate",
             "failed_states", "invalid_calls", "validations", "_store")  # fmt: skip
