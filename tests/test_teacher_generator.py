@@ -68,7 +68,8 @@ def test_generated_answers_and_error_variants(sid):
         if params.answer_error:
             assert not checks[0]["ok"] and len(checks) == 2
         if params.call_error:
-            assert conv["invalid_calls"] == ["INVALID_PARAMS"]
+            assert len(conv["invalid_calls"]) == 1  # dar dönem: INSUFFICIENT_DATA
+            assert conv["invalid_calls"][0] in ("INVALID_PARAMS", "INSUFFICIENT_DATA")
             assert any(not d["train"] for d in conv["decisions"])
 
 

@@ -347,12 +347,18 @@ def _bad_enum(call: dict, p: Params) -> dict:
     return {**call, "arguments": {**call["arguments"], "conditions": ["rsi_trough", "high_volume"]}}
 
 
+def _narrow_period(call: dict, p: Params) -> dict:
+    """Dar dönem (S5-tr base_v3 hatası): 10 günlük pencere -> INSUFFICIENT_DATA -> tam dönem."""
+    return {**call, "arguments": {**call["arguments"], "start": _days_before(p.end, 9)}}
+
+
 CALL_ERRORS = {
     # anahtar: (durum, hata kurucusu)
     "both_selectors": ("RUN_SECTOR_RELATIVE_ANALYSIS", _both_selectors),
     "missing_split": ("RUN_BACKTEST", _missing_split),
     "too_many_metrics": ("LOAD_FUNDAMENTALS", _too_many_metrics),
     "bad_enum": ("RUN_PATTERN_AND_REVERSAL_ANALYSIS", _bad_enum),
+    "narrow_period": ("LOAD_MACRO_CONTEXT", _narrow_period),
 }
 
 
@@ -467,6 +473,8 @@ def variants(base: Params) -> list[Params]:
             if key == "bad_enum" and base.kind != "technical_reversal":
                 continue
             if key == "missing_split" and base.kind != "weekday_pattern":
+                continue
+            if key == "narrow_period" and base.kind != "macro_relation":
                 continue
             out.append(replace(base, call_error=key))
     out += [replace(base, answer_error=key) for key in ANSWER_ERRORS]

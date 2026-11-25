@@ -25,7 +25,7 @@ TEMPLATES = {
             "{gname} son {window} işlem gününde medyanın altında kalan hisse hangisi ve bu geride kalma geçmişte ({s} – {e}) genellikle kapandı mı?",
         ],
         "weekday_pattern": [
-            "{t} hissesinde {s} – {se} döneminde 'Pazartesi ve Salı düşüş, ardından Çarşamba–Cuma yükseliş' örüntüsü var mı? {so} – {e} döneminde sürüyor mu?",
+            "{t} hissesinde {s} – {se} döneminde 'haftanın ilk üç günü (Pazartesi–Çarşamba) düşüş, Perşembe ve Cuma yükseliş' örüntüsü var mı? {so} – {e} döneminde sürüyor mu?",
             "{t} hissesi için {s} – {se} arasında Pazartesi–Salı–Çarşamba düşüşünün ardından Perşembe–Cuma yükselişi görülmüş mü? Aynı örüntü {so} – {e} arasında da geçerli mi?",
             "{s} – {se} verisinde {t} hissesinde haftanın ilk üç günü düşüşten sonra Perşembe ve Cuma yükseliş örüntüsü anlamlı mı? {so} – {e} döneminde devam ediyor mu?",
             "{t} hissesinde haftalık 'ilk üç gün düşüş, son iki gün yükseliş' örüntüsünü {s} – {se} örneklemiyle sına; {so} – {e} döneminde de tutuyor mu?",
@@ -112,7 +112,7 @@ TEMPLATES = {
             "{gname}, which stock lagged the sector median most over the last {window} trading days, and between {s} and {e} were such gaps made up in {h} days?",
         ],
         "weekday_pattern": [
-            "Does {t} show a 'Monday and Tuesday down, then Wednesday–Friday up' pattern over {s} – {se}? Does it persist over {so} – {e}?",
+            "Does {t} show a 'Monday through Wednesday down, Thursday and Friday up' pattern over {s} – {se}? Does it persist over {so} – {e}?",
             "For {t}, was a Monday–Tuesday–Wednesday decline followed by a Thursday–Friday rise over {s} – {se}? Is the same pattern valid over {so} – {e}?",
             "In {s} – {se} data, is the 'first three days down, Thursday and Friday up' pattern significant for {t}? Does it continue over {so} – {e}?",
             "Test the weekly 'first three days down, last two days up' pattern for {t} with the {s} – {se} sample; does it also hold over {so} – {e}?",

@@ -1,0 +1,87 @@
+"""Faz 5 (d): üretilen veri — determinizm, bölüm/sızıntı kuralları, örnek kurgusu.
+
+Veri dosyası yoksa (finetune/data/*.jsonl üretilmemiş) veri testleri atlanır; determinizm testi
+küçük bir üretimi iki kez koşar.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+from bist import config
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "finetune"))
+sys.path.insert(0, str(ROOT / "eval" / "teacher"))
+
+import splits as sp  # noqa: E402
+
+DATA = ROOT / "finetune" / "data"
+NEEDED = [config.MACRO_DIR / "usdtry.parquet", config.PRICE_DIR / "AKBNK.parquet"]
+real = pytest.mark.skipif(not all(p.exists() for p in NEEDED), reason="gerçek veri yok")
+has_data = pytest.mark.skipif(not (DATA / "train.jsonl").exists(), reason="veri üretilmedi")
+
+
+def _rows(name: str) -> list[dict]:
+    return [json.loads(line) for line in (DATA / f"{name}.jsonl").read_text("utf-8").splitlines()]
+
+
+@real
+def test_generation_is_deterministic(tmp_path):
+    import build_data
+
+    a = build_data.build(limit=1, out=tmp_path / "a")
+    b = build_data.build(limit=1, out=tmp_path / "b")
+    assert a["files"] == b["files"] and a["examples"] == b["examples"]
+
+
+@has_data
+@pytest.mark.parametrize("name", list(sp.SPLITS))
+def test_examples_respect_split_and_leak_rules(name):
+    split = sp.SPLITS[name]
+    rows = _rows(name)
+    assert rows
+    for row in rows:
+        assert row["split"] == name and row["as_of"] in split.dates
+        found = sp.symbols_in([row["messages"], row["target"]])
+        assert not found & sp.EVAL_ONLY, (row["id"], found & sp.EVAL_ONLY)
+        assert found <= split.allowed_symbols(), (row["id"], found - split.allowed_symbols())
+        if row["kind"] == "sector_catch_up":
+            assert row["question"]  # sektör sorusu yalnız izinli gruplarda (split.sector_groups)
+        assert row["format"] == "harness_fmt_v2" and row["tokens"] <= 8192
+        assert row["target"]["role"] == "assistant"
+
+
+@has_data
+def test_splits_are_disjoint_and_questions_unseen():
+    stocks = {}
+    for name in sp.SPLITS:
+        found = set()
+        for row in _rows(name):
+            found |= sp.symbols_in([row["messages"], row["target"]]) - set(config.INDICES)
+        stocks[name] = found
+    assert not stocks["train"] & stocks["val"]
+    assert not stocks["train"] & stocks["test"]
+    assert not stocks["val"] & stocks["test"]
+    evaluation = set()
+    for path in [*ROOT.glob("eval/router_set_*.jsonl"), *ROOT.glob("eval/questions/*.jsonl")]:
+        evaluation |= {json.loads(x)["question"].strip().lower()
+                       for x in path.read_text("utf-8").splitlines()}  # fmt: skip
+    for name in sp.SPLITS:
+        for row in _rows(name):
+            assert row["question"].strip().lower() not in evaluation
+
+
+@has_data
+def test_manifest_hashes_match_files():
+    import hashlib
+
+    manifest = json.loads((DATA / "manifest.json").read_text("utf-8"))
+    for name, info in manifest["files"].items():
+        assert hashlib.sha256((DATA / name).read_bytes()).hexdigest() == info["sha256"], name
+    assert re.fullmatch(r"[0-9a-f]{40}", manifest["commit"] or "")
