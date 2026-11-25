@@ -100,6 +100,10 @@ EN_PATTERNS = [
         lambda m: f"decision p {m[1].replace(',', '.')} ≥ {m[2].replace(',', '.')}",
     ),
     (re.compile(r"karar aracı \((\w+)\) zarfı yok"), lambda m: f"no {m[1]} envelope"),
+    (  # risk_gate: tekrar hakkı biten zorunlu durum(lar)
+        re.compile(r"zorunlu durum başarısız: ([A-Z_, ]+)"),
+        lambda m: f"mandatory state failed: {m[1]}",
+    ),
     (re.compile(r"(gate \w+|[A-Z_]{4,})"), lambda m: m[1]),  # kod: dil bağımsız
 ]
 

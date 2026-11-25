@@ -54,7 +54,8 @@ def test_every_plan_goal_and_label_reason_has_english():
         for state in plan.states:
             assert fm.say(state.goal, "en") != state.goal
     for reason in ["karar p'si 0,1111 ≥ 0,05", "karar aracı (run_backtest) zarfı yok",
-                   "LOW_SAMPLE", "gate INVESTIGATE"]:  # fmt: skip
+                   "LOW_SAMPLE", "gate INVESTIGATE",
+                   "zorunlu durum başarısız: RUN_BACKTEST, LOAD_FUNDAMENTALS"]:  # fmt: skip
         fm.say(reason, "en")
     with pytest.raises(KeyError):
         fm.say("çevirisi olmayan metin", "en")
@@ -121,3 +122,12 @@ def test_english_s4_completion_sentence():
         "Completion check: Q2 2026 disclosure on 05.08.2026; the 20-day horizon ended on "
         "01.09.2026, before the analysis date, completed." in final
     )
+
+
+def test_failed_state_explanation_in_english():
+    """base_v5 çökmesi: başarısız zorunlu durumun RISK_GATE gerekçesi İngilizce mesajda."""
+    from bist.harness.risk_gate import risk_gate
+
+    gate = risk_gate("macro_relation", [], False, ["LOAD_MACRO_CONTEXT"])
+    text = fm.explanation(2, 2, gate, "en")["content"]
+    assert "mandatory state failed: LOAD_MACRO_CONTEXT" in text
