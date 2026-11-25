@@ -86,3 +86,31 @@ def test_s1_flow_with_other_as_of_end_to_end():
             assert env["as_of"] == "2025-12-31", env["tool"]
     assert conv["validations"][-1]["ok"], conv["validations"][-1]
     assert conv["failed_states"] == []
+
+
+@real
+@pytest.mark.parametrize("lang", ["tr", "en"])
+@pytest.mark.parametrize(
+    "params",
+    [
+        gen.Params("sector_catch_up", group="BANKA", end="2025-12-31", split="2025-07-01"),
+        gen.Params("fundamental_reaction", ticker="AKBNK", end="2025-12-31"),
+        gen.Params("fundamental_reaction", ticker="TURSG", end="2026-03-31"),
+    ],
+)
+def test_no_ebitda_templates_produce_valid_complete_examples(params, lang):
+    """Faz 5 (a): FAVÖK'süz şablon (banka, sigorta) net kâr büyümesiyle; doğrulayıcı, tamlık 1,0."""
+    from dataclasses import replace
+
+    import answers
+
+    from bist.harness.completeness import evidence_completeness
+
+    conv = gen.run(replace(params, lang=lang), "x")
+    assert conv["validations"][-1]["ok"] and conv["failed_states"] == []
+    envelopes = [env for _, env in conv["_store"]]
+    golden = answers.golden_like(conv["_spec"], lang)
+    answer = conv["messages"][-1]["content"]
+    assert evidence_completeness(golden, envelopes, answer, lang)["completeness"] == 1.0
+    fund = [env for env in envelopes if env.get("tool") == "get_fundamental_metrics"]
+    assert fund and "ebitda_margin" not in json.dumps(fund[-1]["params"])
