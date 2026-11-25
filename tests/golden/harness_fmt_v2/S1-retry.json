@@ -41,7 +41,7 @@
   },
   {
    "role": "user",
-   "content": "[DURUM 1/5] RUN_SECTOR_RELATIVE_ANALYSIS (zorunlu)\nAraçlar: rank_sector_relative_strength\nSorudan (argümanlarda kullan):\nGrup: PERAKENDE (BIMAS, MGROS, MAVI)\nDönem: 2024-01-01 – 2026-09-10\nPencere: 20 işlem günü\nAnaliz tarihi: 2026-09-10\nAmaç: gruptaki geride kalanı ve lideri bul."
+   "content": "[DURUM 1/5] RUN_SECTOR_RELATIVE_ANALYSIS (zorunlu)\nAraçlar: rank_sector_relative_strength\nSorudan (argümanlarda kullan):\nGrup: PERAKENDE\nDönem: 2024-01-01 – 2026-09-10\nPencere: 20 işlem günü\nAnaliz tarihi: 2026-09-10\nAmaç: gruptaki geride kalanı ve lideri bul."
   },
   {
    "role": "assistant",
@@ -70,7 +70,7 @@
   },
   {
    "role": "user",
-   "content": "[DURUM 1/5] RUN_SECTOR_RELATIVE_ANALYSIS (zorunlu) — tekrar hakkı: 1\nAraçlar: rank_sector_relative_strength\nSorudan (argümanlarda kullan):\nGrup: PERAKENDE (BIMAS, MGROS, MAVI)\nDönem: 2024-01-01 – 2026-09-10\nPencere: 20 işlem günü\nAnaliz tarihi: 2026-09-10\nE2 geçersiz (INVALID_PARAMS). Hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argüman çalıştırılmaz."
+   "content": "[DURUM 1/5] RUN_SECTOR_RELATIVE_ANALYSIS (zorunlu) — tekrar hakkı: 1\nAraçlar: rank_sector_relative_strength\nSorudan (argümanlarda kullan):\nGrup: PERAKENDE\nDönem: 2024-01-01 – 2026-09-10\nPencere: 20 işlem günü\nAnaliz tarihi: 2026-09-10\nE2 geçersiz (INVALID_PARAMS). Hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argüman çalıştırılmaz."
   },
   {
    "role": "assistant",
@@ -94,7 +94,7 @@
   },
   {
    "role": "user",
-   "content": "[DURUM 2/5] LOAD_FUNDAMENTALS (zorunlu)\nAraçlar: get_fundamental_metrics, calculate_fundamental_change\nSorudan (argümanlarda kullan):\nGrup: PERAKENDE (BIMAS, MGROS, MAVI)\nDönem: 2024-01-01 – 2026-09-10\nPencere: 20 işlem günü\nAnaliz tarihi: 2026-09-10\nAmaç: geride kalanın son çeyrek temel verilerine bak (kalıcı mı geçici mi)."
+   "content": "[DURUM 2/5] LOAD_FUNDAMENTALS (zorunlu)\nAraçlar: get_fundamental_metrics, calculate_fundamental_change\nSorudan (argümanlarda kullan):\nGrup: PERAKENDE\nDönem: 2024-01-01 – 2026-09-10\nPencere: 20 işlem günü\nAnaliz tarihi: 2026-09-10\nAmaç: geride kalanın son çeyrek temel verilerine bak (kalıcı mı geçici mi)."
   },
   {
    "role": "assistant",
@@ -125,7 +125,7 @@
   },
   {
    "role": "user",
-   "content": "[DURUM 3/5] LOAD_MACRO_CONTEXT (zorunlu)\nAraçlar: get_macro_context\nSorudan (argümanlarda kullan):\nGrup: PERAKENDE (BIMAS, MGROS, MAVI)\nDönem: 2024-01-01 – 2026-09-10\nPencere: 20 işlem günü\nAnaliz tarihi: 2026-09-10\nAmaç: dönemin makro bağlamını al."
+   "content": "[DURUM 3/5] LOAD_MACRO_CONTEXT (zorunlu)\nAraçlar: get_macro_context\nSorudan (argümanlarda kullan):\nGrup: PERAKENDE\nDönem: 2024-01-01 – 2026-09-10\nPencere: 20 işlem günü\nAnaliz tarihi: 2026-09-10\nAmaç: dönemin makro bağlamını al."
   },
   {
    "role": "assistant",
@@ -153,7 +153,7 @@
   },
   {
    "role": "user",
-   "content": "[DURUM 4/5] RUN_BACKTEST (zorunlu)\nAraçlar: run_backtest\nSorudan (argümanlarda kullan):\nGrup: PERAKENDE (BIMAS, MGROS, MAVI)\nDönem: 2024-01-01 – 2026-09-10\nPencere: 20 işlem günü\nAnaliz tarihi: 2026-09-10\nAmaç: bulunan geride kalma durumunu sorunun dönemi ve ufuklarıyla geçmişte sına."
+   "content": "[DURUM 4/5] RUN_BACKTEST (zorunlu)\nAraçlar: run_backtest\nSorudan (argümanlarda kullan):\nGrup: PERAKENDE\nDönem: 2024-01-01 – 2026-09-10\nPencere: 20 işlem günü\nAnaliz tarihi: 2026-09-10\nAmaç: bulunan geride kalma durumunu sorunun dönemi ve ufuklarıyla geçmişte sına."
   },
   {
    "role": "assistant",
@@ -199,7 +199,7 @@
    "tools": [
     "rank_sector_relative_strength"
    ],
-   "context_tokens": 705,
+   "context_tokens": 699,
    "schema_tokens": 227
   },
   {
@@ -209,7 +209,7 @@
    "tools": [
     "rank_sector_relative_strength"
    ],
-   "context_tokens": 1062,
+   "context_tokens": 1050,
    "schema_tokens": 227
   },
   {
@@ -220,7 +220,7 @@
     "get_fundamental_metrics",
     "calculate_fundamental_change"
    ],
-   "context_tokens": 1585,
+   "context_tokens": 1567,
    "schema_tokens": 595
   },
   {
@@ -230,7 +230,7 @@
    "tools": [
     "get_macro_context"
    ],
-   "context_tokens": 2705,
+   "context_tokens": 2681,
    "schema_tokens": 253
   },
   {
@@ -240,7 +240,7 @@
    "tools": [
     "run_backtest"
    ],
-   "context_tokens": 3159,
+   "context_tokens": 3129,
    "schema_tokens": 657
   },
   {
@@ -248,7 +248,7 @@
    "state": "GENERATE_EXPLANATION",
    "train": true,
    "tools": [],
-   "context_tokens": 4600,
+   "context_tokens": 4570,
    "schema_tokens": 0
   }
  ],

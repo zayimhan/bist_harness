@@ -41,7 +41,7 @@
   },
   {
    "role": "user",
-   "content": "[STATE 1/5] RUN_SECTOR_RELATIVE_ANALYSIS (mandatory)\nTools: rank_sector_relative_strength\nFrom the question (use in the arguments):\nGroup: PERAKENDE (BIMAS, MGROS, MAVI)\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: find the laggard and the leader in the group."
+   "content": "[STATE 1/5] RUN_SECTOR_RELATIVE_ANALYSIS (mandatory)\nTools: rank_sector_relative_strength\nFrom the question (use in the arguments):\nGroup: PERAKENDE\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: find the laggard and the leader in the group."
   },
   {
    "role": "assistant",
@@ -65,7 +65,7 @@
   },
   {
    "role": "user",
-   "content": "[STATE 2/5] LOAD_FUNDAMENTALS (mandatory)\nTools: get_fundamental_metrics, calculate_fundamental_change\nFrom the question (use in the arguments):\nGroup: PERAKENDE (BIMAS, MGROS, MAVI)\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: look at the laggard's latest quarterly fundamentals (persistent or temporary)."
+   "content": "[STATE 2/5] LOAD_FUNDAMENTALS (mandatory)\nTools: get_fundamental_metrics, calculate_fundamental_change\nFrom the question (use in the arguments):\nGroup: PERAKENDE\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: look at the laggard's latest quarterly fundamentals (persistent or temporary)."
   },
   {
    "role": "assistant",
@@ -96,7 +96,7 @@
   },
   {
    "role": "user",
-   "content": "[STATE 3/5] LOAD_MACRO_CONTEXT (mandatory)\nTools: get_macro_context\nFrom the question (use in the arguments):\nGroup: PERAKENDE (BIMAS, MGROS, MAVI)\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: get the macro context of the period."
+   "content": "[STATE 3/5] LOAD_MACRO_CONTEXT (mandatory)\nTools: get_macro_context\nFrom the question (use in the arguments):\nGroup: PERAKENDE\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: get the macro context of the period."
   },
   {
    "role": "assistant",
@@ -124,7 +124,7 @@
   },
   {
    "role": "user",
-   "content": "[STATE 4/5] RUN_BACKTEST (mandatory)\nTools: run_backtest\nFrom the question (use in the arguments):\nGroup: PERAKENDE (BIMAS, MGROS, MAVI)\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: test the found lag in the past with the question's period and horizons."
+   "content": "[STATE 4/5] RUN_BACKTEST (mandatory)\nTools: run_backtest\nFrom the question (use in the arguments):\nGroup: PERAKENDE\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: test the found lag in the past with the question's period and horizons."
   },
   {
    "role": "assistant",
@@ -178,7 +178,7 @@
    "tools": [
     "rank_sector_relative_strength"
    ],
-   "context_tokens": 731,
+   "context_tokens": 725,
    "schema_tokens": 227
   },
   {
@@ -189,7 +189,7 @@
     "get_fundamental_metrics",
     "calculate_fundamental_change"
    ],
-   "context_tokens": 1266,
+   "context_tokens": 1254,
    "schema_tokens": 595
   },
   {
@@ -199,7 +199,7 @@
    "tools": [
     "get_macro_context"
    ],
-   "context_tokens": 2372,
+   "context_tokens": 2354,
    "schema_tokens": 253
   },
   {
@@ -209,7 +209,7 @@
    "tools": [
     "run_backtest"
    ],
-   "context_tokens": 2832,
+   "context_tokens": 2808,
    "schema_tokens": 657
   },
   {
@@ -217,7 +217,7 @@
    "state": "GENERATE_EXPLANATION",
    "train": false,
    "tools": [],
-   "context_tokens": 4265,
+   "context_tokens": 4241,
    "schema_tokens": 0
   },
   {
@@ -225,7 +225,7 @@
    "state": "GENERATE_EXPLANATION",
    "train": true,
    "tools": [],
-   "context_tokens": 4810,
+   "context_tokens": 4786,
    "schema_tokens": 0
   }
  ],

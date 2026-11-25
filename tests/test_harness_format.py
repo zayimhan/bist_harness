@@ -177,3 +177,15 @@ def test_ideal_answers_complete(lang):
         assert check["completeness"] == 1.0, (lang, q["id"], check["missing"])
         bare = conv["messages"][-1]["content"].split("\n")[0]  # yalnız kısa cevap: eksik kalır
         assert evidence_completeness(q, envelopes, bare, lang)["completeness"] < 1.0
+
+
+def test_v2_group_line_has_only_group_name():
+    """base_v4 S1-tr: üye listesi group + tickers hatasına itiyordu; yalnız grup adı."""
+    from bist.harness.router import route
+
+    r = route(
+        "Perakende sektöründe (BIMAS, MGROS, MAVI) son 20 işlem gününde geride kalan hangisi?"
+    )
+    lines = fm.context_lines(r, "2026-09-10")
+    assert "Grup: PERAKENDE" in lines and not any("BIMAS" in ln for ln in lines)
+    assert "Group: PERAKENDE" in fm.context_lines(r, "2026-09-10", "en")

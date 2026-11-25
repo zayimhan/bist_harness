@@ -737,7 +737,7 @@ bitiş); v2 bunu da ekler.
 satırından sonra router değerleri, modelin argümanlarda kullanması için:
 
     Sorudan (argümanlarda kullan):
-    Hisse: EREGL                         | Grup: PERAKENDE (BIMAS, MGROS, MAVI)
+    Hisse: EREGL                         | Grup: PERAKENDE   (yalnız grup adı)
     Dönem: 2024-01-01 – 2026-09-10       (soruda başlangıç yoksa veri başı, bitiş yoksa analiz tarihi)
     Örneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: 2026-01-01 – 2026-09-10   (varsa)
     Pencere: 20 işlem günü               (varsa)
@@ -752,6 +752,13 @@ Out-of-sample …`, `Window: 20 trading days`, `Analysis date`. Tekrar (`— tek
 aralık varsa (tam tarih aralığı, yıl aralığı veya tek yıl) ve ikincisi birincinin bitişinden sonra
 başlıyorsa, birincisi örneklem içi ve ikincisi örneklem dışıdır. Yalnız ayrımı destekleyen türde
 (weekday_pattern; `test_weekday_pattern` in_sample/out_of_sample alır) uygulanır.
+
+**v2 içi düzeltme (2026-11-25, push öncesi).** Grup satırı yalnız grup adını gösterir
+("Grup: PERAKENDE" / "Group: PERAKENDE"); üye listesi yalnız `[HARNESS] SELECT_UNIVERSE` satırında.
+Gerekçe base_v4 S1-tr: "Grup: PERAKENDE (BIMAS, MGROS, MAVI)" modeli group ile tickers'ı birlikte
+vermeye itti, ipucundan sonra aynı argümanla tekrar etti ve dört koşunun dördü ANALYSIS_UNSAFE oldu.
+v2 henüz yayımlanmadığı ve FT verisi üretilmediği için yeni sürüm açılmadı; base_v4 düzeltme öncesi
+v2 ile, base_v5 düzeltilmiş v2 ile koşuldu.
 
 **Sürümleme.** `harness_fmt_v1` donmuş kalır ve üretilebilir (`engine.run(..., fmt="harness_fmt_v1")`;
 `tests/golden/harness_fmt_v1*` bayt bayt aynı). Varsayılan `harness_fmt_v2`; öğretmen

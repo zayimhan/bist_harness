@@ -215,8 +215,9 @@ def context_lines(route, as_of: str, lang: str = "tr") -> list[str]:
         "From the question (use in the arguments):" if en else "Sorudan (argümanlarda kullan):"
     ]
     if route.group:
-        members = f" ({', '.join(route.tickers)})" if route.tickers else ""
-        lines.append(f"{'Group' if en else 'Grup'}: {route.group}{members}")
+        # Yalnız grup adı: üye listesi modeli group ile tickers'ı birlikte vermeye itiyordu (base_v4
+        # S1-tr); üyeler [HARNESS] SELECT_UNIVERSE satırında kalır.
+        lines.append(f"{'Group' if en else 'Grup'}: {route.group}")
     elif len(route.tickers) == 1:
         lines.append(f"{'Stock' if en else 'Hisse'}: {route.tickers[0]}")
     elif route.tickers:
