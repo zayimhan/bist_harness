@@ -66,6 +66,12 @@ tek hisseli türlerde PGSUS, PETKM, SASA, GUBRF, KRDMD.
   sektör sorusu eğitim/doğrulamada yok; (4) as_of kümeleri ayrık; (5) sorular `eval/questions/*` ve
   `eval/router_set_*` metinleriyle aynı değil, 8-gram örtüşmesi yok; (6) her örneğin sembolleri
   kendi bölümünde.
+  Uygulama `finetune/splits.py` (`SPLITS`, `leaks`, `check_layout`). **İstisna:** harness'in
+  strateji önizlemesi (`compare_strategies`, sektör sorularında PREVIEW_STRATEGIES) 22 hisselik
+  çalışma evreni üzerinden toplu bir istatistik üretir ve tam zarfı ayrılmış hisseleri de içerir;
+  bu zarf modele verilmez, model yalnız sembolsüz tek satırı görür ("en iyi varyant yok (aday A,
+  Holm p …)"). Denetim modelin gördüğü tüm mesajları ve modelin çağırdığı araçların zarflarını
+  kapsar; önizleme zarfı kapsam dışıdır, satırı kapsamdadır.
 - **Ezber ölçüsü (Faz 7):** eğitim hedeflerindeki tüm sayıların kümesi T (değer, 4 anlamlı basamak).
   Görülmemiş bir soruda modelin cevabındaki sayılardan **desteksiz olanların** (kanıt paketinde
   hiçbir zarfta yok) T'de bulunma oranı = ezber oranı; ayrıca desteksiz sayıların tümü. Tesadüfi
