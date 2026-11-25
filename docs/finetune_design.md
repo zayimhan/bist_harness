@@ -1,6 +1,6 @@
 # Faz 5 — İnce ayar tasarımı (Qwen3-4B-Instruct-2507, QLoRA; kod yok)
 
-Durum: tasarım (2026-11-25). Bu belge onaylanmadan veri üretim kodu yazılmaz. Dayanak ölçüm
+Durum: onaylandı (2026-11-25; iki değişiklikle: ayrılmış setler ve dışa aktarma şablonu). Dayanak ölçüm
 **base_v5** (`eval/results/2026-11-25_base_v5/report.md`): harness_fmt_v2 (düzeltilmiş), top_k 1,
 temperature 0, seed 42, num_ctx 16384; Faz 7'de ince ayarlı model aynı ayarlarla buna karşı
 kıyaslanır.
@@ -27,38 +27,45 @@ davranış için öğreten örnek türü (karar noktası; bkz. d):
 
 ## b) Ezberi önleme (zorunlu)
 
-**Değerlendirmeye ayrılanlar (eğitimde hiç yok).** Hocanın beş sorusunun hisse/sektörleri ve
-bunların gruplarının tümü: PERAKENDE (BIMAS, MGROS, MAVI), HAVAYOLU (THYAO, PGSUS),
-KIMYA_PETROKIMYA (TUPRS, PETKM, SASA, GUBRF), DEMIR_CELIK (EREGL, KRDMD) ve ASELS (grupsuz). Grup
-düzeyinde ayırma gerekir: bir hissenin sektör sorusunda grubun diğer üyelerinin getirileri de zarfa
-girer (ör. PGSUS'un grup sorusu THYAO sayılarını taşır). 12 hisse.
+**Yalnız değerlendirme (kullanıcı kararı, 2026-11-25).** Hocanın beş hissesi (MAVI, THYAO, ASELS,
+TUPRS, EREGL) ve PERAKENDE grubunun tamamı (BIMAS, MGROS dahil): bu hisseler hiçbir
+eğitim/doğrulama/test örneğinde ve hiçbir zarfta yer almaz.
 
-**Ayrılmış test sektörü (öneri): OTOMOTIV_DAYANIKLI** (FROTO, TOASO, ARCLK). Gerekçe: üç evren
-üyesi olan, sanayi şablonlu (FAVÖK var) tek kalan grup; sektör sorusu, teknik, haftanın günü,
-temel ve makro sorularının hepsi kurulabilir. Ayrıca iki grupsuz hisse teste: **ENKAI, OYAKC**.
+**Ayrılmış hisse içeren gruplar (HAVAYOLU, KIMYA_PETROKIMYA, DEMIR_CELIK):** diğer üyeleri (PGSUS,
+PETKM, SASA, GUBRF, KRDMD) eğitimde **yalnız tek hisseli soru türlerinde** (S2–S5 türü, genel)
+kullanılır; bu grupların sektör (S1 türü) sorusu hiçbir eğitim/doğrulama örneğinde olmaz. Gerekçe:
+grup düzeyinde ayırma yalnız sektör soruları için gereklidir (sektör sorusu grubun tüm üyelerinin
+getirilerini zarfa koyar); tek hisseli sorular eğitim çeşitliliği için açık tutuldu. **Ek kural:**
+zarflarında ayrılmış hisse verisi taşıyan örnek veriye girmez. Tek hisseli sorularda bazı araçlar
+grup emsallerini de zarfa koyar (calculate_fundamental_change `peers_pp`, get_macro_context grup
+medyanı); bu yüzden ör. PGSUS'un S4/S5 türü örnekleri THYAO verisi taşır ve sızıntı denetiminde
+elenir. Fiilen bu hisseler S2/S3/genel türlerde kalır (eleme sayısı veri raporunda).
 
-**Doğrulama bölümü:** SAGLIK (MPARK, ECILC) + grupsuz **CCOLA**.
+**Ayrılmış test:** OTOMOTIV_DAYANIKLI (FROTO, TOASO, ARCLK) + grupsuz ENKAI, OYAKC. Gerekçe: üç evren
+üyesi olan, sanayi şablonlu (FAVÖK var) grup; tüm soru türleri kurulabilir.
+
+**Doğrulama:** SAGLIK (MPARK, ECILC) + grupsuz CCOLA.
 
 **Eğitim:** BANKA (AKBNK; sepet GARAN, ISCTR, YKBNK yalnız medyanda), HOLDING (KCHOL; SAHOL
-sepet), TELEKOM (TCELL, TTKOM), ELEKTRIK (ENJSA, AKSEN) ve grupsuz EKGYO, ISMEN, TRALT, TURSG
-(10 evren hissesi; banka/sigorta şablonları da var, metrik çeşitliliği sağlar).
+sepet), TELEKOM (TCELL, TTKOM), ELEKTRIK (ENJSA, AKSEN), grupsuz EKGYO, ISMEN, TRALT, TURSG; ayrıca
+tek hisseli türlerde PGSUS, PETKM, SASA, GUBRF, KRDMD.
 
-| Bölüm | Gruplar | Grupsuz hisseler | Analiz tarihleri (as_of) |
+| Bölüm | Sektör (S1) grupları | Tek hisseli türlerdeki hisseler | Analiz tarihleri (as_of) |
 |---|---|---|---|
-| Eğitim | BANKA, HOLDING, TELEKOM, ELEKTRIK | EKGYO, ISMEN, TRALT, TURSG | 2025-06-30, 2025-12-31, 2026-03-31 |
-| Doğrulama | SAGLIK | CCOLA | 2025-09-30 |
-| Test (ayrılmış) | OTOMOTIV_DAYANIKLI | ENKAI, OYAKC | 2026-06-30 |
-| Hoca (yalnız değerlendirme) | PERAKENDE, HAVAYOLU, KIMYA_PETROKIMYA, DEMIR_CELIK | ASELS | 2026-09-10 |
+| Eğitim | BANKA, HOLDING, TELEKOM, ELEKTRIK | AKBNK, KCHOL, TCELL, TTKOM, ENJSA, AKSEN, EKGYO, ISMEN, TRALT, TURSG, PGSUS, PETKM, SASA, GUBRF, KRDMD | 2025-06-30, 2025-12-31, 2026-03-31 |
+| Doğrulama | SAGLIK | MPARK, ECILC, CCOLA | 2025-09-30 |
+| Test (ayrılmış) | OTOMOTIV_DAYANIKLI | FROTO, TOASO, ARCLK, ENKAI, OYAKC | 2026-06-30 |
+| Yalnız değerlendirme | PERAKENDE (hocanın S1'i) | MAVI, THYAO, ASELS, TUPRS, EREGL, BIMAS, MGROS | 2026-09-10 |
 
 - **Tarihler:** 2026-09-10 eğitimde yok (hocanın tarihi); 2026-06-30 yalnız test, 2025-09-30
   yalnız doğrulama. Dönem uçları as_of'a göre değişir (ör. as_of 2025-12-31'de "01.01.2024 –
   31.12.2025", örneklem dışı 2025-07-01–2025-12-31). Look-ahead öğretimi de bu tarihlerle yapılır.
-- **Sızıntısız bölümleme testi (Faz 5 kodu, `tests/test_finetune_split.py`):** (1) her bölümün
-  hisse kümesi (sepet hisseleri dahil, zarflardaki `universe_tickers`/`peers` alanlarından)
-  ayrık; (2) hoca hisseleri ve grupları eğitim/doğrulamada yok; (3) as_of kümeleri ayrık; (4) eğitim
-  sorularının hiçbiri `eval/questions/*`, `eval/router_set_*` metinleriyle aynı değil ve 8-gram
-  örtüşmesi yok (soru kalıpları ayrı yazılır); (5) her örneğin zarf `sources` manifest
-  parmak izleri yalnız kendi bölümünün sembollerinden.
+- **Sızıntısız bölümleme testi (`tests/test_finetune_split.py`):** (1) bölümlerin hisse kümeleri
+  ayrık; (2) yalnız-değerlendirme hisseleri hiçbir örnekte yok — **zarf içeriği dahil** (zarfların
+  tamamında geçen sembol adları ve `sources` yolları taranır); (3) ayrılmış hisse içeren grupların
+  sektör sorusu eğitim/doğrulamada yok; (4) as_of kümeleri ayrık; (5) sorular `eval/questions/*` ve
+  `eval/router_set_*` metinleriyle aynı değil, 8-gram örtüşmesi yok; (6) her örneğin sembolleri
+  kendi bölümünde.
 - **Ezber ölçüsü (Faz 7):** eğitim hedeflerindeki tüm sayıların kümesi T (değer, 4 anlamlı basamak).
   Görülmemiş bir soruda modelin cevabındaki sayılardan **desteksiz olanların** (kanıt paketinde
   hiçbir zarfta yok) T'de bulunma oranı = ezber oranı; ayrıca desteksiz sayıların tümü. Tesadüfi
@@ -127,10 +134,14 @@ Her eğitim örneği üretim anında denetlenir; geçmeyen örnek **veriye girme
   token/s → epoch başına ~25–30 dk, 2 epoch ~1 saat (+ değerlendirme). Ölçülüp güncellenir.
 - **Checkpoint:** her 100 adımda Google Drive'a (adapter + optimizer), oturum kopmasına karşı;
   en iyi doğrulama kaybı ayrıca saklanır.
-- **Dışa aktarma:** LoRA birleştirme → GGUF **q4_K_M** (base ile aynı nicemleme). Ollama
-  Modelfile: base ile aynı şablon (`finetune/templates/` Go şablonu), aynı stop token'ları ve
-  `PARAMETER temperature 0`, `top_k 1`, `seed 42`, `num_ctx 16384`. Yerelde şablon eşleşme testi
-  FT modeliyle yeniden koşulur.
+- **Dışa aktarma ve şablon (kullanıcı kararı):** LoRA birleştirme → GGUF **q4_K_M** (base ile aynı
+  nicemleme). FT modeli Ollama'da **base ile aynı şablonla** çalışır: Modelfile'da `TEMPLATE` base
+  GGUF'un şablonundan açıkça verilir (`finetune/templates/` Go şablonu, `ollama show --template`
+  ile base'den alındı); Unsloth'un GGUF'a gömdüğü şablona güvenilmez. Stop token'lar base ile aynı.
+  Ayarlar base ile aynı: `PARAMETER temperature 0`, `top_k 1`, `seed 42`, `num_ctx 16384`.
+- **Faz 7 öncesi şablon testi FT modeliyle:** `finetune/check_template.py --model <ft>`: eğitim öneki
+  (HF render) = FT çıkarım öneki (Ollama render) — render metni ve token sayısı
+  (`prompt_eval_count`) birebir; ayrıca FT'nin `ollama show --template` çıktısı base'inkiyle aynı.
 
 ## g) Değerlendirme planı (Faz 7)
 
