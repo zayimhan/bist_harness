@@ -145,6 +145,11 @@ Her eğitim örneği üretim anında denetlenir; geçmeyen örnek **veriye girme
   GGUF'un şablonundan açıkça verilir (`finetune/templates/` Go şablonu, `ollama show --template`
   ile base'den alındı); Unsloth'un GGUF'a gömdüğü şablona güvenilmez. Stop token'lar base ile aynı.
   Ayarlar base ile aynı: `PARAMETER temperature 0`, `top_k 1`, `seed 42`, `num_ctx 16384`.
+- **Bulgu (2026-11-25, yerelde denendi):** Ollama 0.40 Modelfile'da Go `TEMPLATE` verilse bile
+  GGUF'a gömülü Jinja şablonunu kullanır ("template source: gguf_chat_template"); Modelfile'a
+  Jinja yazılamaz. Bu yüzden notebook dışa aktarmadan önce GGUF `tokenizer.chat_template`'ini base
+  GGUF Jinja şablonuyla değiştirir ve GGUF'tan okuyup bayt bayt doğrular; Modelfile ayrıca base'in
+  Go şablonunu verir.
 - **Faz 7 öncesi şablon testi FT modeliyle:** `finetune/check_template.py --model <ft>`: eğitim öneki
   (HF render) = FT çıkarım öneki (Ollama render) — render metni ve token sayısı
   (`prompt_eval_count`) birebir; ayrıca FT'nin `ollama show --template` çıktısı base'inkiyle aynı.

@@ -34,6 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = "qwen3:4b-instruct-2507-q4_K_M"
+ACTIVE = {"model": MODEL}  # --model ile FT modeli (Faz 7 öncesi: eğitim öneki = FT çıkarım öneki)
 TEMPLATE = ROOT / "finetune/templates/qwen3-4b-instruct-2507.gguf_chat_template.jinja"
 GOLDEN = [
     ROOT / "tests/golden/harness_fmt_v2/S1.json",
@@ -66,7 +67,7 @@ def same_output(message: dict, raw_text: str) -> bool:
 
 def unload() -> None:
     """Soğuk önbellek: KV önbellek yeniden kullanımı açgözlü çıktıyı değiştirebilir."""
-    ollama("/api/generate", {"model": MODEL, "keep_alive": 0})
+    ollama("/api/generate", {"model": ACTIVE["model"], "keep_alive": 0})
 
 
 def schemas(names: list[str]) -> list[dict]:
@@ -88,9 +89,13 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tokenizer", required=True)
+    parser.add_argument("--model", default=MODEL, help="Ollama modeli (varsayılan base)")
+    parser.add_argument("--out", type=Path, default=OUT, help="rapor klasörü")
     parser.add_argument("--golden", nargs="+", type=Path, default=GOLDEN,
                         help="altın konuşmalar (varsayılan: güncel TR ve EN S1)")  # fmt: skip
     args = parser.parse_args(argv)
+    out = args.out
+    ACTIVE["model"] = args.model
     tokenizer = AutoTokenizer.from_pretrained(args.tokenizer)
     template_text = TEMPLATE.read_text(encoding="utf-8")
     # Bilgi amaçlı: HF'deki resmî şablon ile GGUF şablonu aynı değil (GGUF'ta <think> mantığı var);
@@ -98,20 +103,24 @@ def main(argv: list[str] | None = None) -> int:
     same_template = tokenizer.chat_template.strip() == template_text.strip()
     env = jinja2.Environment(trim_blocks=True, lstrip_blocks=True)
     env.filters["tojson"] = lambda v, **_: json.dumps(v, ensure_ascii=False)
-    OUT.mkdir(parents=True, exist_ok=True)
-    report = {"hf_template_equals_ollama_gguf": same_template, "conversations": {}}
+    out.mkdir(parents=True, exist_ok=True)
+    report = {
+        "model": args.model,
+        "hf_template_equals_ollama_gguf": same_template,
+        "conversations": {},
+    }
     for path in args.golden:
         name = f"{path.parent.name}/{path.stem}"
         rows = check_conversation(json.loads(path.read_text(encoding="utf-8")), tokenizer, env,
-                                  template_text, name)  # fmt: skip
+                                  template_text, name, out)  # fmt: skip
         report["conversations"][name] = {"decisions": rows, "ok": all(r["ok"] for r in rows)}
     report["ok"] = all(c["ok"] for c in report["conversations"].values())
-    (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), "utf-8")
+    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), "utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0 if report["ok"] else 1
 
 
-def check_conversation(conversation, tokenizer, env, template_text, name) -> list[dict]:
+def check_conversation(conversation, tokenizer, env, template_text, name, out=OUT) -> list[dict]:
     rows = []
     for d in conversation["decisions"]:
         context = conversation["messages"][: d["index"]]
@@ -133,13 +142,13 @@ def check_conversation(conversation, tokenizer, env, template_text, name) -> lis
         unload()
         chat = ollama(
             "/api/chat",
-            {"model": MODEL, "messages": context, "tools": tools or [], "stream": False,
+            {"model": ACTIVE["model"], "messages": context, "tools": tools or [], "stream": False,
              "options": {"num_predict": 512, "temperature": 0, "seed": 0, "num_ctx": 16384}},
         )  # fmt: skip
         unload()
         raw = ollama(
             "/api/generate",
-            {"model": MODEL, "prompt": rendered, "raw": True, "stream": False,
+            {"model": ACTIVE["model"], "prompt": rendered, "raw": True, "stream": False,
              "options": {"num_predict": 512, "temperature": 0, "seed": 0, "num_ctx": 16384}},
         )  # fmt: skip
         row = {
@@ -160,7 +169,7 @@ def check_conversation(conversation, tokenizer, env, template_text, name) -> lis
         )  # greedy_equal bilgi amaçlı: araç çağrısında llama.cpp kısıtlı çözümleme uygulayabilir
         rows.append(row)
         if not row["ok"]:
-            stem = OUT / f"{name.replace('/', '_')}_{d['index']:02d}_{d['state']}"
+            stem = out / f"{name.replace('/', '_')}_{d['index']:02d}_{d['state']}"
             stem.with_suffix(".hf.txt").write_text(rendered, encoding="utf-8")
             stem.with_suffix(".train.txt").write_text(trained, encoding="utf-8")
             stem.with_suffix(".jinja.txt").write_text(jinja_render, encoding="utf-8")
