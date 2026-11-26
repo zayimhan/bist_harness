@@ -2,31 +2,61 @@
  "seed": 42,
  "limit": null,
  "format": "harness_fmt_v2",
- "commit": "23facee3605d248023ea533dab3f8120551e315c",
+ "commit": "1bc94ae2819df521475da26338808231aa2c81f7",
  "max_tokens": 8192,
  "examples": {
-  "train": 744,
-  "val": 102,
-  "test": 116
+  "train": 840,
+  "val": 126,
+  "test": 126
  },
  "files": {
   "rejected.jsonl": {
-   "sha256": "0f9af28389b3816b5ed297e7616ce4c3c1858caad6842a5adff8fd36b040e57e",
-   "bytes": 4420
+   "sha256": "464bf7e4712e576e194f88032319e7d032ba685fdcc71b7ded6ee9fb8d6b2ff7",
+   "bytes": 5688
   },
   "test.jsonl": {
-   "sha256": "c598f5321c6c213b4b81ca77503f6df86db57272f9eed926f315a6565ddcd7e3",
-   "bytes": 1024110
+   "sha256": "a49c8ab8bc91da32a69e869d94da1a6ccb5dbdfa5f9bb8cd532326d3c548c370",
+   "bytes": 1150545
   },
   "train.jsonl": {
-   "sha256": "1d82a617a66a9729a0cfb60ddd041fc4cadea98e654cc5185bb2c48b2d37c764",
-   "bytes": 6567884
+   "sha256": "6fd7acaae66cd4f962e1611baa596ef62b3391b5f3ec7cab9abb2932ba337aa8",
+   "bytes": 7529230
   },
   "val.jsonl": {
-   "sha256": "04f875f11fee666bef44b5d23e36f15d59703281007f38c7123e4bfd84274d23",
-   "bytes": 785141
+   "sha256": "d7495df6f8421042937219bee1aae45005fc98c9af540e43beadd9e8f120142d",
+   "bytes": 1126876
   }
  },
+ "quotas": {
+  "train": {
+   "sector_catch_up": 26,
+   "technical_reversal": 26,
+   "weekday_pattern": 22,
+   "fundamental_reaction": 22,
+   "macro_relation": 14,
+   "general_descriptive": 6,
+   "out_of_scope": 4
+  },
+  "val": {
+   "sector_catch_up": 4,
+   "technical_reversal": 4,
+   "weekday_pattern": 3,
+   "fundamental_reaction": 3,
+   "macro_relation": 2,
+   "general_descriptive": 1,
+   "out_of_scope": 1
+  },
+  "test": {
+   "sector_catch_up": 4,
+   "technical_reversal": 4,
+   "weekday_pattern": 3,
+   "fundamental_reaction": 3,
+   "macro_relation": 2,
+   "general_descriptive": 1,
+   "out_of_scope": 1
+  }
+ },
+ "shortfall": {},
  "splits": {
   "train": {
    "sector_groups": [

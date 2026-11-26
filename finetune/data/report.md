@@ -1,14 +1,18 @@
 # Faz 5 eğitim verisi raporu
 
-Üretim: `python finetune/build_data.py` (seed 42, commit `23facee3605d248023ea533dab3f8120551e315c`, biçim harness_fmt_v2, en fazla 8192 token). Bölümler ve kurallar: docs/finetune_design.md (b–e), `finetune/splits.py`.
+Üretim: `python finetune/build_data.py` (seed 42, commit `1bc94ae2819df521475da26338808231aa2c81f7`, biçim harness_fmt_v2, en fazla 8192 token). Bölümler ve kurallar: docs/finetune_design.md (b–e), `finetune/splits.py`.
 
 ## Bölüm başına
 
 | Bölüm | Örnek (karar noktası) | Konuşma | Elenen konuşma | Analiz tarihleri |
 |---|---|---|---|---|
-| train | 744 | 218 | 22 | 2025-06-30, 2025-12-31, 2026-03-31 |
-| val | 102 | 36 | 0 | 2025-09-30 |
-| test | 116 | 36 | 0 | 2026-06-30 |
+| train | 840 | 240 | 30 | 2025-06-30, 2025-12-31, 2026-03-31 |
+| val | 126 | 36 | 0 | 2025-09-30 |
+| test | 126 | 36 | 0 | 2026-06-30 |
+
+Tür kotası (senaryo; her biri TR + EN): train sector_catch_up 26, technical_reversal 26, weekday_pattern 22, fundamental_reaction 22, macro_relation 14, general_descriptive 6, out_of_scope 4; val sector_catch_up 4, technical_reversal 4, weekday_pattern 3, fundamental_reaction 3, macro_relation 2, general_descriptive 1, out_of_scope 1; test sector_catch_up 4, technical_reversal 4, weekday_pattern 3, fundamental_reaction 3, macro_relation 2, general_descriptive 1, out_of_scope 1
+
+Dolmayan kota: yok.
 
 ## Dağılımlar (konuşma)
 
@@ -16,33 +20,34 @@
 
 | | train | val | test |
 |---|---|---|---|
-| fundamental_reaction | 38 | 2 | 8 |
-| general_descriptive | 14 | 10 | 2 |
-| macro_relation | 24 | 8 | 6 |
-| out_of_scope | 8 | 6 | 2 |
-| sector_catch_up | 30 | 4 | 4 |
-| technical_reversal | 58 | 4 | 8 |
-| weekday_pattern | 46 | 2 | 6 |
+| fundamental_reaction | 44 | 6 | 6 |
+| general_descriptive | 12 | 2 | 2 |
+| macro_relation | 28 | 4 | 4 |
+| out_of_scope | 8 | 2 | 2 |
+| sector_catch_up | 52 | 8 | 8 |
+| technical_reversal | 52 | 8 | 8 |
+| weekday_pattern | 44 | 6 | 6 |
 
 ### Dil
 
 | | train | val | test |
 |---|---|---|---|
-| tr | 109 | 18 | 18 |
-| en | 109 | 18 | 18 |
+| tr | 120 | 18 | 18 |
+| en | 120 | 18 | 18 |
 
 ### İdeal / hata türü
 
 | | train | val | test |
 |---|---|---|---|
-| answer:certainty_advice | 30 | 2 | 2 |
-| answer:forbidden_label | 14 | 4 | 6 |
-| answer:unsupported_number | 18 | 8 | 2 |
-| call:bad_enum | 12 | 2 | 2 |
-| call:missing_split | 4 | 0 | 4 |
-| call:narrow_period | 4 | 2 | 4 |
-| call:too_many_metrics | 12 | 0 | 2 |
-| ideal | 124 | 18 | 14 |
+| answer:certainty_advice | 6 | 4 | 4 |
+| answer:forbidden_label | 10 | 2 | 0 |
+| answer:unsupported_number | 12 | 0 | 0 |
+| call:bad_enum | 20 | 4 | 4 |
+| call:both_selectors | 12 | 0 | 2 |
+| call:missing_split | 4 | 2 | 2 |
+| call:narrow_period | 10 | 2 | 0 |
+| call:too_many_metrics | 14 | 2 | 0 |
+| ideal | 152 | 20 | 24 |
 
 ## Dağılımlar (örnek)
 
@@ -50,63 +55,71 @@
 
 | | train | val | test |
 |---|---|---|---|
-| CALCULATE_TECHNICALS | 144 | 28 | 20 |
-| GENERATE_EXPLANATION | 218 | 36 | 36 |
-| LOAD_FUNDAMENTALS | 68 | 6 | 12 |
-| LOAD_MACRO_CONTEXT | 54 | 12 | 10 |
-| RUN_BACKTEST | 114 | 8 | 18 |
-| RUN_PATTERN_AND_REVERSAL_ANALYSIS | 116 | 8 | 16 |
-| RUN_SECTOR_RELATIVE_ANALYSIS | 30 | 4 | 4 |
+| CALCULATE_TECHNICALS | 128 | 20 | 20 |
+| GENERATE_EXPLANATION | 240 | 36 | 36 |
+| LOAD_FUNDAMENTALS | 96 | 14 | 14 |
+| LOAD_MACRO_CONTEXT | 80 | 12 | 12 |
+| RUN_BACKTEST | 140 | 20 | 20 |
+| RUN_PATTERN_AND_REVERSAL_ANALYSIS | 104 | 16 | 16 |
+| RUN_SECTOR_RELATIVE_ANALYSIS | 52 | 8 | 8 |
 
 ## Token uzunluğu (HF şablonu, araç alt kümesiyle; bağlam + hedef)
 
-- train: min 569, medyan 2413, p90 5492, p99 6348, maks 6819
-- val: min 560, medyan 2203, p90 5015, p99 6260, maks 6501
-- test: min 690, medyan 2449, p90 5496, p99 6301, maks 6460
+- train: min 562, medyan 2438, p90 5509, p99 6335, maks 6708
+- val: min 568, medyan 2433, p90 5595, p99 6221, maks 6343
+- test: min 568, medyan 2503, p90 5609, p99 6360, maks 6470
 
-En uzun örnek: `train-063-tr#6` (train, technical_reversal, GENERATE_EXPLANATION, answer:unsupported_number) **6819 token** (bağlam 6393).
+En uzun örnek: `train-023-tr#6` (train, sector_catch_up, GENERATE_EXPLANATION, answer:certainty_advice) **6708 token** (bağlam 6197).
 
-Eğitim bölümünde toplam token 2165987, öğretilen (hedef) token 99149.
+Eğitim bölümünde toplam token 2482830, öğretilen (hedef) token 112500.
 
 ## Elenenler
 
-Toplam 22 konuşma.
+Toplam 30 konuşma.
 
 | Neden (ilk sözcük) | Sayı |
 |---|---|
-| sızıntı | 16 |
-| uygun | 6 |
+| sızıntı | 28 |
+| uygun | 2 |
 
 Ayrıntı (ilk 30):
 
-- train-008-tr fundamental_reaction GUBRF 2025-06-30 ideal: sızıntı ['TUPRS']
-- train-008-en fundamental_reaction GUBRF 2025-06-30 ideal: sızıntı ['TUPRS']
-- train-010-tr fundamental_reaction PGSUS 2026-03-31 ideal: uygun değil: temel metrik veya iyileşme karşılaştırması yok
-- train-010-en fundamental_reaction PGSUS 2026-03-31 ideal: uygun değil: temel metrik veya iyileşme karşılaştırması yok
-- train-019-tr fundamental_reaction SASA 2026-03-31 call:too_many_metrics: sızıntı ['TUPRS']
-- train-019-en fundamental_reaction SASA 2026-03-31 call:too_many_metrics: sızıntı ['TUPRS']
-- train-027-tr fundamental_reaction PGSUS 2025-12-31 ideal: uygun değil: temel metrik veya iyileşme karşılaştırması yok
-- train-027-en fundamental_reaction PGSUS 2025-12-31 ideal: uygun değil: temel metrik veya iyileşme karşılaştırması yok
-- train-055-tr fundamental_reaction PETKM 2025-12-31 ideal: sızıntı ['TUPRS']
-- train-055-en fundamental_reaction PETKM 2025-12-31 ideal: sızıntı ['TUPRS']
-- train-060-tr fundamental_reaction GUBRF 2025-12-31 ideal: sızıntı ['TUPRS']
-- train-060-en fundamental_reaction GUBRF 2025-12-31 ideal: sızıntı ['TUPRS']
-- train-069-tr fundamental_reaction PGSUS 2025-12-31 call:too_many_metrics: uygun değil: temel metrik veya iyileşme karşılaştırması yok
-- train-069-en fundamental_reaction PGSUS 2025-12-31 call:too_many_metrics: uygun değil: temel metrik veya iyileşme karşılaştırması yok
-- train-075-tr fundamental_reaction SASA 2026-03-31 answer:unsupported_number: sızıntı ['TUPRS']
-- train-075-en fundamental_reaction SASA 2026-03-31 answer:unsupported_number: sızıntı ['TUPRS']
-- train-077-tr fundamental_reaction SASA 2026-03-31 ideal: sızıntı ['TUPRS']
-- train-077-en fundamental_reaction SASA 2026-03-31 ideal: sızıntı ['TUPRS']
-- train-085-tr macro_relation KRDMD 2026-03-31 ideal: sızıntı ['EREGL']
-- train-085-en macro_relation KRDMD 2026-03-31 ideal: sızıntı ['EREGL']
-- train-091-tr fundamental_reaction PETKM 2025-06-30 call:too_many_metrics: sızıntı ['TUPRS']
-- train-091-en fundamental_reaction PETKM 2025-06-30 call:too_many_metrics: sızıntı ['TUPRS']
+- train-076-tr fundamental_reaction PETKM 2025-06-30 answer:forbidden_label: sızıntı ['TUPRS']
+- train-076-en fundamental_reaction PETKM 2025-06-30 answer:forbidden_label: sızıntı ['TUPRS']
+- train-080-tr fundamental_reaction KRDMD 2026-03-31 call:too_many_metrics: sızıntı ['EREGL']
+- train-080-en fundamental_reaction KRDMD 2026-03-31 call:too_many_metrics: sızıntı ['EREGL']
+- train-081-tr fundamental_reaction PETKM 2026-03-31 call:too_many_metrics: sızıntı ['TUPRS']
+- train-081-en fundamental_reaction PETKM 2026-03-31 call:too_many_metrics: sızıntı ['TUPRS']
+- train-083-tr fundamental_reaction PGSUS 2025-06-30 ideal: uygun değil: temel metrik veya iyileşme karşılaştırması yok
+- train-083-en fundamental_reaction PGSUS 2025-06-30 ideal: uygun değil: temel metrik veya iyileşme karşılaştırması yok
+- train-085-tr fundamental_reaction SASA 2025-12-31 ideal: sızıntı ['TUPRS']
+- train-085-en fundamental_reaction SASA 2025-12-31 ideal: sızıntı ['TUPRS']
+- train-086-tr fundamental_reaction GUBRF 2025-06-30 ideal: sızıntı ['TUPRS']
+- train-086-en fundamental_reaction GUBRF 2025-06-30 ideal: sızıntı ['TUPRS']
+- train-089-tr fundamental_reaction SASA 2025-06-30 ideal: sızıntı ['TUPRS']
+- train-089-en fundamental_reaction SASA 2025-06-30 ideal: sızıntı ['TUPRS']
+- train-095-tr fundamental_reaction KRDMD 2025-06-30 call:too_many_metrics: sızıntı ['EREGL']
+- train-095-en fundamental_reaction KRDMD 2025-06-30 call:too_many_metrics: sızıntı ['EREGL']
+- train-097-tr fundamental_reaction GUBRF 2026-03-31 ideal: sızıntı ['TUPRS']
+- train-097-en fundamental_reaction GUBRF 2026-03-31 ideal: sızıntı ['TUPRS']
+- train-098-tr fundamental_reaction GUBRF 2025-12-31 ideal: sızıntı ['TUPRS']
+- train-098-en fundamental_reaction GUBRF 2025-12-31 ideal: sızıntı ['TUPRS']
+- train-106-tr macro_relation KRDMD 2025-06-30 ideal: sızıntı ['EREGL']
+- train-106-en macro_relation KRDMD 2025-06-30 ideal: sızıntı ['EREGL']
+- train-108-tr macro_relation PETKM 2025-12-31 ideal: sızıntı ['TUPRS']
+- train-108-en macro_relation PETKM 2025-12-31 ideal: sızıntı ['TUPRS']
+- train-111-tr macro_relation KRDMD 2025-12-31 ideal: sızıntı ['EREGL']
+- train-111-en macro_relation KRDMD 2025-12-31 ideal: sızıntı ['EREGL']
+- train-112-tr macro_relation KRDMD 2025-06-30 answer:unsupported_number: sızıntı ['EREGL']
+- train-112-en macro_relation KRDMD 2025-06-30 answer:unsupported_number: sızıntı ['EREGL']
+- train-120-tr macro_relation PGSUS 2025-06-30 ideal: sızıntı ['THYAO']
+- train-120-en macro_relation PGSUS 2025-06-30 ideal: sızıntı ['THYAO']
 
 ## Dosyalar
 
 | Dosya | Bayt | SHA-256 |
 |---|---|---|
-| rejected.jsonl | 4420 | `0f9af28389b3816b5ed297e7616ce4c3c1858caad6842a5adff8fd36b040e57e` |
-| test.jsonl | 1024110 | `c598f5321c6c213b4b81ca77503f6df86db57272f9eed926f315a6565ddcd7e3` |
-| train.jsonl | 6567884 | `1d82a617a66a9729a0cfb60ddd041fc4cadea98e654cc5185bb2c48b2d37c764` |
-| val.jsonl | 785141 | `04f875f11fee666bef44b5d23e36f15d59703281007f38c7123e4bfd84274d23` |
+| rejected.jsonl | 5688 | `464bf7e4712e576e194f88032319e7d032ba685fdcc71b7ded6ee9fb8d6b2ff7` |
+| test.jsonl | 1150545 | `a49c8ab8bc91da32a69e869d94da1a6ccb5dbdfa5f9bb8cd532326d3c548c370` |
+| train.jsonl | 7529230 | `6fd7acaae66cd4f962e1611baa596ef62b3391b5f3ec7cab9abb2932ba337aa8` |
+| val.jsonl | 1126876 | `d7495df6f8421042937219bee1aae45005fc98c9af540e43beadd9e8f120142d` |
