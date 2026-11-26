@@ -1,0 +1,22 @@
+{"as_of": "2025-06-30", "entity": "GUBRF", "id": "train-008-tr", "kind": "fundamental_reaction", "lang": "tr", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "ideal"}
+{"as_of": "2025-06-30", "entity": "GUBRF", "id": "train-008-en", "kind": "fundamental_reaction", "lang": "en", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "ideal"}
+{"as_of": "2026-03-31", "entity": "PGSUS", "id": "train-010-tr", "kind": "fundamental_reaction", "lang": "tr", "reason": "uygun değil: temel metrik veya iyileşme karşılaştırması yok", "split": "train", "variant": "ideal"}
+{"as_of": "2026-03-31", "entity": "PGSUS", "id": "train-010-en", "kind": "fundamental_reaction", "lang": "en", "reason": "uygun değil: temel metrik veya iyileşme karşılaştırması yok", "split": "train", "variant": "ideal"}
+{"as_of": "2026-03-31", "entity": "SASA", "id": "train-019-tr", "kind": "fundamental_reaction", "lang": "tr", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "call:too_many_metrics"}
+{"as_of": "2026-03-31", "entity": "SASA", "id": "train-019-en", "kind": "fundamental_reaction", "lang": "en", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "call:too_many_metrics"}
+{"as_of": "2025-12-31", "entity": "PGSUS", "id": "train-027-tr", "kind": "fundamental_reaction", "lang": "tr", "reason": "uygun değil: temel metrik veya iyileşme karşılaştırması yok", "split": "train", "variant": "ideal"}
+{"as_of": "2025-12-31", "entity": "PGSUS", "id": "train-027-en", "kind": "fundamental_reaction", "lang": "en", "reason": "uygun değil: temel metrik veya iyileşme karşılaştırması yok", "split": "train", "variant": "ideal"}
+{"as_of": "2025-12-31", "entity": "PETKM", "id": "train-055-tr", "kind": "fundamental_reaction", "lang": "tr", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "ideal"}
+{"as_of": "2025-12-31", "entity": "PETKM", "id": "train-055-en", "kind": "fundamental_reaction", "lang": "en", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "ideal"}
+{"as_of": "2025-12-31", "entity": "GUBRF", "id": "train-060-tr", "kind": "fundamental_reaction", "lang": "tr", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "ideal"}
+{"as_of": "2025-12-31", "entity": "GUBRF", "id": "train-060-en", "kind": "fundamental_reaction", "lang": "en", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "ideal"}
+{"as_of": "2025-12-31", "entity": "PGSUS", "id": "train-069-tr", "kind": "fundamental_reaction", "lang": "tr", "reason": "uygun değil: temel metrik veya iyileşme karşılaştırması yok", "split": "train", "variant": "call:too_many_metrics"}
+{"as_of": "2025-12-31", "entity": "PGSUS", "id": "train-069-en", "kind": "fundamental_reaction", "lang": "en", "reason": "uygun değil: temel metrik veya iyileşme karşılaştırması yok", "split": "train", "variant": "call:too_many_metrics"}
+{"as_of": "2026-03-31", "entity": "SASA", "id": "train-075-tr", "kind": "fundamental_reaction", "lang": "tr", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "answer:unsupported_number"}
+{"as_of": "2026-03-31", "entity": "SASA", "id": "train-075-en", "kind": "fundamental_reaction", "lang": "en", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "answer:unsupported_number"}
+{"as_of": "2026-03-31", "entity": "SASA", "id": "train-077-tr", "kind": "fundamental_reaction", "lang": "tr", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "ideal"}
+{"as_of": "2026-03-31", "entity": "SASA", "id": "train-077-en", "kind": "fundamental_reaction", "lang": "en", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "ideal"}
+{"as_of": "2026-03-31", "entity": "KRDMD", "id": "train-085-tr", "kind": "macro_relation", "lang": "tr", "reason": "sızıntı ['EREGL']", "split": "train", "variant": "ideal"}
+{"as_of": "2026-03-31", "entity": "KRDMD", "id": "train-085-en", "kind": "macro_relation", "lang": "en", "reason": "sızıntı ['EREGL']", "split": "train", "variant": "ideal"}
+{"as_of": "2025-06-30", "entity": "PETKM", "id": "train-091-tr", "kind": "fundamental_reaction", "lang": "tr", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "call:too_many_metrics"}
+{"as_of": "2025-06-30", "entity": "PETKM", "id": "train-091-en", "kind": "fundamental_reaction", "lang": "en", "reason": "sızıntı ['TUPRS']", "split": "train", "variant": "call:too_many_metrics"}

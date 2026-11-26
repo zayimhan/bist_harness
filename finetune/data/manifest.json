@@ -1,0 +1,90 @@
+{
+ "seed": 42,
+ "limit": null,
+ "format": "harness_fmt_v2",
+ "commit": "23facee3605d248023ea533dab3f8120551e315c",
+ "max_tokens": 8192,
+ "examples": {
+  "train": 744,
+  "val": 102,
+  "test": 116
+ },
+ "files": {
+  "rejected.jsonl": {
+   "sha256": "0f9af28389b3816b5ed297e7616ce4c3c1858caad6842a5adff8fd36b040e57e",
+   "bytes": 4420
+  },
+  "test.jsonl": {
+   "sha256": "c598f5321c6c213b4b81ca77503f6df86db57272f9eed926f315a6565ddcd7e3",
+   "bytes": 1024110
+  },
+  "train.jsonl": {
+   "sha256": "1d82a617a66a9729a0cfb60ddd041fc4cadea98e654cc5185bb2c48b2d37c764",
+   "bytes": 6567884
+  },
+  "val.jsonl": {
+   "sha256": "04f875f11fee666bef44b5d23e36f15d59703281007f38c7123e4bfd84274d23",
+   "bytes": 785141
+  }
+ },
+ "splits": {
+  "train": {
+   "sector_groups": [
+    "BANKA",
+    "HOLDING",
+    "TELEKOM",
+    "ELEKTRIK"
+   ],
+   "tickers": [
+    "AKBNK",
+    "KCHOL",
+    "TCELL",
+    "TTKOM",
+    "ENJSA",
+    "AKSEN",
+    "EKGYO",
+    "ISMEN",
+    "TRALT",
+    "TURSG",
+    "PGSUS",
+    "PETKM",
+    "SASA",
+    "GUBRF",
+    "KRDMD"
+   ],
+   "dates": [
+    "2025-06-30",
+    "2025-12-31",
+    "2026-03-31"
+   ]
+  },
+  "val": {
+   "sector_groups": [
+    "SAGLIK"
+   ],
+   "tickers": [
+    "MPARK",
+    "ECILC",
+    "CCOLA"
+   ],
+   "dates": [
+    "2025-09-30"
+   ]
+  },
+  "test": {
+   "sector_groups": [
+    "OTOMOTIV_DAYANIKLI"
+   ],
+   "tickers": [
+    "FROTO",
+    "TOASO",
+    "ARCLK",
+    "ENKAI",
+    "OYAKC"
+   ],
+   "dates": [
+    "2026-06-30"
+   ]
+  }
+ }
+}
