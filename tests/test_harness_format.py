@@ -189,3 +189,14 @@ def test_v2_group_line_has_only_group_name():
     lines = fm.context_lines(r, "2026-09-10")
     assert "Grup: PERAKENDE" in lines and not any("BIMAS" in ln for ln in lines)
     assert "Group: PERAKENDE" in fm.context_lines(r, "2026-09-10", "en")
+
+
+@pytest.mark.skipif(not all(p.exists() for p in NEEDED), reason="gerçek veri yok")
+def test_preview_before_strategy_test_period():
+    """as_of test döneminden önce: look-ahead yok, önizleme satırı bunu söyler (çökme yok)."""
+    from bist.tools.compare import compare_strategies
+
+    c = compare_strategies(as_of="2025-06-30")
+    assert c["test"] is None and c["selection"]["best"] is None
+    assert "önizleme yok" in fm.preview_line("E5", c)
+    assert "no preview" in fm.preview_line("E5", c, "en")

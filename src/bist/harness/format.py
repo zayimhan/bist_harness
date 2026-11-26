@@ -194,7 +194,12 @@ NEWS_SKIPPED = {
 def preview_line(eid: str, comparison: dict, lang: str = "tr") -> str:
     en = lang == "en"
     sel = comparison["selection"]
-    if sel["best"]:
+    if comparison.get("test") is None:  # analiz tarihi test döneminden önce (look-ahead yok)
+        if en:
+            text = "the strategy test period starts after the analysis date; no preview"
+        else:
+            text = "strateji test dönemi analiz tarihinden sonra başlıyor; önizleme yok"
+    elif sel["best"]:
         text = f"{'best variant in the test period' if en else 'test döneminde en iyi varyant'} "
         text += sel["best"]
     elif en:

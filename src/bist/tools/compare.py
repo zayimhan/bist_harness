@@ -104,7 +104,6 @@ def _row(ctx: dict, mask: pd.DataFrame, lo, hi, base: dict, cost: float) -> dict
     portfolio = section["portfolio"]
     codes = [w["code"] for w in section_warnings(section, HOLD, universe)]
     net = st.net_return(table.loc[table[f"complete_{HOLD}"], f"abs_{HOLD}"], cost)
-    money = portfolio["excess_vs"]["money_market"]
     return {
         "n_signals": len(table),
         "n": cell["n"],
@@ -115,20 +114,25 @@ def _row(ctx: dict, mask: pd.DataFrame, lo, hi, base: dict, cost: float) -> dict
         "median_net_return_pct": pct(net.median()) if len(net) else None,
         "false_positive_rate_pct": cell["false_positive_rate_pct"],
         "walk_forward": walk["summary"] if walk else None,
-        "portfolio": {
-            "cumulative_pct": portfolio["strategy"]["cumulative_pct"],
-            "annual_pct": portfolio["strategy"]["annual_pct"],
-            "sharpe": portfolio["strategy"]["sharpe"],
-            "max_drawdown_pct": portfolio["strategy"]["max_drawdown_pct"],
-            "money_market_cumulative_pct": portfolio["benchmarks"]["money_market"][
-                "cumulative_pct"
-            ],
-            "excess_vs_money_market_pp": money["cumulative_pp"],
-            "excess_vs_xu100_pp": portfolio["excess_vs"][MARKET]["cumulative_pp"],
-        },
+        "portfolio": _portfolio(portfolio),
         "below_money_market": "BELOW_MONEY_MARKET" in codes,
         "low_sample": low_sample(cell["n"], codes),
         "warnings": codes,
+    }
+
+
+def _portfolio(portfolio: dict | None) -> dict | None:
+    """Portföy özeti; işlem yoksa (ör. dönem analiz tarihinde çok kısa) None."""
+    if not portfolio:
+        return None
+    return {
+        "cumulative_pct": portfolio["strategy"]["cumulative_pct"],
+        "annual_pct": portfolio["strategy"]["annual_pct"],
+        "sharpe": portfolio["strategy"]["sharpe"],
+        "max_drawdown_pct": portfolio["strategy"]["max_drawdown_pct"],
+        "money_market_cumulative_pct": portfolio["benchmarks"]["money_market"]["cumulative_pct"],
+        "excess_vs_money_market_pp": portfolio["excess_vs"]["money_market"]["cumulative_pp"],
+        "excess_vs_xu100_pp": portfolio["excess_vs"][MARKET]["cumulative_pp"],
     }
 
 
@@ -150,8 +154,11 @@ def _all_days_row(base: pd.DataFrame, cost: float) -> dict:
     }
 
 
-def _period(ctx: dict, masks: dict, variants: tuple[str, ...], period, cost: float) -> dict:
+def _period(ctx: dict, masks: dict, variants: tuple[str, ...], period, cost: float) -> dict | None:
+    """Dönem bloğu; dönem analiz tarihinden sonra başlıyorsa None (look-ahead yok)."""
     lo, hi = pd.Timestamp(period[0]), min(pd.Timestamp(period[1]), ctx["as_of"])
+    if lo > hi:
+        return None
     base = {
         1: bt.all_days_table(
             ctx["open"], ctx["close"], ctx["universe"], ctx["peers"], lo, hi, [HOLD]
@@ -173,8 +180,14 @@ def _period(ctx: dict, masks: dict, variants: tuple[str, ...], period, cost: flo
     }
 
 
-def selection(test: dict) -> dict:
+NO_TEST = "test dönemi analiz tarihinden sonra başlıyor; seçim yapılmadı"
+
+
+def selection(test: dict | None) -> dict:
     """strategies_v1 seçimi yalnız test bloğundan; seçilen/aday varyantın para piyasası durumu."""
+    if test is None:
+        return {"best": None, "candidate": None, "eligible": [], "money_market": None,
+                "reason": NO_TEST}  # fmt: skip
     choice = st.select_best(test["variants"], SIGNIFICANCE)
     name = choice["candidate"]
     row = test["variants"].get(name) if name else None
@@ -184,7 +197,7 @@ def selection(test: dict) -> dict:
         else {
             "variant": name,
             "below_money_market": row["below_money_market"],
-            "excess_vs_money_market_pp": row["portfolio"]["excess_vs_money_market_pp"],
+            "excess_vs_money_market_pp": (row["portfolio"] or {}).get("excess_vs_money_market_pp"),
         }
     )
     return choice
