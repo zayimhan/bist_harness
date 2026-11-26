@@ -12,6 +12,14 @@ girer, aksi hâlde nedeniyle `rejected.jsonl`'e yazılır:
   tam olarak beklenen biçimde oluştu; 4. evidence completeness = 1,0 (türün zorunlu kanıt ve
   ifadeleri, `answers`); 5. soru router denetiminden geçer; 6. sızıntı yok (`splits.leaks`);
   7. her örnek ≤ 8192 token (HF şablonu, araç alt kümesiyle).
+
+Tür dağılımı kotayla sağlanır (`quotas`, en büyük kalan): her bölümde tür başına kabul edilen
+senaryo sayısı sabittir. Bir senaryo ancak TR ve EN konuşmalarının ikisi de kabul edilirse sayılır
+(dil dengesi); biri elenirse ikisi de elenir ve aynı türden yeni senaryo çekilir (tür başına
+bağımsız, tohumlu rastgele akış). Satırlar anahtar sırası korunarak yazılır: şablon araç şemalarını
+ve argümanları JSON'a döktüğü için sıra render'ı (dolayısıyla token dizisini) değiştirir; dosyadaki
+örnek, harness'in çıkarımda kurduğu mesajla aynı olmalıdır (yazım sonrası yeniden sayılarak
+denetlenir).
 """
 
 from __future__ import annotations
@@ -48,8 +56,11 @@ KIND_WEIGHTS = (
     ("general_descriptive", 0.05),
     ("out_of_scope", 0.03),
 )
-# Senaryo sayısı (her senaryo TR + EN iki konuşma). Hedef örnek: eğitim ~900, doğrulama/test ~120.
+# Kabul edilen senaryo sayısı (her senaryo TR + EN iki konuşma). Hedef örnek: eğitim ~900,
+# doğrulama/test ~120.
 SCENARIOS = {"train": 120, "val": 18, "test": 18}
+# Tür başına deneme tavanı (kota × bu sayı); dolmayan kota manifestte `shortfall` olarak yazılır.
+MAX_ATTEMPTS_PER_QUOTA = 6
 # Örneklem dışı başlangıcı: analiz tarihinden ~6 ay önceki ay başı.
 SAMPLE_SPLIT = {
     "2025-06-30": "2025-01-01",
@@ -67,38 +78,38 @@ CALL_ERRORS_OF = {
 }
 
 
-def sample_scenarios(split: sp.Split, count: int, rng: random.Random) -> list[dict]:
-    kinds, weights = zip(*KIND_WEIGHTS, strict=True)
-    seen, out = set(), []
-    attempts = 0
-    while len(out) < count and attempts < count * 50:
-        attempts += 1
-        kind = rng.choices(kinds, weights)[0]
-        date = rng.choice(split.dates)
-        scenario = {"kind": kind, "end": date, "split": SAMPLE_SPLIT[date],
-                    "start": "2024-01-01" if kind == "weekday_pattern" or rng.random() < 0.8
-                    else "2024-07-01"}  # fmt: skip
-        if kind == "sector_catch_up":
-            scenario["group"] = rng.choice(split.sector_groups)
-            scenario["window"] = rng.choice((10, 20, 20, 60))
-        else:
-            scenario["ticker"] = rng.choice(split.tickers)
-        scenario["advice"] = kind == "macro_relation" and rng.random() < 0.5
-        r = rng.random()
-        errors = CALL_ERRORS_OF.get(kind, ())
-        if r < 0.60:
-            scenario["error"] = None
-        elif r < 0.85 and errors:
-            scenario["error"] = ("call", rng.choice(errors))
-        else:
-            scenario["error"] = ("answer", rng.choice(sorted(gen.ANSWER_ERRORS)))
-        key = json.dumps(scenario, sort_keys=True)
-        if key in seen:
-            continue
-        seen.add(key)
-        scenario["template_seed"] = rng.randrange(1 << 30)
-        out.append(scenario)
+def quotas(total: int) -> dict[str, int]:
+    """Tür başına senaryo kotası: KIND_WEIGHTS oranları, en büyük kalanla `total`'a tamlanır."""
+    order = [kind for kind, _ in KIND_WEIGHTS]
+    raw = {kind: share * total for kind, share in KIND_WEIGHTS}
+    out = {kind: int(value) for kind, value in raw.items()}
+    rest = sorted(order, key=lambda k: (-(raw[k] - out[k]), order.index(k)))
+    for kind in rest[: total - sum(out.values())]:
+        out[kind] += 1
     return out
+
+
+def draw_scenario(kind: str, split: sp.Split, rng: random.Random) -> dict:
+    """Verilen türde bir senaryo (hisse/grup, tarih, pencere, tavsiye, hata türü rastgele)."""
+    date = rng.choice(split.dates)
+    scenario = {"kind": kind, "end": date, "split": SAMPLE_SPLIT[date],
+                "start": "2024-01-01" if kind == "weekday_pattern" or rng.random() < 0.8
+                else "2024-07-01"}  # fmt: skip
+    if kind == "sector_catch_up":
+        scenario["group"] = rng.choice(split.sector_groups)
+        scenario["window"] = rng.choice((10, 20, 20, 60))
+    else:
+        scenario["ticker"] = rng.choice(split.tickers)
+    scenario["advice"] = kind == "macro_relation" and rng.random() < 0.5
+    r = rng.random()
+    errors = CALL_ERRORS_OF.get(kind, ())
+    if r < 0.60:
+        scenario["error"] = None
+    elif r < 0.85 and errors:
+        scenario["error"] = ("call", rng.choice(errors))
+    else:
+        scenario["error"] = ("answer", rng.choice(sorted(gen.ANSWER_ERRORS)))
+    return scenario
 
 
 def params_for(scenario: dict, lang: str) -> gen.Params:
@@ -174,56 +185,107 @@ def variant_name(p: gen.Params) -> str:
     return "ideal"
 
 
+def conversation_rows(scenario: dict, lang: str, sid: str, name: str, split: sp.Split,
+                      tokens: Tokens) -> tuple[list[dict], dict | None]:  # fmt: skip
+    """Bir dilde konuşma: (örnek satırları, None) ya da ([], elenme kaydı)."""
+    p = params_for(scenario, lang)
+    try:
+        conv = gen.run(p, sid)
+        reason = check(conv, p, split)
+    except answers.RejectedExampleError as error:
+        conv, reason = None, f"uygun değil: {error}"
+    rows = []
+    if reason is None:
+        for ex in training_examples(conv):
+            ctx, total = tokens.count(ex)
+            if total > MAX_TOKENS:
+                reason = f"uzunluk {total} > {MAX_TOKENS}"
+                break
+            meta = {"split": name, "kind": p.kind, "variant": variant_name(p),
+                    "question": conv["messages"][1]["content"], "as_of": p.end,
+                    "prompt_tokens": ctx, "tokens": total}  # fmt: skip
+            rows.append({**ex, **meta})
+    if reason is None:
+        return rows, None
+    return [], {"id": sid, "split": name, "kind": p.kind, "lang": lang,
+                "variant": variant_name(p), "entity": p.group or p.ticker, "as_of": p.end,
+                "reason": reason}  # fmt: skip
+
+
+def serialize(row: dict) -> str:
+    """Anahtar sırası korunur (sort_keys yok): sıra şablon render'ını değiştirir."""
+    return json.dumps(row, ensure_ascii=False)
+
+
+def check_roundtrip(path: Path, tokens: Tokens) -> None:
+    """Dosyadan okunan her örnek yazılan token sayılarını vermeli (eğitim render'ı = sayılan)."""
+    for line in path.read_text("utf-8").splitlines():
+        row = json.loads(line)
+        got = tokens.count(row)
+        if got != (row["prompt_tokens"], row["tokens"]):
+            raise RuntimeError(f"{row['id']}: dosyadaki örnek {got}, sayılan "
+                               f"{(row['prompt_tokens'], row['tokens'])}")  # fmt: skip
+
+
 def build(limit: int | None = None, out: Path = OUT) -> dict:
-    rng = random.Random(SEED)
+    """Bölüm başına `limit or SCENARIOS` senaryo; tür kotaları dolana kadar yenisi çekilir."""
     tokens = Tokens()
     out.mkdir(parents=True, exist_ok=True)
-    rejected, counts = [], {}
+    rejected, counts, shortfall = [], {}, {}
     for name, split in sp.SPLITS.items():
-        scenarios = sample_scenarios(split, limit or SCENARIOS[name], rng)
-        rows = []
-        for i, scenario in enumerate(scenarios):
-            for lang in ("tr", "en"):
-                sid = f"{name}-{i:03d}-{lang}"
-                p = params_for(scenario, lang)
-                try:
-                    conv = gen.run(p, sid)
-                    reason = check(conv, p, split)
-                except answers.RejectedExampleError as error:
-                    conv, reason = None, f"uygun değil: {error}"
-                examples = []
-                if reason is None:
-                    for ex in training_examples(conv):
-                        ctx, total = tokens.count(ex)
-                        if total > MAX_TOKENS:
-                            reason = f"uzunluk {total} > {MAX_TOKENS}"
-                            break
-                        meta = {"split": name, "kind": p.kind, "variant": variant_name(p),
-                                "question": conv["messages"][1]["content"], "as_of": p.end,
-                                "prompt_tokens": ctx, "tokens": total}  # fmt: skip
-                        examples.append({**ex, **meta})
-                if reason is not None:
-                    rejected.append({"id": sid, "split": name, "kind": p.kind, "lang": lang,
-                                     "variant": variant_name(p), "entity": p.group or p.ticker,
-                                     "as_of": p.end, "reason": reason})  # fmt: skip
+        rows, index = [], 0
+        for kind, quota in quotas(limit or SCENARIOS[name]).items():
+            rng = random.Random(f"{SEED}:{name}:{kind}")
+            seen, accepted, attempts, draws = set(), 0, 0, 0
+            cap = quota * MAX_ATTEMPTS_PER_QUOTA
+            while accepted < quota and attempts < cap and draws < cap * 50:
+                draws += 1  # tekrar senaryolar da sayılır: küçük havuzda sonsuz döngü olmaz
+                scenario = draw_scenario(kind, split, rng)
+                template_seed = rng.randrange(1 << 30)
+                key = json.dumps(scenario, sort_keys=True)  # yalnız tekrar denetimi
+                if key in seen:
                     continue
-                rows += examples
+                seen.add(key)
+                scenario["template_seed"] = template_seed
+                attempts += 1
+                sid = f"{name}-{index:03d}"
+                index += 1
+                results = {}
+                for lang in ("tr", "en"):
+                    results[lang] = conversation_rows(
+                        scenario, lang, f"{sid}-{lang}", name, split, tokens
+                    )
+                failed = [r for _, r in results.values() if r is not None]
+                if not failed:
+                    rows += results["tr"][0] + results["en"][0]
+                    accepted += 1
+                    continue
+                rejected += failed
+                for lang, (_, r) in results.items():
+                    if r is None:  # eş dil elendiği için düşen konuşma (dil dengesi)
+                        other = results["en" if lang == "tr" else "tr"][1]
+                        reason = f"eş dil elendi: {other['reason']}"
+                        rejected.append({**other, "id": f"{sid}-{lang}", "lang": lang,
+                                         "reason": reason})  # fmt: skip
+            if accepted < quota:
+                shortfall.setdefault(name, {})[kind] = quota - accepted
         path = out / f"{name}.jsonl"
         with path.open("w", encoding="utf-8", newline="\n") as f:
             for row in rows:
-                f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+                f.write(serialize(row) + "\n")
+        check_roundtrip(path, tokens)
         counts[name] = len(rows)
     with (out / "rejected.jsonl").open("w", encoding="utf-8", newline="\n") as f:
         for row in rejected:
             f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
-    return write_manifest(out, counts, limit)
+    return write_manifest(out, counts, limit, shortfall)
 
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def write_manifest(out: Path, counts: dict, limit: int | None) -> dict:
+def write_manifest(out: Path, counts: dict, limit: int | None, shortfall: dict) -> dict:
     try:
         commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                                 cwd=ROOT, check=True).stdout.strip()  # fmt: skip
@@ -233,6 +295,8 @@ def write_manifest(out: Path, counts: dict, limit: int | None) -> dict:
              for p in sorted(out.glob("*.jsonl"))}  # fmt: skip
     manifest = {"seed": SEED, "limit": limit, "format": "harness_fmt_v2", "commit": commit,
                 "max_tokens": MAX_TOKENS, "examples": counts, "files": files,
+                "quotas": {k: quotas(limit or SCENARIOS[k]) for k in sp.SPLITS},
+                "shortfall": shortfall,
                 "splits": {k: {"sector_groups": v.sector_groups, "tickers": v.tickers,
                                "dates": v.dates} for k, v in sp.SPLITS.items()}}  # fmt: skip
     (out / "manifest.json").write_text(

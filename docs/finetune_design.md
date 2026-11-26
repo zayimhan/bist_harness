@@ -88,8 +88,14 @@ tek hisseli türlerde PGSUS, PETKM, SASA, GUBRF, KRDMD.
 - **Soru türü (konuşma oranı):** sector_catch_up %22, technical_reversal %22, weekday_pattern %18,
   fundamental_reaction %18, macro_relation %12 (bunların yarısı tavsiye içeren S5 türü), general
   descriptive %5, out_of_scope %3 (ANALYSIS_UNSAFE ret örnekleri).
-- **Dil:** TR ≈ EN (her senaryo iki dilde; aynı akış, farklı soru kalıbı). Hoca final dilini
-  bildirmedi.
+  **Kota ile uygulanır (2026-11-26):** ilk üretimde tür ağırlıklı rastgele seçiliyordu; elemelerle
+  birlikte eğitimde sektör sorusu %14, teknik dönüş %27 çıktı. Artık her bölümde tür başına kabul
+  edilen senaryo sayısı sabit (`build_data.quotas`, en büyük kalan; eğitim 120 senaryoda
+  26/26/22/22/14/6/4), elenen senaryonun yerine aynı türden yenisi çekilir (tür başına bağımsız
+  tohumlu akış, deneme tavanı kota × 6; dolmayan kota manifestte `shortfall`).
+- **Dil:** TR = EN (her senaryo iki dilde; aynı akış, farklı soru kalıbı). Senaryo ancak iki dilde
+  de kabul edilirse sayılır; biri elenirse diğeri "eş dil elendi" nedeniyle düşer. Hoca final
+  dilini bildirmedi.
 - **İdeal / hata-toparlanma:** konuşmaların ~%60'ı ideal; ~%25 çağrı hatası → düzeltilmiş tekrar
   (group+tickers, fazla metrik, eksik örneklem, dar dönem → INSUFFICIENT_DATA, yanlış enum); ~%15
   cevap hatası → [DÜZELT] → düzgün cevap (yasak etiket, desteksiz sayı, kesinlik/tavsiye, eksik
@@ -127,6 +133,11 @@ Her eğitim örneği üretim anında denetlenir; geçmeyen örnek **veriye girme
 4. Router sorudan beklenen türü ve varlıkları çıkarır (soru kalıbı ile Params tutarlı); başarısız
    durum yok; hata örneklerinde bilinçli hata tam bir kez ve hedef tur düzeltilmiş.
 5. Uzunluk ≤ 8192; bölüm etiketi (b) ve sızıntı testleri geçer.
+6. **Dosyadaki örnek = sayılan örnek:** satırlar anahtar sırası korunarak yazılır ve yazım sonrası
+   her örnek dosyadan okunup yeniden sayılır (`check_roundtrip`). Şablon araç şemalarını ve çağrı
+   argümanlarını JSON'a döktüğü için anahtar sırası render'ı değiştirir. İlk üretim `sort_keys=True`
+   ile yazılmıştı: sayılar harness sırasıyla, dosya alfabetik sırayla (1–3 token fark); Colab
+   6. hücresindeki token denetimi ilk örnekte yakaladı (2026-11-26), eğitim başlamadan.
 Üretim raporu: üretilen/elenen sayıları ve nedenleri, tür/dil/hata dağılımı, uzunluk dağılımı.
 
 ## f) Colab planı

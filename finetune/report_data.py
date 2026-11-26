@@ -72,6 +72,12 @@ def main() -> None:
         lines.append(f"| {s} | {len(rows[s])} | {len(convs[s])} | {rej} | "
                      f"{', '.join(manifest['splits'][s]['dates'])} |")  # fmt: skip
     lines.append("")
+    quotas = manifest.get("quotas", {})
+    if quotas:
+        lines += ["Tür kotası (senaryo; her biri TR + EN): "
+                  + "; ".join(f"{s} " + ", ".join(f"{k} {v}" for k, v in quotas[s].items())
+                              for s in SPLITS),  # fmt: skip
+                  "", f"Dolmayan kota: {manifest.get('shortfall') or 'yok'}.", ""]  # fmt: skip
     kinds = sorted({r["kind"] for s in SPLITS for r in rows[s]})
     lines += ["## Dağılımlar (konuşma)", ""]
     lines += table(

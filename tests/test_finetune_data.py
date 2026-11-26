@@ -85,3 +85,39 @@ def test_manifest_hashes_match_files():
     for name, info in manifest["files"].items():
         assert hashlib.sha256((DATA / name).read_bytes()).hexdigest() == info["sha256"], name
     assert re.fullmatch(r"[0-9a-f]{40}", manifest["commit"] or "")
+
+
+def test_quotas_follow_kind_weights():
+    import build_data
+
+    for total in (1, 18, 120):
+        q = build_data.quotas(total)
+        assert sum(q.values()) == total
+        for kind, share in build_data.KIND_WEIGHTS:
+            assert abs(q[kind] - share * total) < 1, (total, kind)
+
+
+@has_data
+def test_kind_quotas_are_met_in_both_languages():
+    manifest = json.loads((DATA / "manifest.json").read_text("utf-8"))
+    assert manifest["shortfall"] == {}
+    for name in sp.SPLITS:
+        conversations = {}
+        for row in _rows(name):
+            conversations.setdefault(row["id"].split("#")[0], row["kind"])
+        for kind, quota in manifest["quotas"][name].items():
+            for lang in ("tr", "en"):
+                got = sum(k == kind and c.endswith(f"-{lang}") for c, k in conversations.items())
+                assert got == quota, (name, kind, lang, got, quota)
+
+
+@has_data
+def test_file_rows_render_to_stored_token_counts():
+    """Dosyadaki örnek = sayılan örnek (anahtar sırası korunmalı; Colab aynı denetimi yapar)."""
+    pytest.importorskip("transformers")
+    import build_data
+
+    tokens = build_data.Tokens()
+    for name in sp.SPLITS:
+        for row in _rows(name)[:40]:
+            assert tokens.count(row) == (row["prompt_tokens"], row["tokens"]), row["id"]
