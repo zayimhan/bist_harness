@@ -50,6 +50,8 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "N"]
 "eval/make_router_sets_en.py" = ["E501"]
 # Rapor tablolarının satır şablonları (markdown satırı bölünmeden okunur).
 "eval/run_harness_eval.py" = ["E501"]
+# Colab hücreleri: importlar Drive bağlandıktan ve kurulumdan sonra gelir.
+"finetune/colab_train.ipynb" = ["E402"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["bist"]
