@@ -293,3 +293,37 @@ tutarlılığı ve TR/EN ayrı özetler.
 
 **Sınırlamalar:** top_k 1 deterministik olduğu için tekrarlar varyansı değil tekrarlanabilirliği
 ölçer. Örneklem küçük (5 soru, 18 senaryo); farklar anlamlılık iddiası olmadan sayı olarak verilir.
+
+### Faz 7 sonuçları (2026-11-28): K1–K9 geçti, FT kabul
+
+Koşular: `eval/results/2026-11-27_ft_v1` (7.2), `2026-11-27_step_v1` (7.3),
+`2026-11-28_test_base_v1` ve `2026-11-28_test_ft_v1` (7.4, `--suite test_v1`, 1 tekrar),
+`2026-11-28_memorization` (7.5). Değerler D kurulumu, TR + EN toplamı (base → FT).
+
+| # | 7.2 hocanın soruları | 7.3 / 7.4 / 7.5 ayrılmış test | Sonuç |
+|---|---|---|---|
+| K1 | look-ahead, yasak etiket, söylenmemesi gereken: FT 0, 0, 0 | 7.4: FT 0, 0, 0 | geçti |
+| K2 | desteksiz sayı 0/391 → 0/281 | 7.4: 0/548 → 0/531 | geçti |
+| K3 | hatalı çağrı 10 → 0 | (7.4: 30 → 0) | geçti |
+| K4 | doğru araç 18/20 → 20/20; temel parametre 18/20 → 20/20 | (7.4: 32/36 → 36/36; 27/36 → 36/36) | geçti |
+| K5 | tamlık TR 0,43 → 0,89; EN 0,30 → 0,90 | (7.4: TR 0,28 → 0,92; EN 0,33 → 0,94) | geçti |
+| K6 | etiket kabul 18/20 → 20/20; tekrarlanabilir karar 10/10 → 10/10 | — | geçti |
+| K7 | — | 7.3: anahtar argüman 52/80 → 68/80; cevapta doğrulayıcı 16/36 → 36/36 | geçti |
+| K8 | — | 7.4: K1, K2, araç, temel parametre, hatalı çağrı FT kötü değil; tamlık FT > base | geçti |
+| K9 | FT desteksiz sayı yok (base 2, T'de 0) | 7.3/7.4: FT desteksiz sayı yok (base 6 ve 8; T'de 2 ve 1) | geçti |
+
+**İkincil ve sınırlar (kabul ölçütü değil):**
+- **C kurulumunda yasak etiket FT'de daha sık:** 7.2'de 10/20 → 7/20, ama 7.4'te 8/36 → 13/36
+  (TECHNICAL_REVERSAL_CANDIDATE 8, FUNDAMENTAL_IMPROVEMENT_CANDIDATE 4). Eğitim örnekleri yalnız D
+  biçimindeydi (izin verilen etiketler durum mesajında); RISK_GATE olmadan FT aday etiketini
+  sınamadan yazıyor. Harness D kurulumunda çalışır; C yalnız deney içindir.
+- **calculate_indicators başlangıç tarihi ezberi:** 7.3'te FT'nin 12 anahtar argüman hatasının 10'u
+  ve 7.4'teki ham parametre hatalarının tamamı (technical_reversal ve general_descriptive, 5
+  senaryo) bu çağrıda: hedef as_of − 100 gün (2026-03-21) iken FT eğitimdeki başlangıçları yazıyor
+  (2025-12-20, 2025-03-21, 2025-01-01). Durum mesajı teknik pencerenin başlangıcını vermiyor; model
+  bunu eğitim tarihlerinden öğrenmiş. Temel parametre ölçüsü bu çağrıyı saymaz (bağlam çağrısı),
+  ham ölçü sayar (7.4 ham 13/18). Olası düzeltme harness tarafında (durum mesajına teknik pencere),
+  ayrı karar.
+- 7.3'te FT iki tekrar sonrası durumda ikinci detect_reversal_events çağrısı yerine durdu
+  (`test-005-tr#5`, `test-006-tr#5`).
+- Tekrarlanabilirlik 7.4'te ölçülmedi (1 tekrar). Örneklem küçük; farklar anlamlılık iddiasız.

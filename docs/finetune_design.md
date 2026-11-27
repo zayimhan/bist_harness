@@ -179,6 +179,9 @@ Her eğitim örneği üretim anında denetlenir; geçmeyen örnek **veriye girme
 
 ## g) Değerlendirme planı (Faz 7)
 
+**Sonuç (2026-11-28):** K1–K9 geçti, FT kabul edildi; ayrıntı ve sınırlar docs/evaluation.md
+"Faz 7 sonuçları" (C kurulumunda yasak etiket ve calculate_indicators başlangıç tarihi ezberi).
+
 - **Karşılaştırma:** base_v5 ile FT, aynı harness_fmt_v2, aynı ayarlar (top_k 1), C ve D, 2 tekrar.
 - **Soru setleri:**
   1. Hocanın soruları TR ve EN (S1–S5; golden_v3).
