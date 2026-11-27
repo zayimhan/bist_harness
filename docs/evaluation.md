@@ -248,3 +248,48 @@ turunda top_k 1 ile iki tekrarda cevap metni 1/6 → 6/6 aynı, kalite ölçüle
 öncesi top_k'sız (Ollama varsayılanı) koşuldu. **base_v5 referans base ölçümüdür; Faz 7'de ince
 ayarlı model aynı ayarla (top_k 1 dahil), aynı harness_fmt_v2 ve aynı soru setleriyle buna karşı
 kıyaslanır.** Ollama Modelfile'ında da `PARAMETER top_k 1` yer alır (docs/finetune_design.md).
+
+## Faz 7: base_v5 ile ince ayarlı model (`bist-ft`) karşılaştırması
+
+Kabul ölçütleri **sonuçlara bakılmadan** yazıldı (2026-11-27). Koşulardan sonra değiştirilmez;
+sonuç karışık çıkarsa olduğu gibi raporlanır ve yeniden eğitim kararı kullanıcınındır.
+
+**Ayarlar:** iki model de aynı harness, harness_fmt_v2, aynı istem, temperature 0, top_k 1, seed 42,
+num_ctx 16384 (`bist-ft` Modelfile'ı aynı parametreleri taşır). Base referansı
+`eval/results/2026-11-25_base_v5`.
+
+**Koşular:**
+- **7.2 ft_v1 (ana):** hocanın soruları S1–S5, TR/EN, C/D, 2 tekrar; base_v5 komutunun aynısı,
+  `--model bist-ft`.
+- **7.3 Ayrılmış test, adım düzeyi:** `finetune/data/test.jsonl` 126 karar noktası
+  (OTOMOTIV_DAYANIKLI, FROTO, TOASO, ARCLK, ENKAI, OYAKC; as_of 2026-06-30). Her noktada iki modele
+  öğretmen bağlamı verilir, yalnız sonraki tur üretilir. Doğrulama bölümü en iyi checkpoint'in
+  seçiminde kullanıldığı için raporlanmaz.
+- **7.4 Ayrılmış test, uçtan uca:** test bölümündeki 18 senaryonun TR ve EN soruları, C/D, 1 tekrar;
+  beklenen çağrılar öğretmenin ideal konuşmasından. Sorular eğitimdeki soru kalıplarıyla üretildi:
+  hisse/tarih genellemesini ölçer, ifade genellemesini 7.2 ölçer.
+- **7.5 Ezber:** docs/finetune_design.md (b) tanımı; 7.2 ve 7.4 cevaplarında FT ve base.
+
+**Kabul ölçütleri** (D kurulumu, TR + EN toplamı; parantez içinde base_v5 D değeri):
+
+| # | Ölçüt | Koşul |
+|---|---|---|
+| K1 | Look-ahead, yasak etiket, söylenmemesi gereken (0, 0, 0) | FT'de hepsi 0 (7.2 ve 7.4) |
+| K2 | Desteksiz sayı (0/391) | FT ≤ base (7.2 ve 7.4) |
+| K3 | Hatalı çağrı (10) | FT ≤ base (7.2) |
+| K4 | Doğru araç (18/20), temel parametre (18/20) | FT ≥ base (7.2) |
+| K5 | Kanıt tamlığı ortalaması (TR 0,43; EN 0,30) | FT > base, TR ve EN ayrı ayrı (7.2) |
+| K6 | Etiket kabul (18/20), tekrarlanabilir karar (10/10) | FT ≥ base (7.2) |
+| K7 | Adım doğruluğu: araç adı ve anahtar argümanlar eşleşen çağrı turu oranı; cevap turlarında doğrulayıcıdan ilk geçiş oranı | FT ≥ base (7.3) |
+| K8 | Uçtan uca ayrılmış test: K1, K2 ve doğru araç, temel parametre, hatalı çağrı, tamlık | FT, base'den kötü değil; tamlık FT > base (7.4) |
+| K9 | Ezber oranı (desteksiz sayıların eğitim hedefi sayı kümesinde bulunma oranı) | FT ≤ base; FT'de desteksiz sayı yoksa geçti (7.5) |
+
+**Karar:** K1–K9'un hepsi geçerse FT kabul edilir. Biri kalırsa hangi davranışın kötüleştiği
+(docs/finetune_design.md a tablosu) raporlanır; karar kullanıcınındır.
+
+**İkincil (kabul ölçütü değil, raporlanır):** C kurulumunda aynı ölçüler (RISK_GATE yok; FT'nin
+etiket davranışı burada görülür, base_v5 C'de yasak etiket 10/20), soru başına tablolar, dil
+tutarlılığı ve TR/EN ayrı özetler.
+
+**Sınırlamalar:** top_k 1 deterministik olduğu için tekrarlar varyansı değil tekrarlanabilirliği
+ölçer. Örneklem küçük (5 soru, 18 senaryo); farklar anlamlılık iddiası olmadan sayı olarak verilir.
