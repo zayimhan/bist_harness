@@ -32,7 +32,10 @@ def _grams(text: str, n: int = 8) -> set[tuple[str, ...]]:
 
 def test_templates_do_not_overlap_evaluation_questions():
     evaluation = []
-    for path in [*ROOT.glob("eval/router_set_*.jsonl"), *ROOT.glob("eval/questions/*.jsonl")]:
+    # test_v1*: Faz 7.4 ayrılmış test soruları bilerek eğitim kalıplarıyla üretildi (hisse/tarih
+    # genellemesi; docs/evaluation.md "Faz 7"); ifade genellemesi ölçen setler denetlenir.
+    questions = [p for p in ROOT.glob("eval/questions/*.jsonl") if not p.name.startswith("test_")]
+    for path in [*ROOT.glob("eval/router_set_*.jsonl"), *questions]:
         evaluation += [
             json.loads(line)["question"] for line in path.read_text("utf-8").splitlines()
         ]

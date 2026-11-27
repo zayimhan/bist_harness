@@ -42,6 +42,22 @@ from bist.tools.core.evidence import build_evidence_bundle  # noqa: E402
 
 QUESTIONS = {"tr": HERE / "questions/sample_v2.jsonl", "en": HERE / "questions/sample_v2_en.jsonl"}
 GOLDEN = HERE / "golden/golden_v3.json"
+# Soru setleri: (dil -> sorular, beklenenler). test_v1: Faz 7.4 ayrılmış test (soruda as_of var;
+# eval/golden/make_golden_test.py).
+SUITES = {
+    "sample_v2": (QUESTIONS, GOLDEN),
+    "test_v1": (
+        {"tr": HERE / "questions/test_v1.jsonl", "en": HERE / "questions/test_v1_en.jsonl"},
+        HERE / "golden/golden_test_v1.json",
+    ),
+}
+
+
+def load_golden(suite: str) -> dict[str, dict]:
+    path = SUITES[suite][1]
+    return {q["id"]: q for q in json.loads(path.read_text(encoding="utf-8"))["questions"]}
+
+
 ALL_LABELS = {a.value for a in config.Action}
 
 
@@ -204,21 +220,21 @@ def measure(result: dict, golden: dict, lang: str) -> dict:
 def run_all(args) -> list[dict]:
     from bist.harness.llm import OllamaModel
 
-    golden = {q["id"]: q for q in json.loads(GOLDEN.read_text(encoding="utf-8"))["questions"]}
+    golden = load_golden(args.suite)
     answer_options = {"top_k": args.answer_top_k} if args.answer_top_k else None
     model = OllamaModel(args.model, {"num_ctx": args.num_ctx}, answer_options, args.fresh_answer)
     out_raw = args.out / "raw.jsonl"
     records = []
     with out_raw.open("w", encoding="utf-8", newline="\n") as f:
         for lang in args.langs:
-            for q in load_jsonl(QUESTIONS[lang]):
+            for q in load_jsonl(SUITES[args.suite][0][lang]):
                 if args.questions and q["id"] not in args.questions:
                     continue
                 for setup in args.setups:
                     for repeat in range(1, args.repeats + 1):
                         run_id = f"{q['id']}-{lang}-{setup}-r{repeat}"
                         started = time.perf_counter()
-                        result = engine.run(q["question"], model, setup, run_id)
+                        result = engine.run(q["question"], model, setup, run_id, q.get("as_of"))
                         seconds = time.perf_counter() - started
                         meta = {"eval": args.out.name, "model": args.model, "num_ctx": args.num_ctx,
                                 "lang": lang, "question_id": q["id"], "repeat": repeat}  # fmt: skip
@@ -253,13 +269,13 @@ def run_all(args) -> list[dict]:
     return records
 
 
-def rescore(records: list[dict]) -> list[dict]:
+def rescore(records: list[dict], suite: str = "sample_v2") -> list[dict]:
     """Model çalıştırmadan yeniden puanlama: zarflar ve mesajlar karar günlüğünden (ölçüm düzeltmesi).
 
     Koşu sırasındaki doğrulayıcı kararları (D'de düzeltme turu, red) değişmez; yalnız ölçüm alanları
     güncel ölçüm koduyla yeniden hesaplanır.
     """
-    golden = {q["id"]: q for q in json.loads(GOLDEN.read_text(encoding="utf-8"))["questions"]}
+    golden = load_golden(suite)
     out = []
     for r in records:
         log, messages, store = hlog.load(r["analysis_id"])
@@ -355,6 +371,10 @@ def _groups(records: list[dict]) -> dict:
     return groups
 
 
+def _rel(path: Path) -> str:
+    return "eval/" + path.relative_to(HERE).as_posix()
+
+
 def report(records: list[dict], args) -> str:
     groups = _groups(records)
     fmt = records[0].get("format", "harness_fmt_v1") if records else "?"
@@ -365,8 +385,8 @@ def report(records: list[dict], args) -> str:
         if records and records[0].get("options")
         else "Ollama seçenekleri: kayıtta yok (base_v4 ve öncesi: temperature 0, seed 42, top_k varsayılan)",
         "",
-        "Sorular: TR `eval/questions/sample_v2.jsonl`, EN `eval/questions/sample_v2_en.jsonl`; "
-        "beklenenler `eval/golden/golden_v3.json`. Kurulumlar PDF §30: C (durumlar + araç izinleri "
+        f"Sorular: TR `{_rel(SUITES[args.suite][0]['tr'])}`, EN `{_rel(SUITES[args.suite][0]['en'])}`; "
+        f"beklenenler `{_rel(SUITES[args.suite][1])}`. Kurulumlar PDF §30: C (durumlar + araç izinleri "
         "+ tekrar politikası, tüm etiket listesi, doğrulayıcı turu yok), D (C + RISK_GATE + "
         'doğrulayıcı ve tek düzeltme). Tanımlar: docs/evaluation.md "base_v3" ve "Temel parametre '
         "ölçüsü\". Günlükler `logs/<analysis_id>` (raw.jsonl'de); replay ile denetlenir.",
@@ -506,6 +526,7 @@ def main() -> int:
     parser.add_argument(
         "--compare", type=Path, default=HERE / "results/2026-11-23_base_v2/raw.jsonl"
     )
+    parser.add_argument("--suite", choices=sorted(SUITES), default="sample_v2")
     parser.add_argument("--questions", nargs="+", help="yalnız bu soru kimlikleri (duman testi)")
     parser.add_argument("--compare-harness", type=Path,
                         help="önceki harness koşusunun raw(_rescored).jsonl dosyası (yan yana)")  # fmt: skip
@@ -518,7 +539,7 @@ def main() -> int:
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     if args.rescore:
-        records = rescore(load_jsonl(args.out / "raw.jsonl"))
+        records = rescore(load_jsonl(args.out / "raw.jsonl"), args.suite)
         with (args.out / "raw_rescored.jsonl").open("w", encoding="utf-8", newline="\n") as f:
             for r in records:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")

@@ -68,13 +68,21 @@ def test_splits_are_disjoint_and_questions_unseen():
     assert not stocks["train"] & stocks["val"]
     assert not stocks["train"] & stocks["test"]
     assert not stocks["val"] & stocks["test"]
-    evaluation = set()
-    for path in [*ROOT.glob("eval/router_set_*.jsonl"), *ROOT.glob("eval/questions/*.jsonl")]:
-        evaluation |= {json.loads(x)["question"].strip().lower()
-                       for x in path.read_text("utf-8").splitlines()}  # fmt: skip
+
+    def questions(paths) -> set[str]:
+        return {json.loads(x)["question"].strip().lower()
+                for path in paths for x in path.read_text("utf-8").splitlines()}  # fmt: skip
+
+    # test_v1*: test bölümünün kendi soruları (Faz 7.4); yalnız eğitim/doğrulamada olmamalı.
+    held = questions(ROOT.glob("eval/questions/test_*.jsonl"))
+    evaluation = questions([*ROOT.glob("eval/router_set_*.jsonl"),
+                            *(p for p in ROOT.glob("eval/questions/*.jsonl")
+                              if not p.name.startswith("test_"))])  # fmt: skip
     for name in sp.SPLITS:
         for row in _rows(name):
             assert row["question"].strip().lower() not in evaluation
+            if name != "test":
+                assert row["question"].strip().lower() not in held
 
 
 @has_data
