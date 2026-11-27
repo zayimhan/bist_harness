@@ -1,0 +1,29 @@
+{
+ "train_values": 685,
+ "runs": {
+  "2026-11-25_base_v5/qwen3:4b-instruct-2507-q4_K_M": {
+   "unsupported": 2,
+   "in_train": 0
+  },
+  "2026-11-27_ft_v1/bist-ft": {
+   "unsupported": 0,
+   "in_train": 0
+  },
+  "2026-11-28_test_base_v1/qwen3:4b-instruct-2507-q4_K_M": {
+   "unsupported": 8,
+   "in_train": 1
+  },
+  "2026-11-28_test_ft_v1/bist-ft": {
+   "unsupported": 0,
+   "in_train": 0
+  },
+  "2026-11-27_step_v1/qwen3:4b-instruct-2507-q4_K_M": {
+   "unsupported": 6,
+   "in_train": 2
+  },
+  "2026-11-27_step_v1/bist-ft": {
+   "unsupported": 0,
+   "in_train": 0
+  }
+ }
+}
