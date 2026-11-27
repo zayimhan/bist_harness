@@ -186,8 +186,12 @@ def variant_name(p: gen.Params) -> str:
 
 
 def conversation_rows(scenario: dict, lang: str, sid: str, name: str, split: sp.Split,
-                      tokens: Tokens) -> tuple[list[dict], dict | None]:  # fmt: skip
-    """Bir dilde konuşma: (örnek satırları, None) ya da ([], elenme kaydı)."""
+                      tokens: Tokens, keep: dict | None = None,
+                      ) -> tuple[list[dict], dict | None]:  # fmt: skip
+    """Bir dilde konuşma: (örnek satırları, None) ya da ([], elenme kaydı).
+
+    keep: verilirse kabul edilen konuşmanın tamamı (zarflar, gate, spec) `keep[sid]`e konur
+    (Faz 7 adım düzeyi değerlendirmesi; `eval/run_step_eval.py`)."""
     p = params_for(scenario, lang)
     try:
         conv = gen.run(p, sid)
@@ -206,6 +210,8 @@ def conversation_rows(scenario: dict, lang: str, sid: str, name: str, split: sp.
                     "prompt_tokens": ctx, "tokens": total}  # fmt: skip
             rows.append({**ex, **meta})
     if reason is None:
+        if keep is not None:
+            keep[sid] = conv
         return rows, None
     return [], {"id": sid, "split": name, "kind": p.kind, "lang": lang,
                 "variant": variant_name(p), "entity": p.group or p.ticker, "as_of": p.end,
@@ -227,48 +233,61 @@ def check_roundtrip(path: Path, tokens: Tokens) -> None:
                                f"{(row['prompt_tokens'], row['tokens'])}")  # fmt: skip
 
 
+def build_split(name: str, split: sp.Split, total: int, tokens: Tokens,
+                keep: dict | None = None) -> tuple[list[dict], list[dict], dict]:  # fmt: skip
+    """Bir bölüm: (örnek satırları, elenenler, dolmayan kota). Tür kotaları dolana kadar senaryo
+    çekilir; aynı girdilerle her çağrıda aynı satırlar (deterministik)."""
+    rows, rejected, shortfall, index = [], [], {}, 0
+    for kind, quota in quotas(total).items():
+        rng = random.Random(f"{SEED}:{name}:{kind}")
+        seen, accepted, attempts, draws = set(), 0, 0, 0
+        cap = quota * MAX_ATTEMPTS_PER_QUOTA
+        while accepted < quota and attempts < cap and draws < cap * 50:
+            draws += 1  # tekrar senaryolar da sayılır: küçük havuzda sonsuz döngü olmaz
+            scenario = draw_scenario(kind, split, rng)
+            template_seed = rng.randrange(1 << 30)
+            key = json.dumps(scenario, sort_keys=True)  # yalnız tekrar denetimi
+            if key in seen:
+                continue
+            seen.add(key)
+            scenario["template_seed"] = template_seed
+            attempts += 1
+            sid = f"{name}-{index:03d}"
+            index += 1
+            results = {}
+            for lang in ("tr", "en"):
+                results[lang] = conversation_rows(
+                    scenario, lang, f"{sid}-{lang}", name, split, tokens, keep
+                )
+            failed = [r for _, r in results.values() if r is not None]
+            if not failed:
+                rows += results["tr"][0] + results["en"][0]
+                accepted += 1
+                continue
+            rejected += failed
+            for lang, (_, r) in results.items():
+                if r is None:  # eş dil elendiği için düşen konuşma (dil dengesi)
+                    other = results["en" if lang == "tr" else "tr"][1]
+                    reason = f"eş dil elendi: {other['reason']}"
+                    rejected.append({**other, "id": f"{sid}-{lang}", "lang": lang,
+                                     "reason": reason})  # fmt: skip
+                    if keep is not None:
+                        keep.pop(f"{sid}-{lang}", None)
+        if accepted < quota:
+            shortfall[kind] = quota - accepted
+    return rows, rejected, shortfall
+
+
 def build(limit: int | None = None, out: Path = OUT) -> dict:
-    """Bölüm başına `limit or SCENARIOS` senaryo; tür kotaları dolana kadar yenisi çekilir."""
+    """Bölüm başına `limit or SCENARIOS` senaryo (`build_split`)."""
     tokens = Tokens()
     out.mkdir(parents=True, exist_ok=True)
     rejected, counts, shortfall = [], {}, {}
     for name, split in sp.SPLITS.items():
-        rows, index = [], 0
-        for kind, quota in quotas(limit or SCENARIOS[name]).items():
-            rng = random.Random(f"{SEED}:{name}:{kind}")
-            seen, accepted, attempts, draws = set(), 0, 0, 0
-            cap = quota * MAX_ATTEMPTS_PER_QUOTA
-            while accepted < quota and attempts < cap and draws < cap * 50:
-                draws += 1  # tekrar senaryolar da sayılır: küçük havuzda sonsuz döngü olmaz
-                scenario = draw_scenario(kind, split, rng)
-                template_seed = rng.randrange(1 << 30)
-                key = json.dumps(scenario, sort_keys=True)  # yalnız tekrar denetimi
-                if key in seen:
-                    continue
-                seen.add(key)
-                scenario["template_seed"] = template_seed
-                attempts += 1
-                sid = f"{name}-{index:03d}"
-                index += 1
-                results = {}
-                for lang in ("tr", "en"):
-                    results[lang] = conversation_rows(
-                        scenario, lang, f"{sid}-{lang}", name, split, tokens
-                    )
-                failed = [r for _, r in results.values() if r is not None]
-                if not failed:
-                    rows += results["tr"][0] + results["en"][0]
-                    accepted += 1
-                    continue
-                rejected += failed
-                for lang, (_, r) in results.items():
-                    if r is None:  # eş dil elendiği için düşen konuşma (dil dengesi)
-                        other = results["en" if lang == "tr" else "tr"][1]
-                        reason = f"eş dil elendi: {other['reason']}"
-                        rejected.append({**other, "id": f"{sid}-{lang}", "lang": lang,
-                                         "reason": reason})  # fmt: skip
-            if accepted < quota:
-                shortfall.setdefault(name, {})[kind] = quota - accepted
+        rows, failed, short = build_split(name, split, limit or SCENARIOS[name], tokens)
+        rejected += failed
+        if short:
+            shortfall[name] = short
         path = out / f"{name}.jsonl"
         with path.open("w", encoding="utf-8", newline="\n") as f:
             for row in rows:
