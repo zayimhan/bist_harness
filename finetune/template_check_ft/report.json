@@ -1,0 +1,127 @@
+{
+ "model": "bist-ft",
+ "hf_template_equals_ollama_gguf": false,
+ "conversations": {
+  "harness_fmt_v2/S1": {
+   "decisions": [
+    {
+     "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+     "hf_tokens": 1196,
+     "ollama_chat_prompt_eval_count": 1196,
+     "ollama_raw_prompt_eval_count": 1196,
+     "jinja_equals_hf": true,
+     "train_prefix_equals_inference": true,
+     "greedy_equal": true,
+     "gguf_train_think_prefix": true,
+     "ok": true
+    },
+    {
+     "state": "LOAD_FUNDAMENTALS",
+     "hf_tokens": 2316,
+     "ollama_chat_prompt_eval_count": 2316,
+     "ollama_raw_prompt_eval_count": 2316,
+     "jinja_equals_hf": true,
+     "train_prefix_equals_inference": true,
+     "greedy_equal": true,
+     "gguf_train_think_prefix": true,
+     "ok": true
+    },
+    {
+     "state": "LOAD_MACRO_CONTEXT",
+     "hf_tokens": 3491,
+     "ollama_chat_prompt_eval_count": 3491,
+     "ollama_raw_prompt_eval_count": 3491,
+     "jinja_equals_hf": true,
+     "train_prefix_equals_inference": true,
+     "greedy_equal": true,
+     "gguf_train_think_prefix": true,
+     "ok": true
+    },
+    {
+     "state": "RUN_BACKTEST",
+     "hf_tokens": 4611,
+     "ollama_chat_prompt_eval_count": 4611,
+     "ollama_raw_prompt_eval_count": 4611,
+     "jinja_equals_hf": true,
+     "train_prefix_equals_inference": true,
+     "greedy_equal": true,
+     "gguf_train_think_prefix": true,
+     "ok": true
+    },
+    {
+     "state": "GENERATE_EXPLANATION",
+     "hf_tokens": 5775,
+     "ollama_chat_prompt_eval_count": 5775,
+     "ollama_raw_prompt_eval_count": 5775,
+     "jinja_equals_hf": true,
+     "train_prefix_equals_inference": true,
+     "greedy_equal": true,
+     "gguf_train_think_prefix": true,
+     "ok": true
+    }
+   ],
+   "ok": true
+  },
+  "harness_fmt_v2_en/S1": {
+   "decisions": [
+    {
+     "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+     "hf_tokens": 1017,
+     "ollama_chat_prompt_eval_count": 1017,
+     "ollama_raw_prompt_eval_count": 1017,
+     "jinja_equals_hf": true,
+     "train_prefix_equals_inference": true,
+     "greedy_equal": true,
+     "gguf_train_think_prefix": true,
+     "ok": true
+    },
+    {
+     "state": "LOAD_FUNDAMENTALS",
+     "hf_tokens": 2098,
+     "ollama_chat_prompt_eval_count": 2098,
+     "ollama_raw_prompt_eval_count": 2098,
+     "jinja_equals_hf": true,
+     "train_prefix_equals_inference": true,
+     "greedy_equal": true,
+     "gguf_train_think_prefix": true,
+     "ok": true
+    },
+    {
+     "state": "LOAD_MACRO_CONTEXT",
+     "hf_tokens": 3184,
+     "ollama_chat_prompt_eval_count": 3184,
+     "ollama_raw_prompt_eval_count": 3184,
+     "jinja_equals_hf": true,
+     "train_prefix_equals_inference": true,
+     "greedy_equal": true,
+     "gguf_train_think_prefix": true,
+     "ok": true
+    },
+    {
+     "state": "RUN_BACKTEST",
+     "hf_tokens": 4272,
+     "ollama_chat_prompt_eval_count": 4272,
+     "ollama_raw_prompt_eval_count": 4272,
+     "jinja_equals_hf": true,
+     "train_prefix_equals_inference": true,
+     "greedy_equal": true,
+     "gguf_train_think_prefix": true,
+     "ok": true
+    },
+    {
+     "state": "GENERATE_EXPLANATION",
+     "hf_tokens": 5350,
+     "ollama_chat_prompt_eval_count": 5350,
+     "ollama_raw_prompt_eval_count": 5350,
+     "jinja_equals_hf": true,
+     "train_prefix_equals_inference": true,
+     "greedy_equal": true,
+     "gguf_train_think_prefix": true,
+     "ok": true
+    }
+   ],
+   "ok": true
+  }
+ },
+ "ok": true
+}

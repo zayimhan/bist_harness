@@ -164,6 +164,18 @@ Her eğitim örneği üretim anında denetlenir; geçmeyen örnek **veriye girme
 - **Faz 7 öncesi şablon testi FT modeliyle:** `finetune/check_template.py --model <ft>`: eğitim öneki
   (HF render) = FT çıkarım öneki (Ollama render) — render metni ve token sayısı
   (`prompt_eval_count`) birebir; ayrıca FT'nin `ollama show --template` çıktısı base'inkiyle aynı.
+- **Eğitim sonucu (2026-11-27):** Colab T4, 840 örnek, 106 adım, 2 sa 37 dk (kopma eğitim bittikten
+  sonra; checkpoint-106'dan devam edilip dışa aktarıldı). Doğrulama kaybı 25/50/75/100/106. adımda
+  0,0832/0,0255/0,0140/**0,0128**/0,0128: sürekli düştü, aşırı öğrenme yok; en iyi checkpoint-100
+  (`load_best_model_at_end`). Düşük kayıp hedeflerin kalıplı olmasından beklenir; davranış Faz 7'de
+  ölçülür. Checkpoint gerçekte 25 adımda bir (yukarıdaki 100 adım planı notebook'ta 25 yapıldı).
+  Unsloth 2026.11 GGUF'u `<gguf_dir>_gguf` klasörüne yazıyor (notebook 10. hücre iki yere bakar).
+  GGUF sha256 `88ccd3b8…bdd9` (2,50 GB), Modelfile `bc723a7d…8e0b`; ayrıntı yerel `run_info.json`
+  (repo dışı, `C:\models\bist-ft\`). `ollama create bist-ft`: template source gguf_chat_template,
+  temperature 0, top_k 1, seed 42, num_ctx 16384, stop base ile aynı.
+- **FT şablon testi geçti (2026-11-27):** `finetune/template_check_ft/report.json` `"ok": true`;
+  S1 TR + EN, 10/10 karar noktası: HF token = Ollama chat ve raw `prompt_eval_count` (1.017–5.775),
+  `train_prefix_equals_inference`, greedy eşit. Faz 7'ye geçilebilir.
 
 ## g) Değerlendirme planı (Faz 7)
 
