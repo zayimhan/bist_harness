@@ -3,6 +3,7 @@
     python eval/run_step_eval.py --out eval/results/2026-11-27_step_v1
     python eval/run_step_eval.py --out … --limit 6          # duman testi (ilk 6 karar noktası)
     python eval/run_step_eval.py --out … --rebuild          # koşmadan raporu raw.jsonl'den üret
+    python eval/run_step_eval.py --out … --resume           # yarıda kalan koşuyu sürdür
 
 Test konuşmaları veri üreticisiyle yeniden kurulur (`finetune/build_data.build_split`,
 deterministik); satırlar `finetune/data/test.jsonl` ile birebir aynı olmalıdır, değilse koşu
@@ -137,11 +138,16 @@ def measure(row: dict, turn, conv: dict) -> dict:
 def run_all(args: argparse.Namespace) -> list[dict]:
     rows, convs = rebuild_conversations()
     rows = rows[: args.limit] if args.limit else rows
-    records = []
-    with (args.out / "raw.jsonl").open("w", encoding="utf-8", newline="\n") as f:
+    raw = args.out / "raw.jsonl"
+    # --resume: yarıda kalan koşuda tamamlanan (model, karar noktası) kayıtları korunur, atlanır.
+    records = load_jsonl(raw) if args.resume and raw.exists() else []
+    done = {(r["model"], r["id"]) for r in records}
+    with raw.open("a" if args.resume else "w", encoding="utf-8", newline="\n") as f:
         for name in args.models:
             model = OllamaModel(name, options={"num_ctx": args.num_ctx})
             for row in rows:
+                if (name, row["id"]) in done:
+                    continue
                 conv = convs[row["id"].split("#")[0]]
                 names = [t["function"]["name"] for t in row["tools"] or []]
                 started = time.perf_counter()
@@ -257,6 +263,7 @@ def main() -> int:
     parser.add_argument("--num-ctx", type=int, default=DEFAULT_OPTIONS["num_ctx"])
     parser.add_argument("--limit", type=int, help="ilk N karar noktası (duman testi)")
     parser.add_argument("--rebuild", action="store_true")
+    parser.add_argument("--resume", action="store_true", help="raw.jsonl'deki kayıtları atla")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     records = load_jsonl(args.out / "raw.jsonl") if args.rebuild else run_all(args)
