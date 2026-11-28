@@ -457,3 +457,51 @@ güvenli başarısızlıktır (iddia sınanmadan cevap vermek yerine gerekçeli 
 ENTITY_MISMATCH düzeltme turunu eğitimde görmedi; W25'te uydu, W10'da uymadı. İlk uygulamada
 W25'te kural tetiklenmemişti ("grup sözcüğü varsa hisse denetimi yok" koşulu, kural metnine aykırı;
 509fede ile kaldırıldı, ilk koşunun sonuçları silindi).
+
+## Parametre uyumu taban çizgisi: (b) açık, bist-ft ve base (2026-11-28)
+
+Amaç: yeniden eğitimden (docs/finetune_v2_design.md) önce, sorudan parametre çıkarımı ve
+alan bazında ENTITY_MISMATCH (docs/harness.md, 57ab925, dfa7a16) açıkken modellerin sınama
+çağrısı parametrelerini ölçmek. Metrik `eval/run_open_eval.py` "parametre uyumu" (53bd970):
+alan başına **ilk çağrı** (modelin kendi seçimi) ve **çalışan çağrı** (düzeltmeden sonra
+çalıştırılan son çağrı); "tüm alanlar" o koşudaki her beklenen alanın uyması. Beklenti
+param_set_v1'de satırdaki `tool_mapping`'ten (kullanıcının beklentisi), router_set_v3'te sorudan
+çıkarımdan. D, 2 tekrar, base_v5 ayarları. Klasörler `eval/results/2026-11-28_param_{ft,base}_b`
+ve `…_v3s25_{ft,base}_b` (router_set_v3 W04–W11, W19–W26).
+
+**Ölçüm düzeltmesi (sonuçlardan sonra, açıklanır):** ilk raporda model `horizons` vermediğinde
+ufuk uyumsuz sayılıyordu; oysa araç varsayılanını kullanır ve model onu görür. Ufuklar artık
+modelin gördüğü ufuklarla karşılaştırılır: calculate_fundamental_change 1/5/20, run_backtest
+5/10/20 + hold, detect_reversal_events görünümü ufuk verilmezse yalnız h=5 (bu yüzden 3/10
+beklenip ufuk verilmemesi uyumsuz kalır). `--rebuild` yalnız `params` alanını kayıtlı çağrılardan
+yeniden hesaplar (diğer alanlar birebir aynı, denetlendi). Değişen koşular: FT P18, P20, W08, W23
+(calculate_fundamental_change ufuksuz), base P08, P09, P11. Düzeltme öncesi "tüm alanlar ilk"
+FT 16/36, base 14/36 (param_set); FT 14/28 (v3).
+
+| Set | Model | Tüm alanlar ilk | Tüm alanlar çalışan | pattern | event_type | strategy | improvement | fx | horizons |
+|---|---|---|---|---|---|---|---|---|---|
+| param_set_v1 (36 koşu) | bist-ft | 20/36 | 29/36 | 0 / 9 (12) | 8 / 8 | 4 / 4 (6) | 6 / 6 | 2 / 2 (4) | 14 / 14 |
+| param_set_v1 | base | 18/36 | 33/36 | 0 / 11 (12) | 8 / 8 | 4 / 6 (6) | 6 / 6 | 4 / 4 (4) | 10 / 12 (14) |
+| router_set_v3 S2–S5 (28 koşu) | bist-ft | 18/28 | 22/28 | 0 / 4 (8) | 8 / 8 | — | 8 / 8 | 2 / 2 (4) | 8 / 8 |
+| router_set_v3 S2–S5 | base | 18/28 | 22/28 | 2 / 6 (8) | 8 / 8 | — | 8 / 8 | 4 / 4 (4) | 4 / 4 (8) |
+
+Hücre "ilk / çalışan (koşu)". Diğer ölçüler dört koşuda da: desteksiz sayı 0, yasak etiket 0,
+söylenmemesi gereken 0, look-ahead 0, kanıtsız sonuç 0. param_set'te hatalı çağrı (ENTITY_MISMATCH
+dahil) FT 26 / base 38, gate ANALYSIS_UNSAFE 10/40 ikisinde de.
+
+Bulgular:
+- **Örüntü ilk çağrıda hiç doğru değil (FT 0/20, base 2/20).** FT her takvim sorusunda önce
+  `week_sequence DDDUU` çağırıyor; base de çoğunlukla aynı (şemadaki "ör. DDDUU" etkisi) ya da
+  geçersiz işaret dizisi (`PPTTT`, `MFF`, `C`). ENTITY_MISMATCH düzeltmesiyle çalışan çağrı FT
+  13/20, base 17/20.
+- **FT düzeltmeye TR'de daha az uyuyor:** W04, W05 (TR) iki tekrarda aynı DDDUU'yu tekrarladı →
+  REPEATED_ARGUMENTS → gerekçeli ANALYSIS_UNSAFE; P01 TR bir tekrarda aynı. P04'te iki model de
+  ADUAA'ya döndü, FT `condition_days` 2'yi vermedi (uyumsuz).
+- **fx:** FT P15 (TR) ve W10'da `eurtry` istemedi, düzeltmeye uymadı (aynı argüman) →
+  ANALYSIS_UNSAFE; base dört koşuda ilk çağrıda doğru.
+- **Strateji:** FT P13 (EN, "backtest reversal_event") run_backtest'i hiç çağırmadı (eğitimde
+  run_backtest yalnız sector_catch_up ile). Olay türü ve iyileşme ölçüsü iki modelde tam.
+- Sonuç: (b) yanlış şablonla cevabı büyük ölçüde engelliyor ama FT'nin kendi seçimi sabit
+  (örüntü 0/20); kök neden eğitim verisi (docs/finetune_v2_design.md). param_set_v1 router/çıkarım
+  için bağımsız değil (G6 hatalarına bakılarak yazıldı); "ilk çağrı" sütunu çıkarımdan bağımsızdır
+  (model düzeltmeden önce ne seçti), "çalışan çağrı" değildir.
