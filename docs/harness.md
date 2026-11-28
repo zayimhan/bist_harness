@@ -536,3 +536,74 @@ weekday_pattern). router_set_split_v1 koddan önce commit'lendi: ham %66,7 → g
 v1 donmuş: `engine.run(..., fmt="harness_fmt_v1")` ve `teacher.run(..., fmt=...)` v1 konuşmalarını
 bayt bayt üretir (`test_frozen_v1_conversations_still_reproduce`; route meta verisinin v2 alanları
 hariç). Öğretmen konuşmaları `tests/golden/harness_fmt_v2*`, golden_v3 `format: harness_fmt_v2`.
+
+## Tarama turu sonrası harness düzeltmeleri A1–A4 (2026-11-28, kullanıcı onayı; kod öncesi)
+
+Kaynak: kullanıcının bist-ft ile (b) açıkken yaptığı 17 soruluk tarama turu (`logs/`, 16 kayıt;
+ARCLK euro sorusu sonsuz üretimde Ctrl+C ile kesildi, günlüğe yazılmadı). Kurallar genel; soruya
+özgü düzeltme yok. Değişmezlik: FT verisi SHA'ları ve altın konuşmalar aynı kalır, önceki router
+setlerinde gerileme olmaz (teacher verisinde tetiklenmez; her madde ayrı denetlenir).
+
+### A1. Cevap turu sınırı ve iptal
+- GENERATE_EXPLANATION turunda `num_predict` **2048** (`llm.ANSWER_NUM_PREDICT`). Kayıtlı 853 cevap
+  turunun en uzunu 1.788 token (%99: 1.347); ölçülmüş cevaplar değişmez.
+- Cevap turu istek zaman aşımı **180 sn** (`llm.ANSWER_TIMEOUT_S`), bu turda yeniden deneme yok
+  (araç turlarında 300 sn + tek yeniden deneme kalır).
+- Sınıra takılan (`done_reason == "length"`) veya zaman aşımına uğrayan cevap **ANSWER_TRUNCATED**:
+  [DÜZELT] turu açılmaz, kullanıcıya A2 şablonu gider; model metni günlükte kalır.
+- Ctrl+C (KeyboardInterrupt): motor yarım koşuyu `interrupted: true` ile döndürür (gate/doğrulama
+  yoksa boş), CLI günlüğe yazar ve "İptal edildi" yazar (traceback yok), çıkış kodu 130. Replay
+  yarım koşuda yalnız zarfları karşılaştırır.
+
+### A2. Deterministik başarısızlık cevabı
+Zorunlu durum başarısız (`failed_states` boş değil, gate ANALYSIS_UNSAFE) ya da ANSWER_TRUNCATED ise
+teslim edilen cevap modelden değil harness şablonundan gelir (TR/EN, cevap biçimi aynı):
+- Kısa cevap: sorudan çıkarılan istek (router türü + çıkarılan parametreler) ve analizin
+  yapılamadığı.
+- Kanıt: çalıştırılmayan her sınama çağrısı ve nedeni (ENTITY_MISMATCH: "soru X; model Y önerdi,
+  düzeltmeye uymadı"; REPEATED_ARGUMENTS; INVALID_PARAMS; ANSWER_TRUNCATED), varsa çalışan
+  zarfların atıf satırları (yalnız araç adı ve eid; sayı yok).
+- Uyarılar ve etiket: gate'in zorunlu uyarıları, ANALYSIS_UNSAFE.
+Model yine çağrılır (eğitim/ölçüm için `answers` ve `validations` kaydı aynı); yalnız `delivered`
+değişir ve günlükte `delivered_by: "harness_template"` olur. Öğretmen verisi `messages`'tan
+üretildiği için FT verisi değişmez.
+
+### A3. Router
+- **Grup eş anlamlıları:** her grup için TR/EN tekil ve çoğul (bankalar/banks, çelik/steel,
+  havayolu/airline(s) …); grup kalıbı tekil "stock/share" ve tek başına çoğul grup adını da kabul
+  eder ("bankalar yükseliyor mu", "airline stock"). "Merkez Bankası" / "central bank" banka grubu
+  değildir.
+- **Karşılaştırma:** iki (ya da daha çok) evren hissesi ve karşılaştırma sözcüğü (karşılaştır,
+  hangisi daha iyi, kıyasla, compare, which … better, versus/vs) → tür `general_descriptive` kalır
+  (etiketler tanımlayıcı), plan **`relative_comparison`**: tek durum RUN_SECTOR_RELATIVE_ANALYSIS,
+  `rank_sector_relative_strength`; hisseler aynı gruptaysa `group=<grup>`, değilse
+  `tickers=[...]` (sektör benchmark'ı XU100, araç kuralı). ENTITY_MISMATCH grup/hisse listesini
+  denetler. Pencere sorudan (yoksa aracın varsayılanı).
+- **Desteklenmeyen istek tespiti** (`Route.unsupported_requests`, kod listesi; mevcut
+  `unsupported` plan-düzeyi gerekçe ayrı kalır): `valuation_ratio` (F/K, PD/DD, FD/FAVÖK, P/E,
+  P/B, EV/EBITDA), `inflation_relation` (enflasyon/TÜFE ile hisse ilişkisi), `rate_decision_relation`
+  (faiz kararı/indirimi/artırımı ile hisse ilişkisi), `ma_cross` (golden/death cross, hareketli
+  ortalama kesişimi), `macd_condition` (MACD koşullu olay), `up_streak` (art arda yükseliş
+  sonrası). Tespit edilince: analiz yapıldıysa cevaba deterministik not satırı eklenir ("Not:
+  araçlar X'i sınamıyor; yapılan analiz Y."), sınanabilir analiz yoksa (tanımlayıcı plan veya
+  tek desteklenmeyen istek) A2 şablonu. Durum mesajına da aynı not girer (model sınanmamışı
+  sınanmış gibi sunmasın). `up_streak` sorusunda çıkarım `streak_reversal` üretmez.
+- **Dönem ayrımı (ikisi birlikte):** takvim örüntüsü sorusunda router dönemi her zaman verir:
+  iki aralık → örneklem içi/dışı; tek aralık → o aralık örneklem içi, dışı yok; aralık yok →
+  DATA_START – as_of örneklem içi, dışı yok. Durum mesajında "Örneklem içi … / Örneklem dışı: yok"
+  satırı. ENTITY_MISMATCH `test_weekday_pattern` için `in_sample` ve `out_of_sample` alanlarını
+  denetler (model kendi ayrımını uyduramaz).
+
+### A4. Doğrulayıcı anlam denetimleri
+Kanıt paketinin sayı → alan eşlemesiyle (`committed[].sources[].path`):
+
+| Denetim | Kural | İhlal |
+|---|---|---|
+| p sayısı | "p", "p-değeri", "Holm p", "p value" ile yazılan sayının kaynaklarından en az biri p alanı (son anahtar `p`, `p_value`, `*_p`, `p_*`) | **sert** |
+| Yön | olumlu yön sözcüğü (yendi, geçti, aştı, daha iyi, yükseldi, arttı; beat, outperformed, exceeded, rose, gained) ile aynı yan cümlede ilk sayı negatif (metinde eksi ya da tüm kaynak değerleri negatif) ve yan cümlede olumsuzluk yok ("did not beat −1,11", "yenemedi", "geride kaldı" doğru kabul) | **sert** |
+| Korelasyon adı | "korelasyon/correlation" cümlesindeki sayı bir korelasyon alanındaysa ad alanla uyuşur: `stock_*` hisse–kur (XU100 adı yok), `xu100_*` XU100–kur (hisse adı yok), `excess_vs_xu100_*` fazla getiri–kur (fazla/göreli/excess adı var) | yumuşak |
+| Sorulan ufuk | sorudan çıkarılan ufukların her biri Kısa cevap bölümünde "N gün / N-day / N days / h=N" olarak geçer | yumuşak |
+
+Sert ihlal mevcut [DÜZELT] turunu açar; düzeltmede sürerse cevap reddedilir (şablon). Öğretmen
+cevapları bu denetimleri tetiklemez (test). Sonuç: 17 tarama sorusu bist-ft ile yeniden (D, 1
+tekrar), denetim başına yakalama sayısı ve önce/sonra tablosu docs/evaluation.md'de.
