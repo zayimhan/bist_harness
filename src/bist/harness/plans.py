@@ -61,9 +61,10 @@ class ModelState:
     # Hipotezi sınamayan bağlam çağrısı: (araç, gün) -> start harness'çe as_of − gün yapılır
     # (`policy.normalize_context`, günlükte `harness_normalized`). Sınama çağrılarına konmaz.
     context_start: tuple[tuple[str, int], ...] = ()
-    # Sınama araçları: argüman router varlığıyla (tek hisse, kur) çelişirse çağrı çalıştırılmaz,
-    # ENTITY_MISMATCH düzeltme turu açılır (`policy.entity_mismatch`; docs/harness.md).
-    entity_check: tuple[str, ...] = ()
+    # Sınama araçları ve denetlenen alanlar: argüman sorudaki varlıkla (tek hisse, kur, örüntü, olay
+    # türü, strateji, iyileşme ölçüsü) çelişirse çağrı çalıştırılmaz, ENTITY_MISMATCH düzeltme
+    # turu açılır (`policy.entity_mismatch`; docs/harness.md).
+    entity_check: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,7 @@ PLANS: dict[str, Plan] = {
                 "RUN_BACKTEST",
                 ("run_backtest",),
                 "bulunan geride kalma durumunu sorunun dönemi ve ufuklarıyla geçmişte sına.",
+                entity_check=(("run_backtest", ("strategy",)),),  # grup sorusu: hisse denetimi yok
             ),
         ),
         preview_strategies=True,
@@ -122,7 +124,10 @@ PLANS: dict[str, Plan] = {
                 "sorudaki olayı ve koşul setlerini geçmişte sına.",
                 max_calls=2,
                 satisfies=("RUN_BACKTEST",),  # olay çalışması tabana karşı p ile sınamadır
-                entity_check=("detect_reversal_events",),
+                entity_check=(
+                    ("detect_reversal_events", ("ticker", "event_type")),
+                    ("run_backtest", ("ticker", "strategy")),
+                ),
             ),
         ),
         preview_strategies=True,
@@ -134,7 +139,7 @@ PLANS: dict[str, Plan] = {
                 "RUN_BACKTEST",
                 ("test_weekday_pattern",),
                 "örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına.",
-                entity_check=("test_weekday_pattern",),
+                entity_check=(("test_weekday_pattern", ("ticker", "pattern")),),
             ),
         ),
     ),
@@ -145,13 +150,13 @@ PLANS: dict[str, Plan] = {
                 "LOAD_FUNDAMENTALS",
                 ("get_fundamental_metrics",),
                 "çeyreklik metrikleri al.",
-                entity_check=("get_fundamental_metrics",),
+                entity_check=(("get_fundamental_metrics", ("ticker",)),),
             ),
             ModelState(
                 "RUN_BACKTEST",
                 ("calculate_fundamental_change",),
                 "açıklama sonrası fiyat tepkisini sına.",
-                entity_check=("calculate_fundamental_change",),
+                entity_check=(("calculate_fundamental_change", ("ticker", "improvement")),),
             ),
         ),
     ),
@@ -163,7 +168,7 @@ PLANS: dict[str, Plan] = {
                 ("get_macro_context",),
                 "makro bağlamı ve varsa hissenin kurla ilişkisini sına.",
                 satisfies=("RUN_BACKTEST",),
-                entity_check=("get_macro_context",),
+                entity_check=(("get_macro_context", ("ticker", "fx")),),
             ),
         ),
     ),

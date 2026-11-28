@@ -37,22 +37,35 @@ def test_fx_of_single_currency_only():
 
 
 def test_entity_mismatch_hint_and_scope():
-    hint = po.entity_mismatch(MACRO, "get_macro_context", {}, "TOASO", "eurtry")
+    hint = po.entity_mismatch(MACRO, "get_macro_context", {}, {"ticker": "TOASO", "fx": "eurtry"})
     assert (
         hint
         == "Sorudaki varlıkla çelişiyor. get_macro_context: ticker=TOASO ver; fx=eurtry kullan."
     )
     en = po.entity_mismatch(
-        MACRO, "get_macro_context", {"ticker": "TOASO"}, "TOASO", "eurtry", "en"
+        MACRO, "get_macro_context", {"ticker": "TOASO"}, {"ticker": "TOASO", "fx": "eurtry"}, "en"
     )
     assert en == "Conflicts with the entity in the question. get_macro_context: use fx=eurtry."
     ok = {"ticker": "TOASO", "fx": "eurtry"}
-    assert po.entity_mismatch(MACRO, "get_macro_context", ok, "TOASO", "eurtry") is None
+    assert (
+        po.entity_mismatch(MACRO, "get_macro_context", ok, {"ticker": "TOASO", "fx": "eurtry"})
+        is None
+    )
     # usdtry aracın varsayılanı: fx verilmemesi dolar sorusunda çelişki değildir
-    assert po.entity_mismatch(MACRO, "get_macro_context", {"ticker": "X"}, "X", "usdtry") is None
+    assert (
+        po.entity_mismatch(
+            MACRO, "get_macro_context", {"ticker": "X"}, {"ticker": "X", "fx": "usdtry"}
+        )
+        is None
+    )
     # router varlığı yoksa / bağlam çağrısında tetiklenmez
-    assert po.entity_mismatch(MACRO, "get_macro_context", {}, None, None) is None
-    assert po.entity_mismatch(SECTOR_MACRO, "get_macro_context", {}, "TOASO", "eurtry") is None
+    assert po.entity_mismatch(MACRO, "get_macro_context", {}, {}) is None
+    assert (
+        po.entity_mismatch(
+            SECTOR_MACRO, "get_macro_context", {}, {"ticker": "TOASO", "fx": "eurtry"}
+        )
+        is None
+    )
 
 
 def test_engine_mismatch_is_not_run_and_gets_one_corrected_retry():
@@ -91,3 +104,24 @@ def test_engine_group_word_does_not_hide_single_ticker():
     model = Scripted([macro(), macro(ticker="EREGL")])
     result = engine.run(question, model, "D", "entity-4", AS_OF)
     assert [c["code"] for c in result["calls"][:2]] == [po.ENTITY_MISMATCH, None]
+
+
+def test_engine_pattern_mismatch_for_single_day_question():
+    """Cuma sorusunda DDDUU kopyası çalıştırılmaz; weekday_effect ile düzeltilmiş çağrı çalışır."""
+    question = (
+        "EREGL'de 01.01.2024 – 31.12.2025 döneminde cuma günleri ortalamadan fazla yükseliş var mı?"
+    )
+    period = {"in_sample": {"start": "2024-01-01", "end": "2025-12-31"}}
+    copied = {"ticker": "EREGL", "pattern": {"type": "week_sequence", "signs": "DDDUU"}, **period}
+    fixed = {"ticker": "EREGL", "pattern": {"type": "weekday_effect"}, **period}
+    model = Scripted([Turn(tool="test_weekday_pattern", arguments=copied),
+                      Turn(tool="test_weekday_pattern", arguments=fixed)])  # fmt: skip
+    result = engine.run(question, model, "D", "entity-5", AS_OF)
+    first, second = result["calls"][:2]
+    assert first["code"] == po.ENTITY_MISMATCH and "eid" not in first
+    assert second["code"] is None and second["eid"]
+    import json
+
+    notes = [json.loads(m["content"]).get("message_tr", "")
+             for m in result["messages"] if m["role"] == "tool"]  # fmt: skip
+    assert any('pattern={"type": "weekday_effect"} ver' in n for n in notes)

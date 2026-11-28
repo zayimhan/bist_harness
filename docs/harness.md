@@ -410,6 +410,23 @@ param_set_v1'de çıkarım ham raporlanır (param_set beklentisi `tool_mapping`)
 altın konuşmalar aynı kalmalı (öğretmen sorularında çıkarım ya öğretmen argümanıyla aynı ya da
 None).
 
+**Uygulama (2026-11-28):** `harness/params.py` (`extract_params`, `has_event_phrase`,
+`has_pattern_phrase`), `policy.entity_mismatch(spec, tool, arguments, expected)` (alan bazında;
+araç varsayılanları: fx usdtry, improvement ebitda_margin; örüntüde condition_days varsayılan
+bloğa göre, m ve ufuklar serbest), `plans.ModelState.entity_check` (araç, alanlar),
+`eval/run_params_eval.py`. Uygulamada bulunanlar:
+- `_re` deseni küçük harfe çevirir: `\S` → `\s` olurdu; desenlerde `[^\s]` kullanılır.
+- Yön sözcüğü en yakın gün grubuna atanır ("declines from Monday to Wednesday and **gains** on
+  Thursday": ilk denemede "gains" ilk gruba da sayıldı, öğretmen verisinde 4 EN soruda UUUUU
+  çıkardı); yön ataması sözcük → en yakın grup olarak düzeltildi.
+- **G6 router kuralı:** çıkarımın tanıdığı olay ifadesi olay sinyali, art arda / büyük düşüş
+  kalıbı takvim örüntüsü sinyalidir. param_set_v1 ham router türü 16/20 (P05 art arda düşüş, P06
+  %5 düşüş, P07 RSI dibi, P11 bulut kırılımı general_descriptive) → G6 ile 20/20; önceki yedi
+  router setinde (v1, v1_en, v2, v2_en, split_v1, instructor_en, v3) tür ve alan değişmedi.
+  **G6, param_set hatalarına bakılarak yazıldı: param_set_v1 router/çıkarım için artık bağımsız
+  değildir** (ham sonuç ayrı raporlanır).
+- Öğretmen verisinin 696 hedef çağrısında denetim tetiklenmez; FT verisi SHA'ları aynı.
+
 ## CLI: `bist-ask` (`cli.py`, 2026-11-28)
 
 Harness'i terminalden çalıştıran tek komut (`pyproject.toml` `[project.scripts]`; kurulum

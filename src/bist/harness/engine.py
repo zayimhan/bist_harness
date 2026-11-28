@@ -21,6 +21,7 @@ from functools import lru_cache
 from bist.datastore import check_as_of
 from bist.harness import format as fm
 from bist.harness import policy as po
+from bist.harness.params import extract_params
 from bist.harness.plans import PLANS
 from bist.harness.risk_gate import risk_gate
 from bist.harness.router import fx_of, route
@@ -130,11 +131,14 @@ def run(
         raise ValueError(f"biçim {fmt}; geçerli: {fm.FORMATS}")
     r = route(question, as_of)
     lang = r.lang
-    # ENTITY_MISMATCH denetiminin router varlıkları (docs/harness.md): tek hisse ve sorudaki kur.
+    # ENTITY_MISMATCH beklentileri (docs/harness.md): tek hisse, kur, sorudaki parametreler.
     # Grup sözcüğü de bulunsa ("steel stocks … KRDMD") tek hisse açıktır; denetim yalnız grup sorusu
     # olmayan planların sınama durumlarında var (`entity_check`).
-    single_ticker = r.tickers[0] if len(r.tickers) == 1 else None
-    question_fx = fx_of(question)
+    expected = {
+        "ticker": r.tickers[0] if len(r.tickers) == 1 else None,
+        "fx": fx_of(question),
+        **extract_params(question, r.question_type),
+    }
     as_of = str(check_as_of(r.as_of).date())
     effective = "out_of_scope" if r.unsupported else r.question_type
     plan = PLANS[effective]
@@ -210,9 +214,7 @@ def run(
                 tool, args = turn.tool, turn.arguments or {}
                 messages.append(fm.call(tool, args))
                 code = attempts.precheck(tool, args)
-                mismatch = None if code else po.entity_mismatch(
-                    spec, tool, args, single_ticker, question_fx, lang
-                )  # fmt: skip
+                mismatch = None if code else po.entity_mismatch(spec, tool, args, expected, lang)
                 if mismatch:  # sınama çağrısı router varlığıyla çelişiyor: çalıştırılmaz
                     code = po.ENTITY_MISMATCH
                 if code:

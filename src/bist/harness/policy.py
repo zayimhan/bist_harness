@@ -13,6 +13,7 @@ import json
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
+from bist.analytics.calendar_patterns import default_condition_days
 from bist.harness.plans import ModelState
 
 OK, RETRY, FAILED = "ok", "retry", "failed"
@@ -21,8 +22,10 @@ REPEATED_ARGUMENTS = "REPEATED_ARGUMENTS"
 INVALID_PARAMS = "INVALID_PARAMS"
 TEXT_INSTEAD_OF_CALL = "TEXT_INSTEAD_OF_CALL"
 ENTITY_MISMATCH = "ENTITY_MISMATCH"
-# Varsayılan kur (get_macro_context `fx` verilmezse; tools/macro_context.py MacroParams).
+# Araç varsayılanları (verilmeyen alan): get_macro_context `fx` (tools/macro_context.py),
+# calculate_fundamental_change `improvement` (tools/fundamentals.py ChangeParams).
 DEFAULT_FX = "usdtry"
+DEFAULT_IMPROVEMENT = "ebitda_margin"
 # Modelin argümanla düzeltebileceği araç hataları (2026-11-25 kararı; base_v3 S5-tr: dar dönem ->
 # INSUFFICIENT_DATA). Diğer araç hataları (ör. LOOK_AHEAD, NO_PEER_GROUP) tekrar hakkı vermez.
 RETRYABLE = (INVALID_PARAMS, "INVALID_RANGE", "INSUFFICIENT_DATA")
@@ -54,28 +57,58 @@ def normalize_context(
     return {**arguments, "start": start}, record
 
 
-def entity_mismatch(
-    spec: ModelState,
-    tool: str,
-    arguments: dict,
-    ticker: str | None,
-    fx: str | None,
-    lang: str = "tr",
-) -> str | None:
-    """Sınama çağrısı router varlığıyla çelişiyorsa düzeltme metni, yoksa None.
+def _pattern_matches(given: dict | None, expected: dict) -> bool:
+    """Örüntü uyumu: tür ve sorunun belirlediği alanlar (ufuklar ve m varsayılanı serbest)."""
+    given = given if isinstance(given, dict) else {}
+    if given.get("type") != expected["type"]:
+        return False
+    if expected["type"] == "week_sequence":
+        signs = str(given.get("signs", "")).strip().upper()
+        if signs != expected["signs"]:
+            return False
+        days = given.get("condition_days") or default_condition_days(signs)
+        return days == (expected.get("condition_days") or default_condition_days(signs))
+    if expected["type"] == "streak_reversal":
+        if given.get("n", 3) != expected["n"]:
+            return False
+        return "m" not in expected or given.get("m", 2) == expected["m"]
+    if expected["type"] == "large_move_reversal":
+        return float(given.get("threshold_pct", 3.0)) == float(expected["threshold_pct"])
+    return True
 
-    Çelişen çağrı çalıştırılmaz (ENTITY_MISMATCH). ticker: router'ın bulduğu tek hisse
-    (yoksa/birden çoksa None); fx: sorudaki tek kur (`router.fx_of`). Yalnız
-    `spec.entity_check` araçları; kur yalnız get_macro_context'te denetlenir.
+
+def _given(field: str, arguments: dict):
+    """Aracın verilmeyen alan için kullandığı varsayılan (karşılaştırma bunun üzerinden)."""
+    defaults = {"fx": DEFAULT_FX, "improvement": DEFAULT_IMPROVEMENT}
+    return arguments.get(field) or defaults.get(field)
+
+
+def entity_mismatch(
+    spec: ModelState, tool: str, arguments: dict, expected: dict, lang: str = "tr"
+) -> str | None:
+    """Sınama çağrısı sorudaki varlıkla çelişiyorsa düzeltme metni, yoksa None.
+
+    Çelişen çağrı çalıştırılmaz (ENTITY_MISMATCH). expected: sorudan bulunanlar — ticker
+    (router'ın tek hissesi), fx (`router.fx_of`), pattern / event_type / strategy / improvement
+    (`params.extract_params`); bulunmayan alan denetlenmez. Alanlar `spec.entity_check`'ten.
     """
-    if tool not in spec.entity_check:
-        return None
+    fields = dict(spec.entity_check).get(tool, ())
     en = lang == "en"
     fixes = []
-    if ticker and arguments.get("ticker") != ticker:
-        fixes.append(f"give ticker={ticker}" if en else f"ticker={ticker} ver")
-    if fx and tool == "get_macro_context" and (arguments.get("fx") or DEFAULT_FX) != fx:
-        fixes.append(f"use fx={fx}" if en else f"fx={fx} kullan")
+    for name in fields:
+        want = expected.get(name)
+        if want is None:
+            continue
+        if name == "pattern":
+            if _pattern_matches(arguments.get("pattern"), want):
+                continue
+            value = json.dumps(want, ensure_ascii=False)
+        elif _given(name, arguments) == want:
+            continue
+        else:
+            value = want
+        verb = ("use", "kullan") if name == "fx" else ("give", "ver")
+        fixes.append(f"{verb[0]} {name}={value}" if en else f"{name}={value} {verb[1]}")
     if not fixes:
         return None
     head = "Conflicts with the entity in the question." if en else "Sorudaki varlıkla çelişiyor."
