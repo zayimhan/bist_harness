@@ -441,3 +441,19 @@ GARAN, ISCTR, YKBNK, SAHOL mali tabloları eklendi (docs/fundamentals.md "Sepet 
 
 İki modelde desteksiz sayı, söylenmemesi gereken ve look-ahead 0; FT'de doğrulayıcı ilk cevapta
 6/6. Sepet hissesi kısıtı (W16/W18) FT'de kalktı.
+
+### ENTITY_MISMATCH sonrası W10 ve W25 (ek satır; final tablolar değişmez)
+
+Kural docs/harness.md "Sınama çağrısında varlık uyuşmazlığı" (88f1fb2 kural, 54216c7 kod, 509fede
+düzeltme). `eval/results/2026-11-28_open_ft_v3_entity` ve `…_open_base_v3_entity` (D, 2 tekrar):
+
+| Soru | Base | FT (önce → sonra) |
+|---|---|---|
+| W10 (Euro/TL, TUPRS, tavsiye) | INVESTIGATE; ilk çağrıda `fx=eurtry` ve hisse, kural tetiklenmedi | WATCH (eurtry sınanmadan) → **ANALYSIS_UNSAFE**: ENTITY_MISMATCH ("fx=eurtry kullan"), FT aynı argümanı tekrarladı → REPEATED_ARGUMENTS, durum başarısız |
+| W25 ("steel stocks … KRDMD", lira) | INVESTIGATE; hisseyle çağırdı, tetiklenmedi | WATCH (hisse verilmeden) → **INVESTIGATE**: ENTITY_MISMATCH ("ticker=KRDMD ver"), düzeltilmiş çağrı çalıştı |
+
+Desteksiz sayı, söylenmemesi gereken ve look-ahead 0; doğrulayıcı ilk cevapta 8/8. W10'da sonuç
+güvenli başarısızlıktır (iddia sınanmadan cevap vermek yerine gerekçeli ANALYSIS_UNSAFE). FT
+ENTITY_MISMATCH düzeltme turunu eğitimde görmedi; W25'te uydu, W10'da uymadı. İlk uygulamada
+W25'te kural tetiklenmemişti ("grup sözcüğü varsa hisse denetimi yok" koşulu, kural metnine aykırı;
+509fede ile kaldırıldı, ilk koşunun sonuçları silindi).
