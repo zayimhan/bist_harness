@@ -61,6 +61,9 @@ class ModelState:
     # Hipotezi sınamayan bağlam çağrısı: (araç, gün) -> start harness'çe as_of − gün yapılır
     # (`policy.normalize_context`, günlükte `harness_normalized`). Sınama çağrılarına konmaz.
     context_start: tuple[tuple[str, int], ...] = ()
+    # Sınama araçları: argüman router varlığıyla (tek hisse, kur) çelişirse çağrı çalıştırılmaz,
+    # ENTITY_MISMATCH düzeltme turu açılır (`policy.entity_mismatch`; docs/harness.md).
+    entity_check: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -119,6 +122,7 @@ PLANS: dict[str, Plan] = {
                 "sorudaki olayı ve koşul setlerini geçmişte sına.",
                 max_calls=2,
                 satisfies=("RUN_BACKTEST",),  # olay çalışması tabana karşı p ile sınamadır
+                entity_check=("detect_reversal_events",),
             ),
         ),
         preview_strategies=True,
@@ -130,6 +134,7 @@ PLANS: dict[str, Plan] = {
                 "RUN_BACKTEST",
                 ("test_weekday_pattern",),
                 "örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına.",
+                entity_check=("test_weekday_pattern",),
             ),
         ),
     ),
@@ -137,12 +142,16 @@ PLANS: dict[str, Plan] = {
         "fundamental_reaction",
         (
             ModelState(
-                "LOAD_FUNDAMENTALS", ("get_fundamental_metrics",), "çeyreklik metrikleri al."
+                "LOAD_FUNDAMENTALS",
+                ("get_fundamental_metrics",),
+                "çeyreklik metrikleri al.",
+                entity_check=("get_fundamental_metrics",),
             ),
             ModelState(
                 "RUN_BACKTEST",
                 ("calculate_fundamental_change",),
                 "açıklama sonrası fiyat tepkisini sına.",
+                entity_check=("calculate_fundamental_change",),
             ),
         ),
     ),
@@ -154,6 +163,7 @@ PLANS: dict[str, Plan] = {
                 ("get_macro_context",),
                 "makro bağlamı ve varsa hissenin kurla ilişkisini sına.",
                 satisfies=("RUN_BACKTEST",),
+                entity_check=("get_macro_context",),
             ),
         ),
     ),

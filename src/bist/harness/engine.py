@@ -23,7 +23,7 @@ from bist.harness import format as fm
 from bist.harness import policy as po
 from bist.harness.plans import PLANS
 from bist.harness.risk_gate import risk_gate
-from bist.harness.router import route
+from bist.harness.router import fx_of, route
 from bist.harness.validator import validate
 from bist.tools import call_tool, to_json, to_ollama_tools
 from bist.tools.compare import compare_strategies
@@ -130,6 +130,9 @@ def run(
         raise ValueError(f"biçim {fmt}; geçerli: {fm.FORMATS}")
     r = route(question, as_of)
     lang = r.lang
+    # ENTITY_MISMATCH denetiminin router varlıkları (docs/harness.md): tek hisse ve sorudaki kur.
+    single_ticker = r.tickers[0] if len(r.tickers) == 1 and not r.group else None
+    question_fx = fx_of(question)
     as_of = str(check_as_of(r.as_of).date())
     effective = "out_of_scope" if r.unsupported else r.question_type
     plan = PLANS[effective]
@@ -205,14 +208,20 @@ def run(
                 tool, args = turn.tool, turn.arguments or {}
                 messages.append(fm.call(tool, args))
                 code = attempts.precheck(tool, args)
+                mismatch = None if code else po.entity_mismatch(
+                    spec, tool, args, single_ticker, question_fx, lang
+                )  # fmt: skip
+                if mismatch:  # sınama çağrısı router varlığıyla çelişiyor: çalıştırılmaz
+                    code = po.ENTITY_MISMATCH
                 if code:
-                    text = (
+                    text = mismatch or (
                         fm.REPEATED_ARGUMENTS[lang]
                         if code == po.REPEATED_ARGUMENTS
                         else fm.not_allowed(spec.tools, lang)
                     )
                     messages.append(fm.harness_tool_message(tool, code, text, lang))
-                    outcome, retry_of = attempts.invalid_call(code), fm.previous_call(lang)
+                    outcome = attempts.invalid_call(code, tool, args)
+                    retry_of = fm.previous_call(lang)
                     calls.append(
                         {"state": spec.name, "name": tool, "arguments": args, "code": code}
                     )

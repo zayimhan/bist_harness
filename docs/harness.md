@@ -341,6 +341,10 @@ aksine). Mevcut tek tekrar mekanizması kullanılır:
 - **Değişmezlik:** öğretmen konuşmaları sınama çağrısında router varlığını kullandığı için kural
   tetiklenmemeli: FT verisi SHA'ları ve altın konuşmalar aynı kalmalı (`Route` alanları
   değişmez; kur yardımcı fonksiyonla bulunur).
+- **Uygulama ve doğrulama:** `plans.ModelState.entity_check`, `router.fx_of`,
+  `policy.entity_mismatch` (+ `ENTITY_MISMATCH` için denenen argüman kaydı), motor. Test:
+  `tests/test_harness_entity.py` (tetiklenme, aynı argümanla tekrarda başarısızlık, "lira" ve
+  bağlam çağrısında tetiklenmeme). FT verisi SHA'ları ve altın konuşmalar aynı; tüm testler geçer.
 
 ## Motor (`engine.py`), Ollama modeli (`llm.py`), karar günlüğü ve replay (`log.py`)
 

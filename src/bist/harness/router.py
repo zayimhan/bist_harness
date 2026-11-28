@@ -398,6 +398,20 @@ def future_mentions(text: str, as_of: str) -> list[str]:
     return out
 
 
+# Sorudaki kur (ENTITY_MISMATCH denetimi; Route alanı değildir, altın konuşmalar değişmesin diye).
+FX_EUR = _re(r"\beuro\b|\beur/?tl\b|\beurtry\b|\bavro\b")
+FX_USD = _re(r"\bdolar|\bdollar|\busd/?tl\b|\busdtry\b|\busd\b")
+
+
+def fx_of(question: str) -> str | None:
+    """Sorudaki tek kur: eurtry | usdtry; ikisi birden ya da hiçbiri yoksa None."""
+    lower = fold(question)
+    eur, usd = bool(FX_EUR.search(lower)), bool(FX_USD.search(lower))
+    if eur == usd:
+        return None
+    return "eurtry" if eur else "usdtry"
+
+
 def route(question: str, as_of: str | None = None) -> Route:
     """as_of: kullanıcının verdiği analiz tarihi; yoksa sorudaki, o da yoksa config."""
     effective = as_of or asked_as_of(question) or config.ANALYSIS_DATE
