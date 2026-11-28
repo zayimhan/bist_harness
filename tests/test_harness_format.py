@@ -70,7 +70,14 @@ def test_frozen_v1_conversations_still_reproduce(sid, lang):
     expected = json.loads((V1_DIRS[lang] / f"{sid}.json").read_text(encoding="utf-8"))
     public = {k: v for k, v in conversation.items() if not k.startswith("_")}
     public["route"] = {k: public["route"][k] for k in expected["route"]}
-    assert json.loads(json.dumps(public, ensure_ascii=False)) == expected
+    # Karar noktasının schema_tokens'ı araç şemasının boyutudur, konuşmanın değil: şema değişince
+    # (2026-11-29, örneklerin kaldırılması ve B1 alanları) donmuş dosyalar değiştirilmez, bu alan
+    # karşılaştırma dışında; mesajlar ve kararların geri kalanı bayt bayt aynı kalır.
+    actual = json.loads(json.dumps(public, ensure_ascii=False))
+    for record in (actual, expected):
+        for decision in record["decisions"]:
+            decision.pop("schema_tokens", None)
+    assert actual == expected
 
 
 def test_v2_state_message_carries_question_values():

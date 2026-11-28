@@ -94,8 +94,7 @@ class ReversalParams(WindowParams):
     conditions: list[Condition] | None = Field(
         default=None,
         max_length=4,
-        description="Olay anı koşulları (ör. rsi_low, high_volume); tek tek ve birlikte "
-        "raporlanır.",
+        description="Olay anı koşulları (yalnız sorudakiler); tek tek ve birlikte raporlanır.",
     )
 
     @field_validator("ticker")

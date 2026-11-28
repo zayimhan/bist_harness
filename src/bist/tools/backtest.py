@@ -640,7 +640,6 @@ def _model_view(result: dict, params: dict) -> dict:
     advanced=(
         "strategy_params.window",
         "strategy_params.threshold_pp",
-        "hold",
         "slippage",
     ),
 )

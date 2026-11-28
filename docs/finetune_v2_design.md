@@ -139,6 +139,7 @@ kalıplar **param_set_v1, param_set_v2, router setleri ve hocanın soruları ile
 - `detect_reversal_events`: "ör. rsi_low, high_volume" kaldırılır.
 - Test: model görünümü şemalarında `ör.` / `e.g.` + somut değer yok (`tests/test_tools_view.py`'ye
   eklenir; 1815a38 kuralının genişletilmesi). Şema bütçesi testleri geçmeye devam eder.
+- **Uygulandı (2026-11-29):** örnekler kaldırıldı (şema açıklaması, alan açıklaması ve signs hata mesajı); B1 için kompakt şemada gizli olan örüntü alanları ve run_backtest `hold` görünür (3.449 → 3.559 token). Altın konuşmalarda yalnız karar noktalarının `schema_tokens` değeri değişti; donmuş fmt_v1 testi bu alanı karşılaştırmaz. Bu commit'ten sonra bist-ft'nin FT verisi (finetune/data, b49b8cd üretimi) HEAD'den aynen üretilemez (şemalar örneklerin içinde); dosyalar bist-ft'nin donmuş verisi olarak kalır, bist-ft2 verisi ayrı klasöre üretilir.
 
 ## 4. harness_fmt_v3: "Sorudan:" satırı
 

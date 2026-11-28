@@ -216,7 +216,7 @@ def test_compact_schema_budget_and_content():
     ]
     assert "technical_confirm" in backtest["strategy_params"]["properties"]
     assert "window" not in backtest["strategy_params"]["properties"]  # gelişmiş eşik
-    assert "hold" not in backtest
+    assert "hold" in backtest  # B1 (2026-11-29): sorudaki tutma süresi ("5 gün tut") görünür
     pattern = tools["test_weekday_pattern"]["parameters"]["properties"]["pattern"]
     assert set(pattern["properties"]["type"]["enum"]) == {
         "weekday_effect",
@@ -224,7 +224,9 @@ def test_compact_schema_budget_and_content():
         "streak_reversal",
         "large_move_reversal",
     }
-    assert "threshold_pct" not in pattern["properties"]
+    # B1 (2026-11-29): sorunun belirlediği örüntü alanları görünür; yalnız primary_horizon gizli.
+    assert {"condition_days", "n", "m", "threshold_pct", "horizons"} <= set(pattern["properties"])
+    assert "primary_horizon" not in pattern["properties"]
     assert "params" not in tools["calculate_indicators"]["parameters"]["properties"]
     assert "params" in json.dumps(full["calculate_indicators"]["parameters"])  # tam şemada var
     for name in ("run_backtest", "rank_sector_relative_strength"):
@@ -247,6 +249,20 @@ def test_compact_schema_has_no_concrete_examples():
         for m in pattern.finditer(json.dumps(tool, ensure_ascii=False))
     ]
     assert found == []
+
+
+def test_compact_schema_has_no_parameter_value_examples():
+    """Şemada "ör./e.g." ile somut parametre değeri yok (bist-ft2 (a), 2026-11-29): "ör. DDDUU" ve
+    "ör. rsi_low, high_volume" modelleri o değere sabitliyordu (docs/finetune_v2_design.md §3)."""
+    import re
+
+    example = re.compile(r"\b(?:ör|örn|e\.g|eg)\.|\bfor example\b|\börneğin\b", re.IGNORECASE)
+    text = {t["function"]["name"]: json.dumps(t, ensure_ascii=False)
+            for t in to_ollama_tools(compact=True)}  # fmt: skip
+    assert {name for name, s in text.items() if example.search(s)} == set()
+    assert "DDDUU" not in text["test_weekday_pattern"]
+    for field in ("condition_days", "threshold_pct"):  # B1: sorudaki örüntü alanları görünür
+        assert field in text["test_weekday_pattern"]
 
 
 def test_descriptions_carry_usage_rules():

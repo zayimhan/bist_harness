@@ -72,8 +72,8 @@ class WeekSequence(_Strict):
         value = value.strip().upper()
         if len(value) != 5 or set(value) - set("UDA"):
             raise ParamError(
-                "signs 5 karakter olmalı ve yalnız U, D, A içermeli (ör. DDDUU)",
-                "signs must be 5 characters of U, D, A only (e.g. DDDUU)",
+                "signs 5 karakter olmalı (Pzt..Cum) ve yalnız U, D, A içermeli",
+                "signs must be 5 characters (Mon..Fri) of U, D, A only",
             )
         return value
 
@@ -118,7 +118,10 @@ Pattern = Annotated[
 
 class PatternParams(_Strict):
     ticker: str = Field(description="Hisse kodu (BIST kısa kodu).")
-    pattern: Pattern = Field(description='Şablon, ör. {"type": "week_sequence", "signs": "DDDUU"}.')
+    pattern: Pattern = Field(
+        description="Şablon: type ve o türün alanları (weekday_effect; week_sequence: signs, "
+        "condition_days; streak_reversal: n, m; large_move_reversal: threshold_pct, horizons)."
+    )
     in_sample: Period = Field(description="Örneklem içi dönem.")
     out_of_sample: Period | None = Field(default=None, description="Örneklem dışı dönem.")
     pattern_params: dict | None = Field(
@@ -312,21 +315,16 @@ def _model_view(result: dict, params: dict) -> dict:
 @register(
     "test_weekday_pattern",
     VERSION,
-    "Bir hissede takvim örüntüsünü (hafta günü etkisi, ör. DDDUU haftalık işaret dizisi, ardışık "
-    "düşüş veya büyük düşüş sonrası dönüş) örneklem içi ve dışı dönemlerde koşulsuz getiriyle "
+    "Bir hissede takvim örüntüsünü (hafta günü etkisi, haftalık işaret dizisi, ardışık düşüş "
+    "veya büyük düşüş sonrası dönüş) örneklem içi ve dışı dönemlerde koşulsuz getiriyle "
     "karşılaştırarak test eder; p-değerleri, maliyet sonrası ortalama ve kararlılık döndürür.",
     PatternParams,
     result_view=_model_view,
     short_description=(
-        "Hissede takvim örüntüsünü (weekday_effect, week_sequence ör. DDDUU, streak_reversal, "
+        "Hissede takvim örüntüsünü (weekday_effect, week_sequence, streak_reversal, "
         "large_move_reversal) örneklem içi ve dışı dönemlerde koşulsuz getiriyle karşılaştırır."
     ),
     advanced=(
-        "pattern.condition_days",
-        "pattern.n",
-        "pattern.m",
-        "pattern.threshold_pct",
-        "pattern.horizons",
         "pattern.primary_horizon",
         "pattern_params",
         "slippage",
