@@ -505,3 +505,47 @@ Bulgular:
   (örüntü 0/20); kök neden eğitim verisi (docs/finetune_v2_design.md). param_set_v1 router/çıkarım
   için bağımsız değil (G6 hatalarına bakılarak yazıldı); "ilk çağrı" sütunu çıkarımdan bağımsızdır
   (model düzeltmeden önce ne seçti), "çalışan çağrı" değildir.
+
+## Tarama turu: A1–A4 önce/sonra (bist-ft, D, 2026-11-28)
+
+Set `eval/scan_set_v1.jsonl` (kullanıcının bist-ft ile (b) açıkken yaptığı 17 soruluk tarama;
+T17 ARCLK euro sorusu tarama turunda sonsuz üretimde Ctrl+C ile kesildi, günlüğü yok, metin
+PowerShell geçmişinden). Betik `eval/run_scan_eval.py`: "önce" tarama turunun karar günlüğü (A1–A4
+öncesi harness; kayıtlı cevap yeni doğrulayıcıdan da geçirilir), "sonra" A1–A4 sonrası harness
+ile yeni koşu (D, 1 tekrar, analiz tarihi satırdan). Klasörler: `eval/results/2026-11-28_scan_a`
+(son kod) ve `…_scan_a_pre_fix` (608d1ba; A4 düzeltme turu muafiyeti hatası bu koşuda bulundu).
+
+| Soru | Önce (tarama) | Sonra (scan_a) | Değişen |
+|---|---|---|---|
+| T01 EREGL pazartesi etkisi | DDDUU, düzeltmeye uymadı → çelişkili model metni, ANALYSIS_UNSAFE | aynı çağrılar → **harness şablonu** (istek, önerilen DDDUU, "düzeltmeye uymadı") | A2 |
+| T02 SASA tek aralık | model 2025-06-20/21 ayrımı uydurdu, çalıştı | ilk çağrı DDDUU ve uydurma ayrımla ENTITY_MISMATCH (örüntü, dönem), ikinci çağrı yalnız örneklem içi; cevap 2048 sınırında kesildi → şablon (pre_fix koşusunda cevap modelden, WATCH) | A3 dönem, A1 |
+| T03 KCHOL art arda yükseliş | DDDUU ×2 → ANALYSIS_UNSAFE | `up_streak` → araç çalışmaz, şablon (2 sn) | A3 |
+| T04 GUBRF RSI<30, 10 gün | 10 gün cevapta yok | A4 ufuk yakaladı → [DÜZELT] → 10 gün eklendi (ikinci cevap geçti) | A4 |
+| T05 MGROS KAMA | bozuk dil | aynı (veri sorunu, B6) | — |
+| T06 ASELS "p 15,8 puan" | 3 yanlış p | pre_fix: A4 yakaladı, düzeltilmiş cevapta aynı hata muaf kaldı (hata, düzeltildi); scan_a: model bu kez p yazmadı | A4 |
+| T07 Kimya grubu | WATCH | WATCH | — |
+| T08 airline | kapsam dışı (grup tanınmadı) | **sector_catch_up HAVAYOLU**, analiz yapıldı, WATCH | A3 grup |
+| T09 ENJSA FAVÖK marjı | 5 gün cevapta yok | aynı; temel veri sorusunda bilgi düzeyi (düzeltme yok) | A4 (bilgi) |
+| T10 GARAN "beat −1,11" | çelişkili cevap teslim edildi | A4 yön iki cevapta da yakaladı → **doğrulayıcı şablonu** | A4 |
+| T11 TUPRS enflasyon + tavsiye | kur ilişkisi enflasyon gibi sunuldu, korelasyon adı yanlış | `inflation_relation` → şablon | A3 |
+| T12 THYAO–PGSUS karşılaştırma | genel soru, karşılaştırma yapılmadı | **relative_comparison** (grup HAVAYOLU), rank_sector_relative_strength, WATCH | A3 |
+| T13 AKBNK RSI+MACD | MACD yok | aynı (gösterge sorusu, desteklenmeyen sayılmaz; B5) | — |
+| T14 BIMAS hedef fiyat | kapsam dışı | kapsam dışı | — |
+| T15 EREGL F/K | ilgisiz kapanış/RSI cevabı | `valuation_ratio` → şablon | A3 |
+| T16 Merkez Bankası … bankalar | ilişki kurulamaz cevabı, etiket WATCH | grup BANKA, `rate_decision_relation` → şablon | A3 |
+| T17 ARCLK euro | sonsuz üretim, Ctrl+C | fx=eurtry ENTITY_MISMATCH, model düzeltmeye uymadı; cevap 2048 sınırında kesildi (46,6 sn) → şablon | A1, A2 |
+
+A4 yakalamaları (denetim başına; eski cevaplar / scan_a yeni koşu / pre_fix yeni koşu): p 3 / 0 /
+3, yön 1 / 2 / 2, korelasyon adı 1 / 0 / 0 (T11 artık analiz edilmiyor), sorulan ufuk 2 / 2 / 2
+(T09 bilgi düzeyi). Kullanıcının bildirdiği dört anlam hatası (ASELS p, GARAN yön, TUPRS
+korelasyon, GUBRF ufuk) eski cevaplarda yakalanıyor.
+
+Sınırlar ve açık bulgular:
+- **Tekrarlanabilirlik:** aynı kod ve ayarla iki koşuda T02 ve T06 model metni farklı (top_k 1;
+  ikinci koşu FT veri üretimi ve test paketiyle eşzamanlıydı). Bu, Faz 7'deki tekrarlanabilirlik
+  sınırıyla tutarlı; tablo son koşudur, pre_fix ayrıca saklandı.
+- T04'te düzeltilmiş cevap 10 günlük satırda 5 günün p'sini (0,0291) yazdı; A4 p denetimi sayının
+  p alanı olduğunu doğrular, hangi ufkun p'si olduğunu doğrulamaz (alan-ufuk eşlemesi yok).
+- Mevcut "desteksiz sayı" denetiminde [DÜZELT] muafiyeti (docs/harness.md A4 uygulama) açık.
+- Model davranışı (DDDUU, düzeltmeye uymama, sonsuz üretim, eurtry vermeme) değişmedi; harness
+  yalnız yanlış cevabın teslimini engelliyor. Kök neden (c) (docs/finetune_v2_design.md §1b).
