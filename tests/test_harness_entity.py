@@ -83,3 +83,11 @@ def test_engine_no_trigger_without_single_router_entity():
     question = "When the lira weakens, does EREGL beat the market?"
     result = engine.run(question, Scripted([macro(ticker="EREGL")]), "D", "entity-3", AS_OF)
     assert result["calls"][0]["code"] is None and result["calls"][0]["eid"]
+
+
+def test_engine_group_word_does_not_hide_single_ticker():
+    """'steel stocks … EREGL': router grubu da bulur; tek hisse yine açıktır."""
+    question = "People claim steel stocks rally when the dollar rises. Is that true for EREGL?"
+    model = Scripted([macro(), macro(ticker="EREGL")])
+    result = engine.run(question, model, "D", "entity-4", AS_OF)
+    assert [c["code"] for c in result["calls"][:2]] == [po.ENTITY_MISMATCH, None]

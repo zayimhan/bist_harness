@@ -131,7 +131,9 @@ def run(
     r = route(question, as_of)
     lang = r.lang
     # ENTITY_MISMATCH denetiminin router varlıkları (docs/harness.md): tek hisse ve sorudaki kur.
-    single_ticker = r.tickers[0] if len(r.tickers) == 1 and not r.group else None
+    # Grup sözcüğü de bulunsa ("steel stocks … KRDMD") tek hisse açıktır; denetim yalnız grup sorusu
+    # olmayan planların sınama durumlarında var (`entity_check`).
+    single_ticker = r.tickers[0] if len(r.tickers) == 1 else None
     question_fx = fx_of(question)
     as_of = str(check_as_of(r.as_of).date())
     effective = "out_of_scope" if r.unsupported else r.question_type

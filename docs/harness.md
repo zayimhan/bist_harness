@@ -326,9 +326,11 @@ aksine). Mevcut tek tekrar mekanizması kullanılır:
   RUN_PATTERN_AND_REVERSAL_ANALYSIS detect_reversal_events; weekday_pattern/RUN_BACKTEST
   test_weekday_pattern; fundamental_reaction/LOAD_FUNDAMENTALS get_fundamental_metrics ve
   RUN_BACKTEST calculate_fundamental_change. Bağlam çağrılarına (ör. sector_catch_up'ta
-  LOAD_MACRO_CONTEXT) ve grup sorularına uygulanmaz.
+  LOAD_MACRO_CONTEXT) ve grup sorularına (sector_catch_up) uygulanmaz.
 - **Router varlığı:** hisse = router'ın bulduğu **tek** hisse (birden çok ya da hiç yoksa hisse
-  denetimi yok); kur = sorudaki kur (`router.fx_of`: euro/EUR-TL → eurtry, dolar/USD → usdtry;
+  denetimi yok; soruda ayrıca grup sözcüğü geçmesi tek hisseyi belirsiz yapmaz — ilk uygulamada
+  "grup varsa denetleme" koşulu vardı, W25'te "steel stocks … KRDMD" denetimi engelledi, kural
+  metnine aykırı olduğu için kaldırıldı); kur = sorudaki kur (`router.fx_of`: euro/EUR-TL → eurtry, dolar/USD → usdtry;
   ikisi birden ya da hiçbiri yoksa kur denetimi yok, "lira" tek başına kur belirtmez). Kur yalnız
   `fx` parametresi olan araçta (get_macro_context; verilmezse aracın varsayılanı usdtry) denetlenir.
 - **Çelişki:** `ticker` yok ya da farklıysa (group/tickers verilmiş olsa da) veya `fx` farklıysa
