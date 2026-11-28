@@ -41,6 +41,7 @@ from run_model_eval import ERROR_AS_LABEL  # noqa: E402
 from bist.harness import policy as po  # noqa: E402
 from bist.harness.completeness import evidence_completeness  # noqa: E402
 from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL, DEFAULT_OPTIONS, OllamaModel  # noqa: E402
+from bist.harness.plans import PLANS  # noqa: E402
 from bist.harness.validator import validate  # noqa: E402
 from bist.tools.core.evidence import build_evidence_bundle  # noqa: E402
 
@@ -123,6 +124,15 @@ def measure(row: dict, turn, conv: dict) -> dict:
             want["arguments"], row["as_of"]
         )
         out["exact_args"] = out["same_tool"] and got == dict(want["arguments"])
+        # Harness'in çalıştıracağı argümanlar (bağlam çağrısı normalizasyonu, docs/harness.md).
+        spec = next(st for st in PLANS[row["kind"]].states if st.name == row["state"])
+        run_args, normalized = (
+            po.normalize_context(spec, turn.tool, got, row["as_of"]) if turn.tool else (got, None)
+        )
+        out["harness_normalized"] = normalized
+        out["key_args_harness"] = out["same_tool"] and _normalized(
+            run_args, row["as_of"]
+        ) == _normalized(want["arguments"], row["as_of"])
         failed = failed_call(row["messages"])
         out["retry"] = failed is not None
         out["repeated_failed"] = failed is not None and bool(turn.tool) and got == failed
@@ -182,7 +192,8 @@ def mean(values) -> str:
     return f"{sum(values) / len(values):.2f}" if values else "—"
 
 
-COLUMNS = ("Çağrı: araç", "Çağrı: anahtar argüman", "Çağrı: tüm argüman", "Tekrar: doğru",
+COLUMNS = ("Çağrı: araç", "Çağrı: anahtar argüman", "Çağrı: anahtar argüman (normalize)",
+           "Çağrı: tüm argüman", "Tekrar: doğru",
            "Tekrar: aynı hatalı argüman", "Durma", "Cevap: doğrulayıcı", "Cevap: etiket",
            "Cevap: tamlık (ort.)", "Cevap: desteksiz sayı", "Hata kodu etiket")  # fmt: skip
 
@@ -195,6 +206,7 @@ def cells(recs: list[dict]) -> list[str]:
     return [
         frac(r["same_tool"] for r in calls),
         frac(r["key_args"] for r in calls),
+        frac(r["key_args_harness"] for r in calls if "key_args_harness" in r),
         frac(r["exact_args"] for r in calls),
         frac(r["key_args"] for r in retries),
         frac(r["repeated_failed"] for r in retries),
