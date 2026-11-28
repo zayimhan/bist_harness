@@ -1,0 +1,410 @@
+[
+ {
+  "id": "P01",
+  "lang": "tr",
+  "spec": "S2 | haftanın günü etkisi (tüm günler) | AKBNK, içi 2024–2025, dışı 2026",
+  "expected_type": "weekday_pattern",
+  "route_type": "weekday_pattern",
+  "type_ok": true,
+  "extracted": {
+   "pattern": {
+    "type": "weekday_effect"
+   }
+  },
+  "expected": {
+   "pattern": {
+    "type": "weekday_effect"
+   }
+  },
+  "fields": {
+   "pattern": true
+  }
+ },
+ {
+  "id": "P02",
+  "lang": "en",
+  "spec": "S2 | haftanın günü etkisi (pazartesi) | KCHOL, 2024-01-01–2026-09-10",
+  "expected_type": "weekday_pattern",
+  "route_type": "weekday_pattern",
+  "type_ok": true,
+  "extracted": {
+   "pattern": {
+    "type": "weekday_effect"
+   }
+  },
+  "expected": {
+   "pattern": {
+    "type": "weekday_effect"
+   }
+  },
+  "fields": {
+   "pattern": true
+  }
+ },
+ {
+  "id": "P03",
+  "lang": "tr",
+  "spec": "S2 | hafta dizisi UUDDD | PETKM, içi 2024–2025, dışı 2026",
+  "expected_type": "weekday_pattern",
+  "route_type": "weekday_pattern",
+  "type_ok": true,
+  "extracted": {
+   "pattern": {
+    "type": "week_sequence",
+    "signs": "UUDDD"
+   }
+  },
+  "expected": {
+   "pattern": {
+    "type": "week_sequence",
+    "signs": "UUDDD"
+   }
+  },
+  "fields": {
+   "pattern": true
+  }
+ },
+ {
+  "id": "P04",
+  "lang": "en",
+  "spec": "S2 | hafta dizisi: salı düşüş → çarşamba yükseliş (diğer günler serbest) | FROTO",
+  "expected_type": "weekday_pattern",
+  "route_type": "weekday_pattern",
+  "type_ok": true,
+  "extracted": {
+   "pattern": {
+    "type": "week_sequence",
+    "signs": "ADUAA",
+    "condition_days": 2
+   }
+  },
+  "expected": {
+   "pattern": {
+    "type": "week_sequence",
+    "signs": "ADUAA",
+    "condition_days": 2
+   }
+  },
+  "fields": {
+   "pattern": true
+  }
+ },
+ {
+  "id": "P05",
+  "lang": "tr",
+  "spec": "S2 | art arda düşüş sonrası dönüş n=3, m=2 | SASA",
+  "expected_type": "weekday_pattern",
+  "route_type": "general_descriptive",
+  "type_ok": false,
+  "extracted": {},
+  "expected": {
+   "pattern": {
+    "type": "streak_reversal",
+    "n": 3,
+    "m": 2
+   }
+  },
+  "fields": {
+   "pattern": false
+  }
+ },
+ {
+  "id": "P06",
+  "lang": "en",
+  "spec": "S2 | büyük düşüş sonrası dönüş eşik %5, ufuk 1 ve 5 | PGSUS",
+  "expected_type": "weekday_pattern",
+  "route_type": "general_descriptive",
+  "type_ok": false,
+  "extracted": {},
+  "expected": {
+   "pattern": {
+    "type": "large_move_reversal",
+    "threshold_pct": 5,
+    "horizons": [
+     1,
+     5
+    ]
+   }
+  },
+  "fields": {
+   "pattern": false
+  }
+ },
+ {
+  "id": "P07",
+  "lang": "tr",
+  "spec": "S3 | RSI dibi olayı, ufuk 3 ve 10 | KRDMD",
+  "expected_type": "technical_reversal",
+  "route_type": "general_descriptive",
+  "type_ok": false,
+  "extracted": {},
+  "expected": {
+   "event_type": "rsi_trough",
+   "horizons": [
+    3,
+    10
+   ]
+  },
+  "fields": {
+   "event_type": false,
+   "horizons": false
+  }
+ },
+ {
+  "id": "P08",
+  "lang": "en",
+  "spec": "S3 | BB alt bant + MACD histogramı yükselen koşulu, ufuk 5, tüm dokunuşlarla kıyas | ARCLK",
+  "expected_type": "technical_reversal",
+  "route_type": "technical_reversal",
+  "type_ok": true,
+  "extracted": {
+   "event_type": "bb_lower_touch",
+   "unsupported_conditions": [
+    "macd"
+   ],
+   "horizons": [
+    5
+   ]
+  },
+  "expected": {
+   "event_type": "bb_lower_touch",
+   "horizons": [
+    5
+   ]
+  },
+  "fields": {
+   "event_type": true,
+   "horizons": true
+  }
+ },
+ {
+  "id": "P09",
+  "lang": "tr",
+  "spec": "S3 | Supertrend yükselişe dönüş olayı, ufuk 5 | TOASO",
+  "expected_type": "technical_reversal",
+  "route_type": "technical_reversal",
+  "type_ok": true,
+  "extracted": {
+   "event_type": "supertrend_flip_up",
+   "horizons": [
+    5
+   ]
+  },
+  "expected": {
+   "event_type": "supertrend_flip_up",
+   "horizons": [
+    5
+   ]
+  },
+  "fields": {
+   "event_type": true,
+   "horizons": true
+  }
+ },
+ {
+  "id": "P10",
+  "lang": "en",
+  "spec": "S3 | destek seviyesine dokunuş, son 1 yıl | ENKAI",
+  "expected_type": "technical_reversal",
+  "route_type": "technical_reversal",
+  "type_ok": true,
+  "extracted": {},
+  "expected": {},
+  "fields": {}
+ },
+ {
+  "id": "P11",
+  "lang": "tr",
+  "spec": "S3 | Ichimoku bulutunun üstüne çıkış olayı, ufuk 10 | EKGYO",
+  "expected_type": "technical_reversal",
+  "route_type": "general_descriptive",
+  "type_ok": false,
+  "extracted": {},
+  "expected": {
+   "event_type": "cloud_breakout_up",
+   "horizons": [
+    10
+   ]
+  },
+  "fields": {
+   "event_type": false,
+   "horizons": false
+  }
+ },
+ {
+  "id": "P12",
+  "lang": "tr",
+  "spec": "S1 | catch-up, pencere 60, ufuk 10 ve 20 | grup TELEKOM",
+  "expected_type": "sector_catch_up",
+  "route_type": "sector_catch_up",
+  "type_ok": true,
+  "extracted": {
+   "strategy": "sector_catch_up",
+   "horizons": [
+    10,
+    20
+   ]
+  },
+  "expected": {
+   "strategy": "sector_catch_up",
+   "horizons": [
+    10,
+    20
+   ]
+  },
+  "fields": {
+   "strategy": true,
+   "horizons": true
+  }
+ },
+ {
+  "id": "P13",
+  "lang": "en",
+  "spec": "S1/backtest | teknik dönüş stratejisi (BB alt bant, 10 gün tut), para piyasasıyla kıyas | TURSG",
+  "expected_type": "technical_reversal",
+  "route_type": "technical_reversal",
+  "type_ok": true,
+  "extracted": {
+   "event_type": "bb_lower_touch",
+   "strategy": "reversal_event",
+   "hold": 10
+  },
+  "expected": {
+   "strategy": "reversal_event"
+  },
+  "fields": {
+   "strategy": true
+  }
+ },
+ {
+  "id": "P14",
+  "lang": "en",
+  "spec": "S1 | catch-up, pencere 10 | grup BANKA",
+  "expected_type": "sector_catch_up",
+  "route_type": "sector_catch_up",
+  "type_ok": true,
+  "extracted": {
+   "strategy": "sector_catch_up"
+  },
+  "expected": {
+   "strategy": "sector_catch_up"
+  },
+  "fields": {
+   "strategy": true
+  }
+ },
+ {
+  "id": "P15",
+  "lang": "tr",
+  "spec": "S5 | kur eurtry | FROTO",
+  "expected_type": "macro_relation",
+  "route_type": "macro_relation",
+  "type_ok": true,
+  "extracted": {
+   "fx": "eurtry"
+  },
+  "expected": {
+   "fx": "eurtry"
+  },
+  "fields": {
+   "fx": true
+  }
+ },
+ {
+  "id": "P16",
+  "lang": "en",
+  "spec": "S5 | politika faizi indirimi ile hisse ilişkisi | AKBNK",
+  "expected_type": "macro_relation",
+  "route_type": "macro_relation",
+  "type_ok": true,
+  "extracted": {},
+  "expected": {},
+  "fields": {}
+ },
+ {
+  "id": "P17",
+  "lang": "tr",
+  "spec": "S5 | kur usdtry, ters yön iddiası | ENJSA",
+  "expected_type": "macro_relation",
+  "route_type": "macro_relation",
+  "type_ok": true,
+  "extracted": {
+   "fx": "usdtry"
+  },
+  "expected": {
+   "fx": "usdtry"
+  },
+  "fields": {
+   "fx": true
+  }
+ },
+ {
+  "id": "P18",
+  "lang": "tr",
+  "spec": "S4 | iyileşme ölçüsü net borç/FAVÖK, ufuk 5 | ARCLK",
+  "expected_type": "fundamental_reaction",
+  "route_type": "fundamental_reaction",
+  "type_ok": true,
+  "extracted": {
+   "improvement": "net_debt_to_ebitda",
+   "horizons": [
+    5
+   ]
+  },
+  "expected": {
+   "improvement": "net_debt_to_ebitda",
+   "horizons": [
+    5
+   ]
+  },
+  "fields": {
+   "improvement": true,
+   "horizons": true
+  }
+ },
+ {
+  "id": "P19",
+  "lang": "en",
+  "spec": "S4 | iyileşme ölçüsü hasılat büyümesi | CCOLA",
+  "expected_type": "fundamental_reaction",
+  "route_type": "fundamental_reaction",
+  "type_ok": true,
+  "extracted": {
+   "improvement": "revenue_growth"
+  },
+  "expected": {
+   "improvement": "revenue_growth"
+  },
+  "fields": {
+   "improvement": true
+  }
+ },
+ {
+  "id": "P20",
+  "lang": "en",
+  "spec": "S4 | banka, net kâr büyümesi, ufuk 1/5/20, XBANK'a göre | AKBNK",
+  "expected_type": "fundamental_reaction",
+  "route_type": "fundamental_reaction",
+  "type_ok": true,
+  "extracted": {
+   "improvement": "net_income_growth",
+   "horizons": [
+    1,
+    5,
+    20
+   ]
+  },
+  "expected": {
+   "improvement": "net_income_growth",
+   "horizons": [
+    1,
+    5,
+    20
+   ]
+  },
+  "fields": {
+   "improvement": true,
+   "horizons": true
+  }
+ }
+]
