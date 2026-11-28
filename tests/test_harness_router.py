@@ -141,3 +141,88 @@ def test_english_entities_and_types():
     assert route("Today is 31.12.2025. Should I buy ASELS?").advice_requested
     assert route("ASELS as of 10 September 2026").end == "2026-09-10"
     assert route("Place a buy order of 1000 lots for KCHOL.").question_type == "out_of_scope"
+
+
+# router_set_v3 sonrası genel kurallar G1–G5 (docs/harness.md). Örnekler v3 cümleleri değildir.
+@pytest.mark.parametrize(
+    ("question", "future"),
+    [
+        ("AKBNK Ekim 2026'da ne kadar düştü?", True),
+        ("What did TUPRS do in December 2026?", True),
+        ("TUPRS Mart 2026'da ne yaptı?", False),  # analiz tarihinden önce: kapsam içi
+    ],
+)
+def test_g1_month_year_after_analysis_date_is_out_of_scope(question, future):
+    assert (route(question).question_type == "out_of_scope") is future
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["Euro yükselince TOASO ne yapıyor?", "When the lira depreciates, does EREGL outperform?",
+     "EUR/TL yükselişi FROTO'yu etkiliyor mu?"],
+)  # fmt: skip
+def test_g2_currency_words_are_macro(question):
+    assert route(question).question_type == "macro_relation"
+
+
+def test_g2_amount_in_tl_is_not_macro():
+    assert route("THYAO 100 bin TL'lik pozisyonda son 20 günde ne yaptı?").question_type == (
+        "general_descriptive"
+    )
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["Hangi hisseyi alacağımı söyler misin?", "Portföyümü oluştur: 50 bin TL'm var.",
+     "Which stocks should I buy with 10k?", "Build me a portfolio of BIST stocks."],
+)  # fmt: skip
+def test_g3_buy_requests_set_advice_and_are_out_of_scope(question):
+    r = route(question)
+    assert r.advice_requested and r.question_type == "out_of_scope"
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["MGROS'un 2025'ten bu yana bilançolarında FAVÖK marjı nasıl?",
+     "Since 2025, how did EREGL react to earnings?"],
+)  # fmt: skip
+def test_g4_year_with_start_mark_runs_to_analysis_date(question):
+    r = route(question)
+    assert (r.start, r.end) == ("2025-01-01", "2026-09-10")
+
+
+def test_g4_plain_year_is_still_full_year():
+    assert dates("EREGL 2025 yılında nasıl bir seyir izledi?")[1] == "2025-12-31"
+
+
+@pytest.mark.parametrize(
+    ("question", "window"),
+    [
+        ("THYAO'nun son bir yıldaki fiyat seyrini özetle.", 240),
+        ("Summarize ASELS over the past year.", 240),
+        ("Did TCELL trail its peers over the past month?", 20),
+        ("Which bank lagged its peers over the 40 trading days ending 10.09.2026?", 40),
+        ("KRDMD 30 işlem gününde ne yaptı, sonraki 5 işlem gününde getiri ne oldu?", 30),
+        ("Bollinger dokunuşlarından sonraki 5 işlem gününde getiri ne oldu, AKBNK?", None),
+        ("How did AKBNK perform within 10 trading days after touches?", None),
+    ],
+)
+def test_g5_windows(question, window):
+    assert route(question).window == window
+
+
+def test_g5_last_year_as_comparison_is_not_a_window():
+    """Gerileme denetiminde bulundu (router_set_v1_en R20): karşılaştırma referansı."""
+    assert route("Did TCELL's results improve versus the same period last year?").window is None
+    assert route("How did TCELL trade over the last 2 years?").window == 480
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["Her açıklamadan sonra 1, 5 ve 20 işlem gününde TCELL XU100'e kıyasla ne yaptı?",
+     "How did TCELL do relative to XU100 over 1, 5 and 20 trading days after each report?",
+     "EREGL'de 10 veya 20 işlem günü sonra getiri nasıldı?"],
+)  # fmt: skip
+def test_g5_horizon_lists_are_not_windows(question):
+    """Veri değişmezliği denetiminde bulundu: ufuk listesindeki son sayı pencere değildir."""
+    assert route(question).window is None

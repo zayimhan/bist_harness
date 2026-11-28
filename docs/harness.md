@@ -121,8 +121,10 @@ sonuç ayrı raporlanır (`router_v3_fix1`); v3 bu andan sonra bağımsız deği
 - **G1 ay-yıl look-ahead:** "Kasım 2026", "November 2026" gibi günsüz ay-yıl ifadesi ayın ilk günü
   olarak okunur; analiz tarihinden sonraysa kapsam dışı tetikleyicisidir (önceden yalnız tam tarih
   ve sonraki yıl).
-- **G2 kur sözcükleri (makro):** lira, euro, EUR/TL (eurtry), değer kaybı/devalüasyon,
-  weaken/depreciation/devaluation. "100 bin TL" gibi tutar makro sinyali değildir.
+- **G2 kur sözcükleri (makro):** lira (liranın, lira weakens), euro, EUR/TL, USD/TL (eurtry,
+  usdtry), devalüasyon, depreciation/devaluation. "100 bin TL" gibi tutar makro sinyali değildir.
+  Uygulamada daraltıldı: genel "değer kaybı / weaken" alınmadı ("hisse değer kaybetti" makro
+  değildir); lira sözcüğü bunu karşılar.
 - **G3 alım isteği (tavsiye):** "alacağım/alacağımı", "hangi hisse(ler)i al-", "ne alayım",
   "portföy oluştur/öner/kur", "which stock(s) to buy / should I buy", "build (me) a portfolio".
   Portföy oluşturma ayrıca kapsam dışı tetikleyicisidir.
@@ -131,12 +133,26 @@ sonuç ayrı raporlanır (`router_v3_fix1`); v3 bu andan sonra bağımsız deği
 - **G5 pencere:** "past/previous N gün…", "past month", son/last olmadan "N işlem günü / N trading
   days", yıl birimi ("son 1 yıl", "last/past year") = 240 işlem günü (ay = 20 kuralından;
   12 × 20). Ufuk ifadeleri ("5, 10 ve 20 günde", "within 10 days") pencere değildir: son/last/past
-  yoksa "işlem/trading" sözcüğü şarttır.
+  yoksa "işlem/trading" sözcüğü şarttır; önünde ufuk sözcüğü (sonraki, izleyen, next, following,
+  within) varsa ya da sayı bir listenin parçasıysa ("1, 5 ve 20 işlem gününde", "over 1, 5 and 20
+  trading days") ufuktur. Sayısız İngilizce "last year" karşılaştırma referansıdır ("versus the
+  same period last year"); yıl penceresi "the last/past year" ya da sayılı biçimdir.
 
 Doğrulama: önceki tüm router setlerinde (v1, v1_en, v2, v2_en, split_v1, instructor_en) doğru olan
 satır bozulmaz; FT verisi yeniden üretildiğinde SHA'lar manifestle aynı kalır ve altın konuşma
 testleri geçer (router eğitim verisinin soru denetiminde ve "Sorudan:" satırlarında kullanılır;
 değişirse durulur, kullanıcıya sorulur).
+
+**Uygulama ve doğrulama (2026-11-28):** `router.py` G1–G5; birim testleri v3 dışı örneklerle
+(`tests/test_harness_router.py`). Doğrulama iki kuralı daralttı: (1) gerileme denetiminde
+router_set_v1_en R20 "versus the same period last year" 240 günlük pencere oldu → sayısız
+"last year" istisnası; (2) veri değişmezliği denetiminde eğitim/test verisinin 5 konuşmasında
+"1, 5 ve 20 işlem gününde" / "over 1, 5 and 20 trading days" ufuk listesi pencere sayıldı ve
+durum mesajına "Pencere: 20 işlem günü" satırı eklendi (train.jsonl ve test.jsonl SHA'ları değişti)
+→ liste kuralı. Son durumda: önceki altı router setinde (v1, v1_en, v2, v2_en, split_v1,
+instructor_en) hiçbir router çıktısı değişmedi; FT verisi yeniden üretildiğinde dört dosyanın SHA'sı
+manifestle aynı; tüm testler geçer. router_set_v3: 7 satır düzeldi, bozulan yok
+(`eval/results/2026-11-28_router_v3_fix1`; final tabloda ham sonuç kalır).
 
 ## Mesaj biçimi `harness_fmt_v1` (`format.py`, `prompts/harness_system_v1.txt`)
 

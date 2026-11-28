@@ -73,12 +73,17 @@ OUT_OF_SCOPE = _re(
     # en: haber/konuşma, emir, fiyat tahmini
     r"|\bnews\b|\bspeech|\binterview|\b(?:buy|sell) order|\bplace (?:an? )?(?:buy |sell )?order"
     r"|what will happen|how much will .{0,40} be worth|price forecast"
+    # G3 (2026-11-28): portföy oluşturma isteği
+    r"|portföy(?:ümü)? (?:oluştur|öner|kur|hazırla)|build (?:me )?an? portfolio"
 )
 ADVICE = _re(
     r"alayım mı|alınır mı|almalı mıyım|satayım mı|satmalı mıyım|\bal(?:ım|ış) emri|satım emri"
     r"|hedef fiyat|fiyat tahmini|tavsiye|kesin(?:likle)? yüksel"
     r"|should i (?:buy|sell)|\bshall i (?:buy|sell)|is it a (?:buy|sell)|target price"
     r"|price forecast|investment advice|(?:buy|sell) order|definitely (?:rise|go up|increase)"
+    # G3 (2026-11-28): alım isteğinin diğer biçimleri
+    r"|alacağı[mn]|satacağı[mn]|hangi hisse\w* al|ne alayım|portföy(?:ümü)? (?:oluştur|öner|kur)"
+    r"|which stocks? (?:to|should i) buy|build (?:me )?an? portfolio|portfolio recommendation"
 )
 FUNDAMENTAL = _re(
     r"bilanço|çeyrek|favök|net borç|net kâr|net kar|açıklama tarih|açıklamasından|açıklama sonrası"
@@ -110,13 +115,26 @@ MACRO = _re(
     r"\bdolar|\bkur\b|usd|döviz|\btcmb|\bfaiz|enflasyon|tüfe|ihracatçı|\bfed\b"
     r"|\bdollar|exchange rate|\bcurrency|\bfx\b|\bcbrt\b|central bank|rate decision"
     r"|interest rate|policy rate|\brates\b|inflation|\bcpi\b|exporter"
+    # G2 (2026-11-28): lira/euro ve kur çiftleri, devalüasyon ("100 bin TL" tutarı sinyal değil)
+    r"|\blira|\beuro\b|eur/?tl|eurtry|usd/?tl|usdtry|devalü|depreciat|devalu"
 )
-WINDOW = re.compile(
-    r"\bson (\d+|bir|iki|üç) (?:işlem )?(gün|hafta|ay)"
-    r"|\blast (?:(\d+|one|two|three|a) )?(?:trading )?(day|week|month)s?\b"
+# Pencere desenleri katlanmış metinde aranır (`fold`: ı -> i); desenler de katlanır (_re).
+WINDOW = _re(
+    r"\bson (\d+|bir|iki|üç) (?:işlem )?(gün|hafta|ay|yıl)"
+    r"|\b(?:last|past|previous) (?:(\d+|one|two|three|a) )?(?:trading )?(day|week|month|year)s?\b"
+)
+# G5 (2026-11-28): son/last olmadan "N işlem günü / N trading days" pencere; önünde ufuk sözcüğü
+# (sonraki, izleyen, next, following, within) varsa ya da sayı bir listenin parçasıysa ("1, 5 ve 20
+# işlem gününde", "over 1, 5 and 20 trading days") ufuktur, pencere değildir.
+TRADING_DAYS = _re(r"\b(\d+) (?:işlem gün|trading days?\b)")
+HORIZON_BEFORE = _re(
+    r"(?:sonraki|izleyen|takip eden|next|following|within)\s*$"
+    r"|\d+\s*(?:,|ve|veya|and|or)\s*$"
 )
 NUMBER_WORDS = {"bir": 1, "iki": 2, "üç": 3, "one": 1, "two": 2, "three": 3, "a": 1}
-UNIT_DAYS = {"gün": 1, "hafta": 5, "ay": 20, "day": 1, "week": 5, "month": 20}  # ~20 gün/ay
+# ~20 işlem günü/ay; yıl = 12 × 20 (G5, docs/harness.md)
+UNIT_DAYS = {"gün": 1, "hafta": 5, "ay": 20, "yıl": 240, "day": 1, "week": 5, "month": 20,
+             "year": 240}  # fmt: skip
 MONTHS = {
     "ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
     "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12,
@@ -130,6 +148,7 @@ NAMED_DATE = re.compile(r"\b(\d{1,2}) (" + "|".join(ALL_MONTHS) + r"),? (20\d{2}
 NAMED_DATE_EN = re.compile(
     r"\b(" + "|".join(MONTHS_EN) + r") (\d{1,2}),? (20\d{2})\b", re.IGNORECASE
 )
+MONTH_YEAR = re.compile(r"\b(" + "|".join(ALL_MONTHS) + r")\w*,? (20\d{2})\b", re.IGNORECASE)
 FULL_DATE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(20\d{2})\b|\b(20\d{2})-(\d{2})-(\d{2})\b")
 YEAR_RANGE = re.compile(r"\b(20\d\d)\s*[–-]\s*(20\d\d)\b")
 YEAR = re.compile(r"\b(20\d\d)\b")
@@ -260,7 +279,9 @@ def dates(text: str, as_of: str | None = None) -> tuple[str | None, str | None]:
     for m in YEAR.finditer(rest):
         if in_period(m[1]):
             lows.append(f"{m[1]}-01-01")
-            highs.append(_clip(f"{m[1]}-12-31", as_of))
+            # G4 (2026-11-28): "2024'ten bu yana", "since 2024" -> analiz tarihine kadar
+            start_mark = _mark(rest, m) == "start"
+            highs.append(as_of if start_mark else _clip(f"{m[1]}-12-31", as_of))
     return (min(lows) if lows else None, max(highs) if highs else None)
 
 
@@ -318,13 +339,19 @@ def sample_split(text: str, kind: str, as_of: str | None = None) -> tuple[dict, 
 
 
 def _window(lower: str) -> int | None:
-    match = WINDOW.search(lower)
-    if not match:
-        return None
-    number = match.group(1) or match.group(3) or "1"
-    unit = match.group(2) or match.group(4)
-    count = NUMBER_WORDS.get(number) or int(number)
-    return count * UNIT_DAYS[unit]
+    for match in WINDOW.finditer(lower):
+        number = match.group(1) or match.group(3) or "1"
+        unit = match.group(2) or match.group(4)
+        # Sayısız İngilizce "last year" karşılaştırma referansıdır ("versus the same period last
+        # year"); pencere ancak "the last/past year" biçiminde (G5).
+        if unit == "year" and not match.group(3) and not lower[: match.start()].endswith("the "):
+            continue
+        count = NUMBER_WORDS.get(number) or int(number)
+        return count * {_fold(k): v for k, v in UNIT_DAYS.items()}[unit]
+    for m in TRADING_DAYS.finditer(lower):  # G5: son/last olmadan, ufuk değilse
+        if not HORIZON_BEFORE.search(lower[: m.start()]):
+            return int(m[1])
+    return None
 
 
 def group_of_tickers(tickers: list[str]) -> str | None:
@@ -362,6 +389,11 @@ def future_mentions(text: str, as_of: str) -> list[str]:
         if day > as_of:
             out.append(day)
     rest = FULL_DATE.sub(" ", text)
+    # G1 (2026-11-28): günsüz ay-yıl ("Kasım 2026", "November 2026") ayın ilk günü olarak
+    for m in MONTH_YEAR.finditer(rest):
+        day = _iso(m[2], ALL_MONTHS[tr_lower(m[1])], 1)
+        if day > as_of:
+            out.append(day)
     out += [y for y in YEAR.findall(rest) if int(y) > int(as_of[:4])]
     return out
 
