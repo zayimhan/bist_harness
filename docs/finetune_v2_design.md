@@ -1,6 +1,24 @@
-# bist-ft2: veri çeşitlendirme ve yeniden eğitim tasarımı (taslak, onay bekliyor)
+# bist-ft2: veri çeşitlendirme ve yeniden eğitim tasarımı
 
-Durum: **tasarım; kod yok**. Gerekçe: CLI denemesinde (20261128-643e110d) ve router_set_v3'te
+Durum: §1–§8 ve kabul ölçütleri onaylı (75d9b0b); §1b (B1–B8) ve §1c (araç eklentileri) onaylı
+(2026-11-29, kararlar §0).
+
+## 0. Kullanıcı kararları (2026-11-29)
+
+1. Desteksiz sayı denetimindeki [DÜZELT] muafiyeti A4'teki gibi kapatılır (düzeltme mesajındaki
+   sayılar izinli metne girmez); FT SHA ve testler denetlenir.
+2. B3 onaylı, A3 kuralı koddan önce güncellenir: valuation_ratio → get_fundamental_metrics (yalnız
+   mevcut kalemler); ma_cross → calculate_indicators güncel SMA durumu; inflation_relation ve
+   rate_decision_relation → yalnız makro bağlam (TÜFE / politika faizi geçmişi), **kur ilişkisi
+   sınanmaz** (hisse argümanı verilmez). Cevaba deterministik not: "Araçlar X'i sınamıyor; aşağıdaki
+   yalnız Y'dir, iddianın kanıtı değildir." Tavsiye isteğinde ret her zaman; aday etiket asla.
+   up_streak ve macd_condition eklentilerden sonra desteklenmeyen listesinden çıkar.
+3. B8 (uzunluk bütçesi) ve temel veri şablonunda sorulan ufukların yazılması onaylı; bist-ft2 verisi
+   bununla üretilir, ardından "sorulan ufuk" denetimi temel veri türünde de yumuşak ihlale döner.
+4. Q12: "desteklenmeyen istek → doğru şablon cevap" davranış ölçüsü sayılır (beklenti değişmez,
+   ölçüm düzeltmesi).
+5. Sıra: §8. Veri üretilince durulur: veri raporu ve her alt türden birer örnek konuşma (TR/EN
+   karışık, en az 12) kullanıcıya gelir; Colab paketlemesi onaydan sonra. Gerekçe: CLI denemesinde (20261128-643e110d) ve router_set_v3'te
 (W04, W05, W19, W20) bist-ft, sorunun söylediği örüntü yerine eğitimde gördüğü tek örüntüyü
 (`week_sequence DDDUU`) çağırdı. FT verisinde araç parametreleri sabitlenmiş (teşhis, eğitim
 bölümü 840 örnek, `finetune/data/train.jsonl` içindeki çağrılar sayıldı):
@@ -41,6 +59,55 @@ Desteklenmeyen istek için ideal cevap gerekçeli INVESTIGATE / ANALYSIS_UNSAFE'
 | S5 | faiz kararı ilişkisi (araç sınamıyor) | `get_macro_context` bağlam | gerekçeli INVESTIGATE: faiz ilişkisi sınanmadı (P16 türü) |
 | GEN, OUT | mevcut | mevcut | mevcut |
 
+## 1b. Tarama turu bulguları B1–B8 (kullanıcı, 2026-11-28; harness tarafı A1–A4 ayrı)
+
+Kaynak: bist-ft ile (b) açıkken 17 soruluk tarama (`eval/scan_set_v1.jsonl`; önce/sonra
+docs/evaluation.md "Tarama turu"). Harness düzeltmeleri A1–A4 (docs/harness.md) kullanıcıya giden
+yanlış cevabı engeller; aşağıdakiler modelin kendisinin doğru davranmasını öğreten veri değişiklikleridir.
+
+| # | Bulgu | Veri / şablon değişikliği | Ölçüm |
+|---|---|---|---|
+| B1 | Parametreler sabit (param_set_v2 Q15: run_backtest `reversal_event` hiç çağrılmıyor; Q10, Q11 sorulan ufuk verilmiyor); sorulan ufuk seçilmiyor (GUBRF 10 soruldu, 5 cevaplandı); koşullar sabit ikili; dönem ayrımı eğitimden kopyalanıyor (SASA, KCHOL 2025-06-20/21) | §1 alt türleri ve §2 kotaları; ideal çağrının `horizons`'u = sorulan ufuklar, soru ufuk söylemiyorsa verilmez (aracın varsayılanı); `conditions` yalnız sorudaki koşullar, S3'te koşulsuz soru ≥ %40; takvim sorularında dönem dağılımı 1/3 iki aralık, 1/3 tek aralık, 1/3 dönemsiz (ideal çağrı router'ın verdiği dönem, "Örneklem dışı: yok" ise `out_of_sample` yok) | param_set_v2 (E1–E4), A4 "sorulan ufuk" sayımı |
+| B2 | Kanıt sadakati: kısa cevap iddiası kanıtla çelişiyor (GARAN "beat −1,11", ASELS "p 15,8 puan", TUPRS korelasyon adı) | öğretmen cevap şablonlarında yön sözcüğü sayının işaretinden türetilir (yendi/geride kaldı, beat/did not beat), p yalnız p alanından, korelasyon adı alandan (`stock_*` hisse–kur, `xu100_*` XU100–kur, `excess_*` fazla getiri–kur); **karşıt örnekler**: "-fix" varyantı A4 hata türleriyle (ilk cevap bilinçli hatalı, öğretilmez; [DÜZELT] sonrası doğru cevap öğretilir), senaryoların %8'i, dört hata türü eşit | A4 yakalama sayısı (tarama, param setleri), K5 |
+| B3 | Desteklenmeyen istekler (F/K, enflasyon, faiz kararı, golden cross, MACD koşulu) | açıkça söylenir + en yakın desteklenen analiz + fark; aşağıdaki "Desteklenmeyen istek planları" kararı gerekli. MACD koşulu ve yükseliş serisi araç eklentisiyle desteklenir hâle gelir (§1c) | tarama T10–T16, param_set_v2 Q12 |
+| B4 | İki hisse karşılaştırması genel soru sayıldı (THYAO–PGSUS) | A3 `relative_comparison` planı için senaryolar: aynı grup ve farklı grup (XU100'e göre), eğitimde 8 senaryo (TR+EN); cevap: her hissenin pencere getirisi, birbirine ve benchmark'a göre fark, lider; etiket tanımlayıcı (WATCH/INVESTIGATE) | yeni karşılaştırma soruları (param_set_v3, kullanıcı) |
+| B5 | Tanımlayıcı soruda istenen göstergelerin hepsi cevaplanmıyor (AKBNK'de MACD yok); temel veri cevabı sorulan ufukları yazmıyor | GEN şablonu sorudaki her göstergeye bir kanıt satırı (RSI, MACD, Bollinger, SMA/EMA, ATR, KAMA, Supertrend, Ichimoku); tamlık ifadeleri gösterge başına; `fundamental_reaction` şablonu sorulan her ufku yazar (A4'te bu tür bilgi düzeyinde, ft2 verisiyle yumuşak ihlale alınır) | tamlık (K5), A4 ufuk |
+| B6 | Az görülen olay türlerinde bozuk dil (MGROS KAMA: "alt kümme", "altıncı ufukta") | her olay türü için TR/EN olay adı ve yön sözlüğü (KAMA altına iniş, RSI tepesi, Supertrend düşüşe dönüş, buluttan aşağı kırılım; beklenen yön düşüşse "düşüş sürdü"); şablon testi: 11 olay × 2 dil yer tutucu ve İngilizce/Türkçe karışma yok; veri raporunda olay türü başına örnek sayısı | tarama T05, elle okuma listesi |
+| B7 | ENTITY_MISMATCH düzeltmesine uymama (EREGL, KCHOL, ARCLK aynı argümanı tekrar; param_set_v2 Q02 türü düzeltti ama `signs` alanını bıraktı → INVALID_PARAMS) | hata/toparlanma varyantı ENTITY_MISMATCH (§2, %10): bilinçli yanlış çağrı (öğretilmez) → harness ipucu → ipucundaki alanla düzeltilmiş çağrı (öğretilir); alanlar dengeli: pattern, event_type, fx, improvement, in_sample/out_of_sample, group/tickers | E4b (REPEATED_ARGUMENTS ≤ 3) |
+| B8 | Cevapta tekrar döngüsü: 2048 sınırında kesilme (tarama T02, T17; param_set_v2 Q01, Q13 ×2); A1 teslimi engeller, model davranışı sürer | öğretmen cevapları uzunluk bütçeli (kanıt satırı en çok 6, toplam ≤ 600 token; mevcut en uzun öğretmen cevabı ölçülüp raporlanır), cevap Etiket satırıyla biter; veri raporunda cevap token dağılımı | ANSWER_TRUNCATED sayısı (tarama, param setleri, Faz 7 koşuları): bist-ft2'de 0 hedef, kabul ölçütü değil |
+
+**Desteklenmeyen istek planları (B3, onaylı; kararlar §0.2):** A3'te bütün desteklenmeyen istekte
+araç durumu çalışmıyordu, şablon cevap gidiyordu. B3 "en yakın desteklenen analizi yap ve farkı
+belirt" diyor. Onaylanan planlar (inflation_relation ve rate_decision_relation'da kur ilişkisi
+sınanmaz):
+
+| Kod | En yakın desteklenen analiz | Cevapta fark |
+|---|---|---|
+| valuation_ratio | get_fundamental_metrics (yalnız mevcut kalemler: net kâr, FAVÖK marjı, ND/FAVÖK) | F/K hesaplanamaz (hisse sayısı/piyasa değeri verisi yok) |
+| inflation_relation | get_macro_context bağlamı (TÜFE, reel faiz; hisse verilmez, kur ilişkisi sınanmaz) | enflasyon–getiri ilişkisi sınanmadı |
+| rate_decision_relation | get_macro_context bağlamı (politika faizi geçmişi, son karar ve değişim tarihi; hisse verilmez) | karar sonrası getiri olay çalışması yok |
+| ma_cross | calculate_indicators (SMA/EMA güncel durumu) | kesişim olay çalışması yok; başka olay (kama_cross) kesişim gibi sunulmaz |
+
+Bu planlarda etiket ANALYSIS_UNSAFE değil INVESTIGATE olabilir (analiz var, sınama yok); gate
+aday etiketi yasaklar. Onaylanırsa A3 kuralı güncellenir (kod öncesi kural), öğretmene aynı
+planlarla senaryo eklenir (S5 faiz %15 kotası bu plana geçer).
+
+## 1c. Araç eklentileri (yeniden eğitimle birlikte; A'da desteklenmeyen kalır)
+
+| | `test_weekday_pattern` streak_reversal `direction` | `detect_reversal_events` MACD histogram koşulu |
+|---|---|---|
+| Tanım | `direction: "down" \| "up"` (varsayılan `down`, bugünkü davranış). `up`: n ardışık yükseliş günü sonrası m günlük bileşik getiri; beklenen yön düşüş (dönüş), karşılaştırma işareti −1 | `conditions` enum'una `macd_hist_rising` (hist[t] > hist[t−1]), `macd_hist_falling` (hist[t] < hist[t−1]); MACD 12/26/9, düzeltilmiş kapanış, ısınma DATA_START'tan (docs/indicators.md ile aynı); olay günü t'de değerlendirilir (look-ahead yok) |
+| Analitik | `calendar_patterns.streak_events(returns, n, direction)` | `analytics` koşul maskesi (mevcut `rsi_low` vb. ile aynı yer) |
+| Şema bütçesi | +~25 token (test_weekday_pattern 413 → ~440) | +~12 token (detect_reversal_events 388 → ~400) |
+| Toplam | kompakt şemalar 3.449 → ~3.490 (ara tavan 4.000); istek başına alt küme (technical plan iki durum, weekday tek durum) ≤ 2.500 kalır | |
+| Testler | sentetik seride yükseliş serisi olayları; `direction` verilmezse zarf bayt bayt aynı (mevcut altın zarflar); `policy._pattern_matches` yönü karşılaştırır; `params.up_streak` → `{"type": "streak_reversal", "direction": "up", "n"}` ve `up_streak` desteklenmeyen listesinden çıkar | sentetik histogramda maske; koşul istenmezse zarf bayt bayt aynı; `params.CONDITIONS` "MACD histogramı yükselirken / rising" → `macd_hist_rising`; "MACD pozitif/sinyal kesişimi" gibi diğer MACD durumları desteklenmeyen kalır (`macd_condition`) |
+| Veri üreticisi | S2 streak alt türü: düşüş %60, yükseliş %40 | S3 koşul kotası: MACD histogram koşulları %15 |
+| Sürüm | araç `version` artırılır; replay eski günlükleri eski sürümle değil yeni kodla koşar (varsayılan parametrede aynı çıktı testi bunu güvenceler) | aynı |
+
+Sıra notu: eklentiler şemayı değiştirir; bist-ft'nin kabul karşılaştırmasındaki (K1–K9, E1–E4)
+taban değerleri **eklentilerden sonraki** harness ve şemayla yeniden ölçülür (bugünkü param_set_v2
+ölçümü "eklenti öncesi" taban olarak ayrıca raporlanır).
+
 Soru kalıpları: her alt tür için TR ve EN'de en az 8 router'dan geçen kalıp (mevcut kural), yeni
 kalıplar **param_set_v1, param_set_v2, router setleri ve hocanın soruları ile 8-gram örtüşmesiz** (sızıntı testi
 `tests/test_finetune_templates.py`, `tests/test_finetune_data.py` param_set denetimi).
@@ -55,7 +122,11 @@ kalıplar **param_set_v1, param_set_v2, router setleri ve hocanın soruları ile
   koşul ikilileri en çok %15'er; S1 strateji %20 reversal_event/variant; S4 dört ölçü eşit; S5
   eurtry %35, faiz ilişkisi (desteklenmeyen) %15.
 - Hata/toparlanma varyantlarına yeni hata türü: **ENTITY_MISMATCH** (bilinçli yanlış parametre →
-  harness düzeltmesi → düzeltilmiş çağrı) %10; W10'daki "aynı argümanı tekrar" davranışını hedefler.
+  harness düzeltmesi → düzeltilmiş çağrı) %10; W10'daki "aynı argümanı tekrar" davranışını hedefler
+  (B7: alanlar dengeli).
+- B2 "-fix" varyantı A4 hata türleriyle %8; B4 karşılaştırma 8 senaryo (GEN kotası 9 → 13, S1 34 →
+  30); B5 GEN gösterge soruları en az 2 gösterge; B6 olay türü kotası (S3 içinde her olay türünden
+  en az 2 senaryo).
 - Tarihler ve bölümler: öncekiyle aynı kurallar (eğitim 2025-06-30, 2025-12-31, 2026-03-31;
   doğrulama 2025-09-30; test 2026-06-30; hocanın hisseleri ve PERAKENDE yalnız değerlendirme).
   `start` çeşitlendirilir (2024-01-01, 2024-07-01, 2025-01-01, as_of − 1 yıl).
@@ -136,12 +207,12 @@ bazında (soru × dil × 2 tekrar), beklenen parametresi olan koşular üzerinde
 
 | | Ölçüt | bist-ft taban | Eşik |
 |---|---|---|---|
-| E1 | param_set_v2, tüm alanlar ilk çağrı | (v2'de ölçülür) | ≥ %80 |
-| E1b | param_set_v2, örüntü alanı ilk çağrı | (v2'de ölçülür) | ≥ %75 |
+| E1 | param_set_v2, tüm alanlar ilk çağrı | %42,5 (17/40; eklenti öncesi, be8d3bb) | ≥ %80 |
+| E1b | param_set_v2, örüntü alanı ilk çağrı | %0 (0/12) | ≥ %75 |
 | E2 | param_set_v2, tüm alanlar ilk çağrı, bist-ft'ye göre fark | — | ≥ +25 puan |
 | E3 | param_set_v1 ve router_set_v3 S2–S5, tüm alanlar ilk çağrı (ayrı ayrı) | %56 / %64 | ≥ %80 |
-| E4 | param_set_v2, tüm alanlar çalışan çağrı | (v2'de ölçülür) | ≥ %90 |
-| E4b | ENTITY_MISMATCH sonrası aynı argümanı tekrar (REPEATED_ARGUMENTS) sayısı, tüm param setleri | param_set_v1 + v3: 9 koşu (base 3) | ≤ 3 (base düzeyi) |
+| E4 | param_set_v2, tüm alanlar çalışan çağrı | %57,5 (23/40) | ≥ %90 |
+| E4b | ENTITY_MISMATCH sonrası aynı argümanı tekrar (REPEATED_ARGUMENTS) sayısı, tüm param setleri | param_set_v1 + v3: 9 koşu (base 3); param_set_v2: 6 | ≤ 3 (base düzeyi) |
 
 **K1–K9 toleransları (non-inferiority; bist-ft değeri "Faz 7 sonuçları" ve normalizasyon sonrası
 satırı, yeniden ölçülen değer esastır):**
@@ -174,9 +245,13 @@ sonra, bist-ft2'den önce).
    değişikliği yok; sızıntı testi v2'yi kapsar).
 1a. Kullanıcı bist-ft ile (b) açıkken terminalde tarama turu yapar (bu sırada Ollama kullanılmaz,
    harness değişmez). Tarama bulguları (c)'nin kapsamına eklenir.
-1b. bist-ft param_set_v2 taban çizgisi (`eval/run_open_eval.py --set eval/param_set_v2.jsonl`).
-2. Şema örnekleri (a) + test; fmt_v3 + test; öğretmen alt türleri ve cevap şablonları (+ altın
-   konuşmalar fmt_v3 ile yeniden).
+1b. bist-ft param_set_v2 taban çizgisi (`eval/run_open_eval.py --set eval/param_set_v2.jsonl`),
+   A1–A4 sonrası harness ile ("eklenti öncesi" taban).
+1c. Karar: desteklenmeyen istek planları (§1b); onaylanırsa A3 kuralı güncellenir (kod öncesi).
+2. Araç eklentileri (§1c, ayrı commit'ler: tanım → analitik → araç → harness çıkarımı); şema
+   örnekleri (a) + test; fmt_v3 + test; öğretmen alt türleri, B1–B8 şablonları ve karşıt örnekler
+   (+ altın konuşmalar fmt_v3 ile yeniden).
+2a. bist-ft tabanının eklenti sonrası harness/şemayla yeniden ölçümü (K1–K9, param setleri).
 3. Veri üretimi, veri raporu, sızıntı testleri; şablon testi (HF = Ollama).
 4. Colab (ya da Kaggle) eğitimi, GGUF, `ollama create bist-ft2`, FT şablon testi.
 5. Değerlendirme: Faz 7 koşuları + param setleri; kabul ölçütleri; rapor.
