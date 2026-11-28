@@ -668,3 +668,30 @@ görülmeden, öğretmen taramasıyla):
 Test: `tests/test_harness_validator_a4.py` (her denetimde yakalanan ve yakalanmayan örnekler;
 olumsuzluk kalıpları "did not beat", "lagged", "yenemedi", "geride kaldı").
 
+## B3: desteklenmeyen istekte en yakın desteklenen analiz (2026-11-29, kullanıcı kararı; kod öncesi)
+
+A3'te bütün desteklenmeyen istekte (`whole`) araç durumu çalışmıyor, şablon cevap gidiyordu. B3
+kararıyla bu kodlar için **en yakın desteklenen analiz planı** çalışır, cevaba deterministik not
+eklenir. Tür etiketleri tanımlayıcıdır (`general_descriptive` gate'i): aday etiket asla verilmez;
+tavsiye isteğinde ret her zaman geçerli (mevcut RISK_GATE ve doğrulayıcı).
+
+| Kod | Plan | Durum ve araç | ENTITY_MISMATCH | Not (Y) |
+|---|---|---|---|---|
+| valuation_ratio | `nearest_fundamentals` | LOAD_FUNDAMENTALS: get_fundamental_metrics | ticker | mevcut temel metrikler (yalnız tablolardaki kalemler) |
+| ma_cross | `nearest_indicators` | CALCULATE_TECHNICALS: calculate_indicators (bağlam penceresi as_of − 101 gün) | ticker | güncel SMA/EMA durumu |
+| inflation_relation | `nearest_macro` | LOAD_MACRO_CONTEXT: get_macro_context | **ticker verilmez** (kur ilişkisi sınanmaz) | makro bağlam (TÜFE, reel faiz) |
+| rate_decision_relation | `nearest_macro` | LOAD_MACRO_CONTEXT: get_macro_context | **ticker verilmez** | makro bağlam (politika faizi geçmişi) |
+
+- **Not satırı** Kanıt başlığının hemen altına: TR "- Not: Araçlar X'i sınamıyor; aşağıdaki yalnız
+  Y'dir, iddianın kanıtı değildir." EN "- Note: The tools do not test X; what follows is only Y, not
+  evidence for the claim." [HARNESS] mesajında da aynı bilgi ("Desteklenmiyor: …; sınanmış gibi
+  sunma").
+- **"Verilmez" denetimi:** `get_macro_context` çağrısında `ticker` (ve `fx`) verilirse
+  ENTITY_MISMATCH, ipucu "ticker verme" / "omit ticker" (dönem alanlarındaki `{}` kuralının
+  genellemesi). Tek düzeltme turu ve tekrar politikası aynı.
+- Plan seçimi: birden çok kod varsa sıra valuation_ratio > ma_cross > rate_decision_relation >
+  inflation_relation. `up_streak` (ve kısmi `macd_condition`) araç eklentilerine kadar A3
+  davranışında kalır (şablon / not), eklentilerden sonra desteklenmeyen listesinden çıkar.
+- Zorunlu durum başarısız olursa A2 şablonu; analiz yapılırsa model cevabı + not satırı.
+- Değişmezlik: öğretmen verisinde bu kodlar tetiklenmiyor (A3 denetimi); FT SHA ve altınlar
+  denetlenir. Tarama T11, T15, T16 ve param_set_v2 Q12 bu planlarla çalışır.
