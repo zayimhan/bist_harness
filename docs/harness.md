@@ -348,6 +348,68 @@ aksine). Mevcut tek tekrar mekanizması kullanılır:
   `tests/test_harness_entity.py` (tetiklenme, aynı argümanla tekrarda başarısızlık, "lira" ve
   bağlam çağrısında tetiklenmeme). FT verisi SHA'ları ve altın konuşmalar aynı; tüm testler geçer.
 
+### Sorudan parametre çıkarımı ve ENTITY_MISMATCH genişletmesi (2026-11-28; kod öncesi)
+
+Teşhis (CLI denemesi, 20261128-643e110d): "cuma günleri ortalamadan fazla yükseliş" sorusunda FT ve
+base `test_weekday_pattern`'i `week_sequence DDDUU` ile çağırdı; FT verisindeki 56 hedefin 56'sı
+DDDUU, şemada "ör. DDDUU" örneği var. router_set_v3'te W04, W05, W19, W20 de aynı. Karar: önce
+harness güvenlik ağı (b), sonra veri çeşitlendirme ve yeniden eğitim (c).
+
+**Çıkarım** (`harness/params.py`, `extract_params(soru, tür)`; `Route` alanı değildir, altın
+konuşmalar değişmez). İlke: **tutucu** — tek ve açık kalıp yoksa alan çıkarılmaz (None) ve denetim
+tetiklenmez. Kurallar TR/EN, sözcük sınıflarıyla:
+
+- **Örüntü (weekday_pattern):**
+  - `weekday_effect`: "haftanın günü / hangi gün / day of the week / weekday effect" ya da **tek** gün
+    adı + karşılaştırma ("ortalamadan fazla/farklı", "diğer günler", "differ", "other weekdays",
+    "tends to rise/fall" olmadan yön dizisi kurulamıyorsa).
+  - `week_sequence`: gün adları ve aralıkları ("Pazartesi–Çarşamba", "Monday to Wednesday",
+    "haftanın ilk üç günü") yön sözcükleriyle (düş-/fall/decline/drop → D; yüksel-/artış/toparlan/
+    rise/recover/gain → U) en az iki grup halinde eşleşirse; anılmayan günler A. Koşul günü sayısı
+    (`condition_days`) varsayılan bloktan farklıysa (ör. salı düşüş → çarşamba: ADUAA, 2) verilir.
+  - `streak_reversal`: "art arda / üst üste / ardışık N gün düş-", "N days in a row", "N consecutive
+    (down/declining) days" → n; "sonraki M gün / next M days / M. gün (sonraki gün)" → m.
+  - `large_move_reversal`: "%X'ten fazla / X%'den fazla düş-", "dropped more than X%" → eşik X;
+    "sonraki 1 ve 5 gün / next 1 and 5 days" → ufuklar.
+- **Olay türü (technical_reversal):** tek açık olay ifadesi: Bollinger alt/üst/orta bant →
+  bb_lower_touch / bb_upper_touch / bb_middle_test; "Supertrend yükselişe/düşüşe döndü", "flip/turn
+  up/down" → supertrend_flip_up/down; "bulutun üstüne/altına çık-in", "break above/below the
+  cloud" → cloud_breakout_up/down; "KAMA'yı yukarı/aşağı kes-", "cross above/below KAMA" →
+  kama_cross_up/down; RSI dip/zirve → rsi_trough/rsi_peak **yalnız başka olay ifadesi yoksa**
+  (aksi hâlde RSI dibi koşuldur: hocanın S3'ü). Birden çok olay ifadesi → None.
+- **Koşullar ve ufuklar:** çıkarılır (yüksek hacim → high_volume, "Supertrend düşüş yönündeyken" →
+  supertrend_down, bulutun altında/üstünde/içinde → below/above/in_cloud, RSI dibi koşul olarak →
+  rsi_low; "N ve M gün" → ufuklar) ama **yalnız ölçülür**, düzeltme turu açmaz (koşul ve ufuk
+  seçimi yorum gerektirir; yanlış düzeltme riski).
+- **Strateji (run_backtest):** sector_catch_up sorusu → sector_catch_up; "strateji/strategy/backtest"
+  + olay ifadesi → reversal_event (olay türü yukarıdaki gibi); "varyant A–D / variant A–D" →
+  variant_a–d; tutma süresi "N gün tut / hold for N days" → hold (yalnız ölçülür).
+- **Kur:** `fx_of` (değişmedi).
+- **İyileşme ölçüsü (fundamental_reaction):** tek ölçü anılırsa: "net borç/FAVÖK" → net_debt_to_ebitda,
+  "hasılat büyümesi / revenue growth" → revenue_growth, "FAVÖK marjı / EBITDA margin" →
+  ebitda_margin, "net kâr büyümesi/artışı / net income grew/growth" → net_income_growth; birden çok
+  ölçü anılırsa (hocanın S4'ü: marj ve net borç/FAVÖK) None.
+
+**ENTITY_MISMATCH genişletmesi** (`ModelState.entity_check` artık (araç, alanlar) çiftleri):
+
+| Plan / durum | Araç | Denetlenen |
+|---|---|---|
+| weekday_pattern / RUN_BACKTEST | test_weekday_pattern | hisse, örüntü (tür + signs/condition_days, n/m, eşik) |
+| technical_reversal / RUN_PATTERN_AND_REVERSAL_ANALYSIS | detect_reversal_events | hisse, olay türü |
+| technical_reversal / RUN_PATTERN_AND_REVERSAL_ANALYSIS | run_backtest | hisse, strateji |
+| sector_catch_up / RUN_BACKTEST | run_backtest | strateji (hisse yok: grup sorusu) |
+| fundamental_reaction / LOAD_FUNDAMENTALS | get_fundamental_metrics | hisse |
+| fundamental_reaction / RUN_BACKTEST | calculate_fundamental_change | hisse, iyileşme ölçüsü |
+| macro_relation / LOAD_MACRO_CONTEXT | get_macro_context | hisse, kur |
+
+Düzeltme metni somut değeri verir (ör. `test_weekday_pattern: pattern={"type": "weekday_effect"}
+ver`); tekrar hakkı 1, aynı argüman REPEATED_ARGUMENTS. Router varlığı/çıkarım yoksa tetiklenmez.
+
+**Doğrulama:** çıkarım birim testleri v3 ve param_set dışı örneklerle; router setlerinde ve
+param_set_v1'de çıkarım ham raporlanır (param_set beklentisi `tool_mapping`); FT verisi SHA'ları ve
+altın konuşmalar aynı kalmalı (öğretmen sorularında çıkarım ya öğretmen argümanıyla aynı ya da
+None).
+
 ## CLI: `bist-ask` (`cli.py`, 2026-11-28)
 
 Harness'i terminalden çalıştıran tek komut (`pyproject.toml` `[project.scripts]`; kurulum
