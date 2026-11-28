@@ -49,6 +49,16 @@ def test_param_alignment_first_and_executed():
     assert out["horizons"] == {"first": False, "executed": False}  # ufuklu araç çağrılmadı
 
 
+def test_omitted_horizons_use_what_the_tool_shows():
+    calls = [{"name": "calculate_fundamental_change", "eid": "E1", "arguments": {}}]
+    assert ro.param_alignment(calls, {"horizons": [5]})["horizons"]["first"]  # varsayılan 1/5/20
+    calls = [{"name": "detect_reversal_events", "eid": "E1", "arguments": {}}]
+    out = ro.param_alignment(calls, {"horizons": [3, 10]})["horizons"]
+    assert out == {"first": False, "executed": False}  # görünüm yalnız h=5
+    calls = [{"name": "run_backtest", "eid": "E1", "arguments": {"horizons": [5], "hold": 10}}]
+    assert ro.param_alignment(calls, {"horizons": [5, 10]})["horizons"]["executed"]  # hold eklenir
+
+
 def test_expected_params_prefers_tool_mapping():
     row = {"question": "x", "tool_mapping": {"tool": "get_macro_context", "fx": "eurtry"}}
     result = {"route": {"question_type": "macro_relation"}, "question": "x"}

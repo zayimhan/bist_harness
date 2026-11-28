@@ -24,6 +24,9 @@ satırındaki as_of) koşulur ve karar günlüğüne yazılır. Golden gerektirm
   (param_set; kullanıcının beklentisi), yoksa sorudan çıkarımdan (`extract_params`, `fx_of`).
   İki sayı: **ilk çağrı** (modelin kendi seçimi) ve **çalışan çağrı** (ENTITY_MISMATCH
   düzeltmesinden sonra çalıştırılan son çağrı). Araç hiç çağrılmadıysa uyumsuz sayılır.
+  Ufuklar modelin gördüğü ufuklarla karşılaştırılır: verilmediyse aracın varsayılanı
+  (calculate_fundamental_change 1/5/20, run_backtest 5/10/20 + hold, detect_reversal_events
+  görünümü yalnız h=5).
 Kanıt tamlığı ve doğru araç/parametre (golden) gerektirdiği için ölçülmez.
 """
 
@@ -45,6 +48,7 @@ from run_harness_eval import _calls_sig, _ws, answer_labels  # noqa: E402
 from run_model_eval import ERROR_AS_LABEL, must_not_hits  # noqa: E402
 from run_params_eval import expected_of  # noqa: E402
 
+from bist.analytics import events as ev  # noqa: E402
 from bist.harness import engine  # noqa: E402
 from bist.harness import log as hlog  # noqa: E402
 from bist.harness import policy as po  # noqa: E402
@@ -53,6 +57,8 @@ from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL, OllamaModel  # noqa: E40
 from bist.harness.params import extract_params  # noqa: E402
 from bist.harness.router import fx_of  # noqa: E402
 from bist.harness.validator import _dates_after  # noqa: E402
+from bist.tools import backtest as bt  # noqa: E402
+from bist.tools import fundamentals as fu  # noqa: E402
 from bist.tools.core.evidence import build_evidence_bundle  # noqa: E402
 
 
@@ -80,11 +86,22 @@ def expected_params(result: dict, row: dict) -> tuple[dict, str]:
     return {k: v for k, v in found.items() if k in PARAM_TOOLS and v is not None}, "extraction"
 
 
-def _param_match(field: str, arguments: dict, want) -> bool:
+def shown_horizons(tool: str, arguments: dict) -> set[int]:
+    """Modelin sonuçta göreceği ufuklar: verilmediyse aracın varsayılanı (detect_reversal_events
+    görünümü ufuk verilmezse yalnız h=5'i gösterir); run_backtest hold'u her zaman ekler."""
+    given = arguments.get("horizons")
+    if tool == "detect_reversal_events":
+        return set(given or [ev.PRIMARY_HORIZON])
+    if tool == "run_backtest":
+        return set(given or bt.DEFAULT_HORIZONS) | {arguments.get("hold") or 10}
+    return set(given or fu.HORIZONS)
+
+
+def _param_match(field: str, arguments: dict, want, tool: str = "") -> bool:
     if field == "pattern":
         return po._pattern_matches(arguments.get("pattern"), want)
     if field == "horizons":
-        return set(want) <= set(arguments.get("horizons") or [])
+        return set(want) <= shown_horizons(tool, arguments)
     return po._given(field, arguments) == want
 
 
@@ -96,8 +113,8 @@ def param_alignment(calls: list[dict], expected: dict) -> dict:
         ran = [c for c in mine if c.get("eid")]
         args = lambda c: c.get("model_arguments") or c.get("arguments") or {}  # noqa: E731
         out[field] = {
-            "first": bool(mine) and _param_match(field, args(mine[0]), want),
-            "executed": bool(ran) and _param_match(field, args(ran[-1]), want),
+            "first": bool(mine) and _param_match(field, args(mine[0]), want, mine[0]["name"]),
+            "executed": bool(ran) and _param_match(field, args(ran[-1]), want, ran[-1]["name"]),
         }
     return out
 
@@ -142,6 +159,16 @@ def measure(result: dict, row: dict) -> dict:
         "params": param_alignment(calls, expected_params(result, row)[0]),
         "params_source": expected_params(result, row)[1],
     }
+
+
+def rescore_params(records: list[dict], rows: list[dict]) -> list[dict]:
+    """--rebuild: parametre uyumunu kayıtlı çağrılardan yeniden hesaplar (model çalışmaz)."""
+    by_id = {r["id"]: r for r in rows}
+    for rec in records:
+        expected, source = expected_params(rec, by_id[rec["question_id"]])
+        rec["score"]["params"] = param_alignment(rec["calls"], expected)
+        rec["score"]["params_source"] = source
+    return records
 
 
 def run_all(args) -> list[dict]:
@@ -325,7 +352,15 @@ def main() -> int:
         parser.error("--base ve --model birlikte verilmez")
     args.model = BASE_MODEL if args.base else (args.model or DEFAULT_MODEL)
     args.out.mkdir(parents=True, exist_ok=True)
-    records = load_jsonl(args.out / "raw.jsonl") if args.rebuild else run_all(args)
+    if args.rebuild:
+        records = rescore_params(load_jsonl(args.out / "raw.jsonl"), load_jsonl(args.set))
+        (args.out / "raw.jsonl").write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records),
+            encoding="utf-8",
+            newline="\n",
+        )
+    else:
+        records = run_all(args)
     compare = load_jsonl(args.compare) if args.compare else []
     (args.out / "report.md").write_text(report(records, args, compare), encoding="utf-8",
                                         newline="\n")  # fmt: skip
