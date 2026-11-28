@@ -295,6 +295,50 @@
       "sha256": "d57f60e0e5135d6dfaadf0843f33adc55fea077ebf13563102750da10c8671bb",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2023_4/GARAN-TGB_1243379_2023_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": true,
+        "notification_id": "1243379",
+        "period_end": "2023-12-31",
+        "published_at": "2024-01-29 18:14:43",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2023-12-31",
+      "last_date": "2023-12-31",
+      "rows": 1334,
+      "sha256": "b1d621a0fda1e132eafd16cec1ec6afdaa19d7514da881e575f9b2ab2713e286",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2023_4/GARAN-TGB_1243383_2023_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": false,
+        "notification_id": "1243383",
+        "period_end": "2023-12-31",
+        "published_at": "2024-01-29 18:15:09",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2023-12-31",
+      "last_date": "2023-12-31",
+      "rows": 1334,
+      "sha256": "53140c543f845daa2e2c9703a082de6e97535baf6957ee15b5bdc377a66ccdad",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2023_4/GUBRF_1269142_2023_4.xls": {
       "downloaded_at_utc": "2026-11-22T13:26:03+00:00",
       "extra": {
@@ -314,6 +358,56 @@
       "last_date": "2023-12-31",
       "rows": 1266,
       "sha256": "1098aaa3c81f7fcf5fd9d3d6c6e0194ea0637089d2ad856756daed18faad2c21",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2023_4/ISATR-ISBTR-ISCTR-ISKUR-TIB_1249311_2023_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": false,
+        "notification_id": "1249311",
+        "period_end": "2023-12-31",
+        "published_at": "2024-02-13 18:54:42",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2023-12-31",
+      "last_date": "2023-12-31",
+      "rows": 1334,
+      "sha256": "e4963104b9a7b3c205ab2c31f10f7a60d69d94df57624f80d99a8658cc6a3a59",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2023_4/ISATR-ISBTR-ISCTR-ISKUR-TIB_1249321_2023_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": true,
+        "notification_id": "1249321",
+        "period_end": "2023-12-31",
+        "published_at": "2024-02-13 19:18:37",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2023-12-31",
+      "last_date": "2023-12-31",
+      "rows": 1334,
+      "sha256": "1e43df6d1c6f8e2434b5207539a5bf9221d22b10c502fb8614363926bfe8819c",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2023_4/ISMEN-IYM_1260054_2023_4.xls": {
@@ -508,6 +602,27 @@
       "sha256": "88e661d1136dbcd1aca57e5ea1c123ae240a50ead04a49df56a3b433b0d98b0f",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2023_4/SAHOL_1266047_2023_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "SAHOL"
+        ],
+        "consolidated": true,
+        "notification_id": "1266047",
+        "period_end": "2023-12-31",
+        "published_at": "2024-04-02 20:01:18",
+        "symbol": "SAHOL",
+        "template": "holding",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2023-12-31",
+      "last_date": "2023-12-31",
+      "rows": 1220,
+      "sha256": "36473ff5762570f838f101e1cb7628b17cabb3279803ab0fc8b1bd3ef005ed31",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2023_4/SASA_1255158_2023_4.xls": {
       "downloaded_at_utc": "2026-11-22T13:26:04+00:00",
       "extra": {
@@ -695,6 +810,50 @@
       "last_date": "2023-12-31",
       "rows": 866,
       "sha256": "b6941e437fb4ba4f7d06e297235f8bc1137ce403f72a4050111123d27df97e9b",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2023_4/YKB-YKBNK_1246305_2023_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": true,
+        "notification_id": "1246305",
+        "period_end": "2023-12-31",
+        "published_at": "2024-02-02 08:04:09",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2023-12-31",
+      "last_date": "2023-12-31",
+      "rows": 1334,
+      "sha256": "277738644004ace71e3d886bf053b2cd4ef7fe2b170f3a7a8906d3adcb0f5fcc",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2023_4/YKB-YKBNK_1246306_2023_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": false,
+        "notification_id": "1246306",
+        "period_end": "2023-12-31",
+        "published_at": "2024-02-02 08:04:38",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2023-12-31",
+      "last_date": "2023-12-31",
+      "rows": 1334,
+      "sha256": "b1afd9adcbff517067f47102228e1defdfc63a4ef5872484ce0e2c64ac57efc5",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2024_1/AKBNK_1279558_2024_1.xls": {
@@ -991,6 +1150,50 @@
       "sha256": "c36fd083dac883d4b38e2b5b2168b9b68df854c2475a14b7c8e7e476582fa956",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2024_1/GARAN-TGB_1278478_2024_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": true,
+        "notification_id": "1278478",
+        "period_end": "2024-03-31",
+        "published_at": "2024-04-29 08:00:21",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-03-31",
+      "last_date": "2024-03-31",
+      "rows": 1334,
+      "sha256": "a6be7aa4f12e8fe04c6269223f2ec150af4ae1f476e2acb02d7bbcbbff9ac08f",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_1/GARAN-TGB_1278479_2024_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": false,
+        "notification_id": "1278479",
+        "period_end": "2024-03-31",
+        "published_at": "2024-04-29 08:00:38",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-03-31",
+      "last_date": "2024-03-31",
+      "rows": 1334,
+      "sha256": "7682e22faa925c880f0560607c288b3595821269ca9a33755738065b228f8ebd",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2024_1/GUBRF_1300377_2024_1.xls": {
       "downloaded_at_utc": "2026-11-22T13:17:56+00:00",
       "extra": {
@@ -1010,6 +1213,56 @@
       "last_date": "2024-03-31",
       "rows": 1278,
       "sha256": "355cb7e97c13aa65a79f9d7af96aa8ff422162c1af08efef8be1c098df3c07b4",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_1/ISATR-ISBTR-ISCTR-ISKUR-TIB_1285167_2024_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": false,
+        "notification_id": "1285167",
+        "period_end": "2024-03-31",
+        "published_at": "2024-05-10 18:50:54",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-03-31",
+      "last_date": "2024-03-31",
+      "rows": 1334,
+      "sha256": "f04142dde8cea259d528382e6b1b209636bad55402db68846a5b117f793121be",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_1/ISATR-ISBTR-ISCTR-ISKUR-TIB_1285209_2024_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": true,
+        "notification_id": "1285209",
+        "period_end": "2024-03-31",
+        "published_at": "2024-05-10 19:53:49",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-03-31",
+      "last_date": "2024-03-31",
+      "rows": 1334,
+      "sha256": "4a3dbf4f051ad6b8bb12d76620d77014591f3ab0408f29794ee51b69bfc0e445",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2024_1/ISMEN-IYM_1299213_2024_1.xls": {
@@ -1204,6 +1457,27 @@
       "sha256": "563be9c6c5c1f4f5dc8dbb9de76b7550aec0c737d86e89bcd3787f4b288bafd7",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2024_1/SAHOL_1295100_2024_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "SAHOL"
+        ],
+        "consolidated": true,
+        "notification_id": "1295100",
+        "period_end": "2024-03-31",
+        "published_at": "2024-06-05 18:22:18",
+        "symbol": "SAHOL",
+        "template": "holding",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-03-31",
+      "last_date": "2024-03-31",
+      "rows": 1220,
+      "sha256": "cd1a858314257bcd97f78b4248c62e659dafea646cb4b6be920c144b00a3997c",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2024_1/SASA_1287961_2024_1.xls": {
       "downloaded_at_utc": "2026-11-22T13:17:57+00:00",
       "extra": {
@@ -1391,6 +1665,50 @@
       "last_date": "2024-03-31",
       "rows": 866,
       "sha256": "a7fa9518cf275f4b4b8cb35bad9901a313c990fc362b8c08c4a03187e155564d",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_1/YKB-YKBNK_1280362_2024_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": true,
+        "notification_id": "1280362",
+        "period_end": "2024-03-31",
+        "published_at": "2024-05-02 08:04:26",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-03-31",
+      "last_date": "2024-03-31",
+      "rows": 1334,
+      "sha256": "d082abefa42400d8b46bf59a7bc0c197d159d55f7a14eba2f2afcc6afededb21",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_1/YKB-YKBNK_1280363_2024_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": false,
+        "notification_id": "1280363",
+        "period_end": "2024-03-31",
+        "published_at": "2024-05-02 08:05:01",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-03-31",
+      "last_date": "2024-03-31",
+      "rows": 1334,
+      "sha256": "c6f3113cd4f3ab1babc5db29bc1fe7e0929cab876755669495bf3d5b4df62ddd",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2024_2/AKBNK_1316531_2024_2.xls": {
@@ -1687,6 +2005,50 @@
       "sha256": "9d99d6dab5883af2c1302d315224b8486e384bb566475fa68ff05c78c17a97b8",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2024_2/GARAN-TGB_1317151_2024_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": true,
+        "notification_id": "1317151",
+        "period_end": "2024-06-30",
+        "published_at": "2024-07-30 18:10:19",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-06-30",
+      "last_date": "2024-06-30",
+      "rows": 1496,
+      "sha256": "4b15a49755e9214319d4bdf949400fe86636e5744bc729d4e4d5201a1d617238",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_2/GARAN-TGB_1317152_2024_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": false,
+        "notification_id": "1317152",
+        "period_end": "2024-06-30",
+        "published_at": "2024-07-30 18:10:41",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-06-30",
+      "last_date": "2024-06-30",
+      "rows": 1496,
+      "sha256": "b390f5151cda3dc2680ec66d0a46469621606938c2830d52de4223e07dd50589",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2024_2/GUBRF_1337868_2024_2.xls": {
       "downloaded_at_utc": "2026-11-22T13:27:24+00:00",
       "extra": {
@@ -1706,6 +2068,56 @@
       "last_date": "2024-06-30",
       "rows": 1562,
       "sha256": "d31fa7c795282f7342535bfa1a65535f70ea9fb1bf6eee2368def519ad397849",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_2/ISATR-ISBTR-ISCTR-ISKUR-TIB_1322367_2024_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": false,
+        "notification_id": "1322367",
+        "period_end": "2024-06-30",
+        "published_at": "2024-08-07 18:43:02",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-06-30",
+      "last_date": "2024-06-30",
+      "rows": 1496,
+      "sha256": "34bbb32ae301248ba751473c801163213b57ddfec700493c61d7a76216573898",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_2/ISATR-ISBTR-ISCTR-ISKUR-TIB_1322414_2024_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": true,
+        "notification_id": "1322414",
+        "period_end": "2024-06-30",
+        "published_at": "2024-08-07 19:10:29",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-06-30",
+      "last_date": "2024-06-30",
+      "rows": 1496,
+      "sha256": "6e21b91353cd71ce44945e54625d76ee80a2958fa096add22f313c5da4ed469a",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2024_2/ISMEN-IYM_1339350_2024_2.xls": {
@@ -1900,6 +2312,27 @@
       "sha256": "abca5c0ded4db14192b1e593ff72e75e0ecc7386d0e2eff704c6808c806d298a",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2024_2/SAHOL_1328670_2024_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "SAHOL"
+        ],
+        "consolidated": true,
+        "notification_id": "1328670",
+        "period_end": "2024-06-30",
+        "published_at": "2024-08-28 19:31:05",
+        "symbol": "SAHOL",
+        "template": "holding",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-06-30",
+      "last_date": "2024-06-30",
+      "rows": 1470,
+      "sha256": "aff784020a3a5678f405bfab841736262463d3068fd1ccaac747e5a08f37d52f",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2024_2/SASA_1327559_2024_2.xls": {
       "downloaded_at_utc": "2026-11-22T13:27:25+00:00",
       "extra": {
@@ -2087,6 +2520,50 @@
       "last_date": "2024-06-30",
       "rows": 1134,
       "sha256": "52825518b37a8b9ed90196794c35a827eacb0b344f046ee94ebb5b62c10cdaa7",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_2/YKB-YKBNK_1317937_2024_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": true,
+        "notification_id": "1317937",
+        "period_end": "2024-06-30",
+        "published_at": "2024-07-31 08:04:08",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-06-30",
+      "last_date": "2024-06-30",
+      "rows": 1496,
+      "sha256": "82f62e1f002c48d8d18b69c5c7a5407978bfa05113fc68ed8e86ea2711797cc6",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_2/YKB-YKBNK_1317938_2024_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": false,
+        "notification_id": "1317938",
+        "period_end": "2024-06-30",
+        "published_at": "2024-07-31 08:04:33",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-06-30",
+      "last_date": "2024-06-30",
+      "rows": 1496,
+      "sha256": "1bf9c2982c45e1d7c5837d01773afa8457f0ba7193196e9500badff9268dee28",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2024_3/AKBNK_1350568_2024_3.xls": {
@@ -2383,6 +2860,50 @@
       "sha256": "2faa8a4a50ef934d31484759ea07a14cda646260cd48dc7e5c0444deb8724fb4",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2024_3/GARAN-TGB_1351595_2024_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": true,
+        "notification_id": "1351595",
+        "period_end": "2024-09-30",
+        "published_at": "2024-10-30 18:10:17",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-09-30",
+      "last_date": "2024-09-30",
+      "rows": 1496,
+      "sha256": "955cdb3af78c5c5b937b49d3497fa1ea80f349e89ec2d7659c0b20adea45809c",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_3/GARAN-TGB_1351601_2024_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": false,
+        "notification_id": "1351601",
+        "period_end": "2024-09-30",
+        "published_at": "2024-10-30 18:10:34",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-09-30",
+      "last_date": "2024-09-30",
+      "rows": 1496,
+      "sha256": "d0335738f2d397bafd99fb110d76c9dc20e4a9b8c14ede0c5438486c2ab3f4f6",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2024_3/GUBRF_1356718_2024_3.xls": {
       "downloaded_at_utc": "2026-11-22T13:28:32+00:00",
       "extra": {
@@ -2402,6 +2923,56 @@
       "last_date": "2024-09-30",
       "rows": 1562,
       "sha256": "fe9d75836c3f6a1e039288a456dd410af9447a409874c353de494d6ef5e2780d",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_3/ISATR-ISBTR-ISCTR-ISKUR-TIB_1353364_2024_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": false,
+        "notification_id": "1353364",
+        "period_end": "2024-09-30",
+        "published_at": "2024-11-04 18:22:35",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-09-30",
+      "last_date": "2024-09-30",
+      "rows": 1496,
+      "sha256": "9ac8b6c93e6eee4641ecde8050f2530916dcc191813262924ad480850fbdedb5",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_3/ISATR-ISBTR-ISCTR-ISKUR-TIB_1353390_2024_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": true,
+        "notification_id": "1353390",
+        "period_end": "2024-09-30",
+        "published_at": "2024-11-04 19:06:45",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-09-30",
+      "last_date": "2024-09-30",
+      "rows": 1496,
+      "sha256": "ff8850f4e9eeb10792b1e0140e346f138b3951a44b37a4c76d23c1bb1c96ae52",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2024_3/ISMEN-IYM_1356084_2024_3.xls": {
@@ -2596,6 +3167,27 @@
       "sha256": "5ae5961bba931ee19326b01cfd418402d210c745a86b3729dcd35158882216c7",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2024_3/SAHOL_1354473_2024_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "SAHOL"
+        ],
+        "consolidated": true,
+        "notification_id": "1354473",
+        "period_end": "2024-09-30",
+        "published_at": "2024-11-06 18:25:11",
+        "symbol": "SAHOL",
+        "template": "holding",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-09-30",
+      "last_date": "2024-09-30",
+      "rows": 1470,
+      "sha256": "7da2b70b8a877a0bfa078c5ff41d2c3ceb75ee57c7b82c70c0e96aaf7b436f0a",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2024_3/SASA_1356164_2024_3.xls": {
       "downloaded_at_utc": "2026-11-22T13:28:33+00:00",
       "extra": {
@@ -2783,6 +3375,50 @@
       "last_date": "2024-09-30",
       "rows": 1134,
       "sha256": "ae07943e2a83c263ed3e01f63abe0cef23e4fda70285906416ed96f791d8a947",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_3/YKB-YKBNK_1352108_2024_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": true,
+        "notification_id": "1352108",
+        "period_end": "2024-09-30",
+        "published_at": "2024-10-31 08:04:10",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-09-30",
+      "last_date": "2024-09-30",
+      "rows": 1496,
+      "sha256": "f21440ce5b251bb6d4368dc10db3e3cf390c5c8082dcc310e72f1b6fcbc79bea",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_3/YKB-YKBNK_1352109_2024_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": false,
+        "notification_id": "1352109",
+        "period_end": "2024-09-30",
+        "published_at": "2024-10-31 08:04:29",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-09-30",
+      "last_date": "2024-09-30",
+      "rows": 1496,
+      "sha256": "544939af164f354fa51887ced828f93b85632748e776f012e4eaeea303c69884",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2024_4/AKBNK_1386664_2024_4.xls": {
@@ -3079,6 +3715,50 @@
       "sha256": "43ba6b61959e146b295e7792e0e2ddca8e43add48fffc521cda6e001a08b8118",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2024_4/GARAN-TGB_1385927_2024_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": true,
+        "notification_id": "1385927",
+        "period_end": "2024-12-31",
+        "published_at": "2025-01-29 18:10:09",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-12-31",
+      "last_date": "2024-12-31",
+      "rows": 1334,
+      "sha256": "1d9bf6d0d07876860bf348e841e706eae6778685b1c828aa39e97650cec75e58",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_4/GARAN-TGB_1385928_2024_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": false,
+        "notification_id": "1385928",
+        "period_end": "2024-12-31",
+        "published_at": "2025-01-29 18:10:32",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-12-31",
+      "last_date": "2024-12-31",
+      "rows": 1334,
+      "sha256": "1098a08517b89daebd73fdde97519f780d91921335e7e4823b3e574da40badfb",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2024_4/GUBRF_1415138_2024_4.xls": {
       "downloaded_at_utc": "2026-11-22T13:30:34+00:00",
       "extra": {
@@ -3098,6 +3778,56 @@
       "last_date": "2024-12-31",
       "rows": 1278,
       "sha256": "67acb5f1cafc49f21e55bf7667aa0b6afa0b4a03f264cd9f8dba6011325953dd",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_4/ISATR-ISBTR-ISCTR-ISKUR-TIB_1392277_2024_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": false,
+        "notification_id": "1392277",
+        "period_end": "2024-12-31",
+        "published_at": "2025-02-12 18:12:26",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-12-31",
+      "last_date": "2024-12-31",
+      "rows": 1334,
+      "sha256": "e201a6f418d9bfa6924617145759671d0cd6c5d9058c6c6e95cc5af263fe2994",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_4/ISATR-ISBTR-ISCTR-ISKUR-TIB_1392350_2024_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": true,
+        "notification_id": "1392350",
+        "period_end": "2024-12-31",
+        "published_at": "2025-02-12 20:49:11",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-12-31",
+      "last_date": "2024-12-31",
+      "rows": 1334,
+      "sha256": "ca7ac1ac90d0cbb3b9d53dd1a1bea6c41c782b31576c6191d0994c636e2a6c7f",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2024_4/ISMEN-IYM_1399700_2024_4.xls": {
@@ -3292,6 +4022,27 @@
       "sha256": "2a187cf4d879d314fe19ddd2cfeb9dba722090e0fb90a07ae36a64d6e919db51",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2024_4/SAHOL_1398985_2024_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "SAHOL"
+        ],
+        "consolidated": true,
+        "notification_id": "1398985",
+        "period_end": "2024-12-31",
+        "published_at": "2025-03-03 18:59:05",
+        "symbol": "SAHOL",
+        "template": "holding",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-12-31",
+      "last_date": "2024-12-31",
+      "rows": 1232,
+      "sha256": "01056b7e5e093d4d7ae62fd14b8a41276922bc860bde65c8e6d24b54e0e7d741",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2024_4/SASA_1399719_2024_4.xls": {
       "downloaded_at_utc": "2026-11-22T13:30:35+00:00",
       "extra": {
@@ -3479,6 +4230,50 @@
       "last_date": "2024-12-31",
       "rows": 866,
       "sha256": "5e8c3ff5b1331dea631f226241bd5f0e360c8558649779643a24ef1ea3c7ddc5",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_4/YKB-YKBNK_1386918_2024_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": true,
+        "notification_id": "1386918",
+        "period_end": "2024-12-31",
+        "published_at": "2025-01-31 08:04:11",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-12-31",
+      "last_date": "2024-12-31",
+      "rows": 1334,
+      "sha256": "db0d50f03f0e9df9554d2553008fedd9951c47143aca18fc03cd4cb527ac23e4",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2024_4/YKB-YKBNK_1386919_2024_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": false,
+        "notification_id": "1386919",
+        "period_end": "2024-12-31",
+        "published_at": "2025-01-31 08:04:46",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2024-12-31",
+      "last_date": "2024-12-31",
+      "rows": 1334,
+      "sha256": "817339102e895e305870ad2e48c1319104e1087870e369daa12630c2418423c8",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2025_1/AKBNK_1429676_2025_1.xls": {
@@ -3775,6 +4570,50 @@
       "sha256": "a9285c992f9e9603a2476f6268301fd83679754acb91d09029d03d9f2e691b9d",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2025_1/GARAN-TGB_1430354_2025_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": true,
+        "notification_id": "1430354",
+        "period_end": "2025-03-31",
+        "published_at": "2025-04-28 18:10:07",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-03-31",
+      "last_date": "2025-03-31",
+      "rows": 1334,
+      "sha256": "e1dc1bfdb26bd633b3d1ec92f9c04cabb0df20009875d24ca619ecbbdcdea7bf",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_1/GARAN-TGB_1430355_2025_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": false,
+        "notification_id": "1430355",
+        "period_end": "2025-03-31",
+        "published_at": "2025-04-28 18:10:32",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-03-31",
+      "last_date": "2025-03-31",
+      "rows": 1334,
+      "sha256": "830acdc78e11b056ff112053cfc9bf77237f26dd9fddc4bf86d4f9f5c6296de6",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2025_1/GUBRF_1443388_2025_1.xls": {
       "downloaded_at_utc": "2026-11-22T13:31:38+00:00",
       "extra": {
@@ -3794,6 +4633,56 @@
       "last_date": "2025-03-31",
       "rows": 1278,
       "sha256": "22b1434ce5cb4047301236494b75e2db42bf425b5417b48a8b48b77788ef723d",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_1/ISATR-ISBTR-ISCTR-ISKUR-TIB_1434266_2025_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": false,
+        "notification_id": "1434266",
+        "period_end": "2025-03-31",
+        "published_at": "2025-05-06 18:13:04",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-03-31",
+      "last_date": "2025-03-31",
+      "rows": 1334,
+      "sha256": "cb90eaac064ae9a578315c6e84911b8054266095938687bd17c23c359a20d375",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_1/ISATR-ISBTR-ISCTR-ISKUR-TIB_1434351_2025_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": true,
+        "notification_id": "1434351",
+        "period_end": "2025-03-31",
+        "published_at": "2025-05-06 19:08:08",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-03-31",
+      "last_date": "2025-03-31",
+      "rows": 1334,
+      "sha256": "5233be419f0404d2484fab58ec200a127866f9d3a032c5f138ca3b05accb2de2",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2025_1/ISMEN-IYM_1438152_2025_1.xls": {
@@ -3988,6 +4877,27 @@
       "sha256": "29f503980b9a39958a8db875fd033eb4706f5ea06de7634f6a84920c285dfd9a",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2025_1/SAHOL_1434981_2025_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "SAHOL"
+        ],
+        "consolidated": true,
+        "notification_id": "1434981",
+        "period_end": "2025-03-31",
+        "published_at": "2025-05-07 18:20:26",
+        "symbol": "SAHOL",
+        "template": "holding",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-03-31",
+      "last_date": "2025-03-31",
+      "rows": 1232,
+      "sha256": "ae4b1052d8201aefed873a65bf0038e56d6ead85fdea78730e56e7c60318e7e9",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2025_1/SASA_1437560_2025_1.xls": {
       "downloaded_at_utc": "2026-11-22T13:31:39+00:00",
       "extra": {
@@ -4175,6 +5085,50 @@
       "last_date": "2025-03-31",
       "rows": 866,
       "sha256": "fa2d3a6180cc7bf4cd7282da2a2e87163e0730607d97594deb3069917495414e",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_1/YKB-YKBNK_1429873_2025_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": true,
+        "notification_id": "1429873",
+        "period_end": "2025-03-31",
+        "published_at": "2025-04-28 08:04:09",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-03-31",
+      "last_date": "2025-03-31",
+      "rows": 1334,
+      "sha256": "129a3290dd4f16586853b19920cee9b2ccd30643d90d8c662facb811cf8992f5",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_1/YKB-YKBNK_1429874_2025_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": false,
+        "notification_id": "1429874",
+        "period_end": "2025-03-31",
+        "published_at": "2025-04-28 08:04:32",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-03-31",
+      "last_date": "2025-03-31",
+      "rows": 1334,
+      "sha256": "44ed1609c79972380b762b5b6afc1cb14835b78a7be323e02895521dee9f568c",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2025_2/AKBNK_1467846_2025_2.xls": {
@@ -4471,6 +5425,50 @@
       "sha256": "3fe4186d48191f5f513fb24416ffb1686fcbd44e3643ca1756d19ccb969a2908",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2025_2/GARAN-TGB_1468847_2025_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": true,
+        "notification_id": "1468847",
+        "period_end": "2025-06-30",
+        "published_at": "2025-07-30 18:10:15",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-06-30",
+      "last_date": "2025-06-30",
+      "rows": 1496,
+      "sha256": "db0b7628d3ce8f8c3fe5df6fbd8b4e87079d9af0ac179eb30565cd4663c51a19",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_2/GARAN-TGB_1468852_2025_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": false,
+        "notification_id": "1468852",
+        "period_end": "2025-06-30",
+        "published_at": "2025-07-30 18:10:33",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 14,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-06-30",
+      "last_date": "2025-06-30",
+      "rows": 1496,
+      "sha256": "99bc2bd27f457e08d812e68cb6eaf35d3cfecf3f1b80b9a1efdb5843e3fe80fd",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2025_2/GUBRF_1479433_2025_2.xls": {
       "downloaded_at_utc": "2026-11-22T13:32:33+00:00",
       "extra": {
@@ -4490,6 +5488,56 @@
       "last_date": "2025-06-30",
       "rows": 1562,
       "sha256": "d6170f1f34ec6ce56f53a04f88c4007ad237c5b908aef862f4b9363f113273e2",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_2/ISATR-ISBTR-ISCTR-ISKUR-TIB_1472523_2025_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": false,
+        "notification_id": "1472523",
+        "period_end": "2025-06-30",
+        "published_at": "2025-08-05 18:11:15",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-06-30",
+      "last_date": "2025-06-30",
+      "rows": 1496,
+      "sha256": "39a142ca669d6bd1c43c9dc1adb8223f1e8f5ebf8e5b6d08d39b947d957a8587",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_2/ISATR-ISBTR-ISCTR-ISKUR-TIB_1472535_2025_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": true,
+        "notification_id": "1472535",
+        "period_end": "2025-06-30",
+        "published_at": "2025-08-05 18:12:28",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-06-30",
+      "last_date": "2025-06-30",
+      "rows": 1496,
+      "sha256": "39d084d9fc64a105907ae333ffcd8362edf2ee5780f2361b2ccf597a6abebc9f",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2025_2/ISMEN-IYM_1478844_2025_2.xls": {
@@ -4684,6 +5732,27 @@
       "sha256": "46927e3514897ca69444832548a2e5d9fdcfb6084d117d0ad92b9b7108cc0492",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2025_2/SAHOL_1477828_2025_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "SAHOL"
+        ],
+        "consolidated": true,
+        "notification_id": "1477828",
+        "period_end": "2025-06-30",
+        "published_at": "2025-08-13 18:47:34",
+        "symbol": "SAHOL",
+        "template": "holding",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-06-30",
+      "last_date": "2025-06-30",
+      "rows": 1470,
+      "sha256": "6ce2626fd04ca3dd15039c39331038315d8c005a84fca6aa0aa8a97ef2dc2b93",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2025_2/SASA_1480657_2025_2.xls": {
       "downloaded_at_utc": "2026-11-22T13:32:34+00:00",
       "extra": {
@@ -4871,6 +5940,50 @@
       "last_date": "2025-06-30",
       "rows": 1134,
       "sha256": "b5c9f4f0b68567e6a19b7433f4b8c2d88db41899d2d7d6d96bcd2a1c80551f25",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_2/YKB-YKBNK_1469240_2025_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": true,
+        "notification_id": "1469240",
+        "period_end": "2025-06-30",
+        "published_at": "2025-07-31 08:02:13",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-06-30",
+      "last_date": "2025-06-30",
+      "rows": 1496,
+      "sha256": "3e6e0b379911c2726766334fccf779b3c5a75d0223351e801972685ae278a318",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_2/YKB-YKBNK_1469241_2025_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": false,
+        "notification_id": "1469241",
+        "period_end": "2025-06-30",
+        "published_at": "2025-07-31 08:02:34",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-06-30",
+      "last_date": "2025-06-30",
+      "rows": 1496,
+      "sha256": "6cd44a7ab8a98ffc718d0d7a661fde5d7d1d5a086e54bac9ff58ab7556fcea78",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2025_3/AKBNK_1507401_2025_3.xls": {
@@ -5167,6 +6280,50 @@
       "sha256": "852432834a04731792aed95ec220c8a5b09ca7955cf156c53a1d1bdf76c8a0b0",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2025_3/GARAN-TGB_1508774_2025_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": true,
+        "notification_id": "1508774",
+        "period_end": "2025-09-30",
+        "published_at": "2025-10-30 08:00:08",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-09-30",
+      "last_date": "2025-09-30",
+      "rows": 1496,
+      "sha256": "5ff686a214a487362cabdd58e9ab8648cec89c0f3de184adae115c7228850711",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_3/GARAN-TGB_1508775_2025_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": false,
+        "notification_id": "1508775",
+        "period_end": "2025-09-30",
+        "published_at": "2025-10-30 08:00:25",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-09-30",
+      "last_date": "2025-09-30",
+      "rows": 1496,
+      "sha256": "22cfb44288ee04c58a1724a38da93ead39714e52fd91b2c3314a44398ac40bb2",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2025_3/GUBRF_1513356_2025_3.xls": {
       "downloaded_at_utc": "2026-11-22T13:33:39+00:00",
       "extra": {
@@ -5186,6 +6343,56 @@
       "last_date": "2025-09-30",
       "rows": 1562,
       "sha256": "4589d5631798cb9022b27df9cceb49bdd5462b59db9a6b072bafd4ed9bb65f78",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_3/ISATR-ISBTR-ISCTR-ISKUR-TIB_1510109_2025_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": false,
+        "notification_id": "1510109",
+        "period_end": "2025-09-30",
+        "published_at": "2025-10-31 18:10:22",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-09-30",
+      "last_date": "2025-09-30",
+      "rows": 1496,
+      "sha256": "15d17476a21d8ce9c0f030ed8fa382d02f5542ebb673650846e8ff97edfd7964",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_3/ISATR-ISBTR-ISCTR-ISKUR-TIB_1510126_2025_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": true,
+        "notification_id": "1510126",
+        "period_end": "2025-09-30",
+        "published_at": "2025-10-31 18:11:44",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-09-30",
+      "last_date": "2025-09-30",
+      "rows": 1496,
+      "sha256": "710d91b6966bd2c3358e23f7552494c4f00940b957f4c29882dadc00ecd2985d",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2025_3/ISMEN-IYM_1512516_2025_3.xls": {
@@ -5380,6 +6587,27 @@
       "sha256": "e4cadeee8a383cdf3d5f6fa86642f639efb8e7cc7edb0b13736cb4316451c88c",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2025_3/SAHOL_1511255_2025_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "SAHOL"
+        ],
+        "consolidated": true,
+        "notification_id": "1511255",
+        "period_end": "2025-09-30",
+        "published_at": "2025-11-04 18:16:14",
+        "symbol": "SAHOL",
+        "template": "holding",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-09-30",
+      "last_date": "2025-09-30",
+      "rows": 1470,
+      "sha256": "ea720d7cb28db273e49d24400261f87d9a91f3cb08f7cbf08d7813ba9db6aa35",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2025_3/SASA_1510674_2025_3.xls": {
       "downloaded_at_utc": "2026-11-22T13:33:40+00:00",
       "extra": {
@@ -5567,6 +6795,50 @@
       "last_date": "2025-09-30",
       "rows": 1134,
       "sha256": "70231bf618ac97ff9315738e21317121972aa97ed72f7a91b4f0a2123b52c8f7",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_3/YKB-YKBNK_1509641_2025_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": true,
+        "notification_id": "1509641",
+        "period_end": "2025-09-30",
+        "published_at": "2025-10-31 08:01:13",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-09-30",
+      "last_date": "2025-09-30",
+      "rows": 1496,
+      "sha256": "1977ba75e6eee1f1837784ae41cd6fe2db5123aec445334a42af6fa0cd29f8a7",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_3/YKB-YKBNK_1509642_2025_3.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": false,
+        "notification_id": "1509642",
+        "period_end": "2025-09-30",
+        "published_at": "2025-10-31 08:01:38",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-09-30",
+      "last_date": "2025-09-30",
+      "rows": 1496,
+      "sha256": "795c343d20827e12cf304d1b71def44336a59ab1f4e2fb333ddc5a3ab19477b4",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2025_4/AKBNK_1551575_2025_4.xls": {
@@ -5863,6 +7135,50 @@
       "sha256": "888d667e9d54a4e5451a4abd6523f769774f67af5aeabe4199724a7e7f82957d",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2025_4/GARAN-TGB_1552588_2025_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": true,
+        "notification_id": "1552588",
+        "period_end": "2025-12-31",
+        "published_at": "2026-02-04 18:10:07",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-12-31",
+      "last_date": "2025-12-31",
+      "rows": 1334,
+      "sha256": "c95d9745401db853f6d5358ab86c10a6f8e4ae4bed09871ab847dabb8dba3317",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_4/GARAN-TGB_1552589_2025_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": false,
+        "notification_id": "1552589",
+        "period_end": "2025-12-31",
+        "published_at": "2026-02-04 18:10:23",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 2,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-12-31",
+      "last_date": "2025-12-31",
+      "rows": 1334,
+      "sha256": "dc24a17be00a8ae760db29259a08c487a238b321229786599577c3cc6135a363",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2025_4/GUBRF_1590412_2025_4.xls": {
       "downloaded_at_utc": "2026-11-22T13:34:31+00:00",
       "extra": {
@@ -5882,6 +7198,56 @@
       "last_date": "2025-12-31",
       "rows": 1278,
       "sha256": "8e5702566e3ad764e267ccde7630c8f067f6b3d9df681b3efd62c3e46bfa0175",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_4/ISATR-ISBTR-ISCTR-ISKUR-TIB_1553968_2025_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": false,
+        "notification_id": "1553968",
+        "period_end": "2025-12-31",
+        "published_at": "2026-02-06 18:10:45",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-12-31",
+      "last_date": "2025-12-31",
+      "rows": 1334,
+      "sha256": "552be3f532f0f59572652fd9311cd1858c6d12d9442e56f0993588fc3da0cd77",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_4/ISATR-ISBTR-ISCTR-ISKUR-TIB_1553974_2025_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": true,
+        "notification_id": "1553974",
+        "period_end": "2025-12-31",
+        "published_at": "2026-02-06 18:12:27",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-12-31",
+      "last_date": "2025-12-31",
+      "rows": 1334,
+      "sha256": "f123e3dd2590f13912e043c9334d73c9c68e44b1a6741db44264b5f43598cb60",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2025_4/ISMEN-IYM_1566767_2025_4.xls": {
@@ -6076,6 +7442,27 @@
       "sha256": "4ff90a39d2e795381a343e44b571d194d0389465c918c9d6c1b49d6561164118",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2025_4/SAHOL_1566011_2025_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "SAHOL"
+        ],
+        "consolidated": true,
+        "notification_id": "1566011",
+        "period_end": "2025-12-31",
+        "published_at": "2026-03-04 19:24:55",
+        "symbol": "SAHOL",
+        "template": "holding",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-12-31",
+      "last_date": "2025-12-31",
+      "rows": 1232,
+      "sha256": "75b9d01d81ca6e70f88f3e4331bab480e35491d6636b834c12e3e0208e635055",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2025_4/SASA_1569272_2025_4.xls": {
       "downloaded_at_utc": "2026-11-22T13:34:32+00:00",
       "extra": {
@@ -6263,6 +7650,50 @@
       "last_date": "2025-12-31",
       "rows": 866,
       "sha256": "fb662eb722be427859b4b82138fb9d77b44b79bf1035dca9ed27f02dacc5b343",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_4/YKB-YKBNK_1552722_2025_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": true,
+        "notification_id": "1552722",
+        "period_end": "2025-12-31",
+        "published_at": "2026-02-05 08:02:22",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-12-31",
+      "last_date": "2025-12-31",
+      "rows": 1334,
+      "sha256": "039291a15890b3c31d586b0e4ef0e26ebccc21d84b599a897c352313c9536f22",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2025_4/YKB-YKBNK_1552723_2025_4.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": false,
+        "notification_id": "1552723",
+        "period_end": "2025-12-31",
+        "published_at": "2026-02-05 08:02:43",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2025-12-31",
+      "last_date": "2025-12-31",
+      "rows": 1334,
+      "sha256": "77af118fbac7ae6dbef74fb8f05b00cd72fd6ab049549e25d88c8e7365eed545",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2026_1/AKBNK_1598259_2026_1.xls": {
@@ -6559,6 +7990,50 @@
       "sha256": "596c1c9f037376780893be535757f92ecf6594aa6aca1017c471b303b8fd1e29",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2026_1/GARAN-TGB_1598813_2026_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": true,
+        "notification_id": "1598813",
+        "period_end": "2026-03-31",
+        "published_at": "2026-04-29 18:10:07",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2026-03-31",
+      "last_date": "2026-03-31",
+      "rows": 1334,
+      "sha256": "b2568e5f6fd611cf805b59aca6fbc9075232f885d577c104cdc8a2111c49a167",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2026_1/GARAN-TGB_1598816_2026_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": false,
+        "notification_id": "1598816",
+        "period_end": "2026-03-31",
+        "published_at": "2026-04-29 18:10:25",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2026-03-31",
+      "last_date": "2026-03-31",
+      "rows": 1334,
+      "sha256": "e816a708225d66e3a6f031703cf78ed805d61e2764c87c47bba2161f48fb729e",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2026_1/GUBRF_1616408_2026_1.xls": {
       "downloaded_at_utc": "2026-11-22T13:35:18+00:00",
       "extra": {
@@ -6578,6 +8053,56 @@
       "last_date": "2026-03-31",
       "rows": 1278,
       "sha256": "a08e51414d82cbbf6463fe48eeea3aa7671155d74f85d9d0d896eb134329702a",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2026_1/ISATR-ISBTR-ISCTR-ISKUR-TIB_1601304_2026_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": false,
+        "notification_id": "1601304",
+        "period_end": "2026-03-31",
+        "published_at": "2026-05-05 18:10:18",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2026-03-31",
+      "last_date": "2026-03-31",
+      "rows": 1334,
+      "sha256": "a6adb98dacdfae25aaffa486364739f28ef6ee5fa6370900179ebc3915ee088d",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2026_1/ISATR-ISBTR-ISCTR-ISKUR-TIB_1601308_2026_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": true,
+        "notification_id": "1601308",
+        "period_end": "2026-03-31",
+        "published_at": "2026-05-05 18:12:27",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2026-03-31",
+      "last_date": "2026-03-31",
+      "rows": 1334,
+      "sha256": "d296e07bea199426d8d8c82874cd2c508e92f6765720c33e0c4804465ca60bd1",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2026_1/ISMEN-IYM_1605490_2026_1.xls": {
@@ -6772,6 +8297,27 @@
       "sha256": "ce9aa359b63f12fd31b3c3882ee06055021f58765a1c39e23b44898ed6f69712",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2026_1/SAHOL_1602061_2026_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "SAHOL"
+        ],
+        "consolidated": true,
+        "notification_id": "1602061",
+        "period_end": "2026-03-31",
+        "published_at": "2026-05-06 18:31:55",
+        "symbol": "SAHOL",
+        "template": "holding",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2026-03-31",
+      "last_date": "2026-03-31",
+      "rows": 1232,
+      "sha256": "7a14cfca191a94bc45eb6dfc4519df9fa46a910110d245a3c9383b75b77d0aec",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2026_1/SASA_1600195_2026_1.xls": {
       "downloaded_at_utc": "2026-11-22T13:35:19+00:00",
       "extra": {
@@ -6959,6 +8505,50 @@
       "last_date": "2026-03-31",
       "rows": 866,
       "sha256": "74091bc435d56e31b9772bfde168b49c55407aede6226f556683353211a87d06",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2026_1/YKB-YKBNK_1598444_2026_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": true,
+        "notification_id": "1598444",
+        "period_end": "2026-03-31",
+        "published_at": "2026-04-29 08:01:51",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2026-03-31",
+      "last_date": "2026-03-31",
+      "rows": 1334,
+      "sha256": "326d668860e900fc4ef840e2eeda3dab7f4ebe8075ab981aff341bf062b86df4",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2026_1/YKB-YKBNK_1598445_2026_1.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": false,
+        "notification_id": "1598445",
+        "period_end": "2026-03-31",
+        "published_at": "2026-04-29 08:02:28",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2026-03-31",
+      "last_date": "2026-03-31",
+      "rows": 1334,
+      "sha256": "15c71b6fce850d2a361e7d164e79cdae4eb727e694b04bac6b6ae41da450eafc",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2026_2/AKBNK_1637884_2026_2.xls": {
@@ -7255,6 +8845,50 @@
       "sha256": "6887ed45abf168e2a244ddcd729a6bf639a28e50b1ce99aa5d81340fe02946b4",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2026_2/GARAN-TGB_1639060_2026_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": true,
+        "notification_id": "1639060",
+        "period_end": "2026-06-30",
+        "published_at": "2026-07-30 08:00:37",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000.000 TL"
+      },
+      "first_date": "2026-06-30",
+      "last_date": "2026-06-30",
+      "rows": 1496,
+      "sha256": "bfe151bb3762e696770cda25558f6c4bf5bb000573f60fef5d65e6c9280fe7a6",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2026_2/GARAN-TGB_1639061_2026_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "GARAN",
+          "TGB"
+        ],
+        "consolidated": false,
+        "notification_id": "1639061",
+        "period_end": "2026-06-30",
+        "published_at": "2026-07-30 08:00:49",
+        "symbol": "GARAN",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000.000 TL"
+      },
+      "first_date": "2026-06-30",
+      "last_date": "2026-06-30",
+      "rows": 1496,
+      "sha256": "5947432e885c628f770a71c27d12b010114df44c455634cc2344e2ec3d90c891",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2026_2/GUBRF_1663224_2026_2.xls": {
       "downloaded_at_utc": "2026-11-22T13:36:04+00:00",
       "extra": {
@@ -7274,6 +8908,56 @@
       "last_date": "2026-06-30",
       "rows": 1562,
       "sha256": "1a998ff01d37d25f5ea7a126669babeb0c9c290fe3f7157b67e8b7795b206349",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2026_2/ISATR-ISBTR-ISCTR-ISKUR-TIB_1642281_2026_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": false,
+        "notification_id": "1642281",
+        "period_end": "2026-06-30",
+        "published_at": "2026-08-03 18:11:40",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000.000 TL"
+      },
+      "first_date": "2026-06-30",
+      "last_date": "2026-06-30",
+      "rows": 1496,
+      "sha256": "a51453c1c0a10eaeae6fddc3dd246948938540db28e4867e9c17f9c7067379e6",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2026_2/ISATR-ISBTR-ISCTR-ISKUR-TIB_1642312_2026_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "ISATR",
+          "ISBTR",
+          "ISCTR",
+          "ISKUR",
+          "TIB"
+        ],
+        "consolidated": true,
+        "notification_id": "1642312",
+        "period_end": "2026-06-30",
+        "published_at": "2026-08-03 18:15:18",
+        "symbol": "ISCTR",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000.000 TL"
+      },
+      "first_date": "2026-06-30",
+      "last_date": "2026-06-30",
+      "rows": 1496,
+      "sha256": "793bc770db5b239d10e256878bb972e5f410c495698c43f022388b9cb6f37487",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
     "2026_2/ISMEN-IYM_1650392_2026_2.xls": {
@@ -7468,6 +9152,27 @@
       "sha256": "5a549a7b0e5ddd8572b2fb40b49823bd8da254ee6b3eb943f6778f239f2c18c6",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2026_2/SAHOL_1648755_2026_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "SAHOL"
+        ],
+        "consolidated": true,
+        "notification_id": "1648755",
+        "period_end": "2026-06-30",
+        "published_at": "2026-08-12 18:16:23",
+        "symbol": "SAHOL",
+        "template": "holding",
+        "title_mismatches": 0,
+        "unit": "1.000 TL"
+      },
+      "first_date": "2026-06-30",
+      "last_date": "2026-06-30",
+      "rows": 1470,
+      "sha256": "f0d6b9e000b5f1eb649a14c38e6220893b1c9c1114b3ebaca70ebeb58a5fabcc",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "2026_2/SASA_1645964_2026_2.xls": {
       "downloaded_at_utc": "2026-11-22T13:36:05+00:00",
       "extra": {
@@ -7657,15 +9362,59 @@
       "sha256": "063e8af63835e35810a20bd176e9dc5fd0d9f15a0109ff9dafb456b5161af629",
       "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
     },
+    "2026_2/YKB-YKBNK_1639924_2026_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": true,
+        "notification_id": "1639924",
+        "period_end": "2026-06-30",
+        "published_at": "2026-07-31 08:00:31",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000.000 TL"
+      },
+      "first_date": "2026-06-30",
+      "last_date": "2026-06-30",
+      "rows": 1496,
+      "sha256": "75505de698f42d6d638f3fe6ae34dacf84e6010dccfbd24959246fe2243d793d",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
+    "2026_2/YKB-YKBNK_1639925_2026_2.xls": {
+      "downloaded_at_utc": "2026-11-28T12:02:51+00:00",
+      "extra": {
+        "codes": [
+          "YKB",
+          "YKBNK"
+        ],
+        "consolidated": false,
+        "notification_id": "1639925",
+        "period_end": "2026-06-30",
+        "published_at": "2026-07-31 08:01:12",
+        "symbol": "YKBNK",
+        "template": "banks",
+        "title_mismatches": 0,
+        "unit": "1.000.000 TL"
+      },
+      "first_date": "2026-06-30",
+      "last_date": "2026-06-30",
+      "rows": 1496,
+      "sha256": "45f4940b93e34e28ea9d819098d77778d5c0c5e0bdfd8a26d48125ea7c4b07da",
+      "source": "KAP Finansal Tablolar sekmesi (elle indirildi)"
+    },
     "statements.parquet": {
       "downloaded_at_utc": "",
       "extra": {
-        "files": 363
+        "files": 440
       },
       "first_date": "2023-12-31",
       "last_date": "2026-07-31",
-      "rows": 502461,
-      "sha256": "0af55c27a360fb85fc143567562504b5b3942459f98b5c781ef73100f093e055",
+      "rows": 610083,
+      "sha256": "e45fb214be46a3866e022e039d80377d1eaf09a89ec86107419660336bb9b8ec",
       "source": "bist.pipeline.kap_import (yukarıdaki dosyaların ayrıştırılması)"
     }
   }
