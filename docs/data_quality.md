@@ -39,7 +39,7 @@ PDF girdisi "analysis bundle"dır. Burada girdi hisse düzeyindedir; Faz 4'te ha
   denetimi onları da okur. Kullanıcı kararı: grup sorularında harness'in kalite satırı (gate ve
   uyarı kodları) ve dolayısıyla FT eğitim bağlamı değişmemelidir (FT verisi SHA denetimi);
   değişirse grup denetimi sepet hissesinin temel veri durumunu eskisi gibi `not_collected`
-  bildirir. Uygulanan yol docs/fundamentals.md "Sepet hisseleri" bölümünde.
+  bildirir. Denetim: FT SHA'ları aynı kaldı, eski yol gerekmedi (docs/fundamentals.md).
 - **Makro tazelik** (`macro_freshness`): günlük seride bilinen son gözlem `as_of`'tan 7 günden,
   aylık seride (TÜFE zinciri) 2 aydan eskiyse `stale` ve `MACRO_STALE`.
 - **Kapı:** sembol durumlarının en ağırı (`config.Gate.worst`). Uyarı varken kapı `PASS` ise

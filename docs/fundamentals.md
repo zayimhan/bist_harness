@@ -31,7 +31,7 @@ Kod: `bist.pipeline.kap_import` (içe aktarma), `bist.datastore.kap_parser` (ayr
 
 ## Ayrıştırma kuralları
 
-- **Değer:** Görünen metin kullanılır. HTML `title` niteliği 14 hücrede bir satır kayık
+- **Değer:** Görünen metin kullanılır. HTML `title` niteliği 30 hücrede (14 evren; 16 GARAN solo) bir satır kayık
   geldiği için yalnız uyuşmazlık sayımında kullanılır
   (`data/processed/kap_title_mismatches.csv`).
   - Örnek: GARAN 2025 "Grubun Karı" için `title` 0, görünen 110,6 mlr TL.
@@ -284,5 +284,68 @@ kullanıcı veriyi eklemeyi seçti; dosyaları KAP "Finansal Tablolar" sekmesind
 - **Kod:** `kap_import` evren ∪ sepet dosyalarını kopyalar; temel veri araçları ve kalite
   denetimi sepet hissesini okur. Grup sorularında kalite satırı ve FT eğitim bağlamı değişmemeli
   (docs/data_quality.md); denetim sonucu aşağıda.
-- UMS 29, elle doğrulama ve değişmezlik denetimleri aşağıya eklenir.
+
+### UMS 29 kanıtı (sepet hisseleri; yöntem yukarıdaki "UMS 29 kanıtı" ile aynı)
+
+Yöntem aynı veriyle AKBNK (1,0000) ve KCHOL (1,4438 / 1,4438 / 1,4977; 1,3089 / 1,3089 / 1,3086)
+değerlerini birebir yeniden üretti. Kanıt beklentiyle uyuştu (bankalar nominal, SAHOL
+uyguluyor); kullanıcı kararı gereği doğrudan `ias29.csv`'ye yazıldı.
+
+| Hisse | Şablon | 2024: varlık / gelir / net kâr (TÜFE 1,4438) | 2025: varlık / gelir / net kâr (TÜFE 1,3089) | Karar |
+|---|---|---|---|---|
+| GARAN | banks | 1,0000 / 1,0000 / 1,0000 | 1,0000 / 1,0000 / 1,0000 | nominal |
+| ISCTR | banks | 1,0000 / 1,0000 / 1,0000 | 1,0000 / 1,0000 / 1,0000 | nominal |
+| YKBNK | banks | 1,0000 / 1,0000 / 1,0000 | 1,0000 / 1,0000 / 1,0000 | nominal |
+| SAHOL | holding | 1,4438 / 1,4438 / 1,4438 | 1,3089 / 1,3089 / 1,3089 | uyguluyor |
+
+Gelir kalemi bankalarda net faiz geliri, SAHOL'da hasılat; net kâr bankalarda "Grubun Karı",
+SAHOL'da ana ortaklık payı; varlık "VARLIKLAR TOPLAMI" / "TOPLAM VARLIKLAR" (konsolide).
+
+### Elle doğrulama: `.xls` ile KAP PDF'i
+
+Zip'lerdeki konsolide PDF'ten `pdftotext -raw` ile metin çıkarıldı; ayrıştırılan konsolide değer
+PDF'te **kalem adıyla aynı satırda** aranır (yalnız sayı aramak yanıltıcı: YKBNK 2026_2'de 31.010
+"Ertelenmiş Vergi Borcu" satırında da geçiyor; `-layout` kipi etiket ile sayıyı farklı satırlara
+kaydırabiliyor). Sayfa: PDF dosyasının sayfa sırası. Bankaların 2026 6 aylık PDF'leri milyon TL,
+diğerleri bin TL; GARAN PDF'lerinde binlik ayırıcı virgül. **24/24 kalem tuttu.**
+
+| Hisse | Dönem | Kalem | `.xls` (TL) | PDF | Sayfa |
+|---|---|---|---|---|---|
+| GARAN | 2026_2 | Toplam varlık | 5.216.482.000.000 | 5,216,482 milyon | 11 |
+| GARAN | 2026_2 | Net faiz geliri | 139.159.000.000 | 139,159 milyon | 14 |
+| GARAN | 2026_2 | Grubun kârı | 63.442.000.000 | 63,442 milyon | 14 |
+| GARAN | 2025_4 | Toplam varlık | 4.547.773.680.000 | 4,547,773,680 bin | 15 |
+| GARAN | 2025_4 | Net faiz geliri | 204.745.374.000 | 204,745,374 bin | 18 |
+| GARAN | 2025_4 | Grubun kârı | 109.816.312.000 | 109,816,312 bin | 18 |
+| ISCTR | 2026_2 | Toplam varlık | 6.011.469.000.000 | 6.011.469 milyon | 12 |
+| ISCTR | 2026_2 | Net faiz geliri | 107.551.000.000 | 107.551 milyon | 15 |
+| ISCTR | 2026_2 | Grubun kârı | 30.088.000.000 | 30.088 milyon | 15 |
+| ISCTR | 2025_4 | Toplam varlık | 5.389.338.141.000 | 5.389.338.141 bin | 17 |
+| ISCTR | 2025_4 | Net faiz geliri | 155.473.601.000 | 155.473.601 bin | 20 |
+| ISCTR | 2025_4 | Grubun kârı | 67.873.334.000 | 67.873.334 bin | 20 |
+| YKBNK | 2026_2 | Toplam varlık | 3.990.532.000.000 | 3.990.532 milyon | 9 |
+| YKBNK | 2026_2 | Net faiz geliri | 117.356.000.000 | 117.356 milyon | 12 |
+| YKBNK | 2026_2 | Grubun kârı | 31.010.000.000 | 31.010 milyon | 12 |
+| YKBNK | 2025_4 | Toplam varlık | 3.522.932.086.000 | 3.522.932.086 bin | 12 |
+| YKBNK | 2025_4 | Net faiz geliri | 161.083.211.000 | 161.083.211 bin | 15 |
+| YKBNK | 2025_4 | Grubun kârı | 47.090.151.000 | 47.090.151 bin | 15 |
+| SAHOL | 2026_2 | Toplam varlık | 4.653.123.126.000 | 4.653.123.126 bin | 5 |
+| SAHOL | 2026_2 | Hasılat | 135.127.912.000 | 135.127.912 bin | 7 |
+| SAHOL | 2026_2 | Ana ortaklık net kâr | 14.499.917.000 | 14.499.917 bin | 7 |
+| SAHOL | 2025_4 | Toplam varlık | 4.101.380.927.000 | 4.101.380.927 bin | 11 |
+| SAHOL | 2025_4 | Hasılat | 246.235.586.000 | 246.235.586 bin | 13 |
+| SAHOL | 2025_4 | Ana ortaklık net kâr | 3.793.369.000 | 3.793.369 bin | 13 |
+
+### Değişmezlik denetimi (içe aktarma sonrası)
+
+- Eski 363 dosyanın manifest kaydı aynı; 77 kayıt eklendi (statements 502.461 → 610.083 satır).
+- Evren hisselerinin `fundamental_metrics` çıktısı (30 hisse × 6 analiz tarihi) birebir aynı;
+  AKBNK/KCHOL `calculate_fundamental_change`, `get_macro_context` ve BANKA/HOLDING rank zarfları aynı.
+- Değişen yalnız BANKA/HOLDING grup kalite zarflarındaki sepet hissesi satırı (`not_collected` →
+  `ok`, UMS 29 ve bayraklar, gelmemiş dönem); gate ve uyarı kodları değişmedi.
+- FT verisi yeniden üretildi: dört dosyanın SHA'sı manifestle aynı. Bu yüzden kalite denetiminde
+  eski davranışı koruyan yol gerekmedi; sepet hisseleri her yerde okunur.
+- `research/reports/2026-09-10`: yeniden üretimde yalnız commit satırları değişti (243 zarf ve
+  sayılar aynı); rapor güncellenmedi. Tüm testler geçer.
+- `title` uyuşmazlığı 14 → 30 hücre; eklenen 16'sı GARAN'ın **solo** dosyalarında (kullanılmaz).
 
