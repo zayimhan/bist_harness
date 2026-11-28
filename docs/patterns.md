@@ -13,7 +13,7 @@ olur; sahte gün eklenmez.
 |---|---|---|
 | `weekday_effect` | — | Her hafta günü için n, ortalama, medyan, yükseliş oranı. Her gün için "o gün vs diğer günler" Welch t-testi (Holm düzeltmeli). 5 gün için Kruskal–Wallis |
 | `week_sequence` | `signs` (5 karakter, Pzt..Cum: `U` yükseliş, `D` düşüş, `A` fark etmez), `condition_days` (opsiyonel) | Koşul = ilk k gün; sonuç = kalan günlerin bileşik getirisi (ör. DDDUU: Çar kapanışı → Cum kapanışı) |
-| `streak_reversal` | `n` = 3, `m` = 2 | n. ardışık düşüş günü (her seride bir olay) sonrası m günlük bileşik getiri |
+| `streak_reversal` | `n` = 3, `m` = 2, `direction` = `down` (bist-ft2, 2026-11-29: `up`) | `down`: n. ardışık düşüş günü (her seride bir olay) sonrası m günlük bileşik getiri, beklenen yön yükseliş. `up`: n. ardışık yükseliş günü (getiri > 0) sonrası m günlük bileşik getiri, beklenen yön **düşüş** (karşılaştırma işareti −1: binom alternatifi "less", maliyet sonrası ortalama işarete göre). `direction` verilmezse çıktı ve parametre yankısı önceki sürümle bayt bayt aynı (`down` zarfa yazılmaz) |
 | `large_move_reversal` | `threshold_pct` = 3, `horizons` = [1, 3, 5], `primary_horizon` = 3 | Günlük getiri ≤ −x% olan günden sonra h günlük bileşik getiri |
 
 **`week_sequence` koşulu.** k, varsayılan olarak baştaki aynı işaretli bloğun uzunluğudur:

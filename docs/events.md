@@ -35,6 +35,7 @@ hacim yok) koşul `null` olur ve o olay ilgili hücreye girmez.
 | `kama_rising` / `kama_flat` / `kama_falling` | kama_slope_5d = KAMA_t / KAMA_{t−5} − 1; \|eğim\| < %0,5 → flat |
 | `market_up` / `market_down` | XU100 kapanışı XU100 SMA50'nin üstünde/altında (XU100'ün eksik günlerinde t'ye kadarki son değer) |
 | `high_vol` / `low_vol` | atr_pct_t = ATR_t / C_t, kendi geçmişinin t'ye kadar genişleyen medyanının üstünde/altında |
+| `macd_hist_rising` / `macd_hist_falling` (bist-ft2, 2026-11-29) | MACD histogramı (12/26/9, düzeltilmiş kapanış, ısınma DATA_START'tan; docs/indicators.md) hist_t > hist_{t−1} / hist_t < hist_{t−1}; eşitse ikisi de değil. Yalnız t ve t−1 kullanılır (look-ahead yok). "MACD pozitif", "sinyal kesişimi" gibi diğer MACD durumları koşul değildir (harness `macd_condition` desteklenmeyen kalır) |
 
 **`rsi_trough` (olay) ile `rsi_low` (koşul) farkı:**
 
