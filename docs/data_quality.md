@@ -35,7 +35,11 @@ PDF girdisi "analysis bundle"dır. Burada girdi hisse düzeyindedir; Faz 4'te ha
     işlem listesi yok).
   - `PASS`: sorun yok.
 - **Mali tablo:** `as_of`'ta açıklanmış rapor yoksa `NO_VISIBLE_REPORT` ve `ANALYSIS_UNSAFE`
-  (Faz 1 kapsam kuralı). Sepet hisseleri için mali tablo alınmadı (`not_collected`).
+  (Faz 1 kapsam kuralı). Sepet hisselerinin mali tabloları 2026-11-28'de eklendi ve kalite
+  denetimi onları da okur. Kullanıcı kararı: grup sorularında harness'in kalite satırı (gate ve
+  uyarı kodları) ve dolayısıyla FT eğitim bağlamı değişmemelidir (FT verisi SHA denetimi);
+  değişirse grup denetimi sepet hissesinin temel veri durumunu eskisi gibi `not_collected`
+  bildirir. Uygulanan yol docs/fundamentals.md "Sepet hisseleri" bölümünde.
 - **Makro tazelik** (`macro_freshness`): günlük seride bilinen son gözlem `as_of`'tan 7 günden,
   aylık seride (TÜFE zinciri) 2 aydan eskiyse `stale` ve `MACRO_STALE`.
 - **Kapı:** sembol durumlarının en ağırı (`config.Gate.worst`). Uyarı varken kapı `PASS` ise

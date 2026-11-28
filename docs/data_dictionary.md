@@ -13,9 +13,11 @@ kapanışına bazlar; fiyat seviyesi kullanan araçlar `as_of` ile çağırır, 
 ### Sepet hisseleri (`config.PEER_ONLY`)
 
 GARAN, ISCTR, YKBNK (banka) ve SAHOL (holding) **analiz evreni değildir**: model bunlar
-hakkında soru cevaplamaz. Yalnızca peer grubunun medyan getirisine katkı vermeleri için
-fiyatları ve temettü/bölünme listeleri indirilir; aynı okuma düzeltmeleri uygulanır.
-İşlem takvimini etkilemezler. Kalite raporu (2026-11-22): dördü de PASS, düzeltme yok.
+hakkında soru cevaplamaz. Peer grubunun medyan getirisine katkı vermeleri için fiyatları ve
+temettü/bölünme listeleri indirilir; aynı okuma düzeltmeleri uygulanır. İşlem takvimini ve
+çalışma evrenini etkilemezler. **Mali tabloları (2026-11-28'den itibaren) vardır:** sektör
+sorusunda en çok geride kalan bir sepet hissesi olduğunda (BANKA'da çoğunlukla) temel veri
+adımı yapılabilsin diye KAP dosyaları elle indirildi (docs/fundamentals.md "Sepet hisseleri"). Kalite raporu (2026-11-22): dördü de PASS, düzeltme yok.
 ISCTR'nin 2024-02-27 bedelsiz bölünmesi (x2,5) Yahoo'da zaten düzeltilmiş, marj üstü hareket yok.
 
 ### Peer grupları ve benchmark kuralı (`config.PEER_GROUPS`, `config.benchmark_of`)

@@ -17,10 +17,12 @@ Kod: `bist.pipeline.kap_import` (içe aktarma), `bist.datastore.kap_parser` (ayr
 
 ## Dosya seçimi
 
-- **Eşleme:** Dosya adındaki kodlar `-` ile bölünür ve evren hissesi aranır
-  (`KRDMA-KRDMB-KRDMD` → KRDMD, `ISMEN-IYM` → ISMEN).
-- **Konsolide öncelikli:** AKBNK, EKGYO ve TURSG konsolide ve solo rapor gönderir;
-  konsolide kullanılır. TRALT yalnız solo rapor verir.
+- **Eşleme:** Dosya adındaki kodlar `-` ile bölünür ve evren ya da sepet hissesi aranır
+  (`KRDMA-KRDMB-KRDMD` → KRDMD, `ISMEN-IYM` → ISMEN, `ISATR-ISBTR-ISCTR-ISKUR-TIB` → ISCTR,
+  `YKB-YKBNK` → YKBNK, `GARAN-TGB` → GARAN). Birden fazla eşleşme hatadır.
+- **Konsolide öncelikli:** AKBNK, EKGYO, TURSG ve sepet bankaları (GARAN, ISCTR, YKBNK)
+  konsolide ve solo rapor gönderir; konsolide kullanılır. TRALT yalnız solo, SAHOL yalnız
+  konsolide rapor verir.
 - **Sürümler:** Aynı dönem için birden fazla sürüm varsa, `available_from <= as_of`
   olanların en yenisi seçilir. Düzeltilmiş bir gönderim yalnız kendi `available_from`
   gününden sonra görünür. Elimizdeki dosyalarda düzeltilmiş gönderim yok.
@@ -262,5 +264,25 @@ KAP değeri (721,06 mlr TL) haberlerle aynı.
   gösterip göstermediği doğrulanmadı. Gösteriyorsa ilk açıklanan değer kaybolur.
 - **Holding FAVÖK'ü** sanayi, finans ve enerji iştiraklerini birlikte içerir; sektör
   şirketleriyle karşılaştırılmamalıdır.
-- **Sepet hisseleri** (GARAN, ISCTR, YKBNK, SAHOL) için mali tablo alınmadı; yalnız
-  fiyatları kullanılıyor.
+- **Sepet hisseleri** (GARAN, ISCTR, YKBNK, SAHOL): mali tablolar 2026-11-28'de eklendi
+  (aşağıda "Sepet hisseleri"). Evren değildirler; temel veri araçları yalnız sektör sorusunda
+  geride kalanın temel verisi için kullanılır.
+
+## Sepet hisseleri (2026-11-28, kullanıcı kararı)
+
+Gerekçe: router_set_v3 W16 (BANKA) ve W18 (HOLDING) sorularında en çok geride kalan YKBNK ve
+SAHOL'du; mali tablo olmadığı için temel veri adımı INSUFFICIENT_DATA verdi ve analiz
+ANALYSIS_UNSAFE bitti. Seçenekler (harness ikamesi, "uygulanmadı", veri eklemek) arasından
+kullanıcı veriyi eklemeyi seçti; dosyaları KAP "Finansal Tablolar" sekmesinden kendisi indirdi.
+
+- **Dosyalar:** 4 hisse × 11 dönem (2023_4 – 2026_2) = 44 hisse-dönem, 77 `.xls`: bankalar her
+  dönem konsolide + solo (3 × 11 × 2 = 66), SAHOL yalnız konsolide (11). Zip'lerdeki PDF ekleri
+  içe aktarılmaz. Biçim AKBNK/KCHOL ile aynı (HTML tabanlı `.xls`, şablon banks/holding, aynı
+  sütunlar); "Finansal Rapor Gönderim Tarihi" her dosyada var. Hiçbir dönemde solo konsolideden
+  önceki bir gün yayımlanmadı (ISCTR'de solo aynı gün dakikalar önce): kullanılan her dönemde
+  konsoliddir.
+- **Kod:** `kap_import` evren ∪ sepet dosyalarını kopyalar; temel veri araçları ve kalite
+  denetimi sepet hissesini okur. Grup sorularında kalite satırı ve FT eğitim bağlamı değişmemeli
+  (docs/data_quality.md); denetim sonucu aşağıda.
+- UMS 29, elle doğrulama ve değişmezlik denetimleri aşağıya eklenir.
+
