@@ -226,3 +226,18 @@ def test_g5_last_year_as_comparison_is_not_a_window():
 def test_g5_horizon_lists_are_not_windows(question):
     """Veri değişmezliği denetiminde bulundu: ufuk listesindeki son sayı pencere değildir."""
     assert route(question).window is None
+
+
+@pytest.mark.parametrize(
+    ("question", "kind"),
+    [
+        ("BIMAS üst üste dört gün düştükten sonra toparlanıyor mu?", "weekday_pattern"),
+        ("What happened after THYAO dropped more than 6% in one session?", "weekday_pattern"),
+        ("MGROS'ta RSI zirve yaptıktan sonra fiyat düştü mü?", "technical_reversal"),
+        ("When ASELS broke above the Ichimoku cloud, did the rally continue?",
+         "technical_reversal"),
+    ],
+)  # fmt: skip
+def test_g6_event_and_pattern_phrases_route(question, kind):
+    """G6: parametre çıkarımının tanıdığı olay / takvim ifadeleri tür sinyalidir."""
+    assert route(question).question_type == kind

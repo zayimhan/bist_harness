@@ -435,6 +435,17 @@ def route(question: str, as_of: str | None = None) -> Route:
         )
         if pattern.search(lower)
     ]
+    # G6 (2026-11-28): parametre çıkarımının tanıdığı olay ifadesi (RSI dibi, bulut kırılımı,
+    # Supertrend dönüşü …) olay sinyali; art arda / büyük düşüş kalıbı takvim örüntüsü sinyali.
+    from bist.harness.params import has_event_phrase, has_pattern_phrase  # noqa: PLC0415
+
+    if "event" not in signals and has_event_phrase(lower):
+        signals.append("event")
+    if "weekday_pattern" not in signals and has_pattern_phrase(lower):
+        signals.insert(
+            signals.index("fundamental_reaction") + 1 if "fundamental_reaction" in signals else 0,
+            "weekday_pattern",
+        )
     if future_mentions(question, effective) and "out_of_scope" not in signals:
         signals.insert(0, "out_of_scope")
     has_entity = bool(tickers or indices or group)
