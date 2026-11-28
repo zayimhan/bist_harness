@@ -217,8 +217,14 @@ def _last_key(path: str) -> str:
 
 
 def _sources(token: str, envelopes: list[dict], allowed_text: str, lang: str) -> list[dict] | None:
-    """Belirtecin kanıt kaynakları; None: kanıt gerektirmeyen sayı (soru/istemde geçiyor)."""
-    committed = build_evidence_bundle(envelopes, token, allowed_text, lang)["committed"]
+    """Belirtecin kanıt kaynakları (yalnız zarflardan).
+
+    `allowed_text` kullanılmaz: [DÜZELT] mesajı işaretlenen sayıyı içerir ve motor düzeltme
+    mesajını izinli metne ekler; izinli metinle aranınca düzeltilmiş cevaptaki aynı hata muaf
+    kalıyordu (tarama T06, "p 15,8 puan" ikinci cevapta geçti). Anlam denetimi sayının hangi alandan
+    geldiğine bakar; sorudaki sayı muafiyeti burada gerekmez."""
+    del allowed_text
+    committed = build_evidence_bundle(envelopes, token, "", lang)["committed"]
     return committed[0]["sources"] if committed else None
 
 

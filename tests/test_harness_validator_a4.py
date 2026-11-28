@@ -41,6 +41,14 @@ def test_p_number_must_come_from_a_p_field(answer, lang, caught):
     assert bool(hard) is caught, hard
 
 
+def test_correction_text_does_not_exempt_the_same_error():
+    # [DÜZELT] mesajı izinli metne eklenir ve işaretlenen sayıyı içerir; düzeltilmiş cevapta aynı
+    # hata yine yakalanır.
+    allowed = "[DÜZELT]\n- p diye yazılan sayı bir p alanı değil: 15,8 (success_rate_diff_pct)"
+    hard, _, _ = semantic_checks("Kanıt: başarı %70,0, p 15,8 puan.", [EVENTS], allowed, "tr")
+    assert hard
+
+
 # --- yön sözcüğü (sert; olumsuzluk kalıpları doğru) ---------------------------------------------
 @pytest.mark.parametrize(
     ("answer", "lang", "caught"),

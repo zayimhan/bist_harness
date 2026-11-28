@@ -658,5 +658,11 @@ görülmeden, öğretmen taramasıyla):
   bölünmez).
 - `log.replay` A3 planını (bütün desteklenmeyen istek -> out_of_scope, `relative_comparison`)
   RISK_GATE yeniden hesabında kullanır (A3 commit'inde eksikti).
+- **Düzeltme turu muafiyeti (tarama koşusunda bulundu, 608d1ba sonrası):** motor [DÜZELT]
+  mesajını izinli metne ekler; mesaj işaretlenen sayıyı içerdiği için düzeltilmiş cevapta aynı
+  hata "sorudaki sayı" sayılıp muaf kalıyordu (T06 ASELS "p 15,8 puan" ikinci cevapta geçti). A4
+  kaynakları artık yalnız zarflardan aranır (`validator._sources`). **Açık bulgu (A dışında, karar
+  bekliyor):** aynı muafiyet mevcut "desteksiz sayı" denetiminde de var (düzeltme mesajındaki
+  desteksiz sayı ikinci cevapta desteklenmiş sayılır).
 Test: `tests/test_harness_validator_a4.py` (her denetimde yakalanan ve yakalanmayan örnekler;
 olumsuzluk kalıpları "did not beat", "lagged", "yenemedi", "geride kaldı").
