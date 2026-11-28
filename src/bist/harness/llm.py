@@ -3,6 +3,12 @@
 Yerel Ollama sunucusuna `ollama` istemcisiyle bağlanır (isteğe bağlı `[llm]` ekstrası; içe aktarma
 yalnız kullanılırken). Her turda modele yalnız geçerli durumun araç alt kümesi verilir. Aynı turda
 birden çok araç çağrısı gelirse yalnız ilki çalıştırılır, kalanların sayısı günlüğe yazılır.
+
+İstek zaman aşımı (2026-11-28): iki değerlendirme koşusunda Ollama üretimi bitirip boşta kaldığı
+hâlde istemci açık bağlantıda süresiz bekledi (sunucu yeniden başlatılarak çözüldü). İstek
+`REQUEST_TIMEOUT_S` sonra kesilir ve bir kez yeniden gönderilir (top_k 1 deterministik: aynı
+çıktı); ikinci deneme de olmazsa tur `llm_error` olarak kaydedilir (bağlam taşmasıyla aynı yol).
+Yeniden deneme turun ölçümlerinde `retried` olarak görünür.
 """
 
 from __future__ import annotations
@@ -18,6 +24,19 @@ BASE_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 # top_k 1 (açgözlü çözümleme; 2026-11-25 kararı): tekrarlanabilirlik deneyinde metin eşleşmesi
 # 1/6 -> 6/6 (eval/results/2026-11-25_repro_exp). base_v5 ve FT karşılaştırması aynı ayarla.
 DEFAULT_OPTIONS = {"temperature": 0, "top_k": 1, "seed": 42, "num_ctx": 16384, "num_gpu": 99}
+# Tek tur için üst sınır (en uzun cevap turu ~60 sn); aşılırsa bir kez yeniden denenir.
+REQUEST_TIMEOUT_S = 300
+
+
+def _transport_error(error: Exception) -> bool:
+    """İstemcinin taşıma katmanı hatası (httpx/httpcore zaman aşımı, bağlantı kopması).
+
+    harness ağ kütüphanesi import etmez (tests/test_architecture.py); tür modül adından anlaşılır.
+    """
+    module = type(error).__module__
+    return module.startswith(("httpx", "httpcore")) or isinstance(
+        error, ConnectionError | TimeoutError
+    )
 
 
 class OllamaModel:
@@ -33,7 +52,8 @@ class OllamaModel:
         tekrarlanabilirlik deneyi içindir (docs/evaluation.md); varsayılan kapalı."""
         import ollama  # noqa: PLC0415  (isteğe bağlı bağımlılık)
 
-        self.client = ollama
+        self.client = ollama.Client(timeout=REQUEST_TIMEOUT_S)
+        self.response_error = ollama.ResponseError
         self.model = model
         self.options = {**DEFAULT_OPTIONS, **(options or {})}
         self.answer_options = answer_options or {}
@@ -45,15 +65,24 @@ class OllamaModel:
             self.client.generate(model=self.model, prompt="", keep_alive=0)  # boşalt
         options = {**self.options, **(self.answer_options if answer else {})}
         started = time.perf_counter()
-        try:
-            response = self.client.chat(
-                model=self.model,
-                messages=messages,
-                tools=schemas(tuple(tools)) or None,
-                options=options,
-            )
-        except self.client.ResponseError as error:  # bağlam taşması vb.: ölçüm olarak kaydedilir
-            return Turn(text="", metrics={"llm_error": str(error), "state": state})
+        retried = None
+        for attempt in (1, 2):
+            try:
+                response = self.client.chat(
+                    model=self.model,
+                    messages=messages,
+                    tools=schemas(tuple(tools)) or None,
+                    options=options,
+                )
+                break
+            except self.response_error as error:  # bağlam taşması vb.: ölçüm olarak kaydedilir
+                return Turn(text="", metrics={"llm_error": str(error), "state": state})
+            except Exception as error:  # zaman aşımı / bağlantı: bir kez yeniden
+                if not _transport_error(error):
+                    raise
+                retried = f"{type(error).__name__}: {error}"
+                if attempt == 2:
+                    return Turn(text="", metrics={"llm_error": retried, "state": state})
         message = response.message
         metrics = {
             "prompt_eval_count": response.prompt_eval_count,
@@ -62,6 +91,8 @@ class OllamaModel:
             "total_duration_s": (response.total_duration or 0) / 1e9,
             "wall_s": time.perf_counter() - started,
         }
+        if retried:
+            metrics["retried"] = retried
         calls = message.tool_calls or []
         if calls:
             first = calls[0].function
