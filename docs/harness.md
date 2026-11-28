@@ -603,6 +603,30 @@ alanlar birebir aynı). Test: `tests/test_harness_fallbacks.py`.
   satırı. ENTITY_MISMATCH `test_weekday_pattern` için `in_sample` ve `out_of_sample` alanlarını
   denetler (model kendi ayrımını uyduramaz).
 
+**Uygulama (A3):** `router.py` (`GROUP_PLURALS`, tekil stock/share, `CENTRAL_BANK` maskesi,
+`COMPARE` + `same_group` -> `Route.plan = "relative_comparison"`, `UNSUPPORTED_REQUESTS`,
+`sample_split` tek dönem / dönemsiz), `params.py` (`up_streak`, `CONDITION_UNSUPPORTED`),
+`plans.py` (`relative_comparison`, takvim planında `in_sample`/`out_of_sample` denetimi),
+`policy.mismatched_fields` (dönem alanları, `tickers` küme olarak, "out_of_sample verme" ipucu),
+`templates.PARTIAL_UNSUPPORTED`, `format.context_lines` ("Örneklem dışı: yok"). Ayrıntılar:
+- **Kısmi ve bütün istek:** yalnız `macd_condition` kısmidir (desteklenen olay yine sınanır, cevaba
+  not). Diğer kodlarda isteğin kendisi desteklenmez: plan `out_of_scope` (araç durumu çalışmaz),
+  [HARNESS] mesajında "Desteklenmiyor: …" satırı, teslim edilen cevap şablon.
+- **MACD koşulu:** MACD ancak bir durum sözcüğüyle anılırsa koşuldur (histogram, yükselirken,
+  pozitif, kesti; rising, turned, crossed …); "RSI ve MACD durumu nedir" gösterge sorusudur, işaret
+  edilmez (tarama turunda AKBNK sorusuyla görülen yanlış pozitif kod öncesi giderildi).
+- **Dönem denetimi** yalnız model `in_sample` verdiyse çalışır; hiç vermezse araç INVALID_PARAMS
+  döndürür (mevcut tekrar politikası; öğretmenin bilinçli hata örneği değişmez).
+- **Router setleri:** yedi sette tür doğruluğu %100 ve diğer varlık alanları önceki raporlarla
+  aynı. Tek fark `router_set_split_v1`: tek aralıklı ya da aralıksız 4 soruda (V04-tr, V04-en,
+  R12-tr, R13-tr) set "ayrım yok" (in_sample None) bekliyordu; A3 kuralıyla bu sorularda dönem
+  örneklem içi verilir (kullanıcı kararıyla kural değişikliği; set değiştirilmedi, ham sonuç
+  in_sample %66,7 olarak kalır).
+- **Tarama soruları (model çağrılmadan):** airline -> sector_catch_up HAVAYOLU; THYAO–PGSUS ->
+  relative_comparison (grup HAVAYOLU); KCHOL art arda yükseliş -> up_streak; SASA tek aralık ->
+  örneklem içi 2024-01-01 – 2025-12-31, dışı yok; EREGL F/K -> valuation_ratio; TUPRS enflasyon ->
+  inflation_relation; "Merkez Bankası … bankalar" -> grup BANKA, rate_decision_relation.
+
 ### A4. Doğrulayıcı anlam denetimleri
 Kanıt paketinin sayı → alan eşlemesiyle (`committed[].sources[].path`):
 

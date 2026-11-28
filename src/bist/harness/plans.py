@@ -46,6 +46,8 @@ QUESTION_TYPES = (
     "general_descriptive",
     "out_of_scope",
 )
+# Tür dışı planlar (router `Route.plan`; A3): soru türü yukarıdakilerden biridir.
+EXTRA_PLANS = ("relative_comparison",)
 
 
 @dataclass(frozen=True)
@@ -139,7 +141,9 @@ PLANS: dict[str, Plan] = {
                 "RUN_BACKTEST",
                 ("test_weekday_pattern",),
                 "örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına.",
-                entity_check=(("test_weekday_pattern", ("ticker", "pattern")),),
+                entity_check=(
+                    ("test_weekday_pattern", ("ticker", "pattern", "in_sample", "out_of_sample")),
+                ),
             ),
         ),
     ),
@@ -185,6 +189,21 @@ PLANS: dict[str, Plan] = {
                 ),
                 "sorulan fiyat, getiri veya teknik değeri al.",
                 max_calls=2,
+            ),
+        ),
+        not_applicable={"RUN_BACKTEST": _BACKTEST_NOTE},
+    ),
+    # A3 (2026-11-28): iki hisse karşılaştırması; tür general_descriptive kalır (tanımlayıcı
+    # etiketler), plan router'ın `plan` alanıyla seçilir. Aynı gruptaysa group, değilse tickers
+    # (sektör benchmark'ı XU100, araç kuralı).
+    "relative_comparison": Plan(
+        "general_descriptive",
+        (
+            ModelState(
+                "RUN_SECTOR_RELATIVE_ANALYSIS",
+                ("rank_sector_relative_strength",),
+                "anılan hisselerin göreli gücünü karşılaştır.",
+                entity_check=(("rank_sector_relative_strength", ("group", "tickers")),),
             ),
         ),
         not_applicable={"RUN_BACKTEST": _BACKTEST_NOTE},

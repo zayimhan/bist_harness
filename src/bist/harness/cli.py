@@ -97,7 +97,8 @@ def _route_lines(route: dict) -> list[str]:
     ]
     if route.get("in_sample"):
         a, b = route["in_sample"], route["out_of_sample"]
-        lines.append(f"  Örneklem içi: {a['start']} – {a['end']}   dışı: {b['start']} – {b['end']}")
+        out = f"{b['start']} – {b['end']}" if b else "yok"  # A3: tek dönem ya da dönemsiz soru
+        lines.append(f"  Örneklem içi: {a['start']} – {a['end']}   dışı: {out}")
     if route.get("unsupported"):
         lines.append(f"  Plan desteklemiyor: {route['unsupported']}")
     lines.append(f"  Gerekçe: {route['reason']}")

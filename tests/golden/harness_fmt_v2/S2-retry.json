@@ -18,6 +18,7 @@
   ],
   "unsupported": null,
   "unsupported_requests": [],
+  "plan": null,
   "lang": "tr",
   "in_sample": {
    "start": "2024-01-01",

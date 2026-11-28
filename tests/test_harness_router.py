@@ -84,7 +84,8 @@ def test_entity_required_and_fallback():
 
 
 def test_plans_cover_types_and_follow_pdf_order():
-    assert set(pl.PLANS) == set(pl.QUESTION_TYPES)
+    assert set(pl.PLANS) == set(pl.QUESTION_TYPES) | set(pl.EXTRA_PLANS)
+    assert all(pl.PLANS[name].question_type in pl.QUESTION_TYPES for name in pl.EXTRA_PLANS)
     assert set(pl.QUESTION_TYPES) <= set(LABEL_TYPES)
     for plan in pl.PLANS.values():
         positions = [pl.PDF_STATES.index(s.name) for s in plan.states]

@@ -96,6 +96,13 @@ CONDITIONS = {
     "rsi_low": _re(r"rsi[^\s]*\s+(?:dip|dibi|düşük)|rsi (?:trough|low|bottom)"),
 }
 UNSUPPORTED_CONDITIONS = {"macd": _re(r"\bmacd")}
+# Router A3 macd_condition: MACD bir durum sözcüğüyle (koşul) anılırsa; "RSI ve MACD durumu nedir"
+# gösterge sorusudur (calculate_indicators destekler).
+CONDITION_UNSUPPORTED = _re(
+    r"\bmacd[^\s]*\s+(?:[^\s]+\s+){0,2}?(?:histogram|yüksel|düş|pozitif|negatif|sıfır|kes|al "
+    r"sinyal|sat sinyal|rising|falling|turned|positive|negative|crossed|above|below|bullish"
+    r"|bearish)"
+)
 STRATEGY_WORD = _re(r"strateji|strategy|backtest")
 VARIANT = _re(r"(?:varyant|variant)\s+([a-d])\b")
 HOLD = [_re(r"(\d+)\s+(?:gün|days?)\s+(?:tut|elde tut|hold)"),
@@ -212,8 +219,33 @@ def _horizons(text: str) -> list[int] | None:
     return found[-1] if found else None
 
 
+STREAK_UP = [
+    _re(NUM + r"\s+(?:consecutive|straight)\s+(?:up|rising|gaining|winning|positive)\s+"
+        r"(?:days|sessions)"),
+    _re(NUM + r"\s+(?:up|winning|positive)\s+days in a row"),
+    _re(r"(?:rose|rises|gained|went up|was up)\s+(?:for\s+)?" + NUM + r"\s+(?:straight |"
+        r"consecutive )?days(?: in a row)?"),
+]  # fmt: skip
+
+
+def up_streak(text: str) -> bool:
+    """Art arda **yükseliş** serisi (A3): araç yalnız düşüş serisini sınar (`streak_reversal`).
+
+    TR: seri kalıbından hemen sonraki sözcük yükseliş ("art arda üç gün yükseldikten"); EN: açık
+    yükseliş serisi kalıbı."""
+    if _first(STREAK_UP, text):
+        return True
+    m = _first(STREAK, text)
+    if not m:
+        return False
+    word = re.match(r"\s*([^\s]+)", text[m.end() :])
+    return bool(word and UP.search(word.group(1)) and not DOWN.search(word.group(1)))
+
+
 def _pattern(text: str, lang: str) -> dict | None:
     m = _first(STREAK, text)
+    if m and up_streak(text):
+        return None  # desteklenmeyen istek (router `up_streak`); düşüş serisi uydurulmaz
     if m:
         pattern = {"type": "streak_reversal", "n": _number(m.group(1))}
         nxt = _first(STREAK_NEXT, text[m.end() :])

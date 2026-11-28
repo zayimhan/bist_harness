@@ -58,6 +58,19 @@ UNSUPPORTED_NAMES = {
     },
 }
 
+# Kısmi: istek desteklenen bir analizin koşulu (MACD koşullu Bollinger dokunuşu -> tüm dokunuşlar
+# sınanır, cevaba not). Diğerleri isteğin kendisi: araç durumu çalışmaz, şablon cevap (A3).
+PARTIAL_UNSUPPORTED = ("macd_condition",)
+
+
+def unsupported_state_line(code: str, lang: str = "tr") -> str:
+    """[HARNESS] satırı: model sınanmamışı sınanmış gibi sunmasın (A3)."""
+    name = UNSUPPORTED_NAMES[lang][code]
+    if lang == "en":
+        return f"Not supported: the tools do not test {name}; do not present it as tested."
+    return f"Desteklenmiyor: araçlar {name} sınamıyor; sınanmış gibi sunma."
+
+
 CANCELLED = {
     "tr": "İptal edildi: koşu kullanıcı tarafından kesildi; yarım koşu günlüğe yazıldı.",
     "en": "Cancelled: the run was interrupted by the user; the partial run was logged.",

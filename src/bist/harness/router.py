@@ -64,8 +64,53 @@ GROUP_RE = _re(
     r"\b("
     + "|".join(sorted(GROUP_WORDS, key=len, reverse=True))
     + r")\w*\s+(?:[\wçğıöşü-]+\s+){0,3}?"
-    r"(?:sektör|grub|grup|hisse|şirket|firma|emsal|sector|group|stocks|shares|companies|firms|peers)"
+    r"(?:sektör|grub|grup|hisse|şirket|firma|emsal|sector|group|stocks?|shares?|companies|firms"
+    r"|peers)"
 )
+# A3 (2026-11-28): grup adının tek başına çoğulu ("bankalar yükseliyor mu", "did banks lag") da grup
+# sözcüğüdür. "Merkez Bankası" / "central bank" banka grubu değildir (aramadan önce maskelenir).
+GROUP_PLURALS = {
+    "bankalar": "BANKA", "banks": "BANKA", "havayolları": "HAVAYOLU", "airlines": "HAVAYOLU",
+    "holdingler": "HOLDING", "perakendeciler": "PERAKENDE", "retailers": "PERAKENDE",
+    "çelikçiler": "DEMIR_CELIK", "steelmakers": "DEMIR_CELIK", "telekomcular": "TELEKOM",
+    "telecoms": "TELEKOM", "otomotivciler": "OTOMOTIV_DAYANIKLI",
+    "automakers": "OTOMOTIV_DAYANIKLI", "carmakers": "OTOMOTIV_DAYANIKLI",
+    "petrokimyacılar": "KIMYA_PETROKIMYA",
+}  # fmt: skip
+GROUP_PLURAL_RE = _re(r"\b(" + "|".join(sorted(map(_fold, GROUP_PLURALS), key=len, reverse=True))
+                      + r")\b")  # fmt: skip
+CENTRAL_BANK = _re(r"merkez bankas\w*|central bank\w*|\btcmb\b|\bcbrt\b")
+# A3: iki ya da daha çok hisse + karşılaştırma sözcüğü -> relative_comparison planı.
+COMPARE = _re(
+    r"karşılaştır|kıyasla|hangisi(?:nin)? (?:daha )?(?:iyi|güçlü|kötü|zayıf|çok|fazla)"
+    r"|\bcompare|\bversus\b|\bvs\.?(?=\s)|which (?:one |of (?:the|them) (?:two )?)?"
+    r"(?:did |was |performed |has |is )?(?:better|stronger|worse|weaker|more)"
+)
+# A3: desteklenmeyen istekler (kod -> kalıp; katlanmış metinde). macd_condition yalnız teknik dönüş
+# sorusunda (MACD göstergesini sormak desteklenir), up_streak `params.up_streak`.
+UNSUPPORTED_REQUESTS = {
+    "valuation_ratio": _re(
+        r"\bf/k\b|fiyat/kazanç|\bpd/dd\b|\bfd/favök|\bp/e\b|price[- ]to[- ]earnings|\bp/b\b"
+        r"|price[- ]to[- ]book|\bev/ebitda|\bpe ratio|\bpe oranı"
+    ),
+    "inflation_relation": _re(
+        r"(?:enflasyon|tüfe)\w*\s+(?:[^\s]+\s+){0,3}?(?:art|yüksel|düş|azal|yüksek)"
+        r"|(?:inflation|\bcpi\b)\w*\s+(?:[^\s]+\s+){0,2}?(?:rise|rises|rising|rose|is high|high"
+        r"|falls|fell|increase|jump)"
+    ),
+    "rate_decision_relation": _re(
+        r"faiz\w*\s+(?:[^\s]+\s+){0,2}?(?:indir|artır|yükselt|düşür|karar)"
+        r"|(?:rate|policy rate)\s+(?:cut|hike|increase|decision)s?"
+        r"|cuts? (?:the )?(?:policy )?rates?"
+        r"|raises? (?:the )?(?:policy )?rates?"
+    ),
+    "ma_cross": _re(
+        r"golden cross|death cross|altın kesişim|ölüm kesişim"
+        r"|(?:ortalama|sma|ema)\w*\s+(?:[^\s]+\s+){0,3}?(?:yukarı|aşağı)?\s*kes"
+        r"|moving average\w*\s+(?:[^\s]+\s+){0,4}?cross|\d+[- ]day (?:moving )?average"
+        r"\s+(?:[^\s]+\s+){0,3}?cross"
+    ),
+}
 
 OUT_OF_SCOPE = _re(
     r"\bhaber|\bkonuşma|\bröportaj|\bvideo|\btweet|\bemri\b|\bemir\s+(?:gir|ver)|\blotluk\b"
@@ -187,6 +232,8 @@ class Route:
     # Sorudaki desteklenmeyen istekler (kod listesi; docs/harness.md "A3"): analiz yapıldıysa
     # cevaba not, sınanabilir analiz yoksa şablon cevap (`templates`).
     unsupported_requests: list[str] = field(default_factory=list)
+    # Tür dışı plan seçimi (A3): "relative_comparison" (iki hisse karşılaştırması); yoksa None.
+    plan: str | None = None
     lang: str = "tr"  # tr | en: şablon dili
     in_sample: dict | None = None  # {"start", "end"}: örneklem ayrımı (harness_fmt_v2)
     out_of_sample: dict | None = None
@@ -330,14 +377,21 @@ def periods(text: str, as_of: str | None = None) -> list[tuple[str, str]]:
     return [(s, e) for _, s, e in sorted(found)]
 
 
-def sample_split(text: str, kind: str, as_of: str | None = None) -> tuple[dict, dict] | None:
-    """(örneklem içi, örneklem dışı): iki ardışık ayrık aralık ve ayrımı destekleyen tür."""
+def sample_split(text: str, kind: str, as_of: str | None = None) -> tuple[dict, dict | None] | None:
+    """(örneklem içi, örneklem dışı) ayrımı destekleyen türde (A3, 2026-11-28): iki ardışık ayrık
+    aralık -> içi/dışı; tek aralık -> o aralık içi, dışı yok; aralık yok -> DATA_START – as_of içi,
+    dışı yok. Model kendi ayrımını uydurmasın diye dönem her zaman verilir (ENTITY_MISMATCH)."""
     if kind not in SPLIT_TYPES:
         return None
+    as_of = as_of or config.ANALYSIS_DATE
     found = periods(text, as_of)
     if len(found) == 2 and found[1][0] > found[0][1]:
         (a, b), (c, d) = found
         return {"start": a, "end": b}, {"start": c, "end": d}
+    if len(found) == 1:
+        return {"start": found[0][0], "end": found[0][1]}, None
+    if not found:
+        return {"start": config.DATA_START, "end": as_of}, None
     return None
 
 
@@ -368,8 +422,31 @@ def group_of_tickers(tickers: list[str]) -> str | None:
 
 
 def group_of(lower: str) -> str | None:
+    lower = CENTRAL_BANK.sub(" ", lower)
     match = GROUP_RE.search(lower)
-    return GROUP_WORDS[match.group(1)] if match else None
+    if match:
+        return GROUP_WORDS[match.group(1)]
+    plural = GROUP_PLURAL_RE.search(lower)
+    return {_fold(k): v for k, v in GROUP_PLURALS.items()}[plural.group(1)] if plural else None
+
+
+def same_group(tickers: list[str]) -> str | None:
+    """Hisselerin hepsi aynı gruptaysa o grup (karşılaştırma planı, A3)."""
+    groups = {name for t in tickers for name, members in config.PEER_GROUPS.items() if t in members}
+    found = [g for g in groups if all(t in config.PEER_GROUPS[g] for t in tickers)]
+    return found[0] if len(found) == 1 else None
+
+
+def unsupported_requests(question: str, lower: str, kind: str) -> list[str]:
+    """Sorudaki desteklenmeyen istek kodları (A3; docs/harness.md)."""
+    from bist.harness.params import CONDITION_UNSUPPORTED, up_streak  # noqa: PLC0415
+
+    found = [code for code, rx in UNSUPPORTED_REQUESTS.items() if rx.search(lower)]
+    if kind == "technical_reversal" and CONDITION_UNSUPPORTED.search(lower):
+        found.append("macd_condition")
+    if up_streak(lower):
+        found.append("up_streak")
+    return found
 
 
 def asked_as_of(text: str) -> str | None:
@@ -460,7 +537,13 @@ def route(question: str, as_of: str | None = None) -> Route:
             "sektör ile makro ilişkisi araç kapsamı dışında"
         )
     split = sample_split(question, kind, effective) or (None, None)
+    plan = None
+    if kind == "general_descriptive" and len(tickers) >= 2 and COMPARE.search(lower):
+        plan = "relative_comparison"
+        group = same_group(tickers)
     return Route(
+        plan=plan,
+        unsupported_requests=unsupported_requests(question, lower, kind),
         lang=detect_lang(question),
         in_sample=split[0],
         out_of_sample=split[1],

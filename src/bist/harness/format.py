@@ -54,6 +54,7 @@ WORDS = {
 EN = {
     # plans.py amaçları
     "gruptaki geride kalanı ve lideri bul.": "find the laggard and the leader in the group.",
+    "anılan hisselerin göreli gücünü karşılaştır.": "compare the relative strength of the stocks.",
     "bulunan geride kalma durumunu sorunun dönemi ve ufuklarıyla geçmişte sına.": (
         "test the found lag in the past with the question's period and horizons."
     ),
@@ -241,6 +242,11 @@ def context_lines(route, as_of: str, lang: str = "tr") -> list[str]:
         else:
             lines.append(f"Örneklem içi: {a['start']} – {a['end']} / "
                          f"Örneklem dışı: {b['start']} – {b['end']}")  # fmt: skip
+    elif route.in_sample:  # A3: tek dönem ya da dönem yok -> örneklem dışı verilmez
+        a = route.in_sample
+        period = f"{a['start']} – {a['end']}"
+        lines.append(f"In-sample: {period} / Out-of-sample: none" if en
+                     else f"Örneklem içi: {period} / Örneklem dışı: yok")  # fmt: skip
     if route.window:
         lines.append(f"Window: {route.window} trading days" if en
                      else f"Pencere: {route.window} işlem günü")  # fmt: skip

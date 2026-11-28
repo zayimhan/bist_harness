@@ -83,6 +83,16 @@ def _given(field: str, arguments: dict):
     return arguments.get(field) or defaults.get(field)
 
 
+PERIOD_FIELDS = ("in_sample", "out_of_sample")
+NO_PERIOD = "-"  # mismatched_fields değeri: alan verilmemeli
+
+
+def _period(value) -> tuple[str, str] | None:
+    if not isinstance(value, dict) or not value:
+        return None
+    return str(value.get("start")), str(value.get("end"))
+
+
 def mismatched_fields(fields, arguments: dict, expected: dict) -> list[tuple[str, str]]:
     """(alan, sorudaki değer metni): denetlenen alanlardan sorudakiyle çelişenler."""
     out = []
@@ -94,6 +104,16 @@ def mismatched_fields(fields, arguments: dict, expected: dict) -> list[tuple[str
             if _pattern_matches(arguments.get("pattern"), want):
                 continue
             out.append((name, json.dumps(want, ensure_ascii=False)))
+        elif name in PERIOD_FIELDS:  # A3: {} = verilmemeli (soruda örneklem dışı yok)
+            # in_sample hiç verilmediyse araç INVALID_PARAMS döndürür (zorunlu alan; mevcut
+            # tekrar politikası); dönem denetimi yalnız modelin verdiği ayrımı karşılaştırır.
+            if "in_sample" not in arguments:
+                continue
+            if _period(arguments.get(name)) != _period(want):
+                out.append((name, json.dumps(want, ensure_ascii=False) if want else NO_PERIOD))
+        elif name == "tickers":
+            if sorted(arguments.get(name) or []) != sorted(want):
+                out.append((name, json.dumps(sorted(want))))
         elif _given(name, arguments) != want:
             out.append((name, str(want)))
     return out
@@ -113,6 +133,9 @@ def entity_mismatch(
     for name, value in mismatched_fields(
         dict(spec.entity_check).get(tool, ()), arguments, expected
     ):
+        if value == NO_PERIOD:  # A3: soruda olmayan örneklem dışı dönem uydurulmaz
+            fixes.append(f"omit {name}" if en else f"{name} verme")
+            continue
         verb = ("use", "kullan") if name == "fx" else ("give", "ver")
         fixes.append(f"{verb[0]} {name}={value}" if en else f"{name}={value} {verb[1]}")
     if not fixes:

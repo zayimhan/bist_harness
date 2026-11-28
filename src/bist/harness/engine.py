@@ -142,10 +142,17 @@ def run(
         "fx": fx_of(question),
         **extract_params(question, r.question_type),
     }
+    if r.in_sample:  # A3: dönem router'ındır; {} = örneklem dışı verilmemeli
+        expected |= {"in_sample": r.in_sample, "out_of_sample": r.out_of_sample or {}}
+    if r.plan == "relative_comparison":
+        expected |= {"group": r.group} if r.group else {"tickers": list(r.tickers)}
     as_of = str(check_as_of(r.as_of).date())
-    effective = "out_of_scope" if r.unsupported else r.question_type
+    unsupported = tuple(r.unsupported_requests)
+    # A3: isteğin kendisi desteklenmiyorsa araç durumu çalışmaz (şablon cevap); MACD koşulu kısmi.
+    whole = tuple(c for c in unsupported if c not in tpl.PARTIAL_UNSUPPORTED)
+    effective = "out_of_scope" if r.unsupported or whole else (r.plan or r.question_type)
     plan = PLANS[effective]
-    gate_type = effective
+    gate_type = plan.question_type
     records: list[tuple[str, dict]] = []
     calls: list[dict] = []  # günlük/eval: her model çağrısı (çalıştırılmayanlar dahil)
     harness_calls: list[dict] = []  # harness'in kendi çağrıları (replay için)
@@ -160,6 +167,7 @@ def run(
     lines = [fm.select_universe_line(r, lang)]
     if r.unsupported:
         lines.append(fm.unsupported_line(r.unsupported, lang))
+    lines += [tpl.unsupported_state_line(code, lang) for code in unsupported]
     quality = _quality_args(r) if effective != "out_of_scope" else None
     if quality:
         quality = {**quality, "as_of": as_of}
@@ -310,8 +318,7 @@ def run(
         interrupted = True
     final = answers[-1] if answers else ""
     rejected = bool(setup == "D" and validations and validations[-1]["hard"] and not truncated)
-    unsupported = tuple(r.unsupported_requests)
-    analysed = any(c.get("eid") for c in calls) and plan.question_type not in DESCRIPTIVE
+    analysed = any(c.get("eid") for c in calls) and effective not in DESCRIPTIVE
     if interrupted:
         delivered, delivered_by = tpl.CANCELLED[lang], "cancelled"
     elif failed or truncated or (unsupported and not analysed):
