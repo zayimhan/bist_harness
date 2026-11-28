@@ -8,8 +8,9 @@ Kullanım:
     python -m bist.pipeline.kap_import                   # yalnız data/raw/kap'ı yeniden ayrıştır
 
 Adımlar:
-    1. Kaynaktaki her <yıl>_<periyot> klasöründen yalnız config.UNIVERSE hisselerinin
-       dosyaları (konsolide + solo) data/raw/kap/<dönem>/ altına adı değişmeden kopyalanır.
+    1. Kaynaktaki her <yıl>_<periyot> klasöründen evren (config.UNIVERSE) ve sepet
+       (config.PEER_ONLY; 2026-11-28'den itibaren) hisselerinin dosyaları (konsolide + solo)
+       data/raw/kap/<dönem>/ altına adı değişmeden kopyalanır.
     2. data/raw/kap altındaki tüm dosyalar ayrıştırılır (bist.datastore.kap_parser):
        data/raw/kap/statements.parquet (uzun tablo) ve manifest.json yazılır.
     3. `title` niteliği ile görünen değeri uyuşmayan hücreler
@@ -48,21 +49,26 @@ FILE_COLUMNS = [
 ]
 
 
+def kap_symbols() -> set[str]:
+    """Mali tablosu alınan hisseler: evren ve sepet hisseleri (docs/fundamentals.md)."""
+    return set(config.UNIVERSE) | set(config.PEER_ONLY)
+
+
 def symbol_of(file_name: str) -> str | None:
-    """Dosya adındaki kodlardan evren hissesi; evrende değilse None.
+    """Dosya adındaki kodlardan evren ya da sepet hissesi; ikisinde de değilse None.
 
     Raises:
-        ValueError: Bir dosya birden fazla evren hissesine eşleşirse.
+        ValueError: Bir dosya birden fazla hisseye eşleşirse.
     """
     codes, _, _ = parse_file_name(file_name)
-    matches = [code for code in codes if code in config.UNIVERSE]
+    matches = [code for code in codes if code in kap_symbols()]
     if len(matches) > 1:
-        raise ValueError(f"{file_name}: birden fazla evren hissesi {matches}")
+        raise ValueError(f"{file_name}: birden fazla hisse {matches}")
     return matches[0] if matches else None
 
 
 def copy_universe_files(source: Path) -> list[Path]:
-    """Kaynak klasörden evren dosyalarını data/raw/kap/<dönem>/ altına kopyalar."""
+    """Kaynak klasörden evren ve sepet dosyalarını data/raw/kap/<dönem>/ altına kopyalar."""
     copied: list[Path] = []
     for period_dir in sorted(p for p in source.iterdir() if PERIOD_DIR.match(p.name)):
         target_dir = config.KAP_DIR / period_dir.name
@@ -76,7 +82,7 @@ def copy_universe_files(source: Path) -> list[Path]:
             target = target_dir / path.name
             shutil.copy2(path, target)  # değiştirilme zamanı korunur (indirme zamanı)
             copied.append(target)
-        missing = sorted(set(config.UNIVERSE) - found)
+        missing = sorted(kap_symbols() - found)
         if missing:
             log.warning("%s: dosyası olmayan hisseler: %s", period_dir.name, ", ".join(missing))
         log.info("%s: %d dosya kopyalandı", period_dir.name, len(found))
@@ -116,7 +122,7 @@ def build_statements() -> pd.DataFrame:
     for path in files:
         symbol = symbol_of(path.name)
         if symbol is None:
-            log.warning("evren dışı dosya atlandı: %s", path.name)
+            log.warning("evren ve sepet dışı dosya atlandı: %s", path.name)
             continue
         meta, frame = parse_kap_file(path)
         if meta.period != path.parent.name:

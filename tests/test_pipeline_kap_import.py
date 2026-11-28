@@ -27,21 +27,25 @@ def kap_source(tmp_path, monkeypatch):
         ("KRDMA-KRDMB-KRDMD_11_2024_1.xls", "Konsolide Olmayan"),
         ("AKBNK_21_2024_1.xls", "Konsolide"),
         ("AKBNK_22_2024_1.xls", "Konsolide Olmayan"),
-        ("GARAN-TGB_31_2024_1.xls", "Konsolide"),  # evren dışı
+        ("GARAN-TGB_31_2024_1.xls", "Konsolide"),  # sepet hissesi
+        ("ISATR-ISBTR-ISCTR-ISKUR-TIB_41_2024_1.xls", "Konsolide"),  # sepet, beş kod
+        ("TSKB_51_2024_1.xls", "Konsolide"),  # evren ve sepet dışı
     ]:
         (source / name).write_text(make_kap_html([BALANCE], nature=nature), encoding="utf-8")
     return source.parent
 
 
-def test_copies_only_universe_files_and_builds_statements(kap_source):
+def test_copies_universe_and_basket_files_and_builds_statements(kap_source):
     copied = kap_import.copy_universe_files(kap_source)
     assert sorted(p.name for p in copied) == [
         "AKBNK_21_2024_1.xls",
         "AKBNK_22_2024_1.xls",
+        "GARAN-TGB_31_2024_1.xls",
+        "ISATR-ISBTR-ISCTR-ISKUR-TIB_41_2024_1.xls",
         "KRDMA-KRDMB-KRDMD_11_2024_1.xls",
     ]
     statements = kap_import.build_statements()
-    assert set(statements.symbol) == {"AKBNK", "KRDMD"}
+    assert set(statements.symbol) == {"AKBNK", "KRDMD", "GARAN", "ISCTR"}
     assert list(statements.columns[:7]) == kap_import.FILE_COLUMNS
     akbnk = statements[statements.symbol == "AKBNK"].groupby("notification_id").consolidated.first()
     assert akbnk.to_dict() == {"21": True, "22": False}
