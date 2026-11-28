@@ -33,6 +33,10 @@ PDF_STATES = (
 # Her soru türünde çalışan harness durumları (atlanamaz).
 MANDATORY_HARNESS = ("CHECK_DATA_QUALITY", "BUILD_EVIDENCE", "RISK_GATE", "LOG_AND_CLOSE")
 
+# Bağlam çağrısının teknik penceresi: başlangıç = as_of − 101 takvim günü (öğretmenin ve eğitim
+# verisinin kuralı; ör. as_of 2026-09-10 -> 2026-06-01). Harness normalizasyonu bunu kullanır.
+TECHNICAL_CONTEXT_DAYS = 101
+
 QUESTION_TYPES = (
     "sector_catch_up",
     "technical_reversal",
@@ -54,6 +58,9 @@ class ModelState:
     mandatory: bool = True
     max_calls: int = 1
     satisfies: tuple[str, ...] = ()  # ör. makro testi RUN_BACKTEST'i karşılar
+    # Hipotezi sınamayan bağlam çağrısı: (araç, gün) -> start harness'çe as_of − gün yapılır
+    # (`policy.normalize_context`, günlükte `harness_normalized`). Sınama çağrılarına konmaz.
+    context_start: tuple[tuple[str, int], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -104,6 +111,7 @@ PLANS: dict[str, Plan] = {
                 ("calculate_indicators", "find_support_resistance"),
                 "hissenin güncel teknik durumunu al.",
                 max_calls=2,
+                context_start=(("calculate_indicators", TECHNICAL_CONTEXT_DAYS),),
             ),
             ModelState(
                 "RUN_PATTERN_AND_REVERSAL_ANALYSIS",

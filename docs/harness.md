@@ -248,6 +248,29 @@ ufuklar, örneklem ayrımı, koşul setleri, metrikler, soru kalıbı, hata tür
   doğrulayıcıdan geçer; çağrı hatalarında INVALID_PARAMS bağlamda kalır (öğretilmez).
 - `teacher.run(senaryo, answer_fn)`: senaryoda cevap yazılı değilse `answer_fn` zarflardan kurar.
 
+### Bağlam çağrısında teknik pencere normalizasyonu (2026-11-28, kullanıcı kararı)
+
+Faz 7'de FT modeli technical_reversal'ın CALCULATE_TECHNICALS durumunda `calculate_indicators`
+başlangıcını as_of'tan hesaplamak yerine eğitim örneklerindeki tarihlerden kopyaladı (ör. as_of
+2026-06-30'da 2025-12-20; as_of 2025-06-30'da bu tarih analiz tarihinden sonra olduğu için araç
+INVALID_RANGE verir). Durum mesajı teknik pencereyi vermiyor. Karar: yeniden eğitim yok, biçim
+değişmez; **harness, hipotezi sınamayan bağlam çağrısında `start`'ı as_of − 101 takvim günü
+yapar** (`plans.TECHNICAL_CONTEXT_DAYS`; öğretmen ve eğitim verisiyle aynı kural, ör. as_of
+2026-09-10 → 2026-06-01; kullanıcının "as_of − 100 gün" tarifi veride 101 gün olarak uygulanmıştı).
+
+- Kapsam `ModelState.context_start` ile durum ve araç başına açıktır: yalnız technical_reversal /
+  CALCULATE_TECHNICALS / `calculate_indicators`. Sınama çağrılarına (detect_reversal_events,
+  run_backtest, rank, test_weekday_pattern, calculate_fundamental_change, get_macro_context) ve
+  general_descriptive'e dokunulmaz (orada çağrı sorunun cevabıdır; sorudaki pencere geçerlidir).
+- `policy.normalize_context` çalıştırılacak argümanları döndürür. Modelin mesajdaki çağrısı ve
+  tekrar politikasının argüman karşılaştırması modelin argümanlarıyla kalır; zarfın
+  `data_window`'u normalize pencereyi gösterir.
+- Karar günlüğünde çağrı kaydı: `model_arguments` (modelin), `arguments` (çalıştırılan) ve
+  `harness_normalized` = `{"start": {"model", "harness", "rule"}}` (değişiklik yoksa null).
+- Öğretmen konuşmaları zaten bu değeri kullandığından altın konuşmalar ve eğitim verisi değişmez.
+  Test: `tests/test_harness_normalize.py` (as_of 2025-06-30'da kopyalanan 2025-12-20 başlangıcı
+  INVALID_RANGE'e düşmeden 2025-03-21'e çekilir; sınama çağrıları ve general_descriptive aynı kalır).
+
 ## Motor (`engine.py`), Ollama modeli (`llm.py`), karar günlüğü ve replay (`log.py`)
 
 - **Motor:** `engine.run(soru, model, kurulum)` router → veri kalitesi → model durumları (tekrar

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 
 from bist.harness.plans import ModelState
 
@@ -28,6 +29,26 @@ def retry_code(envelope: dict) -> str | None:
     """Zarfta tekrar hakkı veren hata kodu (yoksa None)."""
     codes = {w["code"] for w in envelope.get("warnings", [])}
     return next((c for c in RETRYABLE if c in codes), None)
+
+
+def normalize_context(
+    spec: ModelState, tool: str, arguments: dict, as_of: str
+) -> tuple[dict, dict | None]:
+    """Bağlam çağrısında start'ı as_of − gün yapar: (çalıştırılacak argümanlar, değişiklik kaydı).
+
+    Yalnız durumun `context_start` listesindeki araçlar (hipotezi sınamayan bağlam çağrıları;
+    ör. technical_reversal'da güncel teknik durum). Değişiklik yoksa kayıt None. Modelin mesajdaki
+    çağrısı değişmez; kayıt karar günlüğüne `harness_normalized` olarak yazılır (docs/harness.md).
+    """
+    days = dict(spec.context_start).get(tool)
+    if days is None:
+        return arguments, None
+    start = (date.fromisoformat(as_of) - timedelta(days=days)).isoformat()
+    if arguments.get("start") == start:
+        return arguments, None
+    record = {"start": {"model": arguments.get("start"), "harness": start,
+                        "rule": f"as_of - {days} gün (bağlam çağrısı)"}}  # fmt: skip
+    return {**arguments, "start": start}, record
 
 
 def canonical(arguments: dict) -> str:

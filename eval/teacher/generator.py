@@ -24,6 +24,7 @@ import templates as fz5_templates
 
 from bist.harness import teacher
 from bist.harness.format import WORDS
+from bist.harness.plans import TECHNICAL_CONTEXT_DAYS
 from bist.tools import call_tool
 
 FULL = ("2024-01-01", "2026-09-10")
@@ -283,7 +284,7 @@ def ideal_states(p: Params) -> dict:
         return {
             "CALCULATE_TECHNICALS": [
                 _call("calculate_indicators", ticker=p.ticker,
-                      start=p.extra.get("ind_start", _days_before(p.end, 101)), end=p.end),
+                      start=p.extra.get("ind_start", _days_before(p.end, TECHNICAL_CONTEXT_DAYS)), end=p.end),
                 {"text": WORDS[p.lang].done},
             ],
             "RUN_PATTERN_AND_REVERSAL_ANALYSIS": events,
@@ -305,7 +306,7 @@ def ideal_states(p: Params) -> dict:
     if p.kind == "general_descriptive":
         return {
             "CALCULATE_TECHNICALS": [
-                _call("calculate_indicators", ticker=p.ticker, start=_days_before(p.end, 101),
+                _call("calculate_indicators", ticker=p.ticker, start=_days_before(p.end, TECHNICAL_CONTEXT_DAYS),
                       end=p.end),
                 {"text": WORDS[p.lang].done},
             ]

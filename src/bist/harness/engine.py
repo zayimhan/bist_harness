@@ -217,8 +217,10 @@ def run(
                         {"state": spec.name, "name": tool, "arguments": args, "code": code}
                     )
                 else:
+                    # Bağlam çağrısında teknik pencere harness'indir (policy.normalize_context).
+                    run_args, normalized = po.normalize_context(spec, tool, args, as_of)
                     # Analiz tarihi harness'indir: modelin as_of'u yok sayılır, koşununki yazılır.
-                    effective_args = {**args, "as_of": as_of}
+                    effective_args = {**run_args, "as_of": as_of}
                     envelope = call_tool(tool, effective_args)
                     eid = store(envelope)
                     view = to_model_view(tool, envelope, lang)
@@ -237,6 +239,7 @@ def run(
                             "code": error,
                             "gate": envelope.get("gate"),
                             "extra_calls": turn.extra_calls,
+                            "harness_normalized": normalized,
                         }
                     )
             if outcome == po.RETRY:
