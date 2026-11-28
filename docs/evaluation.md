@@ -427,3 +427,17 @@ sayı 0/79, yasak etiket / söylenmemesi gereken / look-ahead 0, doğrulayıcı 
   KRDMD–kur ilişkisi sınanmadı (etiket WATCH). Model davranışı; router düzeltmesiyle çözülmez.
 - W27: pencere 240; FT başlangıcı 2025-06-23 verdi (general_descriptive normalize edilmez).
 - W16, W18: router alanları tam, ancak sepet hissesi kısıtı sürüyor (ANALYSIS_UNSAFE; karar bekliyor).
+
+### Sepet hisseleri eklendikten sonra W04, W16, W18 (ek satır; final tablolar değişmez)
+
+GARAN, ISCTR, YKBNK, SAHOL mali tabloları eklendi (docs/fundamentals.md "Sepet hisseleri").
+`eval/results/2026-11-28_open_ft_v3_peer` ve `…_open_base_v3_peer` (D, 2 tekrar):
+
+| Soru | Base (önce → sonra) | FT (önce → sonra) |
+|---|---|---|
+| W16 (BANKA, geride YKBNK) | ANALYSIS_UNSAFE → ANALYSIS_UNSAFE (LOAD_FUNDAMENTALS iki kez INVALID_PARAMS) | ANALYSIS_UNSAFE → **INVESTIGATE** (YKBNK ilk çağrı INVALID_PARAMS, tekrar hakkıyla düzeldi) |
+| W18 (HOLDING, geride SAHOL) | ANALYSIS_UNSAFE → **INVESTIGATE** (tekrarla) | ANALYSIS_UNSAFE → **INVESTIGATE** (hatasız) |
+| W04 (SAHOL haftanın günü; temel veri kullanmaz) | ANALYSIS_UNSAFE (değişmedi; test_weekday_pattern INVALID_PARAMS + aynı argüman) | INVESTIGATE (değişmedi) |
+
+İki modelde desteksiz sayı, söylenmemesi gereken ve look-ahead 0; FT'de doğrulayıcı ilk cevapta
+6/6. Sepet hissesi kısıtı (W16/W18) FT'de kalktı.
