@@ -65,3 +65,16 @@ def test_expected_params_prefers_tool_mapping():
     assert ro.expected_params(result, row) == ({"fx": "eurtry"}, "tool_mapping")
     q = "Euro yükselince TOASO kazanıyor mu?"
     assert ro.expected_params(result, {"question": q})[0] == {"fx": "eurtry"}
+
+
+def test_unsupported_row_is_measured_as_behaviour():
+    row = {"question": "x", "tool_support": "yok", "tool_mapping": {"event_type": "metin"}}
+    route = {"question_type": "general_descriptive", "unsupported_requests": ["ma_cross"]}
+    result = {"route": route, "question": "x"}
+    assert ro.expected_params(result, row) == ({"unsupported_behavior": True}, "tool_support")
+    ok = "Kısa cevap: …\nKanıt:\n- Not: Araçlar hareketli ortalama kesişimini sınamıyor; …"
+    assert ro.unsupported_behavior_ok(result["route"], ok)
+    assert not ro.unsupported_behavior_ok(result["route"], "Kısa cevap: kesişim sonrası yükseldi.")
+    candidate = ok + "\nEtiket: TECHNICAL_REVERSAL_CANDIDATE"
+    assert not ro.unsupported_behavior_ok(result["route"], candidate)
+    assert not ro.unsupported_behavior_ok({"unsupported_requests": []}, ok)

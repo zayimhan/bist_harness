@@ -581,3 +581,11 @@ Soru başına:
 - **Q15:** run_backtest `reversal_event` hiç çağrılmadı (eğitimde run_backtest yalnız
   sector_catch_up). **Q20:** `fx=eurtry` verilmedi, düzeltmeye uymadı → şablon (tavsiye verilmedi).
 - Q13 iki tekrarda cevap 2048 sınırında kesildi (A1 olmasa sonsuz üretim).
+
+**Ölçüm düzeltmesi (2026-11-29, kullanıcı kararı; beklentiler değişmez):** `run_open_eval`
+parametre uyumunda `tool_support: "yok"` satırları (param_set_v1 P16, param_set_v2 Q12) parametre
+değil **davranış** olarak ölçülür (`unsupported_behavior`): router isteği tanıdı (A3
+`unsupported_requests` ya da plan düzeyi `unsupported`), teslim edilen cevap şablon ya da not
+satırı içeriyor ("sınamıyor" / "do not test"), aday etiket yok. Ayrıca ölçümün desteksiz sayı
+hesabında [DÜZELT] mesajı izinli metne girmez (harness ile aynı kural). Önceki raporlar
+`--rebuild` ile yeniden üretilmedi; yeni koşular bu tanımla.

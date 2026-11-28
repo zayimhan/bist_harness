@@ -52,7 +52,7 @@ from bist.analytics import events as ev  # noqa: E402
 from bist.harness import engine  # noqa: E402
 from bist.harness import log as hlog  # noqa: E402
 from bist.harness import policy as po  # noqa: E402
-from bist.harness.format import WORDS  # noqa: E402
+from bist.harness.format import WORDS, is_correction  # noqa: E402
 from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL, OllamaModel  # noqa: E402
 from bist.harness.params import extract_params  # noqa: E402
 from bist.harness.router import fx_of  # noqa: E402
@@ -74,11 +74,28 @@ PARAM_TOOLS = {
     "improvement": ("calculate_fundamental_change",),
     "fx": ("get_macro_context",),
     "horizons": ("detect_reversal_events", "run_backtest", "calculate_fundamental_change"),
+    # Ölçüm düzeltmesi (2026-11-29, kullanıcı kararı): desteklenmeyen istek satırında (tool_support
+    # "yok") parametre değil davranış ölçülür: router isteği tanıdı, cevap şablon ya da not satırı
+    # içeriyor, aday etiket yok (`unsupported_behavior`).
+    "unsupported_behavior": (),
 }
+# Harness'in deterministik metinleri (templates): şablon cevap ve not satırı başları.
+UNSUPPORTED_MARKS = ("sınamıyor", "do not test")  # şablon ve not satırının ortak ifadesi
+CANDIDATES = ("POTENTIAL_CATCH_UP_CANDIDATE", "TECHNICAL_REVERSAL_CANDIDATE",
+              "FUNDAMENTAL_IMPROVEMENT_CANDIDATE")  # fmt: skip
+
+
+def unsupported_behavior_ok(route: dict, delivered: str) -> bool:
+    """Desteklenmeyen istekte doğru davranış: tanındı, şablon/not var, aday etiket yok."""
+    recognised = bool(route.get("unsupported_requests")) or bool(route.get("unsupported"))
+    marked = any(mark in delivered for mark in UNSUPPORTED_MARKS)
+    return recognised and marked and not any(c in delivered for c in CANDIDATES)
 
 
 def expected_params(result: dict, row: dict) -> tuple[dict, str]:
     """(beklenen alanlar, kaynak): param_set'te tool_mapping, diğerlerinde sorudan çıkarım."""
+    if row.get("tool_support") == "yok":
+        return {"unsupported_behavior": True}, "tool_support"
     if "tool_mapping" in row:
         return expected_of(row["tool_mapping"]), "tool_mapping"
     kind, question = result["route"]["question_type"], row.get("question") or result["question"]
@@ -109,6 +126,8 @@ def param_alignment(calls: list[dict], expected: dict) -> dict:
     """Alan başına {first, executed}: ilk çağrı ve çalıştırılan son çağrı beklenenle uyuşuyor mu."""
     out = {}
     for field, want in expected.items():
+        if field == "unsupported_behavior":
+            continue  # davranış ölçüsü: `measure` / `rescore_params` doldurur
         mine = [c for c in calls if c.get("name") in PARAM_TOOLS[field]]
         ran = [c for c in mine if c.get("eid")]
         args = lambda c: c.get("model_arguments") or c.get("arguments") or {}  # noqa: E731
@@ -119,10 +138,21 @@ def param_alignment(calls: list[dict], expected: dict) -> dict:
     return out
 
 
+def params_with_behavior(result: dict, row: dict, calls: list[dict]) -> dict:
+    expected = expected_params(result, row)[0]
+    out = param_alignment(calls, expected)
+    if "unsupported_behavior" in expected:
+        ok = unsupported_behavior_ok(result["route"], result["delivered"])
+        out["unsupported_behavior"] = {"first": ok, "executed": ok}
+    return out
+
+
 def measure(result: dict, row: dict) -> dict:
     lang, as_of, final = result["route"]["lang"], result["as_of"], result["final"]
     envelopes = [env for _, env in result["_store"]]
-    allowed = "\n".join(m["content"] for m in result["messages"] if m["role"] == "user")
+    # Düzeltme mesajı izinli metne girmez (harness ile aynı kural, 2026-11-29).
+    allowed = "\n".join(m["content"] for m in result["messages"]
+                        if m["role"] == "user" and not is_correction(m["content"]))  # fmt: skip
     bundle = build_evidence_bundle(envelopes, final, allowed, lang)["summary"]
     calls = result["calls"]
     ok_calls = [
@@ -156,7 +186,7 @@ def measure(result: dict, row: dict) -> dict:
             (t.get("prompt_eval_count") or 0 for t in result["turns"]), default=0
         ),
         "llm_errors": [t["llm_error"] for t in result["turns"] if t.get("llm_error")],
-        "params": param_alignment(calls, expected_params(result, row)[0]),
+        "params": params_with_behavior(result, row, calls),
         "params_source": expected_params(result, row)[1],
     }
 
@@ -165,9 +195,8 @@ def rescore_params(records: list[dict], rows: list[dict]) -> list[dict]:
     """--rebuild: parametre uyumunu kayıtlı çağrılardan yeniden hesaplar (model çalışmaz)."""
     by_id = {r["id"]: r for r in rows}
     for rec in records:
-        expected, source = expected_params(rec, by_id[rec["question_id"]])
-        rec["score"]["params"] = param_alignment(rec["calls"], expected)
-        rec["score"]["params_source"] = source
+        rec["score"]["params"] = params_with_behavior(rec, by_id[rec["question_id"]], rec["calls"])
+        rec["score"]["params_source"] = expected_params(rec, by_id[rec["question_id"]])[1]
     return records
 
 
