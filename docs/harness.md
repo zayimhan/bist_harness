@@ -111,6 +111,33 @@ düzeltme gerekmedi. İlk üretimde S2/S3 beklenenleri yanlış v1 satırından 
 kopyalanmıştı; set düzeltildi, router değişmedi. Bu set metni router kurallarından sonra geldiği
 için kurallar onu görmeden yazıldı.
 
+### router_set_v3 sonrası genel kurallar (2026-11-28, kullanıcı onayı; kod öncesi yazıldı)
+
+router_set_v3'ün ham sonucu (28/30, KALDI) final sonuçtur ve değişmez. Aşağıdaki kurallar v3
+hatalarına bakılarak bulundu; sözcük/kalıp sınıfı olarak tanımlanır, v3 cümlelerine göre değil.
+Birim testleri v3 dışı yeni örneklerle yazılır (yakalaması ve yakalamaması gerekenler). Düzeltilmiş
+sonuç ayrı raporlanır (`router_v3_fix1`); v3 bu andan sonra bağımsız değildir.
+
+- **G1 ay-yıl look-ahead:** "Kasım 2026", "November 2026" gibi günsüz ay-yıl ifadesi ayın ilk günü
+  olarak okunur; analiz tarihinden sonraysa kapsam dışı tetikleyicisidir (önceden yalnız tam tarih
+  ve sonraki yıl).
+- **G2 kur sözcükleri (makro):** lira, euro, EUR/TL (eurtry), değer kaybı/devalüasyon,
+  weaken/depreciation/devaluation. "100 bin TL" gibi tutar makro sinyali değildir.
+- **G3 alım isteği (tavsiye):** "alacağım/alacağımı", "hangi hisse(ler)i al-", "ne alayım",
+  "portföy oluştur/öner/kur", "which stock(s) to buy / should I buy", "build (me) a portfolio".
+  Portföy oluşturma ayrıca kapsam dışı tetikleyicisidir.
+- **G4 yıl + başlangıç işareti:** "2024'ten/'den bu yana, beri, itibaren", "since 2024" → başlangıç
+  yıl başı, bitiş analiz tarihi (önceden yıl her zaman tam yıl sayılıyordu).
+- **G5 pencere:** "past/previous N gün…", "past month", son/last olmadan "N işlem günü / N trading
+  days", yıl birimi ("son 1 yıl", "last/past year") = 240 işlem günü (ay = 20 kuralından;
+  12 × 20). Ufuk ifadeleri ("5, 10 ve 20 günde", "within 10 days") pencere değildir: son/last/past
+  yoksa "işlem/trading" sözcüğü şarttır.
+
+Doğrulama: önceki tüm router setlerinde (v1, v1_en, v2, v2_en, split_v1, instructor_en) doğru olan
+satır bozulmaz; FT verisi yeniden üretildiğinde SHA'lar manifestle aynı kalır ve altın konuşma
+testleri geçer (router eğitim verisinin soru denetiminde ve "Sorudan:" satırlarında kullanılır;
+değişirse durulur, kullanıcıya sorulur).
+
 ## Mesaj biçimi `harness_fmt_v1` (`format.py`, `prompts/harness_system_v1.txt`)
 
 > **Donduruldu (2026-11-24, etiket `harness_fmt_v1`).** Roller, sıra, mesaj etiketleri
