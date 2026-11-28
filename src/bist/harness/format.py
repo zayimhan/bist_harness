@@ -55,6 +55,13 @@ EN = {
     # plans.py amaçları
     "gruptaki geride kalanı ve lideri bul.": "find the laggard and the leader in the group.",
     "anılan hisselerin göreli gücünü karşılaştır.": "compare the relative strength of the stocks.",
+    "hissenin mevcut temel metriklerini al.": "get the stock's available fundamental metrics.",
+    "hissenin güncel hareketli ortalama durumunu al.": (
+        "get the stock's current moving-average state."
+    ),
+    "yalnız makro bağlamı al (hisse ve kur ilişkisi yok).": (
+        "get the macro context only (no stock, no currency relation)."
+    ),
     "bulunan geride kalma durumunu sorunun dönemi ve ufuklarıyla geçmişte sına.": (
         "test the found lag in the past with the question's period and horizons."
     ),

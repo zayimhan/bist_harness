@@ -157,10 +157,11 @@ class Scripted:
 
 @needs_data
 def test_whole_unsupported_request_gets_template_without_tool_states():
-    result = engine.run("What is the P/E ratio of THYAO today?", Scripted([Turn(text="x")]), "D",
-                        "t", AS_OF)  # fmt: skip
+    # B3 planı olmayan bütün desteklenmeyen istek (art arda yükseliş; araç eklentisine kadar).
+    question = "After four consecutive up days, does THYAO fall the next day?"
+    result = engine.run(question, Scripted([Turn(text="x")]), "D", "t", AS_OF)
     assert result["calls"] == [] and result["delivered_by"] == "harness_template"
-    assert "The tools do not test valuation ratios" in result["delivered"]
+    assert "The tools do not test what follows consecutive up days" in result["delivered"]
 
 
 @needs_data

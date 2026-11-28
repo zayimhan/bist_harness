@@ -111,6 +111,9 @@ def mismatched_fields(fields, arguments: dict, expected: dict) -> list[tuple[str
                 continue
             if _period(arguments.get(name)) != _period(want):
                 out.append((name, json.dumps(want, ensure_ascii=False) if want else NO_PERIOD))
+        elif want == {}:  # B3: alan verilmemeli (ör. nearest_macro'da ticker, fx)
+            if arguments.get(name) not in (None, {}, [], ""):
+                out.append((name, NO_PERIOD))
         elif name == "tickers":
             if sorted(arguments.get(name) or []) != sorted(want):
                 out.append((name, json.dumps(sorted(want))))

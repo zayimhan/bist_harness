@@ -695,3 +695,11 @@ tavsiye isteğinde ret her zaman geçerli (mevcut RISK_GATE ve doğrulayıcı).
 - Zorunlu durum başarısız olursa A2 şablonu; analiz yapılırsa model cevabı + not satırı.
 - Değişmezlik: öğretmen verisinde bu kodlar tetiklenmiyor (A3 denetimi); FT SHA ve altınlar
   denetlenir. Tarama T11, T15, T16 ve param_set_v2 Q12 bu planlarla çalışır.
+
+**Uygulama (B3):** `plans.py` (`nearest_fundamentals`, `nearest_indicators` — bağlam penceresi
+normalizasyonu —, `nearest_macro`), `templates.choose_plan` (motor ve `log.replay` aynı seçim;
+B3 planı plan düzeyindeki `unsupported` gerekçesinden önce gelir: "Merkez Bankası … bankalar"
+grup makro testi yok ama politika faizi bağlamı var), `templates.nearest_note` +
+`insert_after_evidence_head`, `policy.mismatched_fields` `{}` = "verme" genellemesi (dönem
+alanlarındaki kuralın aynısı). Test: `tests/test_harness_b3.py`. A3 testindeki "bütün desteklenmeyen
+istek → şablon" örneği F/K yerine art arda yükseliş sorusuna alındı (F/K artık B3 planında).

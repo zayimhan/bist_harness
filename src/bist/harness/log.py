@@ -23,7 +23,7 @@ from bist.harness.params import extract_params
 from bist.harness.plans import PLANS
 from bist.harness.risk_gate import risk_gate
 from bist.harness.router import route
-from bist.harness.templates import PARTIAL_UNSUPPORTED
+from bist.harness.templates import choose_plan
 from bist.harness.validator import validate
 from bist.tools import call_tool, to_json
 from bist.tools.compare import compare_strategies
@@ -140,8 +140,7 @@ def replay(aid: str, root: Path = LOGS) -> dict:
     if log.get("interrupted"):  # A1: yarım koşu; yalnız zarflar ve router karşılaştırılır
         return {"analysis_id": aid, "replay_ok": not mismatches, "mismatches": mismatches}
     asked = extract_params(log["question"], r.question_type).get("horizons")
-    whole = [c for c in r.unsupported_requests if c not in PARTIAL_UNSUPPORTED]
-    effective = "out_of_scope" if r.unsupported or whole else (r.plan or r.question_type)
+    effective, _ = choose_plan(r)
     gate = risk_gate(PLANS[effective].question_type, records, r.advice_requested,
                      log["failed_states"])  # fmt: skip
     if gate != log["gate"]:

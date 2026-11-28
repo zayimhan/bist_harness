@@ -71,6 +71,63 @@ def unsupported_state_line(code: str, lang: str = "tr") -> str:
     return f"Desteklenmiyor: araçlar {name} sınamıyor; sınanmış gibi sunma."
 
 
+# B3: desteklenmeyen istek kodu -> en yakın desteklenen analiz planı (öncelik sırasıyla).
+NEAREST_PLANS = {
+    "valuation_ratio": "nearest_fundamentals",
+    "ma_cross": "nearest_indicators",
+    "rate_decision_relation": "nearest_macro",
+    "inflation_relation": "nearest_macro",
+}
+NEAREST_WHAT = {
+    "tr": {
+        "valuation_ratio": "mevcut temel metriklerdir (yalnız tablolardaki kalemler)",
+        "ma_cross": "güncel SMA/EMA durumudur",
+        "rate_decision_relation": "makro bağlamdır (politika faizi geçmişi)",
+        "inflation_relation": "makro bağlamdır (TÜFE, reel faiz)",
+    },
+    "en": {
+        "valuation_ratio": "the available fundamental metrics (statement items only)",
+        "ma_cross": "the current SMA/EMA state",
+        "rate_decision_relation": "the macro context (policy rate history)",
+        "inflation_relation": "the macro context (CPI, real rate)",
+    },
+}
+
+
+def choose_plan(route) -> tuple[str, str | None]:
+    """(plan adı, B3 kodu): motor ve replay aynı seçimi kullanır (A3, B3)."""
+    unsupported = [c for c in route.unsupported_requests if c not in PARTIAL_UNSUPPORTED]
+    # B3 planı plan düzeyindeki "desteklenmiyor" gerekçesinden önce gelir: en yakın analiz ilişki
+    # sınamaz (ör. "Merkez Bankası … bankalar": grup makro testi yok, politika faizi bağlamı var).
+    nearest = next((c for c in NEAREST_PLANS if c in unsupported), None)
+    if nearest:
+        return NEAREST_PLANS[nearest], nearest
+    if route.unsupported or unsupported:
+        return "out_of_scope", None
+    return route.plan or route.question_type, None
+
+
+def nearest_note(code: str, lang: str = "tr") -> str:
+    """B3 not satırı (Kanıt başlığının altına)."""
+    name, what = UNSUPPORTED_NAMES[lang][code], NEAREST_WHAT[lang][code]
+    if lang == "en":
+        return (
+            f"- Note: The tools do not test {name}; what follows is only {what}, not evidence "
+            "for the claim."
+        )
+    return f"- Not: Araçlar {name} sınamıyor; aşağıdaki yalnız {what}, iddianın kanıtı değildir."
+
+
+def insert_after_evidence_head(answer: str, note: str, lang: str = "tr") -> str:
+    """Not satırını Kanıt başlığının hemen altına koyar (yoksa Kısa cevap'tan sonra)."""
+    head = fm.WORDS[lang].sections[1]
+    lines = answer.splitlines()
+    for i, line in enumerate(lines):
+        if line.strip().startswith(head):
+            return "\n".join([*lines[: i + 1], note, *lines[i + 1 :]])
+    return "\n".join([*lines[:1], note, *lines[1:]])
+
+
 CANCELLED = {
     "tr": "İptal edildi: koşu kullanıcı tarafından kesildi; yarım koşu günlüğe yazıldı.",
     "en": "Cancelled: the run was interrupted by the user; the partial run was logged.",

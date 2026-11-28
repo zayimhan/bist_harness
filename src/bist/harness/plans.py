@@ -47,7 +47,7 @@ QUESTION_TYPES = (
     "out_of_scope",
 )
 # Tür dışı planlar (router `Route.plan`; A3): soru türü yukarıdakilerden biridir.
-EXTRA_PLANS = ("relative_comparison",)
+EXTRA_PLANS = ("relative_comparison", "nearest_fundamentals", "nearest_indicators", "nearest_macro")
 
 
 @dataclass(frozen=True)
@@ -204,6 +204,45 @@ PLANS: dict[str, Plan] = {
                 ("rank_sector_relative_strength",),
                 "anılan hisselerin göreli gücünü karşılaştır.",
                 entity_check=(("rank_sector_relative_strength", ("group", "tickers")),),
+            ),
+        ),
+        not_applicable={"RUN_BACKTEST": _BACKTEST_NOTE},
+    ),
+    # B3 (2026-11-29): desteklenmeyen istekte en yakın desteklenen analiz (docs/harness.md "B3");
+    # tanımlayıcı gate (aday etiket yok), cevaba deterministik not (`templates.nearest_note`).
+    "nearest_fundamentals": Plan(
+        "general_descriptive",
+        (
+            ModelState(
+                "LOAD_FUNDAMENTALS",
+                ("get_fundamental_metrics",),
+                "hissenin mevcut temel metriklerini al.",
+                entity_check=(("get_fundamental_metrics", ("ticker",)),),
+            ),
+        ),
+        not_applicable={"RUN_BACKTEST": _BACKTEST_NOTE},
+    ),
+    "nearest_indicators": Plan(
+        "general_descriptive",
+        (
+            ModelState(
+                "CALCULATE_TECHNICALS",
+                ("calculate_indicators",),
+                "hissenin güncel hareketli ortalama durumunu al.",
+                context_start=(("calculate_indicators", TECHNICAL_CONTEXT_DAYS),),
+                entity_check=(("calculate_indicators", ("ticker",)),),
+            ),
+        ),
+        not_applicable={"RUN_BACKTEST": _BACKTEST_NOTE},
+    ),
+    "nearest_macro": Plan(
+        "general_descriptive",
+        (
+            ModelState(
+                "LOAD_MACRO_CONTEXT",
+                ("get_macro_context",),
+                "yalnız makro bağlamı al (hisse ve kur ilişkisi yok).",
+                entity_check=(("get_macro_context", ("ticker", "fx")),),
             ),
         ),
         not_applicable={"RUN_BACKTEST": _BACKTEST_NOTE},

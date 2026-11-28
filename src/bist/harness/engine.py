@@ -149,8 +149,9 @@ def run(
     as_of = str(check_as_of(r.as_of).date())
     unsupported = tuple(r.unsupported_requests)
     # A3: isteğin kendisi desteklenmiyorsa araç durumu çalışmaz (şablon cevap); MACD koşulu kısmi.
-    whole = tuple(c for c in unsupported if c not in tpl.PARTIAL_UNSUPPORTED)
-    effective = "out_of_scope" if r.unsupported or whole else (r.plan or r.question_type)
+    effective, nearest = tpl.choose_plan(r)  # A3 + B3: en yakın desteklenen analiz
+    if effective == "nearest_macro":  # kur ilişkisi sınanmaz: hisse ve kur verilmez
+        expected |= {"ticker": {}, "fx": {}}
     plan = PLANS[effective]
     gate_type = plan.question_type
     # A4: öğretmenin temel veri cevap şablonu yalnız ana ufku verir (FT verisi); bu türde sorulan
@@ -328,7 +329,7 @@ def run(
     analysed = any(c.get("eid") for c in calls) and effective not in DESCRIPTIVE
     if interrupted:
         delivered, delivered_by = tpl.CANCELLED[lang], "cancelled"
-    elif failed or truncated or (unsupported and not analysed):
+    elif failed or truncated or (unsupported and not analysed and not nearest):
         # A2/A3: analiz yapılamadı ya da sınanabilir analiz yok -> harness şablonu.
         delivered = tpl.failure_answer(
             r, expected, calls, gate, failed, lang, truncated, unsupported
@@ -338,7 +339,11 @@ def run(
         delivered, delivered_by = fallback_answer(gate, validations[-1], lang), "validator_fallback"
     else:
         delivered, delivered_by = final, "model"
-        if unsupported:  # A3: analiz yapıldı, sorudaki desteklenmeyen kısım not edilir
+        if nearest:  # B3: en yakın analiz yapıldı; iddianın kanıtı olmadığı not edilir
+            delivered = tpl.insert_after_evidence_head(
+                delivered, tpl.nearest_note(nearest, lang), lang
+            )
+        elif unsupported:  # A3: analiz yapıldı, sorudaki desteklenmeyen kısım not edilir
             note = tpl.unsupported_note(r, unsupported, calls, lang)
             delivered = tpl.insert_note(delivered, note, lang)
     review = (
