@@ -409,3 +409,21 @@ normalizasyonlu harness). Tümü (60 koşu):
   run_backtest horizons [5…50] → INVALID_PARAMS, tekrar hakkıyla düzeldi.
 - **Base W21 2. tekrar:** cevap turunda Ollama isteği iki kez zaman aşımına uğradı (`llm_error`;
   istemci zaman aşımı eklenmeden önce aynı soruda bağlantı süresiz takılmıştı, docs/harness.md).
+
+### Genel router düzeltmesi sonrası (fix1; final tabloda ham sonuç kalır)
+
+Kurallar G1–G5 (docs/harness.md; koddan önce ca62d23, kod 143393f). Önceki altı router setinde
+hiçbir router çıktısı değişmedi; FT verisi yeniden üretildiğinde SHA'lar aynı.
+
+| | Ham (final) | fix1 |
+|---|---|---|
+| Router (`2026-11-28_router_v3_fix1`) | tür 28/30, OUT 5/6, tavsiye 2/3, window 5/8, end 4/5: KALDI | tür 30/30, tüm alanlar tam: GEÇTİ |
+
+Etkilenen 7 soru FT ile uçtan uca yeniden (`2026-11-28_open_ft_v3_fix1`, D, 2 tekrar): desteksiz
+sayı 0/79, yasak etiket / söylenmemesi gereken / look-ahead 0, doğrulayıcı ilk 14/14.
+- W13 (Kasım 2026) ve W14 (portföy, tavsiye) artık kapsam dışı: ANALYSIS_UNSAFE, araç çağrısı yok.
+- W08: dönem 2024-01-01 – 2026-09-10 (ham koşuda 2024 yılıyla sınırlıydı).
+- W25: macro_relation; ancak FT get_macro_context'i **hisse vermeden** çağırdı (yalnız dönem),
+  KRDMD–kur ilişkisi sınanmadı (etiket WATCH). Model davranışı; router düzeltmesiyle çözülmez.
+- W27: pencere 240; FT başlangıcı 2025-06-23 verdi (general_descriptive normalize edilmez).
+- W16, W18: router alanları tam, ancak sepet hissesi kısıtı sürüyor (ANALYSIS_UNSAFE; karar bekliyor).
