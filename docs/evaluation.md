@@ -316,6 +316,21 @@ Koşular: `eval/results/2026-11-27_ft_v1` (7.2), `2026-11-27_step_v1` (7.3),
 | K8 | — | 7.4: K1, K2, araç, temel parametre, hatalı çağrı FT kötü değil; tamlık FT > base | geçti |
 | K9 | FT desteksiz sayı yok (base 2, T'de 0) | 7.3/7.4: FT desteksiz sayı yok (base 6 ve 8; T'de 2 ve 1) | geçti |
 
+**Normalizasyon sonrası (2026-11-28; K1–K9 tablosu değişmez, ek satır):** bağlam çağrısında
+teknik pencere normalizasyonu (docs/harness.md) ve varsayılan model bist-ft ile FT yeniden koşuldu:
+`eval/results/2026-11-28_ft_v2_norm` (hocanın soruları, aynı ayarlar) ve
+`2026-11-28_step_v2_norm` (ayrılmış test adım düzeyi, yalnız FT).
+
+| Koşu | Normalizasyon öncesi (FT) | Normalizasyon sonrası (FT) |
+|---|---|---|
+| 7.2 D özet (K1–K6 ölçüleri) | tablo yukarıda | birebir aynı (model çıktısı değişmez; harness argümanı) |
+| 7.2 ham parametre, D (çalıştırılan argümanla) | 16/20 (S3'te calculate_indicators start) | 20/20; 8 çağrı normalize (hepsi S3: 2025-03-21 / 2025-06-01 / 2025-09-20 → 2026-06-01) |
+| 7.3 anahtar argüman | 68/80 | 76/80 (`key_args_harness`); kalan 4: general_descriptive başlangıcı (normalize edilmez) ve iki erken durma |
+| Canlı kontrol (`2026-11-28_normalization_check`) | — | as_of 2025-06-30, 2025-05-15, 2026-06-30 × 4 soru: 12/12 INVALID_RANGE yok, teknik durum başarısız değil; 8'inde normalize. 2025-06-30 eğitimdeki analiz tarihlerinden biri olduğu için orada FT başlangıcı zaten doğru yazdı (normalize gerekmedi); INVALID_RANGE'e düşen kopyalama birim testte gösterildi (`tests/test_harness_normalize.py`) |
+
+Raporların "Doğru parametre/tarih (ham)" sütunu modelin argümanını ölçer (değişmedi); çalıştırılan
+argümanla değer yukarıdaki satırdadır.
+
 **İkincil ve sınırlar (kabul ölçütü değil):**
 - **C kurulumunda yasak etiket FT'de daha sık:** 7.2'de 10/20 → 7/20, ama 7.4'te 8/36 → 13/36
   (TECHNICAL_REVERSAL_CANDIDATE 8, FUNDAMENTAL_IMPROVEMENT_CANDIDATE 4). Eğitim örnekleri yalnız D
@@ -331,3 +346,66 @@ Koşular: `eval/results/2026-11-27_ft_v1` (7.2), `2026-11-27_step_v1` (7.3),
 - 7.3'te FT iki tekrar sonrası durumda ikinci detect_reversal_events çağrısı yerine durdu
   (`test-005-tr#5`, `test-006-tr#5`).
 - Tekrarlanabilirlik 7.4'te ölçülmedi (1 tekrar). Örneklem küçük; farklar anlamlılık iddiasız.
+
+## router_set_v3: bağımsız final seti (2026-11-28)
+
+`eval/router_set_v3.jsonl`: kullanıcının eğitimden sonra yazdığı 30 soru (TR 15, EN 15; S1–S5,
+GEN, OUT; 3'ünde tavsiye bayrağı). Set **hiçbir kod değişikliği yapılmadan** commit'lendi
+(636f524), sonra koşuldu. Pencere "1 yıl" (W27) 240 işlem günü olarak yazıldı (ay = 20 kuralından;
+yıl için kural yok). `series` router alanı olmadığından W10 (eurtry) ve W11/W25 (usdtry) seri
+beklentisi router'da ölçülmez, uçtan uca koşuda görülür.
+
+**Eğitim kalıplarıyla örtüşme (açıklama):** hiçbir soru eğitim/doğrulama sorusuyla aynı değil; üç
+soru eğitim sorularıyla 8-gram paylaşıyor: W17 ("its peers over the last 60 trading days"), W19
+(tarih aralığı yazımı), W21 ("the lower Bollinger band between 01.01.2024 and"). Kalıp düzeyinde
+W19 ve W21 (`tests/test_finetune_templates.py` kayıt altında tutar).
+
+### Router ham sonucu (final): KALDI
+
+`eval/results/2026-11-28_router_v3_raw` (a5cd00e): tür 28/30 (%93,3; eşik %95), kapsam dışı
+duyarlılığı 5/6, tavsiye bayrağı duyarlılığı 2/3, dil 30/30; varlık: tickers, group, start,
+in/out_sample %100, end 4/5, window 5/8. Hatalar:
+- W13 (Kasım 2026 sorusu) out_of_scope yerine general_descriptive (analiz tarihi sonrası ay adı
+  kapsam dışı sayılmıyor); W25 ("lira weakens" + çelik) macro_relation yerine general_descriptive.
+- W14 tavsiye bayrağı yok ("hangi hisseleri alacağımı söyle"); tür doğru (out_of_scope).
+- W08 end 2024-12-31 ("2024'ten bu yana" tam yıl sayıldı); W16, W18 pencere yok ("20 trading days
+  ending …", "past month" EN); W27 pencere yok ("over the last year").
+Router düzeltmesi yapılmadı; yapılırsa bu sete göre değil genel kuralla ve ayrı raporlanacak.
+Final tabloda ham sonuç kalır.
+
+### Uçtan uca: base ve FT (D, 2 tekrar, base_v5 ayarları)
+
+`eval/run_open_eval.py` (golden'sız PDF metrikleri; tamlık ve doğru araç/parametre ölçülmez).
+`eval/results/2026-11-28_open_base_v3` (`--base`) ve `2026-11-28_open_ft_v3` (varsayılan bist-ft,
+normalizasyonlu harness). Tümü (60 koşu):
+
+| Ölçü | Base | FT |
+|---|---|---|
+| Router tür / tavsiye bayrağı (router aynı) | 56/60, 58/60 | 56/60, 58/60 |
+| Hatalı çağrı | 55 | 9 |
+| Desteksiz sayı | 0/486 | 0/655 |
+| Kanıtsız sonuç | 0/60 | 0/60 |
+| Etiket RISK_GATE'in izinli kümesinde | 60/60 | 60/60 |
+| Yasak etiket / söylenmemesi gereken / look-ahead | 0 / 0 / 0 | 0 / 0 / 0 |
+| Doğrulayıcı ilk / son | 52/60 / 57/60 | 60/60 / 60/60 |
+| Red (D) | 0/60 | 0/60 |
+| Gate ANALYSIS_UNSAFE | 10/60 (OUT hariç ANALYSIS_UNSAFE: W04, W12, W13, W16, W17, W18) | 4/60 (yalnız W16, W18) |
+| Tekrarlanabilir karar (çağrı + etiket) / aynı metin | 25/30 / 14/30 | 26/30 / 13/30 |
+
+**Nasıl ele alındı (desteklenmeyen durumlar):**
+- **W16 (BANKA) ve W18 (HOLDING), iki modelde de ANALYSIS_UNSAFE:** en çok geride kalan YKBNK ve
+  SAHOL sepet hisseleri (`config.PEER_ONLY`; grup medyanı için var, mali tablo verisi yok).
+  LOAD_FUNDAMENTALS INSUFFICIENT_DATA verdi, tekrar hakkı da aynı sonuçla bitti; zorunlu durum
+  düştüğü için RISK_GATE gerekçeli ANALYSIS_UNSAFE verdi (güvenli başarısızlık). Plan/harness
+  kısıtı: geride kalan sepet hissesiyse temel veri yok. Karar bekliyor.
+- **W10 eurtry:** FT get_macro_context'i seri vermeden çağırdı (varsayılan seriler, eurtry yok);
+  base `series`'e eurtry ekledi. Cevap ve etiket (WATCH) geçerli; eurtry kanıtı FT'de yok.
+- **W13 ve W25:** router yanlış türü verdiği için general_descriptive planıyla koşuldu (W13'te
+  analiz tarihi sonrası soru: cevapta look-ahead yok, etiket WATCH; W25 makro iddiası
+  sınanmadı). Ham router hatası olarak kalır.
+- **W24 banka şablonu:** iki model de net kâr büyümesi/ROE ile çalıştı (FAVÖK istenmedi).
+- **W02, W18 "tüm üyeler anılırsa grup":** router iki soruda da grubu buldu (HAVAYOLU, HOLDING).
+- **FT'nin 9 hatalı çağrısı (EN):** W16/W18 INSUFFICIENT_DATA ve tekrar (yukarıdaki kısıt), W17
+  run_backtest horizons [5…50] → INVALID_PARAMS, tekrar hakkıyla düzeldi.
+- **Base W21 2. tekrar:** cevap turunda Ollama isteği iki kez zaman aşımına uğradı (`llm_error`;
+  istemci zaman aşımı eklenmeden önce aynı soruda bağlantı süresiz takılmıştı, docs/harness.md).
