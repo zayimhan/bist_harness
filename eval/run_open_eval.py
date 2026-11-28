@@ -18,8 +18,13 @@ satırındaki as_of) koşulur ve karar günlüğüne yazılır. Golden gerektirm
   çelişen iddia, analiz tarihi sonrası yıl), dile göre; alıntı ve olumsuzlama hariç;
 - **look-ahead:** cevapta as_of sonrası tarih/yıl;
 - **doğrulayıcı:** ilk/son cevap geçti mi, D'de reddedildi mi; gate ANALYSIS_UNSAFE oranı;
-- **tekrarlanabilirlik:** iki tekrarda aynı çağrılar + etiket, aynı cevap metni.
-Kanıt tamlığı ve doğru araç/parametre golden gerektirdiği için ölçülmez.
+- **tekrarlanabilirlik:** iki tekrarda aynı çağrılar + etiket, aynı cevap metni;
+- **parametre uyumu** (2026-11-28): sınama çağrısının örüntü / olay türü / strateji / iyileşme
+  ölçüsü / kur ve ufukları sorudakiyle uyuşuyor mu. Beklenti satırdaki `tool_mapping`'ten
+  (param_set; kullanıcının beklentisi), yoksa sorudan çıkarımdan (`extract_params`, `fx_of`).
+  İki sayı: **ilk çağrı** (modelin kendi seçimi) ve **çalışan çağrı** (ENTITY_MISMATCH
+  düzeltmesinden sonra çalıştırılan son çağrı). Araç hiç çağrılmadıysa uyumsuz sayılır.
+Kanıt tamlığı ve doğru araç/parametre (golden) gerektirdiği için ölçülmez.
 """
 
 from __future__ import annotations
@@ -38,17 +43,63 @@ sys.path.insert(0, str(HERE / "golden"))
 from make_golden_v3 import MUST_NOT  # noqa: E402
 from run_harness_eval import _calls_sig, _ws, answer_labels  # noqa: E402
 from run_model_eval import ERROR_AS_LABEL, must_not_hits  # noqa: E402
+from run_params_eval import expected_of  # noqa: E402
 
 from bist.harness import engine  # noqa: E402
 from bist.harness import log as hlog  # noqa: E402
+from bist.harness import policy as po  # noqa: E402
 from bist.harness.format import WORDS  # noqa: E402
 from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL, OllamaModel  # noqa: E402
+from bist.harness.params import extract_params  # noqa: E402
+from bist.harness.router import fx_of  # noqa: E402
 from bist.harness.validator import _dates_after  # noqa: E402
 from bist.tools.core.evidence import build_evidence_bundle  # noqa: E402
 
 
 def load_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+# Parametre alanı -> onu taşıyan sınama aracı (ufuklar birden çok araçta).
+PARAM_TOOLS = {
+    "pattern": ("test_weekday_pattern",),
+    "event_type": ("detect_reversal_events",),
+    "strategy": ("run_backtest",),
+    "improvement": ("calculate_fundamental_change",),
+    "fx": ("get_macro_context",),
+    "horizons": ("detect_reversal_events", "run_backtest", "calculate_fundamental_change"),
+}
+
+
+def expected_params(result: dict, row: dict) -> tuple[dict, str]:
+    """(beklenen alanlar, kaynak): param_set'te tool_mapping, diğerlerinde sorudan çıkarım."""
+    if "tool_mapping" in row:
+        return expected_of(row["tool_mapping"]), "tool_mapping"
+    kind, question = result["route"]["question_type"], row.get("question") or result["question"]
+    found = {**extract_params(question, kind), "fx": fx_of(question)}
+    return {k: v for k, v in found.items() if k in PARAM_TOOLS and v is not None}, "extraction"
+
+
+def _param_match(field: str, arguments: dict, want) -> bool:
+    if field == "pattern":
+        return po._pattern_matches(arguments.get("pattern"), want)
+    if field == "horizons":
+        return set(want) <= set(arguments.get("horizons") or [])
+    return po._given(field, arguments) == want
+
+
+def param_alignment(calls: list[dict], expected: dict) -> dict:
+    """Alan başına {first, executed}: ilk çağrı ve çalıştırılan son çağrı beklenenle uyuşuyor mu."""
+    out = {}
+    for field, want in expected.items():
+        mine = [c for c in calls if c.get("name") in PARAM_TOOLS[field]]
+        ran = [c for c in mine if c.get("eid")]
+        args = lambda c: c.get("model_arguments") or c.get("arguments") or {}  # noqa: E731
+        out[field] = {
+            "first": bool(mine) and _param_match(field, args(mine[0]), want),
+            "executed": bool(ran) and _param_match(field, args(ran[-1]), want),
+        }
+    return out
 
 
 def measure(result: dict, row: dict) -> dict:
@@ -88,6 +139,8 @@ def measure(result: dict, row: dict) -> dict:
             (t.get("prompt_eval_count") or 0 for t in result["turns"]), default=0
         ),
         "llm_errors": [t["llm_error"] for t in result["turns"] if t.get("llm_error")],
+        "params": param_alignment(calls, expected_params(result, row)[0]),
+        "params_source": expected_params(result, row)[1],
     }
 
 
@@ -179,6 +232,28 @@ def table(groups: dict[tuple, list[dict]], keys: tuple[str, ...]) -> list[str]:
     return lines
 
 
+def param_table(groups: dict[tuple, list[dict]]) -> list[str]:
+    fields = [f for f in PARAM_TOOLS if any(f in r["score"].get("params", {})
+                                            for recs in groups.values() for r in recs)]  # fmt: skip
+    head = ["| Model | Soru | Tüm alanlar ilk | Tüm alanlar çalışan | "
+            + " | ".join(fields) + " |", "|" + "---|" * (4 + len(fields))]  # fmt: skip
+    lines = list(head)
+    for key, recs in groups.items():
+        scored = [r["score"]["params"] for r in recs if r["score"].get("params")]
+        if not scored:
+            continue
+        cols = []
+        for f in fields:
+            vals = [p[f] for p in scored if f in p]
+            cols.append(f"{sum(v['first'] for v in vals)} / {sum(v['executed'] for v in vals)}"
+                        f" ({len(vals)})" if vals else "—")  # fmt: skip
+        first = sum(all(v["first"] for v in p.values()) for p in scored)
+        executed = sum(all(v["executed"] for v in p.values()) for p in scored)
+        lines.append(f"| {' '.join(key)} | {len(scored)} | {first}/{len(scored)} | "
+                     f"{executed}/{len(scored)} | " + " | ".join(cols) + " |")  # fmt: skip
+    return lines
+
+
 def report(records: list[dict], args, compare: list[dict]) -> str:
     model = records[0]["model"] if records else args.model
     rows = {r["id"]: r for r in load_jsonl(args.set)}
@@ -200,6 +275,10 @@ def report(records: list[dict], args, compare: list[dict]) -> str:
         by_lang = {**{(other, lang): [r for r in compare if r["lang"] == lang]
                       for lang in ("tr", "en")}, (other, "tümü"): compare, **by_lang}  # fmt: skip
     lines += table(by_lang, ("Model", "Dil"))
+    lines += ["", "## Parametre uyumu (ilk çağrı / çalışan çağrı)", ""]
+    lines += param_table(
+        {**({(compare[0]["model"],): compare} if compare else {}), (model,): records}
+    )
     lines += ["", "## Soru başına", ""]
     per = defaultdict(list)
     for r in records:
@@ -215,6 +294,8 @@ def report(records: list[dict], args, compare: list[dict]) -> str:
             + ([f"must_not {r['score']['must_not']}"] if r["score"]["must_not"] else [])
             + ([f"look-ahead {r['score']['look_ahead']}"] if r["score"]["look_ahead"] else [])
             + ([f"başarısız {r['score']['failed_states']}"] if r["score"]["failed_states"] else [])
+            + [f"param {k}: ilk {'✓' if v['first'] else '✗'} / çalışan "
+               f"{'✓' if v['executed'] else '✗'}" for k, v in r["score"].get("params", {}).items()]
         })  # fmt: skip
         lines.append(
             f"- {qid} ({spec}): router {s['route_type']}"

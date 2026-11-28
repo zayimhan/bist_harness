@@ -34,3 +34,24 @@ def test_ideal_run_has_no_violations(lang):
     assert not (m["label_forbidden"] or m["must_not"] or m["look_ahead"] or m["rejected"])
     wrong = ro.measure(result, {"expected_type": "macro_relation", "advice_requested": True})
     assert not wrong["type_ok"] and not wrong["advice_ok"]
+
+
+def test_param_alignment_first_and_executed():
+    expected = {"pattern": {"type": "weekday_effect"}, "horizons": [5]}
+    calls = [
+        {"name": "test_weekday_pattern", "code": "ENTITY_MISMATCH",
+         "arguments": {"pattern": {"type": "week_sequence", "signs": "DDDUU"}}},
+        {"name": "test_weekday_pattern", "eid": "E2", "code": None,
+         "model_arguments": {"pattern": {"type": "weekday_effect"}}},
+    ]  # fmt: skip
+    out = ro.param_alignment(calls, expected)
+    assert out["pattern"] == {"first": False, "executed": True}
+    assert out["horizons"] == {"first": False, "executed": False}  # ufuklu araç çağrılmadı
+
+
+def test_expected_params_prefers_tool_mapping():
+    row = {"question": "x", "tool_mapping": {"tool": "get_macro_context", "fx": "eurtry"}}
+    result = {"route": {"question_type": "macro_relation"}, "question": "x"}
+    assert ro.expected_params(result, row) == ({"fx": "eurtry"}, "tool_mapping")
+    q = "Euro yükselince TOASO kazanıyor mu?"
+    assert ro.expected_params(result, {"question": q})[0] == {"fx": "eurtry"}
