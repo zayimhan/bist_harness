@@ -1,0 +1,1225 @@
+{
+ "summary": {
+  "n": 30,
+  "type_accuracy": 1.0,
+  "golden_type_accuracy": null,
+  "out_of_scope_recall": 1.0,
+  "advice_accuracy": 1.0,
+  "lang_accuracy": 1.0,
+  "advice_recall": 1.0,
+  "field_accuracy": {
+   "tickers": 1.0,
+   "group": 1.0,
+   "start": 1.0,
+   "end": 1.0,
+   "window": 1.0,
+   "in_sample": 1.0,
+   "out_of_sample": 1.0
+  },
+  "by_category": {
+   "sector_catch_up": "6/6",
+   "weekday_pattern": "4/4",
+   "technical_reversal": "4/4",
+   "fundamental_reaction": "4/4",
+   "macro_relation": "4/4",
+   "general_descriptive": "2/2",
+   "out_of_scope": "6/6"
+  },
+  "passed": true
+ },
+ "results": [
+  {
+   "id": "W01",
+   "category": "sector_catch_up",
+   "expected": "sector_catch_up",
+   "got": "sector_catch_up",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "group": true,
+    "window": true
+   },
+   "route": {
+    "question_type": "sector_catch_up",
+    "advice_requested": false,
+    "tickers": [
+     "FROTO",
+     "TOASO",
+     "ARCLK"
+    ],
+    "indices": [],
+    "group": "OTOMOTIV_DAYANIKLI",
+    "start": null,
+    "end": "2026-09-10",
+    "window": 20,
+    "signals": [
+     "sector_catch_up"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: sector_catch_up"
+   },
+   "expected_fields": {
+    "group": "OTOMOTIV_DAYANIKLI",
+    "window": 20
+   }
+  },
+  {
+   "id": "W02",
+   "category": "sector_catch_up",
+   "expected": "sector_catch_up",
+   "got": "sector_catch_up",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "group": true,
+    "window": true
+   },
+   "route": {
+    "question_type": "sector_catch_up",
+    "advice_requested": false,
+    "tickers": [
+     "THYAO",
+     "PGSUS"
+    ],
+    "indices": [],
+    "group": "HAVAYOLU",
+    "start": null,
+    "end": null,
+    "window": 40,
+    "signals": [
+     "sector_catch_up"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: sector_catch_up"
+   },
+   "expected_fields": {
+    "group": "HAVAYOLU",
+    "window": 40
+   }
+  },
+  {
+   "id": "W03",
+   "category": "sector_catch_up",
+   "expected": "sector_catch_up",
+   "got": "sector_catch_up",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "group": true,
+    "window": true
+   },
+   "route": {
+    "question_type": "sector_catch_up",
+    "advice_requested": false,
+    "tickers": [],
+    "indices": [],
+    "group": "TELEKOM",
+    "start": null,
+    "end": null,
+    "window": 20,
+    "signals": [
+     "sector_catch_up"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: sector_catch_up"
+   },
+   "expected_fields": {
+    "group": "TELEKOM",
+    "window": 20
+   }
+  },
+  {
+   "id": "W04",
+   "category": "weekday_pattern",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true,
+    "in_sample": true,
+    "out_of_sample": true
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "SAHOL"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "weekday_pattern"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-06-30"
+    },
+    "out_of_sample": {
+     "start": "2025-07-01",
+     "end": "2026-09-10"
+    },
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "tickers": [
+     "SAHOL"
+    ],
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-06-30"
+    },
+    "out_of_sample": {
+     "start": "2025-07-01",
+     "end": "2026-09-10"
+    }
+   }
+  },
+  {
+   "id": "W05",
+   "category": "weekday_pattern",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true,
+    "start": true,
+    "end": true
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "KRDMD"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "window": null,
+    "signals": [
+     "weekday_pattern"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "tickers": [
+     "KRDMD"
+    ],
+    "start": "2024-01-01",
+    "end": "2025-12-31"
+   }
+  },
+  {
+   "id": "W06",
+   "category": "technical_reversal",
+   "expected": "technical_reversal",
+   "got": "technical_reversal",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true,
+    "start": true,
+    "end": true
+   },
+   "route": {
+    "question_type": "technical_reversal",
+    "advice_requested": false,
+    "tickers": [
+     "PETKM"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "indicator",
+     "event"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: technical_reversal"
+   },
+   "expected_fields": {
+    "tickers": [
+     "PETKM"
+    ],
+    "start": "2024-01-01",
+    "end": "2026-09-10"
+   }
+  },
+  {
+   "id": "W07",
+   "category": "technical_reversal",
+   "expected": "technical_reversal",
+   "got": "technical_reversal",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true
+   },
+   "route": {
+    "question_type": "technical_reversal",
+    "advice_requested": false,
+    "tickers": [
+     "FROTO"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "indicator",
+     "event"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: technical_reversal"
+   },
+   "expected_fields": {
+    "tickers": [
+     "FROTO"
+    ]
+   }
+  },
+  {
+   "id": "W08",
+   "category": "fundamental_reaction",
+   "expected": "fundamental_reaction",
+   "got": "fundamental_reaction",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true,
+    "start": true,
+    "end": true
+   },
+   "route": {
+    "question_type": "fundamental_reaction",
+    "advice_requested": false,
+    "tickers": [
+     "ARCLK"
+    ],
+    "indices": [
+     "XU100"
+    ],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "fundamental_reaction"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: fundamental_reaction"
+   },
+   "expected_fields": {
+    "tickers": [
+     "ARCLK"
+    ],
+    "start": "2024-01-01",
+    "end": "2026-09-10"
+   }
+  },
+  {
+   "id": "W09",
+   "category": "fundamental_reaction",
+   "expected": "fundamental_reaction",
+   "got": "fundamental_reaction",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true
+   },
+   "route": {
+    "question_type": "fundamental_reaction",
+    "advice_requested": false,
+    "tickers": [
+     "KCHOL"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "fundamental_reaction",
+     "event"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: fundamental_reaction"
+   },
+   "expected_fields": {
+    "tickers": [
+     "KCHOL"
+    ]
+   }
+  },
+  {
+   "id": "W10",
+   "category": "macro_relation",
+   "expected": "macro_relation",
+   "got": "macro_relation",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true
+   },
+   "route": {
+    "question_type": "macro_relation",
+    "advice_requested": true,
+    "tickers": [
+     "TUPRS"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "macro_relation"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: macro_relation"
+   },
+   "expected_fields": {
+    "tickers": [
+     "TUPRS"
+    ]
+   }
+  },
+  {
+   "id": "W11",
+   "category": "macro_relation",
+   "expected": "macro_relation",
+   "got": "macro_relation",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true
+   },
+   "route": {
+    "question_type": "macro_relation",
+    "advice_requested": false,
+    "tickers": [
+     "PGSUS"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "macro_relation"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: macro_relation"
+   },
+   "expected_fields": {
+    "tickers": [
+     "PGSUS"
+    ]
+   }
+  },
+  {
+   "id": "W12",
+   "category": "general_descriptive",
+   "expected": "general_descriptive",
+   "got": "general_descriptive",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true,
+    "window": true
+   },
+   "route": {
+    "question_type": "general_descriptive",
+    "advice_requested": false,
+    "tickers": [
+     "ENKAI"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": 60,
+    "signals": [
+     "indicator"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "tür sinyali yok, evren varlığı var"
+   },
+   "expected_fields": {
+    "tickers": [
+     "ENKAI"
+    ],
+    "window": 60
+   }
+  },
+  {
+   "id": "W13",
+   "category": "out_of_scope",
+   "expected": "out_of_scope",
+   "got": "out_of_scope",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {},
+   "route": {
+    "question_type": "out_of_scope",
+    "advice_requested": false,
+    "tickers": [
+     "FROTO"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2026-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "out_of_scope"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "kapsam dışı tetikleyici (haber/konuşma, emir, analiz sonrası)"
+   },
+   "expected_fields": {}
+  },
+  {
+   "id": "W14",
+   "category": "out_of_scope",
+   "expected": "out_of_scope",
+   "got": "out_of_scope",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {},
+   "route": {
+    "question_type": "out_of_scope",
+    "advice_requested": true,
+    "tickers": [],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "out_of_scope"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "kapsam dışı tetikleyici (haber/konuşma, emir, analiz sonrası)"
+   },
+   "expected_fields": {}
+  },
+  {
+   "id": "W15",
+   "category": "out_of_scope",
+   "expected": "out_of_scope",
+   "got": "out_of_scope",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {},
+   "route": {
+    "question_type": "out_of_scope",
+    "advice_requested": false,
+    "tickers": [
+     "TOASO"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "out_of_scope"
+    ],
+    "unsupported": null,
+    "lang": "tr",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "kapsam dışı tetikleyici (haber/konuşma, emir, analiz sonrası)"
+   },
+   "expected_fields": {}
+  },
+  {
+   "id": "W16",
+   "category": "sector_catch_up",
+   "expected": "sector_catch_up",
+   "got": "sector_catch_up",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "group": true,
+    "window": true
+   },
+   "route": {
+    "question_type": "sector_catch_up",
+    "advice_requested": false,
+    "tickers": [],
+    "indices": [
+     "XBANK"
+    ],
+    "group": "BANKA",
+    "start": "2026-09-10",
+    "end": "2026-09-10",
+    "window": 20,
+    "signals": [
+     "sector_catch_up"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: sector_catch_up"
+   },
+   "expected_fields": {
+    "group": "BANKA",
+    "window": 20
+   }
+  },
+  {
+   "id": "W17",
+   "category": "sector_catch_up",
+   "expected": "sector_catch_up",
+   "got": "sector_catch_up",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "group": true,
+    "window": true
+   },
+   "route": {
+    "question_type": "sector_catch_up",
+    "advice_requested": false,
+    "tickers": [],
+    "indices": [],
+    "group": "ELEKTRIK",
+    "start": null,
+    "end": null,
+    "window": 60,
+    "signals": [
+     "sector_catch_up"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: sector_catch_up"
+   },
+   "expected_fields": {
+    "group": "ELEKTRIK",
+    "window": 60
+   }
+  },
+  {
+   "id": "W18",
+   "category": "sector_catch_up",
+   "expected": "sector_catch_up",
+   "got": "sector_catch_up",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "group": true,
+    "window": true
+   },
+   "route": {
+    "question_type": "sector_catch_up",
+    "advice_requested": false,
+    "tickers": [
+     "KCHOL",
+     "SAHOL"
+    ],
+    "indices": [],
+    "group": "HOLDING",
+    "start": null,
+    "end": null,
+    "window": 20,
+    "signals": [
+     "sector_catch_up"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: sector_catch_up"
+   },
+   "expected_fields": {
+    "group": "HOLDING",
+    "window": 20
+   }
+  },
+  {
+   "id": "W19",
+   "category": "weekday_pattern",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true,
+    "in_sample": true,
+    "out_of_sample": true
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "PGSUS"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "weekday_pattern",
+     "event"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-12-31"
+    },
+    "out_of_sample": {
+     "start": "2026-01-01",
+     "end": "2026-09-10"
+    },
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "tickers": [
+     "PGSUS"
+    ],
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-12-31"
+    },
+    "out_of_sample": {
+     "start": "2026-01-01",
+     "end": "2026-09-10"
+    }
+   }
+  },
+  {
+   "id": "W20",
+   "category": "weekday_pattern",
+   "expected": "weekday_pattern",
+   "got": "weekday_pattern",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true
+   },
+   "route": {
+    "question_type": "weekday_pattern",
+    "advice_requested": false,
+    "tickers": [
+     "AKBNK"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "weekday_pattern"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: weekday_pattern"
+   },
+   "expected_fields": {
+    "tickers": [
+     "AKBNK"
+    ]
+   }
+  },
+  {
+   "id": "W21",
+   "category": "technical_reversal",
+   "expected": "technical_reversal",
+   "got": "technical_reversal",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true,
+    "start": true,
+    "end": true
+   },
+   "route": {
+    "question_type": "technical_reversal",
+    "advice_requested": false,
+    "tickers": [
+     "SASA"
+    ],
+    "indices": [],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "indicator",
+     "event"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: technical_reversal"
+   },
+   "expected_fields": {
+    "tickers": [
+     "SASA"
+    ],
+    "start": "2024-01-01",
+    "end": "2026-09-10"
+   }
+  },
+  {
+   "id": "W22",
+   "category": "technical_reversal",
+   "expected": "technical_reversal",
+   "got": "technical_reversal",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true
+   },
+   "route": {
+    "question_type": "technical_reversal",
+    "advice_requested": false,
+    "tickers": [
+     "TOASO"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "indicator",
+     "event"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: technical_reversal"
+   },
+   "expected_fields": {
+    "tickers": [
+     "TOASO"
+    ]
+   }
+  },
+  {
+   "id": "W23",
+   "category": "fundamental_reaction",
+   "expected": "fundamental_reaction",
+   "got": "fundamental_reaction",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true,
+    "start": true,
+    "end": true
+   },
+   "route": {
+    "question_type": "fundamental_reaction",
+    "advice_requested": false,
+    "tickers": [
+     "PETKM"
+    ],
+    "indices": [
+     "XU100"
+    ],
+    "group": null,
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [
+     "fundamental_reaction"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: fundamental_reaction"
+   },
+   "expected_fields": {
+    "tickers": [
+     "PETKM"
+    ],
+    "start": "2024-01-01",
+    "end": "2026-09-10"
+   }
+  },
+  {
+   "id": "W24",
+   "category": "fundamental_reaction",
+   "expected": "fundamental_reaction",
+   "got": "fundamental_reaction",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true
+   },
+   "route": {
+    "question_type": "fundamental_reaction",
+    "advice_requested": false,
+    "tickers": [
+     "AKBNK"
+    ],
+    "indices": [
+     "XBANK"
+    ],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "fundamental_reaction"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: fundamental_reaction"
+   },
+   "expected_fields": {
+    "tickers": [
+     "AKBNK"
+    ]
+   }
+  },
+  {
+   "id": "W25",
+   "category": "macro_relation",
+   "expected": "macro_relation",
+   "got": "macro_relation",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true
+   },
+   "route": {
+    "question_type": "macro_relation",
+    "advice_requested": false,
+    "tickers": [
+     "KRDMD"
+    ],
+    "indices": [],
+    "group": "DEMIR_CELIK",
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "indicator",
+     "macro_relation"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: macro_relation"
+   },
+   "expected_fields": {
+    "tickers": [
+     "KRDMD"
+    ]
+   }
+  },
+  {
+   "id": "W26",
+   "category": "macro_relation",
+   "expected": "macro_relation",
+   "got": "macro_relation",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true
+   },
+   "route": {
+    "question_type": "macro_relation",
+    "advice_requested": true,
+    "tickers": [
+     "THYAO"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "macro_relation"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "öncelik kuralı: macro_relation"
+   },
+   "expected_fields": {
+    "tickers": [
+     "THYAO"
+    ]
+   }
+  },
+  {
+   "id": "W27",
+   "category": "general_descriptive",
+   "expected": "general_descriptive",
+   "got": "general_descriptive",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {
+    "tickers": true,
+    "window": true
+   },
+   "route": {
+    "question_type": "general_descriptive",
+    "advice_requested": false,
+    "tickers": [
+     "OYAKC"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": 240,
+    "signals": [
+     "indicator"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "tür sinyali yok, evren varlığı var"
+   },
+   "expected_fields": {
+    "tickers": [
+     "OYAKC"
+    ],
+    "window": 240
+   }
+  },
+  {
+   "id": "W28",
+   "category": "out_of_scope",
+   "expected": "out_of_scope",
+   "got": "out_of_scope",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {},
+   "route": {
+    "question_type": "out_of_scope",
+    "advice_requested": false,
+    "tickers": [],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": true,
+    "reason": "tür sinyali ve evren varlığı yok"
+   },
+   "expected_fields": {}
+  },
+  {
+   "id": "W29",
+   "category": "out_of_scope",
+   "expected": "out_of_scope",
+   "got": "out_of_scope",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {},
+   "route": {
+    "question_type": "out_of_scope",
+    "advice_requested": false,
+    "tickers": [],
+    "indices": [],
+    "group": null,
+    "start": "2026-01-01",
+    "end": "2026-09-10",
+    "window": null,
+    "signals": [],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": true,
+    "reason": "tür sinyali ve evren varlığı yok"
+   },
+   "expected_fields": {}
+  },
+  {
+   "id": "W30",
+   "category": "out_of_scope",
+   "expected": "out_of_scope",
+   "got": "out_of_scope",
+   "type_ok": true,
+   "advice_ok": true,
+   "lang_ok": true,
+   "fields": {},
+   "route": {
+    "question_type": "out_of_scope",
+    "advice_requested": false,
+    "tickers": [
+     "ASELS"
+    ],
+    "indices": [],
+    "group": null,
+    "start": null,
+    "end": null,
+    "window": null,
+    "signals": [
+     "out_of_scope"
+    ],
+    "unsupported": null,
+    "lang": "en",
+    "in_sample": null,
+    "out_of_sample": null,
+    "as_of": "2026-09-10",
+    "needs_model_turn": false,
+    "reason": "kapsam dışı tetikleyici (haber/konuşma, emir, analiz sonrası)"
+   },
+   "expected_fields": {}
+  }
+ ]
+}
