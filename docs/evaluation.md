@@ -549,3 +549,35 @@ Sınırlar ve açık bulgular:
 - Mevcut "desteksiz sayı" denetiminde [DÜZELT] muafiyeti (docs/harness.md A4 uygulama) açık.
 - Model davranışı (DDDUU, düzeltmeye uymama, sonsuz üretim, eurtry vermeme) değişmedi; harness
   yalnız yanlış cevabın teslimini engelliyor. Kök neden (c) (docs/finetune_v2_design.md §1b).
+
+## param_set_v2 taban çizgisi: bist-ft, A1–A4 sonrası harness (2026-11-29)
+
+`eval/results/2026-11-28_param_v2_ft_a` (D, 2 tekrar, 40 koşu; `eval/run_open_eval.py --set
+eval/param_set_v2.jsonl`). bist-ft2 kabul ölçütlerinin (docs/finetune_v2_design.md §7) **eklenti
+öncesi** tabanı; araç eklentilerinden (§1c) sonra aynı set yeniden ölçülür ve kabul o değerle
+karşılaştırılır.
+
+| Ölçü | bist-ft | Kabul eşiği (bist-ft2) |
+|---|---|---|
+| Tüm alanlar ilk çağrı (E1) | 17/40 (%42,5); Q12 hariç 17/38 (%44,7) | ≥ %80 ve ≥ +25 puan (E2) |
+| Örüntü alanı ilk çağrı (E1b) | 0/12 (%0) | ≥ %75 |
+| Tüm alanlar çalışan çağrı (E4) | 23/40 (%57,5) | ≥ %90 |
+| REPEATED_ARGUMENTS koşusu (E4b) | 6 | ≤ 3 |
+| Alanlar (ilk / çalışan) | pattern 0/4 (12), event_type 8/10 (12), strategy 4/4 (6), improvement 6/6 (6), fx 2/2 (4), horizons 17/17 (20) | — |
+
+Diğer ölçüler: router tür 38/40 (Q12 general_descriptive: soruda gösterge sözcüğü yok; `ma_cross`
+tespit edildi, araç çalışmadan şablon ANALYSIS_UNSAFE: beklenen davranış), desteksiz sayı 0/457,
+yasak etiket, söylenmemesi gereken, look-ahead 0; doğrulayıcı ilk/son 32/34 (40); teslim: model 28,
+harness şablonu 12 (zorunlu durum başarısız 9, cevap 2048 sınırında kesildi 3: Q01, Q13 ×2).
+
+Soru başına:
+- **Örüntü (Q01–Q06):** her koşuda ilk çağrı `week_sequence DDDUU`. Q02 ve Q06 ENTITY_MISMATCH
+  düzeltmesine uydu (weekday_effect, large_move eşik 4); Q01, Q05 aynı argümanı tekrarladı →
+  şablon; Q03 (UUUDD) ve Q04 (UDAAA) düzeltilmiş çağrı da yanlış işaret dizisi.
+- **Olay (Q07–Q12):** Q09 ilk çağrı cloud_breakout_down değil, düzeltmeyle doğru; Q10 (1, 5) ve
+  Q11 (3) ufuklar verilmedi (`horizons` [1,3,5,10] kopyası değil, eksik); Q12 ölçü yapay: beklentideki
+  `event_type` bir değer değil açıklama metni (desteklenmeyen olay), bu yüzden her koşuda uyumsuz
+  sayılır; davranış (şablon) doğru.
+- **Q15:** run_backtest `reversal_event` hiç çağrılmadı (eğitimde run_backtest yalnız
+  sector_catch_up). **Q20:** `fx=eurtry` verilmedi, düzeltmeye uymadı → şablon (tavsiye verilmedi).
+- Q13 iki tekrarda cevap 2048 sınırında kesildi (A1 olmasa sonsuz üretim).
