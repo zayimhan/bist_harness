@@ -568,12 +568,12 @@ karşılaştırılır.
 Diğer ölçüler: router tür 38/40 (Q12 general_descriptive: soruda gösterge sözcüğü yok; `ma_cross`
 tespit edildi, araç çalışmadan şablon ANALYSIS_UNSAFE: beklenen davranış), desteksiz sayı 0/457,
 yasak etiket, söylenmemesi gereken, look-ahead 0; doğrulayıcı ilk/son 32/34 (40); teslim: model 28,
-harness şablonu 12 (zorunlu durum başarısız 9, cevap 2048 sınırında kesildi 3: Q01, Q13 ×2).
+harness şablonu 12 (zorunlu durum başarısız 8: Q01 ×2, Q02 ×2, Q05 ×2, Q20 ×2; desteklenmeyen istek 2: Q12 ×2; yalnız cevap kesilmesi 2: Q13 ×2; Q01'in bir tekrarında cevap da kesildi).
 
 Soru başına:
-- **Örüntü (Q01–Q06):** her koşuda ilk çağrı `week_sequence DDDUU`. Q02 ve Q06 ENTITY_MISMATCH
-  düzeltmesine uydu (weekday_effect, large_move eşik 4); Q01, Q05 aynı argümanı tekrarladı →
-  şablon; Q03 (UUUDD) ve Q04 (UDAAA) düzeltilmiş çağrı da yanlış işaret dizisi.
+- **Örüntü (Q01–Q06):** her koşuda ilk çağrı `week_sequence DDDUU`. Q06 ENTITY_MISMATCH
+  düzeltmesine uydu (large_move eşik 4); Q02 türü weekday_effect yaptı ama `signs` alanını bıraktı →
+  INVALID_PARAMS, durum başarısız; Q01, Q05 aynı argümanı tekrarladı → şablon; Q03 (UUUDD) ve Q04 (UDAAA) düzeltilmiş çağrı da yanlış işaret dizisi.
 - **Olay (Q07–Q12):** Q09 ilk çağrı cloud_breakout_down değil, düzeltmeyle doğru; Q10 (1, 5) ve
   Q11 (3) ufuklar verilmedi (`horizons` [1,3,5,10] kopyası değil, eksik); Q12 ölçü yapay: beklentideki
   `event_type` bir değer değil açıklama metni (desteklenmeyen olay), bu yüzden her koşuda uyumsuz
