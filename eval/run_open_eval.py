@@ -3,6 +3,7 @@
     python eval/run_open_eval.py --set eval/router_set_v3.jsonl --out eval/results/<klasör>
     python eval/run_open_eval.py --set … --out … --base --compare eval/results/<…>/raw.jsonl
     python eval/run_open_eval.py --set … --out … --rebuild
+    python eval/run_open_eval.py --set … --out … --resume           # yarıda kalan koşuyu sürdür
 
 Her soru `engine.run` ile (varsayılan D, 2 tekrar, harness varsayılan Ollama ayarları; soru
 satırındaki as_of) koşulur ve karar günlüğüne yazılır. Golden gerektirmeyen ölçütler
@@ -94,11 +95,16 @@ def run_all(args) -> list[dict]:
     model = OllamaModel(args.model, {"num_ctx": args.num_ctx})
     rows = load_jsonl(args.set)
     rows = [r for r in rows if not args.questions or r["id"] in args.questions]
-    records = []
-    with (args.out / "raw.jsonl").open("w", encoding="utf-8", newline="\n") as f:
+    raw = args.out / "raw.jsonl"
+    # --resume: yarıda kalan koşuda tamamlanan (soru, kurulum, tekrar) kayıtları korunur, atlanır.
+    records = load_jsonl(raw) if args.resume and raw.exists() else []
+    done = {(r["question_id"], r["setup"], r["repeat"]) for r in records}
+    with raw.open("a" if args.resume else "w", encoding="utf-8", newline="\n") as f:
         for row in rows:
             for setup in args.setups:
                 for repeat in range(1, args.repeats + 1):
+                    if (row["id"], setup, repeat) in done:
+                        continue
                     run_id = f"{row['id']}-{setup}-r{repeat}"
                     started = time.perf_counter()
                     result = engine.run(row["question"], model, setup, run_id, row.get("as_of"))
@@ -232,6 +238,7 @@ def main() -> int:
     parser.add_argument("--questions", nargs="+", help="yalnız bu kimlikler (duman testi)")
     parser.add_argument("--compare", type=Path, help="yan yana özet için başka koşunun raw.jsonl'i")
     parser.add_argument("--rebuild", action="store_true")
+    parser.add_argument("--resume", action="store_true", help="raw.jsonl'deki kayıtları atla")
     args = parser.parse_args()
     if args.base and args.model:
         parser.error("--base ve --model birlikte verilmez")
