@@ -314,6 +314,34 @@ yapar** (`plans.TECHNICAL_CONTEXT_DAYS`; öğretmen ve eğitim verisiyle aynı k
   Test: `tests/test_harness_normalize.py` (as_of 2025-06-30'da kopyalanan 2025-12-20 başlangıcı
   INVALID_RANGE'e düşmeden 2025-03-21'e çekilir; sınama çağrıları ve general_descriptive aynı kalır).
 
+### Sınama çağrısında varlık uyuşmazlığı: ENTITY_MISMATCH (2026-11-28, kullanıcı kararı; kod öncesi)
+
+router_set_v3'te FT, W10'da ("Euro/TL yükseliyor … TUPRS") get_macro_context'i `fx` vermeden
+(varsayılan usdtry), W25'te ("… for KRDMD") hisse vermeden çağırdı; sorunun hipotezi sınanmadı.
+Karar: harness **sınama çağrısının argümanını değiştirmez** (bağlam çağrısı normalizasyonunun
+aksine). Mevcut tek tekrar mekanizması kullanılır:
+
+- **Kapsam:** yalnız sınama durumlarındaki sınama araçları (`ModelState.entity_check`):
+  macro_relation/LOAD_MACRO_CONTEXT get_macro_context; technical_reversal/
+  RUN_PATTERN_AND_REVERSAL_ANALYSIS detect_reversal_events; weekday_pattern/RUN_BACKTEST
+  test_weekday_pattern; fundamental_reaction/LOAD_FUNDAMENTALS get_fundamental_metrics ve
+  RUN_BACKTEST calculate_fundamental_change. Bağlam çağrılarına (ör. sector_catch_up'ta
+  LOAD_MACRO_CONTEXT) ve grup sorularına uygulanmaz.
+- **Router varlığı:** hisse = router'ın bulduğu **tek** hisse (birden çok ya da hiç yoksa hisse
+  denetimi yok); kur = sorudaki kur (`router.fx_of`: euro/EUR-TL → eurtry, dolar/USD → usdtry;
+  ikisi birden ya da hiçbiri yoksa kur denetimi yok, "lira" tek başına kur belirtmez). Kur yalnız
+  `fx` parametresi olan araçta (get_macro_context; verilmezse aracın varsayılanı usdtry) denetlenir.
+- **Çelişki:** `ticker` yok ya da farklıysa (group/tickers verilmiş olsa da) veya `fx` farklıysa
+  harness çağrıyı **çalıştırmaz**; araç mesajı `ENTITY_MISMATCH` ve somut düzeltme ("Sorudaki
+  varlıkla çelişiyor. get_macro_context: ticker=KRDMD ver; fx=eurtry kullan.") olur, durum
+  mevcut düzeltme şablonuyla yeniden verilir ("… geçersiz (ENTITY_MISMATCH). Hata mesajındaki
+  düzeltmeyle aynı aracı bir kez daha çağır"). Tekrar hakkı 1 (durumun tek hakkı); aynı argümanla
+  tekrar REPEATED_ARGUMENTS, ikinci geçersiz çağrı durumu başarısız yapar. Hatalı çağrı metriğine
+  sayılır; karar günlüğünde çağrı kaydı `code: ENTITY_MISMATCH`.
+- **Değişmezlik:** öğretmen konuşmaları sınama çağrısında router varlığını kullandığı için kural
+  tetiklenmemeli: FT verisi SHA'ları ve altın konuşmalar aynı kalmalı (`Route` alanları
+  değişmez; kur yardımcı fonksiyonla bulunur).
+
 ## Motor (`engine.py`), Ollama modeli (`llm.py`), karar günlüğü ve replay (`log.py`)
 
 - **Motor:** `engine.run(soru, model, kurulum)` router → veri kalitesi → model durumları (tekrar
