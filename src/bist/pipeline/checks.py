@@ -270,7 +270,8 @@ def reference_tables() -> CheckResult:
         "kolonlar",
         list(ias29.columns) == ["symbol", "from_period", "applies", "evidence"],
     )
-    _check(rows, "ias29", "evren tam", set(ias29["symbol"]) == set(config.UNIVERSE))
+    kap_symbols = set(config.UNIVERSE) | set(config.PEER_ONLY)  # sepet: 2026-11-28'den beri
+    _check(rows, "ias29", "evren ve sepet tam", set(ias29["symbol"]) == kap_symbols)
     _check(
         rows, "ias29", "applies True/False/boş", ias29["applies"].isin(["True", "False", ""]).all()
     )

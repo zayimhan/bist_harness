@@ -23,9 +23,9 @@ def statements() -> pd.DataFrame:
     return fundamentals.load_statements()
 
 
-def test_every_universe_stock_has_a_report_each_period(statements):
+def test_every_universe_and_basket_stock_has_a_report_each_period(statements):
     periods = statements.groupby("symbol")["period"].nunique()
-    assert set(periods.index) == set(config.UNIVERSE)
+    assert set(periods.index) == set(config.UNIVERSE) | set(config.PEER_ONLY)
     assert (periods == PERIODS).all(), periods[periods != PERIODS]
 
 
@@ -86,6 +86,9 @@ def test_reports_published_after_analysis_date_are_hidden():
         assert (visible["available_from"] <= pd.Timestamp(config.ANALYSIS_DATE)).all()
 
 
-def test_ias29_table_covers_universe():
+def test_ias29_table_covers_universe_and_basket():
     table = fundamentals.ias29_table()
-    assert set(table.index) == set(config.UNIVERSE)
+    assert set(table.index) == set(config.UNIVERSE) | set(config.PEER_ONLY)
+    # 2026-11-28 kanıtı: sepet bankaları nominal, SAHOL UMS 29 uyguluyor (docs/fundamentals.md)
+    assert table.loc[["GARAN", "ISCTR", "YKBNK"], "applies"].eq(False).all()
+    assert table.loc["SAHOL", "applies"] == True  # noqa: E712

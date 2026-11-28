@@ -54,8 +54,6 @@ class QualityParams(UniverseFields):
 
 def _fundamentals(symbol: str, as_of: pd.Timestamp) -> dict:
     """Hissenin as_of'ta bilinen son raporu, UMS 29 durumu, bayraklar ve gelmemiş dönemler."""
-    if symbol in config.PEER_ONLY:
-        return {"status": "not_collected"}  # sepet hissesi: mali tablo alınmadı
     known = fundamental_metrics(symbol, as_of=iso(as_of))
     applies = ias29_table().loc[symbol, "applies"] if symbol in ias29_table().index else None
     ias29 = {True: "inflation_adjusted", False: "nominal"}.get(applies, "uncertain")

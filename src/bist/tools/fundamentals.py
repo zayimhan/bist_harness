@@ -192,11 +192,8 @@ class ChangeParams(FundamentalParams):
 def _known_reports(params: FundamentalParams) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """(as_of'ta bilinen tüm raporlar, aralıktaki raporlar, bağlam). Hata -> ToolError."""
     as_of = check_as_of(params.as_of or config.ANALYSIS_DATE)
+    # Sepet hisselerinin mali tabloları 2026-11-28'den beri var (docs/fundamentals.md).
     check_symbol(params.ticker, "stock")
-    if params.ticker in config.PEER_ONLY:
-        raise ToolError(
-            INSUFFICIENT_DATA, f"{params.ticker} sepet hissesidir; mali tablosu alınmadı."
-        )
     start = pd.Timestamp(params.start) if params.start else pd.Timestamp(config.DATA_START)
     end = min(pd.Timestamp(params.end), as_of) if params.end else as_of
     if start > end:
