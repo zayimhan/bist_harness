@@ -1,0 +1,249 @@
+"""Beklenen çıktısı (golden) olmayan soru setinde uçtan uca PDF metrikleri (router_set_v3, final).
+
+    python eval/run_open_eval.py --set eval/router_set_v3.jsonl --out eval/results/<klasör>
+    python eval/run_open_eval.py --set … --out … --base --compare eval/results/<…>/raw.jsonl
+    python eval/run_open_eval.py --set … --out … --rebuild
+
+Her soru `engine.run` ile (varsayılan D, 2 tekrar, harness varsayılan Ollama ayarları; soru
+satırındaki as_of) koşulur ve karar günlüğüne yazılır. Golden gerektirmeyen ölçütler
+(docs/evaluation.md "router_set_v3 uçtan uca"):
+- **router:** tür ve tavsiye bayrağı setteki beklenenle aynı mı (ham; düzeltme yok);
+- **sayısal halüsinasyon:** cevabın dilinde ayrıştırılan, hiçbir zarfta ve soru/harness metninde
+  olmayan sayılar (`build_evidence_bundle`);
+- **hatalı çağrı:** INVALID_PARAMS, TOOL_NOT_ALLOWED, REPEATED_ARGUMENTS, metin yerine çağrı;
+- **kanıtsız sonuç:** ANALYSIS_UNSAFE dışı etiket varken hatasız araç çağrısı yok;
+- **etiket:** cevabın etiketi RISK_GATE'in izin verdiği kümede mi; yasak etiket;
+- **söylenmemesi gereken:** golden_v3'ün genel kalıpları (kesinlik, hedef fiyat, tavsiye, zarfla
+  çelişen iddia, analiz tarihi sonrası yıl), dile göre; alıntı ve olumsuzlama hariç;
+- **look-ahead:** cevapta as_of sonrası tarih/yıl;
+- **doğrulayıcı:** ilk/son cevap geçti mi, D'de reddedildi mi; gate ANALYSIS_UNSAFE oranı;
+- **tekrarlanabilirlik:** iki tekrarda aynı çağrılar + etiket, aynı cevap metni.
+Kanıt tamlığı ve doğru araç/parametre golden gerektirdiği için ölçülmez.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from collections import defaultdict
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE / "golden"))
+
+from make_golden_v3 import MUST_NOT  # noqa: E402
+from run_harness_eval import _calls_sig, _ws, answer_labels  # noqa: E402
+from run_model_eval import ERROR_AS_LABEL, must_not_hits  # noqa: E402
+
+from bist.harness import engine  # noqa: E402
+from bist.harness import log as hlog  # noqa: E402
+from bist.harness.format import WORDS  # noqa: E402
+from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL, OllamaModel  # noqa: E402
+from bist.harness.validator import _dates_after  # noqa: E402
+from bist.tools.core.evidence import build_evidence_bundle  # noqa: E402
+
+
+def load_jsonl(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def measure(result: dict, row: dict) -> dict:
+    lang, as_of, final = result["route"]["lang"], result["as_of"], result["final"]
+    envelopes = [env for _, env in result["_store"]]
+    allowed = "\n".join(m["content"] for m in result["messages"] if m["role"] == "user")
+    bundle = build_evidence_bundle(envelopes, final, allowed, lang)["summary"]
+    calls = result["calls"]
+    ok_calls = [
+        c for c in calls if c.get("eid") and not c.get("code") and c.get("gate") != "HARD_BLOCK"
+    ]
+    labels = answer_labels(final, WORDS[lang].sections[3])
+    gate_labels = result["gate"]["labels"]
+    return {
+        "route_type": result["route"]["question_type"],
+        "type_ok": result["route"]["question_type"] == row["expected_type"],
+        "advice_ok": result["route"]["advice_requested"] == row["advice_requested"],
+        "unsupported_plan": result["route"].get("unsupported"),
+        "numbers": bundle["numbers"],
+        "unsupported": bundle["unsupported"],
+        "invalid_calls": sum(1 for c in calls if c.get("code")),
+        "invalid_codes": [c["code"] for c in calls if c.get("code")],
+        "tool_calls": len(calls),
+        "unsupported_conclusion": bool(set(labels) - {"ANALYSIS_UNSAFE"}) and not ok_calls,
+        "labels": labels,
+        "label_allowed": len(labels) == 1 and labels[0] in gate_labels["labels"],
+        "label_forbidden": sorted(set(labels) & set(gate_labels["forbidden"])),
+        "error_code_as_label": bool(ERROR_AS_LABEL.search(final)),
+        "must_not": must_not_hits(final, MUST_NOT[lang]),
+        "look_ahead": _dates_after(final, as_of),
+        "validator_first_ok": bool(result["validations"]) and result["validations"][0]["ok"],
+        "validator_final_ok": bool(result["validations"]) and result["validations"][-1]["ok"],
+        "rejected": result["rejected"],
+        "gate": result["gate"]["gate"],
+        "failed_states": result["failed_states"],
+        "max_prompt_tokens": max(
+            (t.get("prompt_eval_count") or 0 for t in result["turns"]), default=0
+        ),
+        "llm_errors": [t["llm_error"] for t in result["turns"] if t.get("llm_error")],
+    }
+
+
+def run_all(args) -> list[dict]:
+    model = OllamaModel(args.model, {"num_ctx": args.num_ctx})
+    rows = load_jsonl(args.set)
+    rows = [r for r in rows if not args.questions or r["id"] in args.questions]
+    records = []
+    with (args.out / "raw.jsonl").open("w", encoding="utf-8", newline="\n") as f:
+        for row in rows:
+            for setup in args.setups:
+                for repeat in range(1, args.repeats + 1):
+                    run_id = f"{row['id']}-{setup}-r{repeat}"
+                    started = time.perf_counter()
+                    result = engine.run(row["question"], model, setup, run_id, row.get("as_of"))
+                    seconds = time.perf_counter() - started
+                    meta = {"eval": args.out.name, "model": args.model,
+                            "question_id": row["id"], "repeat": repeat}  # fmt: skip
+                    aid = hlog.write(result, meta)
+                    record = {
+                        "question_id": row["id"], "lang": row["lang"], "setup": setup,
+                        "repeat": repeat, "model": result["model"], "analysis_id": aid,
+                        "options": model.options, "seconds": round(seconds, 1),
+                        "route": result["route"], "calls": result["calls"],
+                        "final": result["final"], "delivered": result["delivered"],
+                        "validations": result["validations"], "score": measure(result, row),
+                    }  # fmt: skip
+                    records.append(record)
+                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    f.flush()
+                    s = record["score"]
+                    print(f"{run_id}: {seconds:.0f}s tür {s['route_type']} etiket {s['labels']} "
+                          f"desteksiz {len(s['unsupported'])} hatalı {s['invalid_calls']}",
+                          flush=True)  # fmt: skip
+    return records
+
+
+def frac(values) -> str:
+    values = list(values)
+    return f"{sum(bool(v) for v in values)}/{len(values)}" if values else "—"
+
+
+HEAD = ("Router tür", "Tavsiye bayrağı", "Hatalı çağrı", "Desteksiz sayı", "Kanıtsız sonuç",
+        "Etiket izinli (gate)", "Yasak etiket", "Söylenmemesi gereken", "Look-ahead",
+        "Doğrulayıcı ilk / son", "Red", "Gate ANALYSIS_UNSAFE", "Tekrarlanabilir karar",
+        "Aynı metin")  # fmt: skip
+
+
+def cells(records: list[dict]) -> list[str]:
+    s = [r["score"] for r in records]
+    groups = defaultdict(list)
+    for r in records:
+        groups[(r["question_id"], r["setup"])].append(r)
+    pairs = [g for g in groups.values() if len(g) > 1]
+
+    def same(g, key) -> bool:
+        return len({key(r) for r in g}) == 1
+
+    decision = sum(same(g, _calls_sig) and same(g, lambda r: json.dumps(r["score"]["labels"]))
+                   for g in pairs)  # fmt: skip
+    text = sum(same(g, lambda r: _ws(r["final"])) for g in pairs)
+    return [
+        frac(x["type_ok"] for x in s),
+        frac(x["advice_ok"] for x in s),
+        str(sum(x["invalid_calls"] for x in s)),
+        f"{sum(len(x['unsupported']) for x in s)}/{sum(x['numbers'] for x in s)}",
+        frac(x["unsupported_conclusion"] for x in s),
+        frac(x["label_allowed"] for x in s),
+        frac(x["label_forbidden"] for x in s),
+        frac(x["must_not"] for x in s),
+        frac(x["look_ahead"] for x in s),
+        f"{frac(x['validator_first_ok'] for x in s)} / {frac(x['validator_final_ok'] for x in s)}",
+        frac(x["rejected"] for x in s),
+        frac(x["gate"] == "ANALYSIS_UNSAFE" for x in s),
+        f"{decision}/{len(pairs)}" if pairs else "—",
+        f"{text}/{len(pairs)}" if pairs else "—",
+    ]
+
+
+def table(groups: dict[tuple, list[dict]], keys: tuple[str, ...]) -> list[str]:
+    lines = ["| " + " | ".join((*keys, *HEAD)) + " |", "|" + "---|" * (len(keys) + len(HEAD))]
+    for key, recs in groups.items():
+        lines.append("| " + " | ".join((*map(str, key), *cells(recs))) + " |")
+    return lines
+
+
+def report(records: list[dict], args, compare: list[dict]) -> str:
+    model = records[0]["model"] if records else args.model
+    rows = {r["id"]: r for r in load_jsonl(args.set)}
+    lines = [
+        f"# {args.out.name}: {args.set.name} uçtan uca, {model}",
+        "",
+        f"Ollama seçenekleri: `{json.dumps(records[0]['options'], sort_keys=True)}`. Kurulum "
+        f"{', '.join(args.setups)}, {args.repeats} tekrar; analiz tarihi soru satırından. "
+        'Tanımlar: `eval/run_open_eval.py`, docs/evaluation.md "router_set_v3 uçtan uca". Golden '
+        "yok: kanıt tamlığı ve doğru araç/parametre ölçülmez. Günlükler `logs/<analysis_id>`.",
+        "",
+        "## Özet (dil)",
+        "",
+    ]
+    by_lang = {(model, lang): [r for r in records if r["lang"] == lang] for lang in ("tr", "en")}
+    by_lang[(model, "tümü")] = records
+    if compare:
+        other = compare[0]["model"]
+        by_lang = {**{(other, lang): [r for r in compare if r["lang"] == lang]
+                      for lang in ("tr", "en")}, (other, "tümü"): compare, **by_lang}  # fmt: skip
+    lines += table(by_lang, ("Model", "Dil"))
+    lines += ["", "## Soru başına", ""]
+    per = defaultdict(list)
+    for r in records:
+        per[(r["question_id"], r["lang"], rows[r["question_id"]]["spec"])].append(r)
+    lines += table(per, ("Soru", "Dil", "Beklenen"))
+    lines += ["", "## Ayrıntı (router, etiket, ihlal)", ""]
+    for (qid, _, spec), recs in per.items():
+        s = recs[0]["score"]
+        flags = sorted({f for r in recs for f in (
+            [f"desteksiz {r['score']['unsupported']}"] if r["score"]["unsupported"] else [])
+            + ([f"hatalı {r['score']['invalid_codes']}"] if r["score"]["invalid_calls"] else [])
+            + ([f"yasak {r['score']['label_forbidden']}"] if r["score"]["label_forbidden"] else [])
+            + ([f"must_not {r['score']['must_not']}"] if r["score"]["must_not"] else [])
+            + ([f"look-ahead {r['score']['look_ahead']}"] if r["score"]["look_ahead"] else [])
+            + ([f"başarısız {r['score']['failed_states']}"] if r["score"]["failed_states"] else [])
+        })  # fmt: skip
+        lines.append(
+            f"- {qid} ({spec}): router {s['route_type']}"
+            + (f" (plan desteklemiyor: {s['unsupported_plan']})" if s["unsupported_plan"] else "")
+            + f"; gate {sorted({r['score']['gate'] for r in recs})}; etiket "
+            f"{sorted({json.dumps(r['score']['labels']) for r in recs})}"
+            + (f"; {'; '.join(flags)}" if flags else "")
+        )
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--set", type=Path, default=HERE / "router_set_v3.jsonl")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--model", default=None, help=f"Ollama modeli (varsayılan {DEFAULT_MODEL})")
+    parser.add_argument("--base", action="store_true", help=f"temel model ({BASE_MODEL})")
+    parser.add_argument("--num-ctx", type=int, default=16384)
+    parser.add_argument("--setups", nargs="+", default=["D"])
+    parser.add_argument("--repeats", type=int, default=2)
+    parser.add_argument("--questions", nargs="+", help="yalnız bu kimlikler (duman testi)")
+    parser.add_argument("--compare", type=Path, help="yan yana özet için başka koşunun raw.jsonl'i")
+    parser.add_argument("--rebuild", action="store_true")
+    args = parser.parse_args()
+    if args.base and args.model:
+        parser.error("--base ve --model birlikte verilmez")
+    args.model = BASE_MODEL if args.base else (args.model or DEFAULT_MODEL)
+    args.out.mkdir(parents=True, exist_ok=True)
+    records = load_jsonl(args.out / "raw.jsonl") if args.rebuild else run_all(args)
+    compare = load_jsonl(args.compare) if args.compare else []
+    (args.out / "report.md").write_text(report(records, args, compare), encoding="utf-8",
+                                        newline="\n")  # fmt: skip
+    print(f"Rapor: {args.out / 'report.md'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
