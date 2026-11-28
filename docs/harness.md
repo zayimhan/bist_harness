@@ -348,6 +348,32 @@ aksine). Mevcut tek tekrar mekanizması kullanılır:
   `tests/test_harness_entity.py` (tetiklenme, aynı argümanla tekrarda başarısızlık, "lira" ve
   bağlam çağrısında tetiklenmeme). FT verisi SHA'ları ve altın konuşmalar aynı; tüm testler geçer.
 
+## CLI: `bist-ask` (`cli.py`, 2026-11-28)
+
+Harness'i terminalden çalıştıran tek komut (`pyproject.toml` `[project.scripts]`; kurulum
+gerektirmeyen eşdeğeri `python -m bist.harness.cli`). Soru **her zaman harness'ten geçer**;
+modele doğrudan soru gönderen mod yoktur.
+
+```powershell
+bist-ask "<soru>"                          # bist-ft, D kurulumu, analiz tarihi config ya da sorudaki
+bist-ask "<soru>" --as-of 2026-06-30       # analiz tarihi
+bist-ask "<soru>" --base                   # temel model (--model <ad> ile başka bir Ollama modeli)
+bist-ask "<soru>" --setup C                # deney kurulumu (RISK_GATE ve doğrulayıcı turu yok)
+bist-ask "<soru>" --verbose                # tam zarflar
+bist-ask --replay <analysis_id>            # kayıtlı analizi tekrar oynat (model çağrılmaz)
+```
+
+- Çıktı: canlı durum akışı (durum, model turu, araç ve argümanlar, süre), router sonucu (tür,
+  dil, analiz tarihi, hisse/grup/endeks, dönem, pencere, tavsiye isteği, örneklem ayrımı), araç
+  çağrıları (eid, kod, `harness_normalized`), RISK_GATE ve izinli etiketler, uyarı kodları, hatalı
+  çağrılar, doğrulayıcı sonuçları, teslim edilen cevap (sert ihlalde şablon cevap), etiket, model,
+  kurulum, süre ve `analysis_id`. Her koşu `logs/<analysis_id>/` karar günlüğüne yazılır.
+- Ön denetim: Ollama sunucusu kapalıysa "ollama serve" talimatı, model yüklü değilse
+  `ollama create bist-ft -f Modelfile` (temel modelde `ollama pull …`) talimatı; çıkış kodu 2.
+  Replay farkı çıkış kodu 1.
+- Test: `tests/test_harness_cli.py` (öğretmen betiğiyle çıktı bölümleri, `--verbose --base
+  --setup C`, replay, bilinmeyen analysis_id, Ollama kapalı ve model eksik iletileri).
+
 ## Motor (`engine.py`), Ollama modeli (`llm.py`), karar günlüğü ve replay (`log.py`)
 
 - **Motor:** `engine.run(soru, model, kurulum)` router → veri kalitesi → model durumları (tekrar

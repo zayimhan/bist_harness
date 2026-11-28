@@ -19,6 +19,10 @@ dependencies = [
     "python-dotenv>=1.0",
 ]
 
+[project.scripts]
+# Harness'i terminalden çalıştıran tek komut (docs/harness.md "CLI"); `python -m bist.harness.cli`.
+bist-ask = "bist.harness.cli:main"
+
 [project.optional-dependencies]
 # İnternetten veri indiren katman (yalnız veri hazırlığında gerekir).
 pipeline = ["yfinance>=0.2.54", "requests>=2.31"]
