@@ -94,6 +94,15 @@ CONDITIONS = {
         r"bulut[^\s]*\s+üst[^\s]*nde|(?:is|was|while|price)\s+above (?:the )?(?:ichimoku )?cloud"
     ),
     "rsi_low": _re(r"rsi[^\s]*\s+(?:dip|dibi|düşük)|rsi (?:trough|low|bottom)"),
+    # Araç eklentisi (2026-11-29): MACD histogramının günlük değişimi (docs/events.md).
+    "macd_hist_rising": _re(
+        r"macd[^\s]*\s+(?:histogram[^\s]*\s+)?(?:yüksel|art[ıi]|rising|increas|grow|was rising)"
+        r"|macd histogram[^\s]*\s+(?:was |is )?(?:rising|increasing|growing)"
+    ),
+    "macd_hist_falling": _re(
+        r"macd[^\s]*\s+(?:histogram[^\s]*\s+)?(?:düş|azal|falling|declin|decreas|was falling)"
+        r"|macd histogram[^\s]*\s+(?:was |is )?(?:falling|declining|decreasing)"
+    ),
 }
 UNSUPPORTED_CONDITIONS = {"macd": _re(r"\bmacd")}
 # Router A3 macd_condition: MACD bir durum sözcüğüyle (koşul) anılırsa; "RSI ve MACD durumu nedir"
@@ -228,6 +237,12 @@ STREAK_UP = [
 ]  # fmt: skip
 
 
+def _streak_count(text: str) -> int | None:
+    """Yükseliş serisindeki gün sayısı (STREAK_UP ya da STREAK kalıbının sayısı)."""
+    m = _first(STREAK_UP, text) or _first(STREAK, text)
+    return _number(m.group(1)) if m else None
+
+
 def up_streak(text: str) -> bool:
     """Art arda **yükseliş** serisi (A3): araç yalnız düşüş serisini sınar (`streak_reversal`).
 
@@ -243,9 +258,18 @@ def up_streak(text: str) -> bool:
 
 
 def _pattern(text: str, lang: str) -> dict | None:
+    if up_streak(text):  # araç eklentisi (2026-11-29): yükseliş serisi sonrası düşüş
+        pattern = {"type": "streak_reversal", "direction": "up", "n": _streak_count(text)}
+        start = (_first(STREAK_UP, text) or _first(STREAK, text)).end()
+        nxt = _first(STREAK_NEXT, text[start:])
+        if nxt:
+            pattern["m"] = _number(nxt.group(1))
+        elif re.search(_fold(ORDINAL_NEXT), text[start:]) or re.search(
+            _fold(r"ertesi gün|next day|following day"), text[start:]
+        ):
+            pattern["m"] = 1
+        return pattern
     m = _first(STREAK, text)
-    if m and up_streak(text):
-        return None  # desteklenmeyen istek (router `up_streak`); düşüş serisi uydurulmaz
     if m:
         pattern = {"type": "streak_reversal", "n": _number(m.group(1))}
         nxt = _first(STREAK_NEXT, text[m.end() :])
@@ -296,8 +320,12 @@ def has_event_phrase(text: str) -> bool:
 
 
 def has_pattern_phrase(text: str) -> bool:
-    """Katlanmış metinde art arda düşüş ya da büyük düşüş kalıbı var mı (router G6)."""
-    return bool(_first(STREAK, text) or (_first(LARGE, text) and DOWN.search(text)))
+    """Katlanmış metinde art arda düşüş/yükseliş ya da büyük düşüş kalıbı var mı (router G6)."""
+    return bool(
+        _first(STREAK, text)
+        or _first(STREAK_UP, text)
+        or (_first(LARGE, text) and DOWN.search(text))
+    )
 
 
 def extract_params(question: str, kind: str) -> dict:
@@ -319,7 +347,10 @@ def extract_params(question: str, kind: str) -> dict:
         )  # fmt: skip
         if conditions:
             out["conditions"] = conditions
-        missing = sorted(name for name, rx in UNSUPPORTED_CONDITIONS.items() if rx.search(text))
+        macd_hist = {"macd_hist_rising", "macd_hist_falling"} & set(conditions)
+        missing = sorted(
+            name for name, rx in UNSUPPORTED_CONDITIONS.items() if rx.search(text) and not macd_hist
+        )
         if missing:
             out["unsupported_conditions"] = missing
         horizons = _horizons(text)

@@ -703,3 +703,12 @@ grup makro testi yok ama politika faizi bağlamı var), `templates.nearest_note`
 `insert_after_evidence_head`, `policy.mismatched_fields` `{}` = "verme" genellemesi (dönem
 alanlarındaki kuralın aynısı). Test: `tests/test_harness_b3.py`. A3 testindeki "bütün desteklenmeyen
 istek → şablon" örneği F/K yerine art arda yükseliş sorusuna alındı (F/K artık B3 planında).
+
+**Araç eklentileri sonrası (2026-11-29):** `params` art arda yükseliş kalıbını
+`{"type": "streak_reversal", "direction": "up", "n", "m"}` olarak çıkarır ("ertesi gün" → m = 1);
+"MACD histogramı yükselirken/düşerken" → `macd_hist_rising/falling` koşulu. Router'da `up_streak`
+desteklenmeyen listesinden çıktı; `macd_condition` yalnız histogram dışındaki MACD durumlarında
+(pozitif, sinyal kesişimi …) kalır. `policy._pattern_matches` seri yönünü karşılaştırır. Değişmezlik
+denetimi bu noktadan sonra SHA değil **şema dışı içerik**: araç şeması eğitim örneklerine gömülü
+olduğundan (`tools`, `prompt_tokens`, `tokens`) bunlar hariç her örnek eski FT verisiyle aynı.
+Ölçülen: train/val/test'te 84 örnek farklı, hepsinde fark yalnız öğretmenin bilinçli hatalı koşul çağrısına dönen INVALID_PARAMS mesajındaki geçerli koşul listesi (iki yeni MACD koşulu); başka fark yok.

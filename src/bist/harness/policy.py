@@ -69,6 +69,8 @@ def _pattern_matches(given: dict | None, expected: dict) -> bool:
         days = given.get("condition_days") or default_condition_days(signs)
         return days == (expected.get("condition_days") or default_condition_days(signs))
     if expected["type"] == "streak_reversal":
+        if given.get("direction", "down") != expected.get("direction", "down"):
+            return False
         if given.get("n", 3) != expected["n"]:
             return False
         return "m" not in expected or given.get("m", 2) == expected["m"]

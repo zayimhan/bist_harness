@@ -439,13 +439,14 @@ def same_group(tickers: list[str]) -> str | None:
 
 def unsupported_requests(question: str, lower: str, kind: str) -> list[str]:
     """Sorudaki desteklenmeyen istek kodları (A3; docs/harness.md)."""
-    from bist.harness.params import CONDITION_UNSUPPORTED, up_streak  # noqa: PLC0415
+    from bist.harness.params import CONDITION_UNSUPPORTED, CONDITIONS  # noqa: PLC0415
 
     found = [code for code, rx in UNSUPPORTED_REQUESTS.items() if rx.search(lower)]
-    if kind == "technical_reversal" and CONDITION_UNSUPPORTED.search(lower):
+    # Araç eklentileri (2026-11-29): MACD histogramı yükselirken/düşerken ve art arda yükseliş
+    # desteklenir; diğer MACD durumları (pozitif, sinyal kesişimi …) desteklenmeyen kalır.
+    hist = any(CONDITIONS[c].search(lower) for c in ("macd_hist_rising", "macd_hist_falling"))
+    if kind == "technical_reversal" and CONDITION_UNSUPPORTED.search(lower) and not hist:
         found.append("macd_condition")
-    if up_streak(lower):
-        found.append("up_streak")
     return found
 
 

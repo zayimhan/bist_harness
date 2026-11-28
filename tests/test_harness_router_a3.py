@@ -82,8 +82,6 @@ def test_comparison_plan_checks_group_and_tickers():
         ("Did ASELS rise after a golden cross?", "ma_cross"),
         ("TUPRS'te 50 günlük ortalama 200 günlüğü yukarı kestiğinde ne oldu?", "ma_cross"),
         ("When MACD turned positive and RSI was low, did SASA rebound?", "macd_condition"),
-        ("SASA art arda üç gün yükseldikten sonra düşüyor mu?", "up_streak"),
-        ("After four consecutive up days, does EREGL fall the next day?", "up_streak"),
     ],
 )
 def test_unsupported_requests(question, code):
@@ -104,13 +102,25 @@ def test_supported_requests_are_not_flagged(question):
     assert route(question, AS_OF).unsupported_requests == []
 
 
-def test_up_streak_is_not_extracted_as_streak_reversal():
-    assert "pattern" not in extract_params("SASA art arda üç gün yükseldikten sonra düşüyor mu?",
-                                           "weekday_pattern")  # fmt: skip
+def test_up_streak_is_extracted_with_direction_after_extension():
+    """Araç eklentisi (2026-11-29): art arda yükseliş desteklenir, desteklenmeyen sayılmaz."""
+    for question in ("SASA art arda üç gün yükseldikten sonra düşüyor mu?",
+                     "After three consecutive up days, does SASA fall?"):  # fmt: skip
+        assert route(question, AS_OF).unsupported_requests == []
+        pattern = extract_params(question, "weekday_pattern")["pattern"]
+        assert pattern["direction"] == "up" and pattern["n"] == 3
     down = extract_params(
         "SASA art arda üç gün düştükten sonra toparlanıyor mu?", "weekday_pattern"
     )
     assert down["pattern"] == {"type": "streak_reversal", "n": 3}
+
+
+def test_macd_hist_condition_is_supported_other_macd_states_are_not():
+    rising = "When ARCLK touched the lower Bollinger Band while the MACD histogram was rising?"
+    assert route(rising, AS_OF).unsupported_requests == []
+    assert extract_params(rising, "technical_reversal")["conditions"] == ["macd_hist_rising"]
+    other = "When MACD turned positive and RSI was low, did SASA rebound?"
+    assert route(other, AS_OF).unsupported_requests == ["macd_condition"]
 
 
 # --- dönem ayrımı ----------------------------------------------------------------------------
@@ -156,12 +166,18 @@ class Scripted:
 
 
 @needs_data
-def test_whole_unsupported_request_gets_template_without_tool_states():
-    # B3 planı olmayan bütün desteklenmeyen istek (art arda yükseliş; araç eklentisine kadar).
-    question = "After four consecutive up days, does THYAO fall the next day?"
-    result = engine.run(question, Scripted([Turn(text="x")]), "D", "t", AS_OF)
-    assert result["calls"] == [] and result["delivered_by"] == "harness_template"
-    assert "The tools do not test what follows consecutive up days" in result["delivered"]
+def test_partial_unsupported_condition_adds_note():
+    # Kısmi desteklenmeyen istek (MACD pozitif koşulu): olay sınanır, cevaba not eklenir.
+    question = "After THYAO touched the lower Bollinger Band while MACD was positive, did it rise?"
+    indicators = {"ticker": "THYAO", "start": "2026-06-01"}
+    events = {"ticker": "THYAO", "start": "2024-01-01", "event_type": "bb_lower_touch"}
+    answer = "Short answer: x.\nEvidence:\n- y.\nWarnings: —\nLabel: WATCH"
+    calls = [Turn(tool="calculate_indicators", arguments=indicators), Turn(text="DONE"),
+             Turn(tool="detect_reversal_events", arguments=events), Turn(text="DONE"),
+             Turn(text=answer)]  # fmt: skip
+    result = engine.run(question, Scripted(calls), "D", "t", AS_OF)
+    assert result["route"]["unsupported_requests"] == ["macd_condition"]
+    assert "Note: the tools do not test a MACD condition" in result["delivered"]
 
 
 @needs_data
@@ -172,3 +188,11 @@ def test_comparison_runs_relative_strength_on_tickers():
     result = engine.run(question, Scripted([call, Turn(text="x")]), "D", "t", AS_OF)
     assert [c["name"] for c in result["calls"]] == ["rank_sector_relative_strength"]
     assert result["calls"][0]["eid"] and not result["calls"][0]["code"]
+
+
+def test_streak_direction_is_part_of_the_pattern_match():
+    up = {"type": "streak_reversal", "n": 3, "direction": "up"}
+    assert not po._pattern_matches({"type": "streak_reversal", "n": 3}, up)
+    assert po._pattern_matches(dict(up), up)
+    assert po._pattern_matches({"type": "streak_reversal", "n": 3, "direction": "down"},
+                               {"type": "streak_reversal", "n": 3})  # fmt: skip
