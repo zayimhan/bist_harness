@@ -179,3 +179,18 @@ def test_events_and_states_do_not_use_future_prices(cut):
     pd.testing.assert_frame_equal(base[1].loc[:limit], after[1].loc[:limit])
     for name in ev.EVENT_DIRECTIONS:
         pd.testing.assert_series_equal(base[2][name].loc[:limit], after[2][name].loc[:limit])
+
+
+def test_macd_hist_conditions_follow_one_day_change():
+    """bist-ft2 (2026-11-29): macd_hist_rising/falling = hist_t > / < hist_{t-1}."""
+    ohlc = _random_ohlc(seed=7)
+    values = ind.compute(ohlc)
+    flags = ev.condition_flags(ev.states(ohlc, values, None))
+    change = values["macd_hist"].diff()
+    known = change.notna()
+    assert (flags.loc[known, "macd_hist_rising"].astype(bool) == (change[known] > 0)).all()
+    assert (flags.loc[known, "macd_hist_falling"].astype(bool) == (change[known] < 0)).all()
+    assert flags.loc[~known, "macd_hist_rising"].isna().all()
+    assert not (
+        flags["macd_hist_rising"].fillna(False) & flags["macd_hist_falling"].fillna(False)
+    ).any()

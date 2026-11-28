@@ -85,3 +85,16 @@ def test_stability_rule():
     assert cp.stability((0.01, 0.01), (0.02, 0.30)) == "weakened"
     assert cp.stability((0.01, 0.01), (-0.02, 0.01)) == "reversed"
     assert cp.stability((0.01, 0.01), None) is None
+
+
+def test_up_streak_events_and_expected_fall():
+    """bist-ft2 (2026-11-29): direction="up" -> n. ardışık yükseliş günü, beklenen yön düşüş."""
+    returns = pd.Series([0.01, 0.01, 0.01, 0.01, -0.02, 0.01, -0.01, 0.01], index=CALENDAR[:8])
+    events = cp.streak_events(returns, 3, "up")
+    assert list(events[events].index) == [CALENDAR[2]]
+    assert cp.streak_events(returns, 3).sum() == 0  # varsayılan düşüş serisi
+    study = cp.event_study(returns, events, 2, CALENDAR[0], CALENDAR[7], direction=-1)
+    assert study["binomial_alternative"] == "less"
+    assert study["conditional"]["mean"] == pytest.approx(1.01 * 0.98 - 1)
+    with pytest.raises(ValueError):
+        cp.streak_events(returns, 3, "sideways")

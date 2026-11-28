@@ -167,18 +167,23 @@ def forward_compound(returns: pd.Series, days: int, limit: pd.Timestamp) -> pd.S
     return pd.Series(out, index=returns.index)
 
 
-def streak_events(returns: pd.Series, n: int) -> pd.Series:
-    """n. ardışık düşüş günü (her seride bir olay)."""
-    down = (returns < 0).astype(int)
-    run = down.groupby((down == 0).cumsum()).cumsum()
+def streak_events(returns: pd.Series, n: int, direction: str = "down") -> pd.Series:
+    """n. ardışık düşüş (`down`) ya da yükseliş (`up`, getiri > 0) günü; her seride bir olay."""
+    if direction not in ("down", "up"):
+        raise ValueError(f"direction {direction!r}: down | up")
+    moves = (returns < 0 if direction == "down" else returns > 0).astype(int)
+    run = moves.groupby((moves == 0).cumsum()).cumsum()
     return run == n
 
 
-def event_study(returns: pd.Series, events: pd.Series, days: int, start, end) -> dict:
-    """Olay sonrası `days` günlük bileşik getiri vs tüm günler (dönem içinde, yükseliş beklenir)."""
+def event_study(
+    returns: pd.Series, events: pd.Series, days: int, start, end, direction: int = 1
+) -> dict:
+    """Olay sonrası `days` günlük bileşik getiri vs tüm günler (dönem içinde). direction: beklenen
+    yön (1 yükseliş, -1 düşüş: yükseliş serisi sonrası dönüş)."""
     forward = forward_compound(returns, days, pd.Timestamp(end)).loc[start:end]
     mask = events.reindex(forward.index).fillna(False).astype(bool)
-    return comparison(forward[mask], forward, forward[~mask], 1) | {
+    return comparison(forward[mask], forward, forward[~mask], direction) | {
         "n_events": int(mask.sum()),
         "n_incomplete": int((mask & forward.isna()).sum()),
         "event_dates": list(forward.index[mask]),

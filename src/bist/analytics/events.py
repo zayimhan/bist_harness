@@ -50,6 +50,8 @@ CONDITIONS = (
     "market_down",
     "high_vol",
     "low_vol",
+    "macd_hist_rising",  # bist-ft2 (2026-11-29): hist_t > hist_{t-1}
+    "macd_hist_falling",
 )
 
 
@@ -104,6 +106,13 @@ def states(
         [atr_pct > atr_pct.expanding().median(), atr_pct.notna()], ["high", "low"], default=None
     )
     direction = values["supertrend_direction"]
+    hist = values["macd_hist"]
+    hist_change = hist - hist.shift(1)  # yalnız t ve t-1 (look-ahead yok)
+    macd_state = np.select(
+        [hist_change > 0, hist_change < 0, hist_change.notna()],
+        ["rising", "falling", "flat"],
+        default=None,
+    )
     known_rsi = rsi.notna()
     rsi_low = (rsi == rsi.rolling(p.extreme_window).min()) & (rsi <= p.rsi_low)
     rsi_high = (rsi == rsi.rolling(p.extreme_window).max()) & (rsi >= p.rsi_high)
@@ -119,6 +128,7 @@ def states(
             "kama_state": kama_state,
             "atr_pct": atr_pct,
             "vol_regime": vol_regime,
+            "macd_hist_state": macd_state,
         },
         index=ohlc.index,
     )
@@ -147,6 +157,8 @@ _STATE_CONDITIONS = {
     "market_down": ("market_regime", "down"),
     "high_vol": ("vol_regime", "high"),
     "low_vol": ("vol_regime", "low"),
+    "macd_hist_rising": ("macd_hist_state", "rising"),
+    "macd_hist_falling": ("macd_hist_state", "falling"),
 }
 
 
