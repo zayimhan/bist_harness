@@ -200,6 +200,10 @@ görülecek.
 
 ## base_v3: harness değerlendirmesi (`eval/run_harness_eval.py`, 2026-11-24)
 
+**Model (2026-11-28):** varsayılan `bist-ft`; temel model `--base` (base_v5 ve öncesinin
+`--rebuild`'i için de; rapor başlığı kayıttaki `model` alanından, eski kayıtlarda bayraktan).
+`--suite test_v1` ayrılmış test (Faz 7.4); soru başına `as_of`.
+
 Koşu: `bist.harness.engine.run` + `OllamaModel` (harness_fmt_v1 donmuş, num_ctx 16384, temperature
 0, seed 42), sorular TR `sample_v2.jsonl` ve EN `sample_v2_en.jsonl`, kurulumlar C ve D (PDF §30;
 docs/harness_design.md §7), 2 tekrar. Her koşu `logs/<analysis_id>` karar günlüğüne yazılır

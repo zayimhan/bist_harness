@@ -279,6 +279,10 @@ yapar** (`plans.TECHNICAL_CONTEXT_DAYS`; öğretmen ve eğitim verisiyle aynı k
   ve düzeltme yok). Model arayüzü `act(messages, tools, state, ctx) -> Turn`.
 - **Betikli model** (`teacher.ScriptedModel`): öğretmen konuşmaları aynı motordan çıkar
   (altın konuşmalar refactor sonrası birebir aynı kaldı).
+- **Varsayılan model (2026-11-28, kullanıcı kararı):** `llm.DEFAULT_MODEL = "bist-ft"` (Faz 7'de
+  kabul edilen ince ayarlı model); temel model `llm.BASE_MODEL` (`qwen3:4b-instruct-2507-q4_K_M`),
+  `eval/run_harness_eval.py --base` ile seçilir. Motor sonucu ve karar günlüğü (`log.json`) `model`
+  alanını, değerlendirme kayıtları ve raporlar kullanılan modeli yazar (rapor başlığı kayıttan).
 - **Ollama** (`llm.OllamaModel`): temperature 0, seed 42, num_ctx 16384, num_gpu 99 (base_v2 ile
   aynı); durum başına araç alt kümesi; aynı turda birden çok çağrıda yalnız ilki çalışır.
 - **Karar günlüğü** (`log.write`): `logs/<YYYYMMDD-8hex>/` log.json (§28 alanları, sürümler,

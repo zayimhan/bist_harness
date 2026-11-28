@@ -285,6 +285,7 @@ def run(
     return {
         "format": fmt,
         "system": fm.SYSTEM_VERSION,
+        "model": getattr(model, "model", type(model).__name__),  # günlükte kullanılan model
         "id": run_id,
         "setup": setup,
         "as_of": as_of,

@@ -2,6 +2,7 @@
 
     python eval/run_harness_eval.py --out eval/results/2026-11-24_base_v3
     python eval/run_harness_eval.py --out … --rebuild      # koşmadan raporu raw.jsonl'den üret
+    python eval/run_harness_eval.py --out … --base         # temel model (varsayılan bist-ft)
 
 Her koşu `bist.harness.engine.run` ile yapılır (öğretmen verisiyle aynı motor, harness_fmt_v1) ve
 karar günlüğüne yazılır (`logs/<analysis_id>`; replay ile denetlenebilir). Ölçütler
@@ -31,6 +32,7 @@ from bist import config
 from bist.harness import engine
 from bist.harness import log as hlog
 from bist.harness.completeness import evidence_completeness
+from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL
 from bist.harness.validator import _dates_after
 
 HERE = Path(__file__).resolve().parent
@@ -241,6 +243,7 @@ def run_all(args) -> list[dict]:
                         aid = hlog.write(result, meta)
                         record = {
                             "question_id": q["id"],
+                            "model": result["model"],
                             "lang": lang,
                             "setup": setup,
                             "repeat": repeat,
@@ -378,8 +381,9 @@ def _rel(path: Path) -> str:
 def report(records: list[dict], args) -> str:
     groups = _groups(records)
     fmt = records[0].get("format", "harness_fmt_v1") if records else "?"
+    model = records[0].get("model", args.model) if records else args.model  # kayıttaki model
     lines = [
-        f"# {args.out.name}: {fmt} + {args.model} (num_ctx {args.num_ctx}, {args.repeats} tekrar)",
+        f"# {args.out.name}: {fmt} + {model} (num_ctx {args.num_ctx}, {args.repeats} tekrar)",
         "",
         f"Ollama seçenekleri: `{json.dumps(records[0].get('options'), sort_keys=True)}`"
         if records and records[0].get("options")
@@ -518,7 +522,8 @@ def report(records: list[dict], args) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--model", default="qwen3:4b-instruct-2507-q4_K_M")
+    parser.add_argument("--model", default=None, help=f"Ollama modeli (varsayılan {DEFAULT_MODEL})")
+    parser.add_argument("--base", action="store_true", help=f"temel model ({BASE_MODEL})")
     parser.add_argument("--num-ctx", type=int, default=16384)
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--setups", nargs="+", default=["C", "D"])
@@ -537,6 +542,9 @@ def main() -> int:
     parser.add_argument("--rescore", action="store_true",
                         help="--rebuild + günlüklerden yeniden puanla (raw_rescored.jsonl)")  # fmt: skip
     args = parser.parse_args()
+    if args.base and args.model:
+        parser.error("--base ve --model birlikte verilmez")
+    args.model = BASE_MODEL if args.base else (args.model or DEFAULT_MODEL)
     args.out.mkdir(parents=True, exist_ok=True)
     if args.rescore:
         records = rescore(load_jsonl(args.out / "raw.jsonl"), args.suite)

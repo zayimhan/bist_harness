@@ -63,3 +63,13 @@ def test_engine_runs_copied_start_without_invalid_range():
     assert call["arguments"]["start"] == "2025-03-21"
     assert call["harness_normalized"]["start"]["harness"] == "2025-03-21"
     assert "CALCULATE_TECHNICALS" not in result["failed_states"]  # durum tamamlandı
+
+
+def test_default_model_is_fine_tuned_and_run_records_model():
+    from bist.harness import llm
+
+    assert llm.DEFAULT_MODEL == "bist-ft"
+    assert llm.BASE_MODEL == "qwen3:4b-instruct-2507-q4_K_M"
+    model = Scripted([])
+    result = engine.run("AKBNK hissesinin son 20 günlük RSI değeri nedir?", model, "D", "m", AS_OF)
+    assert result["model"] == "scripted"

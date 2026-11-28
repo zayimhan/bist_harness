@@ -11,7 +11,10 @@ import time
 
 from bist.harness.engine import Turn, schemas
 
-DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
+# Varsayılan model ince ayarlı model (Faz 7'de kabul edildi, 2026-11-28 kullanıcı kararı); temel
+# model bayrakla seçilir (`eval/run_harness_eval.py --base`). Her günlük ve rapor modeli yazar.
+DEFAULT_MODEL = "bist-ft"
+BASE_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 # top_k 1 (açgözlü çözümleme; 2026-11-25 kararı): tekrarlanabilirlik deneyinde metin eşleşmesi
 # 1/6 -> 6/6 (eval/results/2026-11-25_repro_exp). base_v5 ve FT karşılaştırması aynı ayarla.
 DEFAULT_OPTIONS = {"temperature": 0, "top_k": 1, "seed": 42, "num_ctx": 16384, "num_gpu": 99}

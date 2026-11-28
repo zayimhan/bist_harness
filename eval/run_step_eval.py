@@ -40,13 +40,13 @@ from run_model_eval import ERROR_AS_LABEL  # noqa: E402
 
 from bist.harness import policy as po  # noqa: E402
 from bist.harness.completeness import evidence_completeness  # noqa: E402
-from bist.harness.llm import DEFAULT_MODEL, DEFAULT_OPTIONS, OllamaModel  # noqa: E402
+from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL, DEFAULT_OPTIONS, OllamaModel  # noqa: E402
 from bist.harness.validator import validate  # noqa: E402
 from bist.tools.core.evidence import build_evidence_bundle  # noqa: E402
 
 SPLIT = "test"
 DATA = ROOT / "finetune" / "data" / f"{SPLIT}.jsonl"
-MODELS = (DEFAULT_MODEL, "bist-ft")
+MODELS = (BASE_MODEL, DEFAULT_MODEL)
 
 
 def load_jsonl(path: Path) -> list[dict]:
