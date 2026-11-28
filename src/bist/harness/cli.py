@@ -24,6 +24,7 @@ from bist.harness.format import WORDS
 from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL, OllamaModel
 
 EXIT_OK, EXIT_REPLAY_MISMATCH, EXIT_ENVIRONMENT = 0, 1, 2
+EXIT_CANCELLED = 130  # Ctrl+C (A1)
 LINE = "─" * 78
 
 
@@ -129,15 +130,25 @@ def report(result: dict, aid: str, seconds: float, verbose: bool) -> str:
              "", "Araç çağrıları", *_call_lines(result), ""]  # fmt: skip
     if result["failed_states"]:
         lines.append(f"Başarısız zorunlu durumlar: {', '.join(result['failed_states'])}")
+    if result.get("interrupted"):
+        lines.append("İptal edildi: koşu kesildi (yarım koşu günlüğe yazıldı).")
+    if gate:
+        lines.append(
+            f"RISK_GATE: {gate['gate']}   izinli etiketler: {', '.join(gate['labels']['labels'])}"
+        )
     lines += [
-        f"RISK_GATE: {gate['gate']}   izinli etiketler: {', '.join(gate['labels']['labels'])}",
         f"Uyarılar: {', '.join(_warnings(result)) or '—'}",
         f"Hatalı çağrılar: {', '.join(result['invalid_calls']) or '—'}",
     ]
     for i, v in enumerate(result["validations"], start=1):
         problems = "; ".join([*v["hard"], *v["soft"]]) or "—"
         lines.append(f"Doğrulayıcı {i}: {'geçti' if v['ok'] else 'geçmedi'} ({problems})")
-    title = "Cevap" + (" (şablon cevap: sert ihlal kaldı)" if result["rejected"] else "")
+    by = result.get("delivered_by")
+    title = "Cevap" + {
+        "validator_fallback": " (şablon cevap: sert ihlal kaldı)",
+        "harness_template": " (harness şablonu: analiz yapılamadı)",
+        "cancelled": " (iptal edildi)",
+    }.get(by, " (şablon cevap: sert ihlal kaldı)" if result["rejected"] else "")
     lines += ["", LINE, title, LINE, result["delivered"] or "—", LINE]
     label = result["validations"][-1]["label"] if result["validations"] else None
     lines += [
@@ -204,10 +215,14 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Model {name}, kurulum {args.setup}; analiz başlıyor…")
     started = time.perf_counter()
     model = Progress(OllamaModel(name), print)
-    result = engine.run(args.question, model, args.setup, "cli", args.as_of)
+    try:
+        result = engine.run(args.question, model, args.setup, "cli", args.as_of)
+    except KeyboardInterrupt:  # motor dışındaki kesinti (ör. araç yüklenirken)
+        print("İptal edildi.")
+        return EXIT_CANCELLED
     aid = hlog.write(result, {"source": "bist-ask", "model": name}, root=hlog.LOGS)
     print(report(result, aid, time.perf_counter() - started, args.verbose))
-    return EXIT_OK
+    return EXIT_CANCELLED if result.get("interrupted") else EXIT_OK
 
 
 if __name__ == "__main__":

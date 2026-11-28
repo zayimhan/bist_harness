@@ -184,6 +184,9 @@ class Route:
     window: int | None = None
     signals: list[str] = field(default_factory=list)
     unsupported: str | None = None  # tür doğru, plan desteklemiyor: gerekçeli ANALYSIS_UNSAFE
+    # Sorudaki desteklenmeyen istekler (kod listesi; docs/harness.md "A3"): analiz yapıldıysa
+    # cevaba not, sınanabilir analiz yoksa şablon cevap (`templates`).
+    unsupported_requests: list[str] = field(default_factory=list)
     lang: str = "tr"  # tr | en: şablon dili
     in_sample: dict | None = None  # {"start", "end"}: örneklem ayrımı (harness_fmt_v2)
     out_of_sample: dict | None = None

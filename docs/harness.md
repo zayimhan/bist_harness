@@ -568,6 +568,15 @@ Model yine çağrılır (eğitim/ölçüm için `answers` ve `validations` kayd�
 değişir ve günlükte `delivered_by: "harness_template"` olur. Öğretmen verisi `messages`'tan
 üretildiği için FT verisi değişmez.
 
+**Uygulama (A1, A2):** `llm.py` (cevap turu `answer_client`, `num_predict`, `truncated`),
+`templates.py` (`failure_answer`, `unsupported_note`, `CANCELLED`), `engine.py` (`delivered_by`:
+model | harness_template | validator_fallback | cancelled; `truncated`, `interrupted`; şablon
+cevapta HUMAN_REVIEW REQUIRED), `policy.mismatched_fields` (ENTITY_MISMATCH ile şablon aynı alan
+karşılaştırmasını kullanır), `cli.py` (çıkış 130), `log.replay` (yarım koşu). `Route`
+`unsupported_requests` alanı (A3 doldurur). Denetim: FT verisi 4 dosyada SHA aynı; altın konuşmalar
+yalnız `route.unsupported_requests: []` satırıyla yeniden yazıldı (mesajlar, kararlar ve diğer
+alanlar birebir aynı). Test: `tests/test_harness_fallbacks.py`.
+
 ### A3. Router
 - **Grup eş anlamlıları:** her grup için TR/EN tekil ve çoğul (bankalar/banks, çelik/steel,
   havayolu/airline(s) …); grup kalıbı tekil "stock/share" ve tek başına çoğul grup adını da kabul

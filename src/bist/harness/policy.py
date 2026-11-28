@@ -83,6 +83,22 @@ def _given(field: str, arguments: dict):
     return arguments.get(field) or defaults.get(field)
 
 
+def mismatched_fields(fields, arguments: dict, expected: dict) -> list[tuple[str, str]]:
+    """(alan, sorudaki değer metni): denetlenen alanlardan sorudakiyle çelişenler."""
+    out = []
+    for name in fields:
+        want = expected.get(name)
+        if want is None:
+            continue
+        if name == "pattern":
+            if _pattern_matches(arguments.get("pattern"), want):
+                continue
+            out.append((name, json.dumps(want, ensure_ascii=False)))
+        elif _given(name, arguments) != want:
+            out.append((name, str(want)))
+    return out
+
+
 def entity_mismatch(
     spec: ModelState, tool: str, arguments: dict, expected: dict, lang: str = "tr"
 ) -> str | None:
@@ -92,21 +108,11 @@ def entity_mismatch(
     (router'ın tek hissesi), fx (`router.fx_of`), pattern / event_type / strategy / improvement
     (`params.extract_params`); bulunmayan alan denetlenmez. Alanlar `spec.entity_check`'ten.
     """
-    fields = dict(spec.entity_check).get(tool, ())
     en = lang == "en"
     fixes = []
-    for name in fields:
-        want = expected.get(name)
-        if want is None:
-            continue
-        if name == "pattern":
-            if _pattern_matches(arguments.get("pattern"), want):
-                continue
-            value = json.dumps(want, ensure_ascii=False)
-        elif _given(name, arguments) == want:
-            continue
-        else:
-            value = want
+    for name, value in mismatched_fields(
+        dict(spec.entity_check).get(tool, ()), arguments, expected
+    ):
         verb = ("use", "kullan") if name == "fx" else ("give", "ver")
         fixes.append(f"{verb[0]} {name}={value}" if en else f"{name}={value} {verb[1]}")
     if not fixes:

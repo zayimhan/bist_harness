@@ -20,6 +20,7 @@
    "event"
   ],
   "unsupported": null,
+  "unsupported_requests": [],
   "lang": "tr",
   "in_sample": null,
   "out_of_sample": null,

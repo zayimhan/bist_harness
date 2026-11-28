@@ -9,6 +9,10 @@ hâlde istemci açık bağlantıda süresiz bekledi (sunucu yeniden başlatılar
 `REQUEST_TIMEOUT_S` sonra kesilir ve bir kez yeniden gönderilir (top_k 1 deterministik: aynı
 çıktı); ikinci deneme de olmazsa tur `llm_error` olarak kaydedilir (bağlam taşmasıyla aynı yol).
 Yeniden deneme turun ölçümlerinde `retried` olarak görünür.
+
+Cevap turu sınırı (A1, 2026-11-28; docs/harness.md "A1"): GENERATE_EXPLANATION turunda
+`num_predict` ANSWER_NUM_PREDICT ve istek zaman aşımı ANSWER_TIMEOUT_S, yeniden deneme yok. Sınıra
+takılan ya da zaman aşımına uğrayan cevap `metrics["truncated"]` (motor: ANSWER_TRUNCATED).
 """
 
 from __future__ import annotations
@@ -26,6 +30,9 @@ BASE_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 DEFAULT_OPTIONS = {"temperature": 0, "top_k": 1, "seed": 42, "num_ctx": 16384, "num_gpu": 99}
 # Tek tur için üst sınır (en uzun cevap turu ~60 sn); aşılırsa bir kez yeniden denenir.
 REQUEST_TIMEOUT_S = 300
+# Cevap turu (A1): kayıtlı 853 cevap turunun en uzunu 1.788 token; ölçülmüş cevaplar değişmez.
+ANSWER_NUM_PREDICT = 2048
+ANSWER_TIMEOUT_S = 180
 
 
 def _transport_error(error: Exception) -> bool:
@@ -53,6 +60,7 @@ class OllamaModel:
         import ollama  # noqa: PLC0415  (isteğe bağlı bağımlılık)
 
         self.client = ollama.Client(timeout=REQUEST_TIMEOUT_S)
+        self.answer_client = ollama.Client(timeout=ANSWER_TIMEOUT_S)
         self.response_error = ollama.ResponseError
         self.model = model
         self.options = {**DEFAULT_OPTIONS, **(options or {})}
@@ -64,11 +72,14 @@ class OllamaModel:
         if answer and self.fresh_answer:
             self.client.generate(model=self.model, prompt="", keep_alive=0)  # boşalt
         options = {**self.options, **(self.answer_options if answer else {})}
+        if answer:
+            options.setdefault("num_predict", ANSWER_NUM_PREDICT)
+        client = self.answer_client if answer else self.client
         started = time.perf_counter()
         retried = None
-        for attempt in (1, 2):
+        for attempt in (1,) if answer else (1, 2):
             try:
-                response = self.client.chat(
+                response = client.chat(
                     model=self.model,
                     messages=messages,
                     tools=schemas(tuple(tools)) or None,
@@ -81,6 +92,9 @@ class OllamaModel:
                 if not _transport_error(error):
                     raise
                 retried = f"{type(error).__name__}: {error}"
+                if answer:  # cevap turu: yeniden deneme yok, şablon cevaba düşer (A1)
+                    metrics = {"llm_error": retried, "state": state, "truncated": True}
+                    return Turn(text="", metrics=metrics)
                 if attempt == 2:
                     return Turn(text="", metrics={"llm_error": retried, "state": state})
         message = response.message
@@ -93,6 +107,8 @@ class OllamaModel:
         }
         if retried:
             metrics["retried"] = retried
+        if answer and getattr(response, "done_reason", None) == "length":
+            metrics["truncated"] = True
         calls = message.tool_calls or []
         if calls:
             first = calls[0].function

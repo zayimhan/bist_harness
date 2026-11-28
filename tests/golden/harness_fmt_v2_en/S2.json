@@ -17,6 +17,7 @@
    "weekday_pattern"
   ],
   "unsupported": null,
+  "unsupported_requests": [],
   "lang": "en",
   "in_sample": {
    "start": "2024-01-01",

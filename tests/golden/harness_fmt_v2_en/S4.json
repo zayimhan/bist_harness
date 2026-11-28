@@ -19,6 +19,7 @@
    "fundamental_reaction"
   ],
   "unsupported": null,
+  "unsupported_requests": [],
   "lang": "en",
   "in_sample": null,
   "out_of_sample": null,

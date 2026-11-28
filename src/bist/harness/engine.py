@@ -21,6 +21,7 @@ from functools import lru_cache
 from bist.datastore import check_as_of
 from bist.harness import format as fm
 from bist.harness import policy as po
+from bist.harness import templates as tpl
 from bist.harness.params import extract_params
 from bist.harness.plans import PLANS
 from bist.harness.risk_gate import risk_gate
@@ -32,6 +33,8 @@ from bist.tools.core.registry import to_model_view
 from bist.tools.core.view import estimate_tokens
 
 SETUPS = ("C", "D")
+# Tanımlayıcı planlar: çalışan araç sorudaki desteklenmeyen isteği karşılamaz (A3 şablonu).
+DESCRIPTIVE = ("general_descriptive", "out_of_scope")
 MAX_ANSWERS = 2  # ilk cevap + tek düzeltme
 
 
@@ -142,6 +145,7 @@ def run(
     as_of = str(check_as_of(r.as_of).date())
     effective = "out_of_scope" if r.unsupported else r.question_type
     plan = PLANS[effective]
+    gate_type = effective
     records: list[tuple[str, dict]] = []
     calls: list[dict] = []  # günlük/eval: her model çağrısı (çalıştırılmayanlar dahil)
     harness_calls: list[dict] = []  # harness'in kendi çağrıları (replay için)
@@ -188,113 +192,147 @@ def run(
         )
         messages.append(fm.harness([fm.preview_line(eid, comparison, lang)]))
 
-    for k, spec in enumerate(plan.states, start=1):
-        if not preview_done and spec.name == "RUN_BACKTEST":  # PDF sırası: önizleme önce
-            preview()
-            preview_done = True
-        attempts = po.StateAttempts(spec)
-        context = fm.context_lines(r, as_of, lang) if fmt == fm.FORMAT_V2 else None
-        messages.append(fm.state(k, n, spec, lang=lang, context=context))
-        while attempts.status == "open":
-            turn = model.act(messages, spec.tools, spec.name, ctx)
-            if turn is None:  # betik bitti
-                break
-            decisions.append(_decision(messages, spec.tools, spec.name, turn.train))
-            turns.append({"state": spec.name, **turn.metrics})
-            if turn.tool is None:
-                text = (turn.text or "").strip()
-                messages.append(fm.answer(turn.text or ""))
-                if text == fm.WORDS[lang].done and attempts.successes:
-                    attempts.finish()
+    gate, validations, answers = None, [], []
+    truncated = interrupted = False
+    try:
+        for k, spec in enumerate(plan.states, start=1):
+            if not preview_done and spec.name == "RUN_BACKTEST":  # PDF sırası: önizleme önce
+                preview()
+                preview_done = True
+            attempts = po.StateAttempts(spec)
+            context = fm.context_lines(r, as_of, lang) if fmt == fm.FORMAT_V2 else None
+            messages.append(fm.state(k, n, spec, lang=lang, context=context))
+            while attempts.status == "open":
+                turn = model.act(messages, spec.tools, spec.name, ctx)
+                if turn is None:  # betik bitti
                     break
-                outcome = attempts.invalid_call(po.TEXT_INSTEAD_OF_CALL)
-                retry_of, code = fm.previous_call(lang), po.TEXT_INSTEAD_OF_CALL
-                calls.append({"state": spec.name, "name": None, "arguments": None, "code": code})
-            else:
-                tool, args = turn.tool, turn.arguments or {}
-                messages.append(fm.call(tool, args))
-                code = attempts.precheck(tool, args)
-                mismatch = None if code else po.entity_mismatch(spec, tool, args, expected, lang)
-                if mismatch:  # sınama çağrısı router varlığıyla çelişiyor: çalıştırılmaz
-                    code = po.ENTITY_MISMATCH
-                if code:
-                    text = mismatch or (
-                        fm.REPEATED_ARGUMENTS[lang]
-                        if code == po.REPEATED_ARGUMENTS
-                        else fm.not_allowed(spec.tools, lang)
-                    )
-                    messages.append(fm.harness_tool_message(tool, code, text, lang))
-                    outcome = attempts.invalid_call(code, tool, args)
-                    retry_of = fm.previous_call(lang)
+                decisions.append(_decision(messages, spec.tools, spec.name, turn.train))
+                turns.append({"state": spec.name, **turn.metrics})
+                if turn.tool is None:
+                    text = (turn.text or "").strip()
+                    messages.append(fm.answer(turn.text or ""))
+                    if text == fm.WORDS[lang].done and attempts.successes:
+                        attempts.finish()
+                        break
+                    outcome = attempts.invalid_call(po.TEXT_INSTEAD_OF_CALL)
+                    retry_of, code = fm.previous_call(lang), po.TEXT_INSTEAD_OF_CALL
                     calls.append(
-                        {"state": spec.name, "name": tool, "arguments": args, "code": code}
+                        {"state": spec.name, "name": None, "arguments": None, "code": code}
                     )
                 else:
-                    # Bağlam çağrısında teknik pencere harness'indir (policy.normalize_context).
-                    run_args, normalized = po.normalize_context(spec, tool, args, as_of)
-                    # Analiz tarihi harness'indir: modelin as_of'u yok sayılır, koşununki yazılır.
-                    effective_args = {**run_args, "as_of": as_of}
-                    envelope = call_tool(tool, effective_args)
-                    eid = store(envelope)
-                    view = to_model_view(tool, envelope, lang)
-                    messages.append(fm.tool_result(eid, tool, view))
-                    outcome = attempts.result(tool, args, envelope)
-                    failed_code = po.retry_code(envelope)
-                    retry_of, code = eid, failed_code or po.INVALID_PARAMS
-                    error = failed_code if outcome != po.OK else None
-                    calls.append(
-                        {
-                            "state": spec.name,
-                            "name": tool,
-                            "arguments": effective_args,
-                            "model_arguments": args,
-                            "eid": eid,
-                            "code": error,
-                            "gate": envelope.get("gate"),
-                            "extra_calls": turn.extra_calls,
-                            "harness_normalized": normalized,
-                        }
+                    tool, args = turn.tool, turn.arguments or {}
+                    messages.append(fm.call(tool, args))
+                    code = attempts.precheck(tool, args)
+                    mismatch = (
+                        None if code else po.entity_mismatch(spec, tool, args, expected, lang)
                     )
-            if outcome == po.RETRY:
-                messages.append(
-                    fm.state(k, n, spec, retry_of=retry_of, code=code, lang=lang, context=context)
-                )
-            elif outcome == po.FAILED:
-                messages.append(fm.harness([fm.state_failed(spec.name, lang)]))
-            elif attempts.status == "open":  # max_calls > 1: devam veya TAMAM/DONE
-                messages.append(fm.state(k, n, spec, cont=True, lang=lang, context=context))
-        invalid += attempts.invalid
-        if attempts.status != "done" and spec.mandatory:
-            failed.append(spec.name)
-    if not preview_done:
-        preview()
+                    if mismatch:  # sınama çağrısı router varlığıyla çelişiyor: çalıştırılmaz
+                        code = po.ENTITY_MISMATCH
+                    if code:
+                        text = mismatch or (
+                            fm.REPEATED_ARGUMENTS[lang]
+                            if code == po.REPEATED_ARGUMENTS
+                            else fm.not_allowed(spec.tools, lang)
+                        )
+                        messages.append(fm.harness_tool_message(tool, code, text, lang))
+                        outcome = attempts.invalid_call(code, tool, args)
+                        retry_of = fm.previous_call(lang)
+                        calls.append(
+                            {"state": spec.name, "name": tool, "arguments": args, "code": code}
+                        )
+                    else:
+                        # Bağlam çağrısında teknik pencere harness'indir (policy.normalize_context).
+                        run_args, normalized = po.normalize_context(spec, tool, args, as_of)
+                        # Analiz tarihi harness'indir: modelin as_of'u yerine koşununki yazılır.
+                        effective_args = {**run_args, "as_of": as_of}
+                        envelope = call_tool(tool, effective_args)
+                        eid = store(envelope)
+                        view = to_model_view(tool, envelope, lang)
+                        messages.append(fm.tool_result(eid, tool, view))
+                        outcome = attempts.result(tool, args, envelope)
+                        failed_code = po.retry_code(envelope)
+                        retry_of, code = eid, failed_code or po.INVALID_PARAMS
+                        error = failed_code if outcome != po.OK else None
+                        calls.append(
+                            {
+                                "state": spec.name,
+                                "name": tool,
+                                "arguments": effective_args,
+                                "model_arguments": args,
+                                "eid": eid,
+                                "code": error,
+                                "gate": envelope.get("gate"),
+                                "extra_calls": turn.extra_calls,
+                                "harness_normalized": normalized,
+                            }
+                        )
+                if outcome == po.RETRY:
+                    messages.append(
+                        fm.state(
+                            k, n, spec, retry_of=retry_of, code=code, lang=lang, context=context
+                        )
+                    )
+                elif outcome == po.FAILED:
+                    messages.append(fm.harness([fm.state_failed(spec.name, lang)]))
+                elif attempts.status == "open":  # max_calls > 1: devam veya TAMAM/DONE
+                    messages.append(fm.state(k, n, spec, cont=True, lang=lang, context=context))
+            invalid += attempts.invalid
+            if attempts.status != "done" and spec.mandatory:
+                failed.append(spec.name)
+        if not preview_done:
+            preview()
 
-    gate = risk_gate(effective, records, r.advice_requested, failed)
-    ctx.gate = gate
-    messages.append(
-        fm.explanation(n, n, gate, lang) if setup == "D" else fm.explanation_open(n, n, lang)
-    )
-    allowed_text = "\n".join(m["content"] for m in messages if m["role"] == "user")
-    validations, answers = [], []
-    for attempt in range(MAX_ANSWERS):
-        turn = model.act(messages, (), "GENERATE_EXPLANATION", ctx)
-        if turn is None:
-            break
-        decisions.append(_decision(messages, (), "GENERATE_EXPLANATION", turn.train))
-        turns.append({"state": "GENERATE_EXPLANATION", **turn.metrics})
-        text = turn.text or ""
-        messages.append(fm.answer(text))
-        answers.append(text)
-        check = validate(text, records, gate, allowed_text, as_of, lang)
-        validations.append({k: check[k] for k in ("ok", "hard", "soft", "label")})
-        if setup == "C" or check["ok"] or attempt == MAX_ANSWERS - 1:
-            break
-        messages.append(fm.correction(check["problems"], lang))
-        allowed_text += "\n" + messages[-1]["content"]
+        gate = risk_gate(gate_type, records, r.advice_requested, failed)
+        ctx.gate = gate
+        messages.append(
+            fm.explanation(n, n, gate, lang) if setup == "D" else fm.explanation_open(n, n, lang)
+        )
+        allowed_text = "\n".join(m["content"] for m in messages if m["role"] == "user")
+        for attempt in range(MAX_ANSWERS):
+            turn = model.act(messages, (), "GENERATE_EXPLANATION", ctx)
+            if turn is None:
+                break
+            decisions.append(_decision(messages, (), "GENERATE_EXPLANATION", turn.train))
+            turns.append({"state": "GENERATE_EXPLANATION", **turn.metrics})
+            text = turn.text or ""
+            messages.append(fm.answer(text))
+            answers.append(text)
+            check = validate(text, records, gate, allowed_text, as_of, lang)
+            validations.append({k: check[k] for k in ("ok", "hard", "soft", "label")})
+            if turn.metrics.get("truncated"):  # A1: sınır/zaman aşımı, düzeltme turu yok
+                truncated = True
+                break
+            if setup == "C" or check["ok"] or attempt == MAX_ANSWERS - 1:
+                break
+            messages.append(fm.correction(check["problems"], lang))
+            allowed_text += "\n" + messages[-1]["content"]
+    except KeyboardInterrupt:  # A1: yarım koşu günlüğe yazılır (CLI "İptal edildi")
+        interrupted = True
     final = answers[-1] if answers else ""
-    rejected = bool(setup == "D" and validations and validations[-1]["hard"])
-    delivered = fallback_answer(gate, validations[-1], lang) if rejected else final
-    review = "REQUIRED" if setup == "D" and validations and not validations[-1]["ok"] else "PENDING"
+    rejected = bool(setup == "D" and validations and validations[-1]["hard"] and not truncated)
+    unsupported = tuple(r.unsupported_requests)
+    analysed = any(c.get("eid") for c in calls) and plan.question_type not in DESCRIPTIVE
+    if interrupted:
+        delivered, delivered_by = tpl.CANCELLED[lang], "cancelled"
+    elif failed or truncated or (unsupported and not analysed):
+        # A2/A3: analiz yapılamadı ya da sınanabilir analiz yok -> harness şablonu.
+        delivered = tpl.failure_answer(
+            r, expected, calls, gate, failed, lang, truncated, unsupported
+        )
+        delivered_by = "harness_template"
+    elif rejected:
+        delivered, delivered_by = fallback_answer(gate, validations[-1], lang), "validator_fallback"
+    else:
+        delivered, delivered_by = final, "model"
+        if unsupported:  # A3: analiz yapıldı, sorudaki desteklenmeyen kısım not edilir
+            note = tpl.unsupported_note(r, unsupported, calls, lang)
+            delivered = tpl.insert_note(delivered, note, lang)
+    review = (
+        "REQUIRED"
+        if interrupted or delivered_by == "harness_template"
+        or (setup == "D" and validations and not validations[-1]["ok"])
+        else "PENDING"
+    )  # fmt: skip
     return {
         "format": fmt,
         "system": fm.SYSTEM_VERSION,
@@ -318,7 +356,10 @@ def run(
         "answers": answers,
         "final": final,
         "delivered": delivered,
+        "delivered_by": delivered_by,
         "rejected": rejected,
+        "truncated": truncated,
+        "interrupted": interrupted,
         "human_review": review,
         "_store": records,
     }

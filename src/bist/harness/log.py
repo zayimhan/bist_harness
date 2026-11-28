@@ -134,6 +134,8 @@ def replay(aid: str, root: Path = LOGS) -> dict:
     r = route(log["question"], log["as_of"])
     if r.as_dict() != log["route"]:
         mismatches.append("router farklı")
+    if log.get("interrupted"):  # A1: yarım koşu; yalnız zarflar ve router karşılaştırılır
+        return {"analysis_id": aid, "replay_ok": not mismatches, "mismatches": mismatches}
     effective = "out_of_scope" if r.unsupported else r.question_type
     gate = risk_gate(effective, records, r.advice_requested, log["failed_states"])
     if gate != log["gate"]:
