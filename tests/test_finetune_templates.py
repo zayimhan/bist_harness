@@ -33,7 +33,9 @@ def _grams(text: str, n: int = 8) -> set[tuple[str, ...]]:
 # Eğitimden sonra yazılan bağımsız final seti (router_set_v3, 2026-11-28): kalıplar artık
 # değiştirilemez (eğitim bitti); 8-gram örtüşmesi olan sorular kayıt altındadır ve raporlanır
 # (docs/evaluation.md "router_set_v3"). Yeni örtüşme testi düşürür.
-POST_TRAINING_SETS = {"router_set_v3.jsonl": {"W19", "W21"}}
+# param_set_v2 (2026-11-28, bist-ft2 kabul ölçümü) bist-ft kalıplarından sonra yazıldı: Q14'ün
+# örtüşmesi bu kalıplarla; bist-ft2'nin yeni kalıpları kümeyi büyütemez.
+POST_TRAINING_SETS = {"router_set_v3.jsonl": {"W19", "W21"}, "param_set_v2.jsonl": {"Q14"}}
 
 
 def _template_questions() -> list[str]:
@@ -57,7 +59,7 @@ def test_templates_do_not_overlap_evaluation_questions():
     questions = [p for p in ROOT.glob("eval/questions/*.jsonl") if not p.name.startswith("test_")]
     sets = [p for p in ROOT.glob("eval/router_set_*.jsonl") if p.name not in POST_TRAINING_SETS]
     # param_set_*: yalnız değerlendirme (2026-11-28); öğretmen kalıpları bu sorularla örtüşmez.
-    sets += list(ROOT.glob("eval/param_set_*.jsonl"))
+    sets += [p for p in ROOT.glob("eval/param_set_*.jsonl") if p.name not in POST_TRAINING_SETS]
     for path in [*sets, *questions]:
         evaluation += [
             json.loads(line)["question"] for line in path.read_text("utf-8").splitlines()

@@ -131,10 +131,12 @@ def test_file_rows_render_to_stored_token_counts():
             assert tokens.count(row) == (row["prompt_tokens"], row["tokens"]), row["id"]
 
 
-# param_set_v1 (yalnız değerlendirme): eğitim/doğrulama/test sorularıyla aynı soru yok; 8-gram
-# örtüşmesi yalnız kayıtlı olanlar (P14: "over the last 10 trading days and did", genel ifade,
-# set mevcut veriden sonra yazıldı). Yeni veri (bist-ft2) bu kümeyi büyütemez.
-PARAM_SET_KNOWN_OVERLAP = {"P14"}
+# param_set_* (yalnız değerlendirme): eğitim/doğrulama/test sorularıyla aynı soru yok; 8-gram
+# örtüşmesi yalnız kayıtlı olanlar (v1 P14: "over the last 10 trading days and did", genel ifade,
+# set mevcut veriden sonra yazıldı). param_set_v2 (2026-11-28, bist-ft2 kabul ölçümü) de
+# denetlenir; v2 Q14 ("over the last 20 trading days, and did", genel ifade) bist-ft verisiyle
+# örtüşüyor, set veriden sonra yazıldı. Yeni veri (bist-ft2) bu kümeleri büyütemez.
+PARAM_SET_KNOWN_OVERLAP = {"param_set_v1.jsonl": {"P14"}, "param_set_v2.jsonl": {"Q14"}}
 
 
 def _grams8(text: str) -> set[tuple[str, ...]]:
@@ -146,12 +148,13 @@ def _grams8(text: str) -> set[tuple[str, ...]]:
 
 @has_data
 def test_param_set_questions_not_in_training_data():
-    rows = [
-        json.loads(x) for x in (ROOT / "eval/param_set_v1.jsonl").read_text("utf-8").splitlines()
-    ]
     data = [r for name in sp.SPLITS for r in _rows(name)]
     questions = {r["question"].strip().lower() for r in data}
     grams = set().union(*(_grams8(r["question"]) for r in data))
-    assert not any(r["question"].strip().lower() in questions for r in rows)
-    overlap = {r["id"] for r in rows if _grams8(r["question"]) & grams}
-    assert overlap <= PARAM_SET_KNOWN_OVERLAP, overlap
+    paths = sorted((ROOT / "eval").glob("param_set_*.jsonl"))
+    assert {p.name for p in paths} == set(PARAM_SET_KNOWN_OVERLAP)  # yeni set kayda girer
+    for path in paths:
+        rows = [json.loads(x) for x in path.read_text("utf-8").splitlines()]
+        assert not any(r["question"].strip().lower() in questions for r in rows), path.name
+        overlap = {r["id"] for r in rows if _grams8(r["question"]) & grams}
+        assert overlap <= PARAM_SET_KNOWN_OVERLAP[path.name], (path.name, overlap)
