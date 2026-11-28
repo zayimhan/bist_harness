@@ -130,6 +130,19 @@ def test_truncated_answer_gets_template_without_correction():
     assert "ANSWER_TRUNCATED" in result["delivered"]
 
 
+@needs_data
+def test_correction_numbers_do_not_become_allowed():
+    """Düzeltme mesajındaki desteksiz sayı ikinci cevapta desteklenmiş sayılmaz (2026-11-29)."""
+    good = {"ticker": "THYAO", "pattern": {"type": "weekday_effect"}, "in_sample": PERIOD}
+    answer = "Kısa cevap: salı ortalaması %7,7731.\nKanıt:\n- x\nUyarılar: —\nEtiket: WATCH"
+    turns = [Turn(tool="test_weekday_pattern", arguments=good), Turn(text=answer),
+             Turn(text=answer)]  # fmt: skip
+    result = engine.run(QUESTION, Scripted(turns), "D", "t", "2026-09-10")
+    first, second = result["validations"]
+    assert any("7,7731" in p for p in first["soft"])
+    assert any("7,7731" in p for p in second["soft"])  # muaf kalmaz
+
+
 # --- A1: iptal --------------------------------------------------------------------------------
 @needs_data
 def test_interrupt_returns_partial_run_and_cli_logs_it(monkeypatch, tmp_path, capsys):

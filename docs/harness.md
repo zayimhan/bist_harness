@@ -661,8 +661,10 @@ görülmeden, öğretmen taramasıyla):
 - **Düzeltme turu muafiyeti (tarama koşusunda bulundu, 608d1ba sonrası):** motor [DÜZELT]
   mesajını izinli metne ekler; mesaj işaretlenen sayıyı içerdiği için düzeltilmiş cevapta aynı
   hata "sorudaki sayı" sayılıp muaf kalıyordu (T06 ASELS "p 15,8 puan" ikinci cevapta geçti). A4
-  kaynakları artık yalnız zarflardan aranır (`validator._sources`). **Açık bulgu (A dışında, karar
-  bekliyor):** aynı muafiyet mevcut "desteksiz sayı" denetiminde de var (düzeltme mesajındaki
-  desteksiz sayı ikinci cevapta desteklenmiş sayılır).
+  kaynakları artık yalnız zarflardan aranır (`validator._sources`). Aynı muafiyet "desteksiz sayı"
+  denetiminde de vardı; 2026-11-29 kullanıcı kararıyla kapatıldı: [DÜZELT]/[FIX] mesajı izinli
+  metne girmez (`engine`, `log.allowed_before_answer`, `log.evidence`; `format.is_correction`).
+  FT SHA ve altınlar aynı; test `test_correction_numbers_do_not_become_allowed`.
 Test: `tests/test_harness_validator_a4.py` (her denetimde yakalanan ve yakalanmayan örnekler;
 olumsuzluk kalıpları "did not beat", "lagged", "yenemedi", "geride kaldı").
+

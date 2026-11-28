@@ -385,6 +385,11 @@ def answer(text: str) -> dict:
     return {"role": "assistant", "content": text}
 
 
+def is_correction(content: str) -> bool:
+    """[DÜZELT]/[FIX] mesajı mı (izinli metne girmez; doğrulayıcı ve replay)."""
+    return content.startswith(tuple(f"[{w.fix}]" for w in WORDS.values()))
+
+
 def correction(problems: list[str], lang: str = "tr") -> dict:
     w = WORDS[lang]
     body = "\n".join(f"- {p}" for p in problems)

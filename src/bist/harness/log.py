@@ -159,11 +159,13 @@ def replay(aid: str, root: Path = LOGS) -> dict:
 
 
 def allowed_before_answer(messages: list[dict], i: int) -> str:
-    """Koşudaki gibi: i. cevaptan (0'dan) önceki kullanıcı mesajları (soru, harness, düzeltme)."""
+    """Koşudaki gibi: i. cevaptan (0'dan) önceki kullanıcı mesajları (soru, harness); [DÜZELT]
+    mesajı izinli metne girmez (2026-11-29)."""
     texts, answers, explained = [], 0, False
     for m in messages:
         if m["role"] == "user":
-            texts.append(m["content"])
+            if not fm.is_correction(m["content"]):
+                texts.append(m["content"])
             explained |= "GENERATE_EXPLANATION" in m["content"]
         elif explained and m["role"] == "assistant" and not m.get("tool_calls"):
             if answers == i:
@@ -175,7 +177,9 @@ def allowed_before_answer(messages: list[dict], i: int) -> str:
 def evidence(aid: str, root: Path = LOGS) -> dict:
     """build_evidence_bundle(analysis_id): kayıtlı zarflar ve teslim edilen cevap üzerinden."""
     log, messages, records = load(aid, root)
-    allowed = "\n".join(m["content"] for m in messages if m["role"] == "user")
+    allowed = "\n".join(
+        m["content"] for m in messages if m["role"] == "user" and not fm.is_correction(m["content"])
+    )
     envelopes = [env for _, env in records]
     return build_evidence_bundle(envelopes, log["delivered"], allowed, log.get("lang", "tr"))
 

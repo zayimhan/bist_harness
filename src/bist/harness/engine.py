@@ -318,8 +318,9 @@ def run(
                 break
             if setup == "C" or check["ok"] or attempt == MAX_ANSWERS - 1:
                 break
+            # Düzeltme mesajı izinli metne girmez: işaretlenen sayıları içerir, girerse
+            # düzeltilmiş cevaptaki aynı hata "sorudaki sayı" sayılıp muaf kalırdı (2026-11-29).
             messages.append(fm.correction(check["problems"], lang))
-            allowed_text += "\n" + messages[-1]["content"]
     except KeyboardInterrupt:  # A1: yarım koşu günlüğe yazılır (CLI "İptal edildi")
         interrupted = True
     final = answers[-1] if answers else ""
