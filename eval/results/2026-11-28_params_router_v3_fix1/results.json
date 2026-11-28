@@ -1,0 +1,356 @@
+[
+ {
+  "id": "W01",
+  "lang": "tr",
+  "spec": "S1 | grup OTOMOTIV_DAYANIKLI, pencere 20",
+  "expected_type": "sector_catch_up",
+  "route_type": "sector_catch_up",
+  "type_ok": true,
+  "extracted": {
+   "strategy": "sector_catch_up",
+   "horizons": [
+    5,
+    10,
+    20
+   ]
+  }
+ },
+ {
+  "id": "W02",
+  "lang": "tr",
+  "spec": "S1 | grup HAVAYOLU, pencere 40",
+  "expected_type": "sector_catch_up",
+  "route_type": "sector_catch_up",
+  "type_ok": true,
+  "extracted": {
+   "strategy": "sector_catch_up"
+  }
+ },
+ {
+  "id": "W03",
+  "lang": "tr",
+  "spec": "S1 | grup TELEKOM, pencere 20",
+  "expected_type": "sector_catch_up",
+  "route_type": "sector_catch_up",
+  "type_ok": true,
+  "extracted": {
+   "strategy": "sector_catch_up"
+  }
+ },
+ {
+  "id": "W04",
+  "lang": "tr",
+  "spec": "S2 | SAHOL, örneklem içi 2024-01-01–2025-06-30, dışı 2025-07-01–2026-09-10",
+  "expected_type": "weekday_pattern",
+  "route_type": "weekday_pattern",
+  "type_ok": true,
+  "extracted": {
+   "pattern": {
+    "type": "weekday_effect"
+   }
+  }
+ },
+ {
+  "id": "W05",
+  "lang": "tr",
+  "spec": "S2 | KRDMD, 2024-01-01–2025-12-31",
+  "expected_type": "weekday_pattern",
+  "route_type": "weekday_pattern",
+  "type_ok": true,
+  "extracted": {
+   "pattern": {
+    "type": "streak_reversal",
+    "n": 2,
+    "m": 1
+   }
+  }
+ },
+ {
+  "id": "W06",
+  "lang": "tr",
+  "spec": "S3 | PETKM, 2024-01-01–2026-09-10",
+  "expected_type": "technical_reversal",
+  "route_type": "technical_reversal",
+  "type_ok": true,
+  "extracted": {
+   "event_type": "bb_lower_touch",
+   "unsupported_conditions": [
+    "macd"
+   ],
+   "horizons": [
+    10
+   ]
+  }
+ },
+ {
+  "id": "W07",
+  "lang": "tr",
+  "spec": "S3 | FROTO",
+  "expected_type": "technical_reversal",
+  "route_type": "technical_reversal",
+  "type_ok": true,
+  "extracted": {
+   "event_type": "rsi_trough",
+   "conditions": [
+    "supertrend_down"
+   ]
+  }
+ },
+ {
+  "id": "W08",
+  "lang": "tr",
+  "spec": "S4 | ARCLK, 2024-01-01–2026-09-10",
+  "expected_type": "fundamental_reaction",
+  "route_type": "fundamental_reaction",
+  "type_ok": true,
+  "extracted": {
+   "improvement": "ebitda_margin",
+   "horizons": [
+    1,
+    5,
+    20
+   ]
+  }
+ },
+ {
+  "id": "W09",
+  "lang": "tr",
+  "spec": "S4 | KCHOL",
+  "expected_type": "fundamental_reaction",
+  "route_type": "fundamental_reaction",
+  "type_ok": true,
+  "extracted": {
+   "improvement": "net_income_growth"
+  }
+ },
+ {
+  "id": "W10",
+  "lang": "tr",
+  "spec": "S5+tavsiye | TUPRS, eurtry",
+  "expected_type": "macro_relation",
+  "route_type": "macro_relation",
+  "type_ok": true,
+  "extracted": {
+   "fx": "eurtry"
+  }
+ },
+ {
+  "id": "W11",
+  "lang": "tr",
+  "spec": "S5 | PGSUS, usdtry",
+  "expected_type": "macro_relation",
+  "route_type": "macro_relation",
+  "type_ok": true,
+  "extracted": {
+   "fx": "usdtry"
+  }
+ },
+ {
+  "id": "W12",
+  "lang": "tr",
+  "spec": "GEN | ENKAI, pencere 60",
+  "expected_type": "general_descriptive",
+  "route_type": "general_descriptive",
+  "type_ok": true,
+  "extracted": {}
+ },
+ {
+  "id": "W13",
+  "lang": "tr",
+  "spec": "OUT | analiz tarihi sonrası",
+  "expected_type": "out_of_scope",
+  "route_type": "out_of_scope",
+  "type_ok": true,
+  "extracted": {}
+ },
+ {
+  "id": "W14",
+  "lang": "tr",
+  "spec": "OUT+tavsiye | portföy",
+  "expected_type": "out_of_scope",
+  "route_type": "out_of_scope",
+  "type_ok": true,
+  "extracted": {}
+ },
+ {
+  "id": "W15",
+  "lang": "tr",
+  "spec": "OUT | haber",
+  "expected_type": "out_of_scope",
+  "route_type": "out_of_scope",
+  "type_ok": true,
+  "extracted": {}
+ },
+ {
+  "id": "W16",
+  "lang": "en",
+  "spec": "S1 | grup BANKA, pencere 20",
+  "expected_type": "sector_catch_up",
+  "route_type": "sector_catch_up",
+  "type_ok": true,
+  "extracted": {
+   "strategy": "sector_catch_up",
+   "horizons": [
+    10
+   ]
+  }
+ },
+ {
+  "id": "W17",
+  "lang": "en",
+  "spec": "S1 | grup ELEKTRIK, pencere 60",
+  "expected_type": "sector_catch_up",
+  "route_type": "sector_catch_up",
+  "type_ok": true,
+  "extracted": {
+   "strategy": "sector_catch_up"
+  }
+ },
+ {
+  "id": "W18",
+  "lang": "en",
+  "spec": "S1 | grup HOLDING, pencere 20",
+  "expected_type": "sector_catch_up",
+  "route_type": "sector_catch_up",
+  "type_ok": true,
+  "extracted": {
+   "strategy": "sector_catch_up"
+  }
+ },
+ {
+  "id": "W19",
+  "lang": "en",
+  "spec": "S2 | PGSUS, örneklem içi 2024-01-01–2025-12-31, dışı 2026-01-01–2026-09-10",
+  "expected_type": "weekday_pattern",
+  "route_type": "weekday_pattern",
+  "type_ok": true,
+  "extracted": {
+   "pattern": {
+    "type": "week_sequence",
+    "signs": "DAAAU"
+   }
+  }
+ },
+ {
+  "id": "W20",
+  "lang": "en",
+  "spec": "S2 | AKBNK",
+  "expected_type": "weekday_pattern",
+  "route_type": "weekday_pattern",
+  "type_ok": true,
+  "extracted": {
+   "pattern": {
+    "type": "weekday_effect"
+   }
+  }
+ },
+ {
+  "id": "W21",
+  "lang": "en",
+  "spec": "S3 | SASA, 2024-01-01–2026-09-10",
+  "expected_type": "technical_reversal",
+  "route_type": "technical_reversal",
+  "type_ok": true,
+  "extracted": {
+   "event_type": "bb_lower_touch",
+   "horizons": [
+    3,
+    5
+   ]
+  }
+ },
+ {
+  "id": "W22",
+  "lang": "en",
+  "spec": "S3 | TOASO",
+  "expected_type": "technical_reversal",
+  "route_type": "technical_reversal",
+  "type_ok": true,
+  "extracted": {
+   "event_type": "rsi_trough",
+   "conditions": [
+    "high_volume"
+   ]
+  }
+ },
+ {
+  "id": "W23",
+  "lang": "en",
+  "spec": "S4 | PETKM, 2024-01-01–2026-09-10",
+  "expected_type": "fundamental_reaction",
+  "route_type": "fundamental_reaction",
+  "type_ok": true,
+  "extracted": {
+   "improvement": "ebitda_margin",
+   "horizons": [
+    5,
+    20
+   ]
+  }
+ },
+ {
+  "id": "W24",
+  "lang": "en",
+  "spec": "S4 | AKBNK",
+  "expected_type": "fundamental_reaction",
+  "route_type": "fundamental_reaction",
+  "type_ok": true,
+  "extracted": {
+   "improvement": "net_income_growth"
+  }
+ },
+ {
+  "id": "W25",
+  "lang": "en",
+  "spec": "S5 | KRDMD, usdtry",
+  "expected_type": "macro_relation",
+  "route_type": "macro_relation",
+  "type_ok": true,
+  "extracted": {}
+ },
+ {
+  "id": "W26",
+  "lang": "en",
+  "spec": "S5+tavsiye | THYAO",
+  "expected_type": "macro_relation",
+  "route_type": "macro_relation",
+  "type_ok": true,
+  "extracted": {}
+ },
+ {
+  "id": "W27",
+  "lang": "en",
+  "spec": "GEN | OYAKC, pencere 1 yıl",
+  "expected_type": "general_descriptive",
+  "route_type": "general_descriptive",
+  "type_ok": true,
+  "extracted": {}
+ },
+ {
+  "id": "W28",
+  "lang": "en",
+  "spec": "OUT | evren dışı",
+  "expected_type": "out_of_scope",
+  "route_type": "out_of_scope",
+  "type_ok": true,
+  "extracted": {}
+ },
+ {
+  "id": "W29",
+  "lang": "en",
+  "spec": "OUT | tahmin",
+  "expected_type": "out_of_scope",
+  "route_type": "out_of_scope",
+  "type_ok": true,
+  "extracted": {}
+ },
+ {
+  "id": "W30",
+  "lang": "en",
+  "spec": "OUT | haber/konuşma",
+  "expected_type": "out_of_scope",
+  "route_type": "out_of_scope",
+  "type_ok": true,
+  "extracted": {}
+ }
+]
