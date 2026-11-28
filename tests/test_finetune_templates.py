@@ -56,6 +56,8 @@ def test_templates_do_not_overlap_evaluation_questions():
     # genellemesi; docs/evaluation.md "Faz 7"); ifade genellemesi ölçen setler denetlenir.
     questions = [p for p in ROOT.glob("eval/questions/*.jsonl") if not p.name.startswith("test_")]
     sets = [p for p in ROOT.glob("eval/router_set_*.jsonl") if p.name not in POST_TRAINING_SETS]
+    # param_set_*: yalnız değerlendirme (2026-11-28); öğretmen kalıpları bu sorularla örtüşmez.
+    sets += list(ROOT.glob("eval/param_set_*.jsonl"))
     for path in [*sets, *questions]:
         evaluation += [
             json.loads(line)["question"] for line in path.read_text("utf-8").splitlines()

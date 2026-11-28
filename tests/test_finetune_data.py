@@ -129,3 +129,29 @@ def test_file_rows_render_to_stored_token_counts():
     for name in sp.SPLITS:
         for row in _rows(name)[:40]:
             assert tokens.count(row) == (row["prompt_tokens"], row["tokens"]), row["id"]
+
+
+# param_set_v1 (yalnız değerlendirme): eğitim/doğrulama/test sorularıyla aynı soru yok; 8-gram
+# örtüşmesi yalnız kayıtlı olanlar (P14: "over the last 10 trading days and did", genel ifade,
+# set mevcut veriden sonra yazıldı). Yeni veri (bist-ft2) bu kümeyi büyütemez.
+PARAM_SET_KNOWN_OVERLAP = {"P14"}
+
+
+def _grams8(text: str) -> set[tuple[str, ...]]:
+    import re
+
+    words = re.findall(r"\w+", text.lower())
+    return {tuple(words[i : i + 8]) for i in range(len(words) - 7)}
+
+
+@has_data
+def test_param_set_questions_not_in_training_data():
+    rows = [
+        json.loads(x) for x in (ROOT / "eval/param_set_v1.jsonl").read_text("utf-8").splitlines()
+    ]
+    data = [r for name in sp.SPLITS for r in _rows(name)]
+    questions = {r["question"].strip().lower() for r in data}
+    grams = set().union(*(_grams8(r["question"]) for r in data))
+    assert not any(r["question"].strip().lower() in questions for r in rows)
+    overlap = {r["id"] for r in rows if _grams8(r["question"]) & grams}
+    assert overlap <= PARAM_SET_KNOWN_OVERLAP, overlap
