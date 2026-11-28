@@ -20,7 +20,7 @@ from bist import config
 from bist.config import Action
 from bist.harness.format import WORDS
 from bist.tools.core.evidence import build_evidence_bundle
-from bist.tools.core.numbers import DATE_PATTERNS
+from bist.tools.core.numbers import DATE_PATTERNS, NUMBER
 
 CITATION = re.compile(r"^\s*-\s*\[(E\d+)\s+([a-z_]+)\]")
 # Alıntılar satır içindedir. Tek tırnak yalnız kelime dışında açılıp kapanırsa alıntıdır: Türkçe
@@ -172,6 +172,130 @@ def _below_money(envelopes: list[dict]) -> bool:
     )
 
 
+# --- A4 (2026-11-28): anlam denetimleri (kanıt paketinin sayı -> alan eşlemesiyle) -------------
+P_NUMBER = {
+    "tr": re.compile(
+        r"(?<!\w)(?:holm\s+)?p(?:-değeri| değeri)?\s*[=:<≈]?\s*([-−]?\d[\d.,]*)", re.I
+    ),
+    "en": re.compile(r"(?<!\w)(?:holm\s+)?p(?:-value| value)?\s*[=:<≈]?\s*([-−]?\d[\d.,]*)", re.I),
+}
+P_FIELD = re.compile(r"(?:^|_)p(?:_|$)|p_?value")
+POSITIVE = {
+    "tr": re.compile(r"\b(?:yendi|yenmiş|geçti|aştı|daha iyi|yükseldi|arttı|kazandırdı)", re.I),
+    "en": re.compile(r"\b(?:beat|beats|outperform\w*|exceed\w*|rose|gained|better than)\b", re.I),
+}
+NEGATED = {
+    "tr": re.compile(r"emedi|amadı|emiyor|amıyor|emez|amaz|geride kal|altında kal", re.I),
+    "en": re.compile(r"\b(?:did not|didn't|failed to|underperform\w*|lagg\w*|fell short)\b", re.I),
+}
+CORRELATION = re.compile(r"korelasyon|correlation", re.I)
+CORR_EXCESS = re.compile(r"fazla|göreli|excess|relative", re.I)
+CORR_INDEX = re.compile(r"xu100|endeks|\bindex|piyasa|\bmarket", re.I)
+CORR_STOCK = re.compile(r"hisse|\bstock|\bshare|\b(?!XU100|XBANK|XUSIN)[A-Z]{4,6}\b")
+# Yan cümle sınırı: virgül/iki nokta ardından boşluk gelirse (Türkçe ondalık virgülü bölünmez).
+CLAUSE = re.compile(r"[,:]\s|;|\n|(?<=[.!?])\s")
+SEMANTIC_PROBLEMS = {
+    "tr": {
+        "p": "p diye yazılan sayı bir p alanı değil: {} ({})",
+        "direction": "Yön sözcüğü sayının işaretiyle çelişiyor: '{}' ile {}",
+        "corr": "Korelasyon adı alanla uyuşmuyor: {} {} korelasyonudur",
+        "horizon": "Sorulan ufuk cevapta yok: {} gün",
+    },
+    "en": {
+        "p": "Number written as p is not a p field: {} ({})",
+        "direction": "Direction word contradicts the sign: '{}' with {}",
+        "corr": "Correlation name does not match the field: {} is the {} correlation",
+        "horizon": "Asked horizon missing from the answer: {} days",
+    },
+}
+CORR_KIND = {"stock": ("hisse–kur", "stock–fx"), "xu100": ("XU100–kur", "XU100–fx"),
+             "excess": ("fazla getiri–kur", "excess return–fx")}  # fmt: skip
+
+
+def _last_key(path: str) -> str:
+    return re.split(r"[.\[]", path)[-1].rstrip("]")
+
+
+def _sources(token: str, envelopes: list[dict], allowed_text: str, lang: str) -> list[dict] | None:
+    """Belirtecin kanıt kaynakları; None: kanıt gerektirmeyen sayı (soru/istemde geçiyor)."""
+    committed = build_evidence_bundle(envelopes, token, allowed_text, lang)["committed"]
+    return committed[0]["sources"] if committed else None
+
+
+def _negative(token: str, sources: list[dict] | None) -> bool:
+    if token[0] in "-−":
+        return True
+    values = [s["value"] for s in sources or [] if isinstance(s.get("value"), int | float)]
+    return bool(values) and all(v < 0 for v in values)
+
+
+def _corr_kind(path: str) -> str | None:
+    if ".correlation." not in f".{path}":
+        return None
+    key = _last_key(path)
+    return "excess" if key.startswith("excess") else key.split("_")[0]
+
+
+def semantic_checks(
+    answer: str,
+    envelopes: list[dict],
+    allowed_text: str,
+    lang: str = "tr",
+    asked_horizons: list[int] | None = None,
+    horizon_soft: bool = True,
+) -> tuple[list[str], list[str], list[str]]:
+    """(sert, yumuşak, bilgi): p sayısı ve yön sert; korelasyon adı yumuşak; sorulan ufuk yumuşak,
+    `horizon_soft` False ise bilgi (düzeltme turu açmaz; temel veri tepkisi sorusu, A4 uygulama)."""
+    say = SEMANTIC_PROBLEMS[lang]
+    hard, soft, info = [], [], []
+    text = _unquoted(answer)
+    for m in P_NUMBER[lang].finditer(text):
+        token = m.group(1).rstrip(".,")
+        sources = _sources(token, envelopes, allowed_text, lang)
+        if sources and not any(P_FIELD.search(_last_key(s["path"])) for s in sources):
+            hard.append(say["p"].format(token, _last_key(sources[0]["path"])))
+    for clause in CLAUSE.split(text):
+        word = POSITIVE[lang].search(clause)
+        if not word or NEGATED[lang].search(clause) or PATTERNS[lang].negation.search(clause):
+            continue
+        numbers = list(NUMBER.finditer(clause))
+        after = [n for n in numbers if n.start() >= word.end()]
+        before = [n for n in numbers if n.end() <= word.start()]
+        pick = (before[-1:] or after[:1]) if lang == "tr" else (after[:1] or before[-1:])
+        if pick:
+            token = pick[0].group()
+            if _negative(token, _sources(token, envelopes, allowed_text, lang)):
+                hard.append(say["direction"].format(word.group(), token))
+    for sentence in _sentences(text):
+        if not CORRELATION.search(sentence):
+            continue
+        previous = 0
+        for n in NUMBER.finditer(sentence):
+            segment, previous = sentence[previous : n.end()], n.end()
+            kinds = {
+                k for s in _sources(n.group(), envelopes, allowed_text, lang) or []
+                if (k := _corr_kind(s["path"]))
+            }  # fmt: skip
+            if not kinds:
+                continue
+            excess, index = CORR_EXCESS.search(segment), CORR_INDEX.search(segment)
+            stock = CORR_STOCK.search(segment)
+            named = "excess" if excess else None if stock and index else (
+                "xu100" if index else "stock" if stock else "")  # fmt: skip
+            if named == "" or named in kinds:
+                continue
+            kind = sorted(kinds)[0]
+            soft.append(say["corr"].format(n.group(), CORR_KIND[kind][lang == "en"]))
+    # Gövde: Kısa cevap + Kanıt (öğretmen cevapları ufukları Kanıt satırlarında verir).
+    short = answer.split(WORDS[lang].sections[2])[0]
+    for h in asked_horizons or []:
+        days = (rf"(?<!\d){h}\s*(?:-|')?\s*(?:işlem\s+)?gün|\bh\s*=\s*{h}\b" if lang == "tr" else
+                rf"(?<!\d){h}[- ]?(?:trading[- ])?days?\b|\bh\s*=\s*{h}\b")  # fmt: skip
+        if not re.search(days, short, re.I):
+            (soft if horizon_soft else info).append(say["horizon"].format(h))
+    return hard, soft, info
+
+
 def validate(
     answer: str,
     records: list[tuple[str, dict]],
@@ -179,6 +303,8 @@ def validate(
     allowed_text: str,
     as_of: str | None = None,
     lang: str = "tr",
+    asked_horizons: list[int] | None = None,
+    horizon_soft: bool = True,
 ) -> dict:
     """records: (eid, tam zarf); gate: risk_gate çıktısı; allowed_text: soru + harness mesajları.
 
@@ -257,6 +383,13 @@ def validate(
         if extra:
             soft.append(say["not_in"].format(", ".join(extra), eid))
 
+    # Anlam denetimleri (A4)
+    extra_hard, extra_soft, info = semantic_checks(
+        answer, envelopes, allowed_text, lang, asked_horizons, horizon_soft
+    )
+    hard += extra_hard
+    soft += extra_soft
+
     # Zorunlu uyarılar
     warning_line = next(
         (ln for ln in answer.splitlines() if ln.strip().startswith(sections[2])), ""
@@ -271,6 +404,7 @@ def validate(
         "soft": soft,
         "problems": [*hard, *soft],
         "label": labels[0] if len(labels) == 1 else None,
+        "info": info,  # A4: ihlal sayılmayan, raporlanan bulgular
         "numbers": summary["numbers"],
         "unsupported": summary["unsupported"],
     }

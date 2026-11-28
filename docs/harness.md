@@ -635,8 +635,28 @@ Kanıt paketinin sayı → alan eşlemesiyle (`committed[].sources[].path`):
 | p sayısı | "p", "p-değeri", "Holm p", "p value" ile yazılan sayının kaynaklarından en az biri p alanı (son anahtar `p`, `p_value`, `*_p`, `p_*`) | **sert** |
 | Yön | olumlu yön sözcüğü (yendi, geçti, aştı, daha iyi, yükseldi, arttı; beat, outperformed, exceeded, rose, gained) ile aynı yan cümlede ilk sayı negatif (metinde eksi ya da tüm kaynak değerleri negatif) ve yan cümlede olumsuzluk yok ("did not beat −1,11", "yenemedi", "geride kaldı" doğru kabul) | **sert** |
 | Korelasyon adı | "korelasyon/correlation" cümlesindeki sayı bir korelasyon alanındaysa ad alanla uyuşur: `stock_*` hisse–kur (XU100 adı yok), `xu100_*` XU100–kur (hisse adı yok), `excess_vs_xu100_*` fazla getiri–kur (fazla/göreli/excess adı var) | yumuşak |
-| Sorulan ufuk | sorudan çıkarılan ufukların her biri Kısa cevap bölümünde "N gün / N-day / N days / h=N" olarak geçer | yumuşak |
+| Sorulan ufuk | sorudan çıkarılan ufukların her biri cevap gövdesinde (Kısa cevap + Kanıt) "N gün / N-day / N days / h=N" olarak geçer | yumuşak |
 
 Sert ihlal mevcut [DÜZELT] turunu açar; düzeltmede sürerse cevap reddedilir (şablon). Öğretmen
 cevapları bu denetimleri tetiklemez (test). Sonuç: 17 tarama sorusu bist-ft ile yeniden (D, 1
 tekrar), denetim başına yakalama sayısı ve önce/sonra tablosu docs/evaluation.md'de.
+
+**Uygulama (A4):** `validator.semantic_checks` (validate'e `asked_horizons`; motor
+`extract_params` ufuklarını, `log.replay` aynısını geçirir). Kod sırasında iki ayar (sonuç
+görülmeden, öğretmen taramasıyla):
+- **Sorulan ufuk** Kısa cevap yerine cevabın **gövdesinde** (Kısa cevap + Kanıt; Uyarılar sayılmaz)
+  aranır: öğretmenin ideal cevapları ufukları Kanıt satırlarında verir; yalnız Kısa cevap
+  denetlenseydi 24 öğretmen cevabı tetiklenir ve FT verisi değişirdi. Tarama turundaki GUBRF örneği
+  (10 gün soruldu, cevapta 10 gün hiç yok) yine yakalanır.
+- **Temel veri tepkisi sorusunda sorulan ufuk bilgi düzeyinde** (onaylanan plandan sapma, FT verisi
+  koruması): gövde kuralıyla da FT verisi üretiminde 24 öğretmen cevabı (hepsi
+  `fundamental_reaction`; öğretmen şablonu yalnız ana ufku yazar) doğrulayıcıdan kalıyor, senaryo
+  elenip yerine başkası çekildiği için train/val/rejected SHA'ları değişiyordu. Bu türde bulgu
+  `validations[].info` ve raporlarda sayılır, [DÜZELT] açmaz; diğer türlerde yumuşak ihlal kalır.
+  Öğretmen şablonunun eksiği (c) kapsamındadır (docs/finetune_v2_design.md B5).
+- **Yan cümle sınırı** virgül/iki noktadan sonra boşluk ister (Türkçe ondalık virgülü "−1,11"
+  bölünmez).
+- `log.replay` A3 planını (bütün desteklenmeyen istek -> out_of_scope, `relative_comparison`)
+  RISK_GATE yeniden hesabında kullanır (A3 commit'inde eksikti).
+Test: `tests/test_harness_validator_a4.py` (her denetimde yakalanan ve yakalanmayan örnekler;
+olumsuzluk kalıpları "did not beat", "lagged", "yenemedi", "geride kaldı").

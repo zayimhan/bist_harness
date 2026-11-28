@@ -19,8 +19,11 @@ from datetime import date
 from pathlib import Path
 
 from bist.harness import format as fm
+from bist.harness.params import extract_params
+from bist.harness.plans import PLANS
 from bist.harness.risk_gate import risk_gate
 from bist.harness.router import route
+from bist.harness.templates import PARTIAL_UNSUPPORTED
 from bist.harness.validator import validate
 from bist.tools import call_tool, to_json
 from bist.tools.compare import compare_strategies
@@ -136,15 +139,20 @@ def replay(aid: str, root: Path = LOGS) -> dict:
         mismatches.append("router farklı")
     if log.get("interrupted"):  # A1: yarım koşu; yalnız zarflar ve router karşılaştırılır
         return {"analysis_id": aid, "replay_ok": not mismatches, "mismatches": mismatches}
-    effective = "out_of_scope" if r.unsupported else r.question_type
-    gate = risk_gate(effective, records, r.advice_requested, log["failed_states"])
+    asked = extract_params(log["question"], r.question_type).get("horizons")
+    whole = [c for c in r.unsupported_requests if c not in PARTIAL_UNSUPPORTED]
+    effective = "out_of_scope" if r.unsupported or whole else (r.plan or r.question_type)
+    gate = risk_gate(PLANS[effective].question_type, records, r.advice_requested,
+                     log["failed_states"])  # fmt: skip
     if gate != log["gate"]:
         mismatches.append("RISK_GATE farklı")
     for i, (answer, stored_check) in enumerate(
         zip(log["answers"], log["validations"], strict=True)
     ):
         allowed = allowed_before_answer(messages, i)
-        check = validate(answer, records, gate, allowed, log["as_of"], log.get("lang", "tr"))
+        check = validate(answer, records, gate, allowed, log["as_of"], log.get("lang", "tr"),
+                         asked, r.question_type != "fundamental_reaction")  # fmt: skip
+        check = {**check, **({"info": check["info"]} if check["info"] else {})}
         if {k: check[k] for k in stored_check} != stored_check:
             mismatches.append(f"doğrulama {i + 1} farklı")
     return {"analysis_id": aid, "replay_ok": not mismatches, "mismatches": mismatches}

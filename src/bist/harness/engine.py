@@ -153,6 +153,9 @@ def run(
     effective = "out_of_scope" if r.unsupported or whole else (r.plan or r.question_type)
     plan = PLANS[effective]
     gate_type = plan.question_type
+    # A4: öğretmenin temel veri cevap şablonu yalnız ana ufku verir (FT verisi); bu türde sorulan
+    # ufuk bilgi düzeyindedir, düzeltme turu açmaz (docs/harness.md "A4 uygulama").
+    horizon_soft = r.question_type != "fundamental_reaction"
     records: list[tuple[str, dict]] = []
     calls: list[dict] = []  # günlük/eval: her model çağrısı (çalıştırılmayanlar dahil)
     harness_calls: list[dict] = []  # harness'in kendi çağrıları (replay için)
@@ -305,8 +308,11 @@ def run(
             text = turn.text or ""
             messages.append(fm.answer(text))
             answers.append(text)
-            check = validate(text, records, gate, allowed_text, as_of, lang)
+            check = validate(text, records, gate, allowed_text, as_of, lang,
+                             expected.get("horizons"), horizon_soft)  # fmt: skip
             validations.append({k: check[k] for k in ("ok", "hard", "soft", "label")})
+            if check["info"]:  # A4: bilgi düzeyi (ör. temel veri sorusunda sorulan ufuk)
+                validations[-1]["info"] = check["info"]
             if turn.metrics.get("truncated"):  # A1: sınır/zaman aşımı, düzeltme turu yok
                 truncated = True
                 break
