@@ -190,7 +190,7 @@
     "run_backtest"
    ],
    "context_tokens": 1479,
-   "schema_tokens": 1065
+   "schema_tokens": 1087
   },
   {
    "index": 12,
@@ -201,7 +201,7 @@
     "run_backtest"
    ],
    "context_tokens": 2738,
-   "schema_tokens": 1065
+   "schema_tokens": 1087
   },
   {
    "index": 16,

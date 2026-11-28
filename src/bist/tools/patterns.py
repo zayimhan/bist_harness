@@ -11,7 +11,14 @@ from datetime import date
 from typing import Annotated, Any, Literal
 
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from bist import config
 from bist.analytics import calendar_patterns as cp
@@ -89,8 +96,20 @@ class WeekSequence(_Strict):
 
 class StreakReversal(_Strict):
     type: Literal["streak_reversal"]
-    n: int = Field(default=3, ge=2, le=10, description="Ardışık düşüş günü sayısı.")
+    n: int = Field(default=3, ge=2, le=10, description="Ardışık gün sayısı.")
     m: int = Field(default=2, ge=1, le=10, description="Sonraki gün sayısı (bileşik getiri).")
+    # bist-ft2 (2026-11-29, docs/patterns.md): up = yükseliş serisi sonrası düşüş (beklenen yön -1).
+    direction: Literal["down", "up"] = Field(
+        default="down", description="Seri yönü: down (düşüş serisi) | up (yükseliş serisi)."
+    )
+
+    @model_serializer(mode="wrap")
+    def _omit_default_direction(self, handler):
+        """Varsayılan `down` parametre yankısına yazılmaz: önceki zarflar bayt bayt aynı kalır."""
+        data = handler(self)
+        if data.get("direction") == "down":
+            data.pop("direction")
+        return data
 
 
 class LargeMoveReversal(_Strict):
@@ -236,13 +255,16 @@ def _evaluate(pattern, returns, calendar, start, end, cost) -> tuple[dict, Any, 
         } | comparison
         return out, (result["mean_diff"], result["welch_p"]), flags
     if isinstance(pattern, StreakReversal):
-        events = cp.streak_events(returns, pattern.n)
-        result = cp.event_study(returns, events, pattern.m, start, end)
+        sign = -1 if pattern.direction == "up" else 1  # yükseliş serisi: düşüş beklenir
+        events = cp.streak_events(returns, pattern.n, pattern.direction)
+        result = cp.event_study(returns, events, pattern.m, start, end, direction=sign)
         flags["low_sample"] = result["n_events"] < LOW_SAMPLE_N
-        comparison = _comparison(result, 1, cost)
+        comparison = _comparison(result, sign, cost)
         if comparison.pop("_cost_erases"):
             flags["cost_erases"].append("conditional")
         out = {"n_events": result["n_events"], "n_incomplete": result["n_incomplete"]} | comparison
+        if pattern.direction == "up":
+            out = {"direction": "up", "expected_direction": "down"} | out
         return out, (result["mean_diff"], result["welch_p"]), flags
     events = cp.large_move_events(returns, pattern.threshold_pct / 100)
     horizons, primary = {}, None

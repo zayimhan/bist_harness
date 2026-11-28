@@ -76,6 +76,8 @@ Condition = Literal[
     "market_down",
     "high_vol",
     "low_vol",
+    "macd_hist_rising",  # bist-ft2 (2026-11-29): hist_t > hist_{t-1} (docs/events.md)
+    "macd_hist_falling",
 ]
 
 

@@ -99,10 +99,10 @@ planlarla senaryo eklenir (S5 faiz %15 kotası bu plana geçer).
 | Tanım | `direction: "down" \| "up"` (varsayılan `down`, bugünkü davranış). `up`: n ardışık yükseliş günü sonrası m günlük bileşik getiri; beklenen yön düşüş (dönüş), karşılaştırma işareti −1 | `conditions` enum'una `macd_hist_rising` (hist[t] > hist[t−1]), `macd_hist_falling` (hist[t] < hist[t−1]); MACD 12/26/9, düzeltilmiş kapanış, ısınma DATA_START'tan (docs/indicators.md ile aynı); olay günü t'de değerlendirilir (look-ahead yok) |
 | Analitik | `calendar_patterns.streak_events(returns, n, direction)` | `analytics` koşul maskesi (mevcut `rsi_low` vb. ile aynı yer) |
 | Şema bütçesi | +~25 token (test_weekday_pattern 413 → ~440) | +~12 token (detect_reversal_events 388 → ~400) |
-| Toplam | kompakt şemalar 3.449 → ~3.490 (ara tavan 4.000); istek başına alt küme (technical plan iki durum, weekday tek durum) ≤ 2.500 kalır | |
+| Toplam | ölçülen: (a)+B1 sonrası 3.559, eklentilerle 3.615 (ara tavan 4.000); istek başına alt küme (technical plan iki durum, weekday tek durum) ≤ 2.500 kalır | |
 | Testler | sentetik seride yükseliş serisi olayları; `direction` verilmezse zarf bayt bayt aynı (mevcut altın zarflar); `policy._pattern_matches` yönü karşılaştırır; `params.up_streak` → `{"type": "streak_reversal", "direction": "up", "n"}` ve `up_streak` desteklenmeyen listesinden çıkar | sentetik histogramda maske; koşul istenmezse zarf bayt bayt aynı; `params.CONDITIONS` "MACD histogramı yükselirken / rising" → `macd_hist_rising`; "MACD pozitif/sinyal kesişimi" gibi diğer MACD durumları desteklenmeyen kalır (`macd_condition`) |
 | Veri üreticisi | S2 streak alt türü: düşüş %60, yükseliş %40 | S3 koşul kotası: MACD histogram koşulları %15 |
-| Sürüm | araç `version` artırılır; replay eski günlükleri eski sürümle değil yeni kodla koşar (varsayılan parametrede aynı çıktı testi bunu güvenceler) | aynı |
+| Sürüm | **uygulamada:** araç `version` artırılmadı (geriye uyumlu ekleme; sürüm artışı zarfları ve mesajları değiştirirdi); varsayılan çağrının zarfı bayt bayt aynı (test), `direction` = down parametre yankısına yazılmaz | aynı; koşul yalnız istenince zarfa girer |
 
 Sıra notu: eklentiler şemayı değiştirir; bist-ft'nin kabul karşılaştırmasındaki (K1–K9, E1–E4)
 taban değerleri **eklentilerden sonraki** harness ve şemayla yeniden ölçülür (bugünkü param_set_v2

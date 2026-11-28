@@ -148,3 +148,19 @@ def test_model_view_shows_requested_horizons(data):
     assert full["params"]["horizons"] is None
     asked = call_tool("detect_reversal_events", args | {"horizons": [1, 3, 5, 10]}, view="model")
     assert list(asked["result"]["summary"]) == ["1", "3", "5", "10"]
+
+
+def test_macd_hist_conditions_are_accepted(data):
+    """bist-ft2 (2026-11-29): macd_hist_rising/falling koşulları (docs/events.md)."""
+    env = detect_reversal_events(
+        "THYAO", "2024-06-01", event_type="kama_cross_up",
+        conditions=["macd_hist_rising", "macd_hist_falling"],
+    )  # fmt: skip
+    by_condition = env["result"]["by_condition"]
+    assert {"macd_hist_rising", "macd_hist_falling"} <= set(by_condition)
+    rising, falling = (
+        by_condition["macd_hist_rising"]["5"]["n"],
+        by_condition["macd_hist_falling"]["5"]["n"],
+    )
+    assert rising + falling <= env["result"]["summary"]["5"]["n"]
+    assert by_condition["all"]["5"]["n"] == 0  # aynı gün ikisi birden olamaz

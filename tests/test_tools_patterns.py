@@ -142,3 +142,21 @@ def test_parameter_validation(prices):
         env = call_tool("test_weekday_pattern", {"ticker": "THYAO", "in_sample": IN} | args)
         assert env["gate"] == "ANALYSIS_UNSAFE", args
         assert env["warnings"][0]["code"] == "INVALID_PARAMS", args
+
+
+def test_up_streak_direction_and_default_envelope_unchanged(prices):
+    """bist-ft2 (2026-11-29): direction="up" yükseliş serisi sonrası düşüş; varsayılan çağrının
+    parametre yankısında direction yok (önceki zarflarla bayt bayt aynı)."""
+    down = test_weekday_pattern("THYAO", {"type": "streak_reversal", "n": 3}, IN)
+    assert "direction" not in down["params"]["pattern"]
+    assert "direction" not in down["result"]["in_sample"]
+    explicit = test_weekday_pattern(
+        "THYAO", {"type": "streak_reversal", "n": 3, "direction": "down"}, IN
+    )
+    assert to_json(explicit) == to_json(down)
+    up = test_weekday_pattern("THYAO", {"type": "streak_reversal", "n": 3, "direction": "up"}, IN)
+    inside = up["result"]["in_sample"]
+    assert up["params"]["pattern"]["direction"] == "up"
+    assert inside["direction"] == "up" and inside["expected_direction"] == "down"
+    assert inside["binomial_alternative"] == "less"
+    assert inside["n_events"] != down["result"]["in_sample"]["n_events"]

@@ -224,6 +224,7 @@ görünüm 1.135 token.
     verir; `tests/test_tools_view.py`).
   - İstek başına modele verilen alt küme ≤ **2.500 token**: Faz 4 router hedefi; testi Faz 4'te.
   - Yeni araçların açıklamaları yine kısa tutulur.
+- **Araç eklentileri (2026-11-29):** streak_reversal `direction` (up), detect_reversal_events `macd_hist_rising/falling`: sıkıştırılmış **3.615** token (+56). Geriye uyumlu ekleme, araç sürümleri aynı; varsayılan çağrının zarfı bayt bayt aynı (test).
 - **bist-ft2 (a) ve B1 (2026-11-29):** sıkıştırılmış **3.559** token: "ör. DDDUU" ve "ör. rsi_low, high_volume" kaldırıldı (hata mesajı dahil), örüntü alanları (`condition_days`, `n`, `m`, `threshold_pct`, `horizons`) ve run_backtest `hold` görünür (test_weekday_pattern 413 → 504). Test `test_compact_schema_has_no_parameter_value_examples`.
 - **Ölçüm (12 araç, 3.2):** sıkıştırılmış **3.449** token (run_backtest 656: `variant_a`…`variant_d`
   enum'u ve açıklaması, +27); tam şema 7.096. 2.9b: 3.422 (açıklama ve ipucu düzeltmeleri; somut
