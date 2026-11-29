@@ -162,6 +162,8 @@ MACRO = _re(
     r"|interest rate|policy rate|\brates\b|inflation|\bcpi\b|exporter"
     # G2 (2026-11-28): lira/euro ve kur çiftleri, devalüasyon ("100 bin TL" tutarı sinyal değil)
     r"|\blira|\beuro\b|eur/?tl|eurtry|usd/?tl|usdtry|devalü|depreciat|devalu"
+    # 2026-11-29: İngilizce "EUR/TRY" ve "USD/TRY" yazımı
+    r"|\beur/?try\b|\busd/?try\b"
 )
 # Pencere desenleri katlanmış metinde aranır (`fold`: ı -> i); desenler de katlanır (_re).
 WINDOW = _re(
@@ -480,7 +482,7 @@ def future_mentions(text: str, as_of: str) -> list[str]:
 
 
 # Sorudaki kur (ENTITY_MISMATCH denetimi; Route alanı değildir, altın konuşmalar değişmesin diye).
-FX_EUR = _re(r"\beuro\b|\beur/?tl\b|\beurtry\b|\bavro\b")
+FX_EUR = _re(r"\beuro\b|\beur/?tl\b|\beurtry\b|\beur/?try\b|\bavro\b")
 FX_USD = _re(r"\bdolar|\bdollar|\busd/?tl\b|\busdtry\b|\busd\b")
 
 

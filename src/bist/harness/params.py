@@ -261,7 +261,7 @@ def _pattern(text: str, lang: str) -> dict | None:
     if up_streak(text):  # araç eklentisi (2026-11-29): yükseliş serisi sonrası düşüş
         pattern = {"type": "streak_reversal", "direction": "up", "n": _streak_count(text)}
         start = (_first(STREAK_UP, text) or _first(STREAK, text)).end()
-        nxt = _first(STREAK_NEXT, text[start:])
+        nxt = _first(STREAK_NEXT, text[start:]) or _first(STREAK_NEXT, text)
         if nxt:
             pattern["m"] = _number(nxt.group(1))
         elif re.search(_fold(ORDINAL_NEXT), text[start:]) or re.search(
@@ -272,7 +272,8 @@ def _pattern(text: str, lang: str) -> dict | None:
     m = _first(STREAK, text)
     if m:
         pattern = {"type": "streak_reversal", "n": _number(m.group(1))}
-        nxt = _first(STREAK_NEXT, text[m.end() :])
+        # ufuk sonra yoksa sorunun tamamında (EN: "over the next 2 days after 3 down days")
+        nxt = _first(STREAK_NEXT, text[m.end() :]) or _first(STREAK_NEXT, text)
         if nxt:
             pattern["m"] = _number(nxt.group(1))
         elif re.search(_fold(ORDINAL_NEXT), text[m.end() :]):
@@ -284,7 +285,7 @@ def _pattern(text: str, lang: str) -> dict | None:
             "type": "large_move_reversal",
             "threshold_pct": float(m.group(1).replace(",", ".")),
         }
-        horizons = _horizons(text[m.end() :])
+        horizons = _horizons(text[m.end() :]) or _horizons(text)
         if horizons:
             pattern["horizons"] = horizons
         return pattern

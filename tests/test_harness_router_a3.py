@@ -196,3 +196,17 @@ def test_streak_direction_is_part_of_the_pattern_match():
     assert po._pattern_matches(dict(up), up)
     assert po._pattern_matches({"type": "streak_reversal", "n": 3, "direction": "down"},
                                {"type": "streak_reversal", "n": 3})  # fmt: skip
+
+
+def test_eur_try_spelling_and_horizon_before_event():
+    """2026-11-29: "EUR/TRY" kur sorusu; ufuk olay ifadesinden önce yazılsa da çıkarılır."""
+    from bist.harness.router import fx_of
+
+    question = "When EUR/TRY rises, does ENJSA outperform the market?"
+    assert route(question, AS_OF).question_type == "macro_relation" and fx_of(question) == "eurtry"
+    up = extract_params("For SASA, what is the return over the next 2 days after 3 consecutive up "
+                        "days?", "weekday_pattern")  # fmt: skip
+    assert up["pattern"] == {"type": "streak_reversal", "direction": "up", "n": 3, "m": 2}
+    big = extract_params("Did SASA recover over the next 1 and 5 days after it dropped by more "
+                         "than 4%?", "weekday_pattern")  # fmt: skip
+    assert big["pattern"]["horizons"] == [1, 5]
