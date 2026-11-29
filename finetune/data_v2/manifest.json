@@ -2,35 +2,35 @@
  "seed": 42,
  "limit": null,
  "format": "harness_fmt_v3",
- "commit": "890090db8bbf2d61d70097b7dc52e62a1331d975",
+ "commit": "f5874c590f67e8c185ac994cf0ec97ea586ae760",
  "max_tokens": 8192,
  "examples": {
-  "train": 1200,
-  "val": 178,
-  "test": 178
+  "train": 1228,
+  "val": 174,
+  "test": 174
  },
  "files": {
   "rejected.jsonl": {
-   "sha256": "e0a14ce7cdf72bdfeac5524a1aebc921fe232644c64af034a4554de9c26b595e",
+   "sha256": "25a9badf7a88413769cdb01185aaafc55af4d6b6ccb5bdf38fe9fab5ec0929fb",
    "bytes": 18114
   },
   "test.jsonl": {
-   "sha256": "635592db76fd28968e8042c296350cb4c096d2d22bb1763676bb62868c7a0b52",
-   "bytes": 1440308
+   "sha256": "0dfb8e595cfb4678da814180211680a81fa8c995e09708170767bc665f7fd2ae",
+   "bytes": 1350554
   },
   "train.jsonl": {
-   "sha256": "255a55d30f0a7f1b5cbe02b4e61121b29e20d1eb241d0e7c9ea37ccf578bf106",
-   "bytes": 9613829
+   "sha256": "f259b414f8be025e73093e15cc2534ea230f5204b4fe769314a4a75289e7cb80",
+   "bytes": 9582835
   },
   "val.jsonl": {
-   "sha256": "9cc66413dbf937396d1bcd9e4a956c5f3f1f5452ef87ef1be04dec01b4c57d11",
-   "bytes": 1405323
+   "sha256": "caaf0c75097109ba4cb484fdf4e4fea33213cf06c0c15ec84ec1a700ff6a7d94",
+   "bytes": 1316131
   }
  },
  "quotas": {
   "train": {
-   "event": 16,
-   "event_cond": 16,
+   "event": 15,
+   "event_cond": 15,
    "backtest_event": 8,
    "weekday_effect": 8,
    "weekday_effect_all": 6,
@@ -38,14 +38,14 @@
    "streak_down": 5,
    "streak_up": 5,
    "large_move": 4,
-   "sector": 30,
-   "fundamental": 30,
+   "sector": 29,
+   "fundamental": 29,
    "macro": 12,
    "macro_advice": 6,
-   "nearest_valuation": 2,
-   "nearest_ma_cross": 2,
-   "nearest_rate": 2,
-   "nearest_inflation": 2,
+   "nearest_valuation": 6,
+   "nearest_ma_cross": 6,
+   "nearest_rate": 6,
+   "nearest_inflation": 6,
    "general": 5,
    "comparison": 8,
    "out_of_scope": 5
@@ -60,14 +60,14 @@
    "streak_down": 1,
    "streak_up": 1,
    "large_move": 1,
-   "sector": 5,
-   "fundamental": 5,
-   "macro": 2,
+   "sector": 4,
+   "fundamental": 4,
+   "macro": 1,
    "macro_advice": 1,
-   "nearest_valuation": 0,
-   "nearest_ma_cross": 0,
-   "nearest_rate": 0,
-   "nearest_inflation": 0,
+   "nearest_valuation": 1,
+   "nearest_ma_cross": 1,
+   "nearest_rate": 1,
+   "nearest_inflation": 1,
    "general": 1,
    "comparison": 1,
    "out_of_scope": 1
@@ -82,14 +82,14 @@
    "streak_down": 1,
    "streak_up": 1,
    "large_move": 1,
-   "sector": 5,
-   "fundamental": 5,
-   "macro": 2,
+   "sector": 4,
+   "fundamental": 4,
+   "macro": 1,
    "macro_advice": 1,
-   "nearest_valuation": 0,
-   "nearest_ma_cross": 0,
-   "nearest_rate": 0,
-   "nearest_inflation": 0,
+   "nearest_valuation": 1,
+   "nearest_ma_cross": 1,
+   "nearest_rate": 1,
+   "nearest_inflation": 1,
    "general": 1,
    "comparison": 1,
    "out_of_scope": 1

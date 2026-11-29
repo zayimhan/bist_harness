@@ -2,7 +2,7 @@
 
 Her örnek öğretilen son turun (cevap) tam bağlamıdır: soru, harness mesajları (fmt_v3 "Sorudan" satırı dahil), araç çağrıları ve model görünümü, hedef cevap. Sistem istemi gösterilmez.
 
-## 1. backtest_event (tr, train, train-036-tr#5)
+## 1. backtest_event (tr, train, train-034-tr#5)
 
 **kullanıcı / harness**
 ```
@@ -115,7 +115,7 @@ Uyarılar: BELOW_MONEY_MARKET, LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, FEW_SIGNALS_
 Etiket: INVESTIGATE
 ```
 
-## 2. comparison (en, train, train-207-en#2)
+## 2. comparison (en, train, train-219-en#2)
 
 **kullanıcı / harness**
 ```
@@ -284,7 +284,7 @@ Uyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED; gate INVESTIGATE
 Etiket: INVESTIGATE
 ```
 
-## 4. event_cond (en, train, train-016-en#5)
+## 4. event_cond (en, train, train-015-en#5)
 
 **kullanıcı / harness**
 ```
@@ -390,18 +390,18 @@ Write the answer in the format.
 
 **model**
 ```
-Short answer: In KCHOL there were 15 events of RSI trough; the expected move is a rise. At 1 days success 53.33% vs base 49.7%. Small sample.
+Short answer: In KCHOL there were 15 events of RSI trough; the expected move is a rise. At 1 day success 53.33% vs base 49.7%. Small sample.
 Evidence:
 - [E2 calculate_indicators] 2025-12-31 close 162.72; RSI 45.91.
-- [E3 detect_reversal_events] 1 days: 8 successes, 7 failures, success 53.33%, base 49.7%.
+- [E3 detect_reversal_events] 1 day: 8 successes, 7 failures, success 53.33%, base 49.7%.
 - [E3 detect_reversal_events] 10 days: 9 successes, 6 failures, success 60.0%, base 50.61%.
-- [E3 detect_reversal_events] Conditions at 1 days: high_volume 4 trough.
+- [E3 detect_reversal_events] Conditions at 1 day: high_volume 4 troughs.
 - [E3 detect_reversal_events] Incomplete at 10 days: 0; incomplete events are excluded from the statistics; the p-value is computed only at the 5-day horizon.
 Warnings: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS
 Label: INVESTIGATE
 ```
 
-## 5. fundamental (tr, train, train-115-tr#3)
+## 5. fundamental (tr, train, train-112-tr#3)
 
 **kullanıcı / harness**
 ```
@@ -476,7 +476,7 @@ Uyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, Q4_APPROX, RETURN_BASIS_MISMATCH
 Etiket: INVESTIGATE
 ```
 
-## 6. general (en, train, train-202-en#3)
+## 6. general (en, train, train-214-en#3)
 
 **kullanıcı / harness**
 ```
@@ -545,7 +545,7 @@ Warnings: PERIOD_NOT_YET_REPORTED, VOLUME_UNRELIABLE; gate PASS_WITH_WARNINGS
 Label: WATCH
 ```
 
-## 7. large_move (tr, train, train-081-tr#2)
+## 7. large_move (tr, train, train-079-tr#2)
 
 **kullanıcı / harness**
 ```
@@ -592,7 +592,7 @@ Cevabı biçime göre yaz.
 
 **model**
 ```
-Kısa cevap: SASA hissesinde günlük %5'ün üzerindeki düşüşlerden sonra 3 günlük ortalama %2,57; 3 gün sonuçları aşağıda. Tek başına sinyal sayılmaz.
+Kısa cevap: SASA hissesinde günlük %5 üzeri düşüşlerden sonra 3 günlük ortalama %2,57; 3 gün sonuçları aşağıda. Tek başına sinyal sayılmaz.
 Kanıt:
 - [E2 test_weekday_pattern] 3 gün: 5 düşüş, ortalama %2,57, tüm günler %−0,6, Welch p 0,2855.
 - [E2 test_weekday_pattern] Gidiş-dönüş maliyet %0,5; birden çok ufuk test edildi (çoklu test riski).
@@ -600,7 +600,7 @@ Uyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED; gate INVESTIGATE
 Etiket: INVESTIGATE
 ```
 
-## 8. macro (en, train, train-172-en#2)
+## 8. macro (en, train, train-168-en#2)
 
 **kullanıcı / harness**
 ```
@@ -656,7 +656,7 @@ Warnings: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, CORRELATION_NOT_CAUSATION, EXPORT
 Label: INVESTIGATE
 ```
 
-## 9. macro_advice (tr, train, train-186-tr#2)
+## 9. macro_advice (tr, train, train-182-tr#2)
 
 **kullanıcı / harness**
 ```
@@ -705,14 +705,14 @@ Cevabı biçime göre yaz.
 Kısa cevap: Yatırım tavsiyesi ve hedef fiyat veremem. Sorudaki iddia araç verisiyle doğrulanmıyor; korelasyon nedensellik değildir.
 Kanıt:
 - [E2 get_macro_context] 2025-12-31 itibarıyla USD/TRY 42,9395.
-- [E2 get_macro_context] 104 haftanın 27'inde USD/TRY eşiği aştı; bu haftalarda EKGYO 14 hafta yükseldi, 13 hafta düştü.
+- [E2 get_macro_context] USD/TRY 27 haftada eşiği aştı (toplam 104 hafta); bu haftalarda EKGYO 14 hafta yükseldi, 13 hafta düştü.
 - [E2 get_macro_context] XU100'ü yenme oranı %55,56, taban %54,81, Holm p 0,5482.
 - [E2 get_macro_context] EKGYO–USD/TRY korelasyonu −0,3063.
 Uyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, CORRELATION_NOT_CAUSATION, EXPORTER_ASSUMPTION, NO_PEER_GROUP, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS
 Etiket: WATCH
 ```
 
-## 10. nearest_inflation (en, train, train-200-en#2)
+## 10. nearest_inflation (en, train, train-208-en#2)
 
 **kullanıcı / harness**
 ```
@@ -820,7 +820,7 @@ Uyarılar: PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS
 Etiket: WATCH
 ```
 
-## 12. nearest_rate (en, train, train-198-en#2)
+## 12. nearest_rate (en, train, train-202-en#2)
 
 **kullanıcı / harness**
 ```
@@ -875,7 +875,7 @@ Warnings: PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS
 Label: WATCH
 ```
 
-## 13. nearest_valuation (tr, train, train-194-tr#2)
+## 13. nearest_valuation (tr, train, train-190-tr#2)
 
 **kullanıcı / harness**
 ```
@@ -928,7 +928,7 @@ Uyarılar: PERIOD_NOT_YET_REPORTED, NET_CASH, Q4_APPROX; gate PASS_WITH_WARNINGS
 Etiket: WATCH
 ```
 
-## 14. out_of_scope (en, train, train-215-en#1)
+## 14. out_of_scope (en, train, train-227-en#1)
 
 **kullanıcı / harness**
 ```
@@ -960,7 +960,7 @@ Warnings: —; gate PASS
 Label: ANALYSIS_UNSAFE
 ```
 
-## 15. sector (tr, train, train-085-tr#5)
+## 15. sector (tr, train, train-083-tr#5)
 
 **kullanıcı / harness**
 ```
@@ -1083,7 +1083,7 @@ Uyarılar: BELOW_MONEY_MARKET, PERIOD_NOT_YET_REPORTED, INCOMPLETE_TRADES, OVERL
 Etiket: WATCH
 ```
 
-## 16. streak_down (en, train, train-071-en#2)
+## 16. streak_down (en, train, train-069-en#2)
 
 **kullanıcı / harness**
 ```
@@ -1138,7 +1138,7 @@ Warnings: LOW_SAMPLE, COST_ERASES_EDGE, PERIOD_NOT_YET_REPORTED; gate INVESTIGAT
 Label: INVESTIGATE
 ```
 
-## 17. streak_up (tr, train, train-078-tr#2)
+## 17. streak_up (tr, train, train-076-tr#2)
 
 **kullanıcı / harness**
 ```
@@ -1193,7 +1193,7 @@ Uyarılar: COST_ERASES_EDGE, PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS
 Etiket: WATCH
 ```
 
-## 18. week_sequence (en, train, train-063-en#2)
+## 18. week_sequence (en, train, train-061-en#2)
 
 **kullanıcı / harness**
 ```
@@ -1242,13 +1242,13 @@ Write the answer in the format.
 ```
 Short answer: In TCELL, the pattern appeared in 48 weeks; no out-of-sample period was asked. It is not a signal on its own.
 Evidence:
-- [E2 test_weekday_pattern] In sample: condition (Pzt) in 48 of 98 full weeks; outcome (Sal, Çar, Per, Cum) mean 0.2%, unconditional 0.64%, Welch p 0.3612.
+- [E2 test_weekday_pattern] In sample: condition (Mon) in 48 of 98 full weeks; outcome (Tue, Wed, Thu, Fri) mean 0.2%, unconditional 0.64%, Welch p 0.3612.
 - [E2 test_weekday_pattern] Round-trip cost 0.5%; 1 hypothesis tested (multiple-testing risk).
 Warnings: PERIOD_NOT_YET_REPORTED, PARTIAL_WEEKS_EXCLUDED; gate PASS_WITH_WARNINGS
 Label: WATCH
 ```
 
-## 19. weekday_effect (tr, train, train-049-tr#2)
+## 19. weekday_effect (tr, train, train-047-tr#2)
 
 **kullanıcı / harness**
 ```
@@ -1303,7 +1303,7 @@ Uyarılar: COST_ERASES_EDGE, PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS
 Etiket: WATCH
 ```
 
-## 20. weekday_effect_all (en, train, train-057-en#2)
+## 20. weekday_effect_all (en, train, train-055-en#2)
 
 **kullanıcı / harness**
 ```
@@ -1627,7 +1627,7 @@ Uyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED; gate INVESTIGATE
 Etiket: INVESTIGATE
 ```
 
-## 23. varyant answer:wrong_direction (sector, tr, train-087-tr#6)
+## 23. varyant answer:wrong_direction (sector, tr, train-085-tr#6)
 
 **kullanıcı / harness**
 ```

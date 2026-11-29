@@ -133,20 +133,42 @@ v1 öğretmeni (`eval/teacher/generator.py`, `answers.py`, `templates.py`) bist-
   varsayılanı (docs/patterns.md), olay çalışmasında p yalnız 5 günde ve taban oran diğer ufuklarda
   `baseline`'da (cevap "p yalnız 5 günlük ufukta hesaplanır" der).
 
-**Üretim (2026-11-29, 890090d; `python finetune/build_data_v2.py`, `finetune/report_data_v2.py`):**
-`finetune/data_v2/` eğitim 1.200 / doğrulama 178 / test 178 örnek (180 / 27 / 27 senaryo, TR = EN),
-dolmayan kota yok; elenen 94 konuşma (uygun değil 47: sinyal/iyileşen çeyrek/p yok; sızıntı 43:
-araç çıktısında yalnız değerlendirme hissesi TUPRS/EREGL/THYAO grup üyesi olarak). Öğretilen cevap
-en çok 505 token (B8 tavanı 600), örnek en çok 6.543 token. Rapor `finetune/data_v2/report.md`,
-alt tür başına örnek konuşma `finetune/data_v2/samples.md`. Plandan sapmalar:
-- Grup kotaları §2'deki sayılardan farklı (teknik 40, takvim 36, sektör 30, temel 30, makro 18, en
-  yakın analiz 8, karşılaştırma 8, gösterge 5, kapsam dışı 5); doğrulama/test oransal olduğu için
-  en yakın analiz alt türleri (2'şer) bu bölümlerde 0'a yuvarlandı (karşılaştırmada test bölümünde
-  bu alt türler yok).
+**Üretim (2026-11-29, ilk: 890090d → a983e1d):** eğitim 1.200 / doğrulama 178 / test 178 örnek
+(180 / 27 / 27 senaryo). İncelemede bulunanlar ve düzeltmeler (kullanıcı kararı):
+- Dil karışması: EN cevaplarda zarftaki Türkçe gün kodları (Pzt…Cum) ve "1 days" (103 kez),
+  "1 successes/failures", "4 trough"; TR cevaplarda "Benchmark", Supertrend/Ichimoku/fiyat yönü
+  (up, above…) ve kararlılık kodu (stable…) İngilizce; TR'de sayıya kesmeli ek ("98 tam haftanın
+  48'inde"; ünlü uyumu sayının okunuşuna bağlı). Düzeltme 37c44a8: gün kodları cevap dilinde
+  kısaltmayla (`templates_v2.DAY_SHORT`), EN sayı-ad uyumu (`answers_v2.count`, `days_list`), TR
+  değer sözlükleri, kesmeli ek gerektirmeyen cümleler. Genel denetim `eval/teacher/lang_check.py`
+  (kodlar, alan adları, atıflar ve büyük harf kısaltmalar hariç): EN'de Türkçe karakter/gün/kalıp
+  sözcük, "1 + çoğul" ve "N≠1 + tekil" yok; TR'de İngilizce gün/kalıp sözcük, "sayı + çoğul ad" ve
+  kesmeli sayı eki yok. Testler: öğretmen örnekleri (alt tür × dil) ve tüm öğretilen cevaplar.
+- Kotalar (0a91253): en yakın analiz alt türleri eğitimde 2 → 6 senaryo; örnek toplamı ~1.200
+  kalsın diye en çok örnek üreten dört alt tür birer eksik (event 15, event_cond 15, sector 29,
+  fundamental 29). Doğrulama/test oransal küçültmede her alt türden en az 1 senaryo
+  (`MIN_QUOTAS`; önce 0'a yuvarlanan en yakın analiz, kapsam dışı ve large_move). Senaryo
+  192 / 28 / 28.
+
+**Yeniden üretim (2026-11-29):** `finetune/data_v2/` eğitim 1.228 / doğrulama 174 / test 174 örnek
+(192 / 28 / 28 senaryo, TR = EN), dolmayan kota yok, her bölümde 20 alt türün hepsi; elenen 94
+konuşma (uygun değil 47: sinyal/iyileşen çeyrek/p yok; sızıntı 43: araç çıktısında yalnız
+değerlendirme hissesi TUPRS/EREGL/THYAO grup üyesi olarak). Öğretilen cevap en çok 505 token (B8
+tavanı 600), örnek en çok 6.543 token. Rapor `finetune/data_v2/report.md`, alt tür başına örnek
+konuşma `finetune/data_v2/samples.md`. Plandan kalan sapmalar:
+- Grup kotaları §2'deki sayılardan farklı (teknik 38, takvim 36, sektör 29, temel 29, makro 18, en
+  yakın analiz 24, karşılaştırma 8, gösterge 5, kapsam dışı 5).
 - backtest_event yalnız yükseliş yönlü olaylarla (strateji alım yapar); seri ve büyük düşüş soruları
   tek dönemli ya da dönemsiz (kalıplarda örneklem dışı cümlesi yok).
 - Hata varyantı olasılıkları: ENTITY_MISMATCH %10, A4 karşıt örnek %8, v1 çağrı hatası %10, v1 cevap
   hatası %10 (uygulanamayan alt türde ideal).
+
+**Eğitim paketi:** `finetune/notebooks_v2.py` → `colab_train_v2.ipynb` (asıl) ve
+`kaggle_train_v2.ipynb` (yedek); ayarlar bist-ft ile aynı (test `tests/test_notebooks_v2.py`),
+yalnız doğrulama/checkpoint 25 → 20 adım (ücretsiz oturum kesilmesinde kayıp ≤ 20 adım; eğitim
+hiperparametresi değil). Kütüphaneler bist-ft eğitim sürümlerine sabit. Devam: son tam checkpoint
+(trainer_state, optimizer, scheduler, adapter dosyaları dolu), yarım olanlar `_incomplete/`.
+Adımlar `finetune/README.md` "bist-ft2".
 
 ## 2. Kotalar ve veri boyutu
 
