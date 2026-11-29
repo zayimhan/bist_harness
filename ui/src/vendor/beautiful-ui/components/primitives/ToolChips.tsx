@@ -1,4 +1,6 @@
 "use client";
+/* Beautiful UI (MIT, Copyright (c) 2026 Shane Levine) — slev12397/beautiful-ui@44a274e,
+ * components/primitives/ToolChips.tsx. bist-ui uyarlaması: `bist-ui:` yorumları; ADAPTED.md. */
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -112,9 +114,15 @@ export default function ToolChips({
   className,
   onOpenChange,
   onToggleRow,
+  instant = false,
+  onSelect,
 }: {
   /** Accepted for gallery/registry parity; ToolChips has no visual variants. */
   variant?: string;
+  /** bist-ui: tüm satırları beklemeden göster (canlı akış ve günlük görünümü) */
+  instant?: boolean;
+  /** bist-ui: chip'e tıklanınca satır etiketi (ör. zarfı aç) */
+  onSelect?: (label: string) => void;
   steps?: ToolStep[];
   diffs?: ToolDiff[];
   diffLines?: Record<string, ToolDiffLine[]>;
@@ -124,7 +132,7 @@ export default function ToolChips({
   onToggleRow?: (label: string, open: boolean) => void;
 } = {}) {
   const copy = { ...DEFAULT_LABELS, ...labels };
-  const [step, setStep] = useState(0);
+  const [timedStep, setStep] = useState(0);
   const [open, setOpen] = useState(true);
   const [openRows, setOpenRows] = useState<Set<string>>(new Set());
   /* Rendered in a body portal so animated/translated reply wrappers cannot
@@ -150,12 +158,13 @@ export default function ToolChips({
   const closePreview = (file: string) => () =>
     setPreview((current) => (current?.file === file ? null : current));
   const total = steps.length + 1; // rows, then diff chips
+  const step = instant ? total : timedStep; // bist-ui: anında gösterim
 
   useEffect(() => {
-    if (step >= total) return;
+    if (instant || timedStep >= total) return;
     const t = setTimeout(() => setStep((s) => s + 1), STEP_MS);
     return () => clearTimeout(t);
-  }, [step, total]);
+  }, [timedStep, total, instant]);
 
   const toggleRow = (label: string) =>
     setOpenRows((current) => {
@@ -218,6 +227,7 @@ export default function ToolChips({
                 </span>
                 <span className="shrink-0 text-[12.5px] font-medium text-ink">{row.label}</span>
                 <span
+                  onClick={onSelect ? (event) => { event.stopPropagation(); onSelect(row.label); } : undefined}
                   className={`inline-flex h-5.5 min-w-0 flex-1 cursor-pointer items-center truncate rounded-chip bg-field px-1.5
                     text-[11.5px] text-ink-2 shadow-hairline transition-colors duration-100 hover:bg-hover-2
                     ${row.mono ? "font-mono" : ""}`}
@@ -250,7 +260,7 @@ export default function ToolChips({
         </div>
 
       {/* file-diff chips */}
-      {step >= total && (
+      {step >= total && diffs.length > 0 && ( /* bist-ui: diff yoksa alan yok */
         <div className="mt-2.5 flex max-w-full flex-wrap gap-1.5 border-t border-line pt-2.5">
           {diffs.map((d, i) => (
             <span

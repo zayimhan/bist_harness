@@ -300,3 +300,22 @@ Toplam yaklaşık 12 saat çalışma; her commit öncesi `ruff format . ; ruff c
 4. İnceleme kaydı: `add_review` (log.json) + `logs/<aid>/reviews.jsonl` geçmişi. "Onayla / Reddet /
    Değiştir" seçenekleri ACCEPT / REJECT / MODIFY'a karşılık gelir; not tek başına da eklenebilir.
 5. Kullanılmayacak bileşenler, özellikle RecommendationCard (bölüm 6 gerekçesi).
+
+## 13. Uygulama notları
+
+- **(a) 225d67e** `harness/models.py`; **(b) 4d12bc4** arka uç (`src/bist/ui/`: server, runs, events,
+  view, cli), SSE, `EventModel`; sarmalayıcıyla/sarmalayıcısız 11 senaryo × 2 dil sonuç birebir aynı.
+  Canlı sonuç görünümü günlükten kurulur (canlı = sonradan açılan analiz).
+- **(c)** ön yüz `ui/` (Vite 8, React 19, Tailwind 4), build `src/bist/ui/static/` (≈0,8 MB, yalnız
+  latin ve latin-ext font alt kümeleri). Beautiful UI sabit commit 44a274e'den değiştirilmeden
+  alındı (79ab5fb), uyarlamalar `ui/src/vendor/beautiful-ui/ADAPTED.md`.
+- **Tasarımdan sapma:** §6'daki grafik için AllocationCard yerine kütüphane dışı `RateBars`. Neden:
+  AllocationCard bir bütünün parçalarını çizer (genişlikler toplamı %100); isabet ve taban oranı
+  bağımsız iki orandır, aynı çubukta parça gibi gösterilirse yanıltır. liveline zaman serisi ister.
+  RateBars aynı belirteçlerle iki bağımsız çubuk ve kaynak yolu (E-kimliği + zarf yolu) gösterir.
+- Kütüphane bileşenleri demo zamanlamasıyla (sabit animasyon sırası) yazılmış; canlı veri için
+  geriye uyumlu prop'lar eklendi (ThinkingState `working`, ToolChips `instant`/`onSelect`,
+  StreamingText `instant`/`onSource`, TaskRows `failed`, PromptBar model listesi ve `tools`).
+- Testler: `tests/test_ui_static.py` (build güncel, dış adres yok, ön yüz ve arka uç kodunda model/
+  durum/araç/etiket adı yok), `tests/test_ui_api.py`, `tests/test_ui_events.py`, mimari testi.
+- Elle: bist-ft ile canlı soru (TR) tarayıcıda; tüm istekler 127.0.0.1, konsol hatası yok.

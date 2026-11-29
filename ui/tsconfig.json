@@ -13,5 +13,5 @@
     "baseUrl": ".",
     "paths": { "@/*": ["src/vendor/beautiful-ui/*"] }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src"]
 }

@@ -1,4 +1,6 @@
 "use client";
+/* Beautiful UI (MIT, Copyright (c) 2026 Shane Levine) — slev12397/beautiful-ui@44a274e,
+ * components/primitives/TaskRows.tsx. bist-ui uyarlaması: `bist-ui:` yorumları; ADAPTED.md. */
 
 import { useEffect, useState } from "react";
 
@@ -83,7 +85,7 @@ export type TaskRow = {
   key: string;
   label: string;
   amount: string;
-  status: "done" | "running" | "sequence";
+  status: "done" | "running" | "sequence" | "failed"; // bist-ui: durağan failed
   step?: number;
   details: TaskDetail[];
 };
@@ -154,6 +156,7 @@ export default function TaskRows({
   const badgeFor = (row: TaskRow) => {
     if (row.status === "done") return <Badge tone="green">{CheckIcon}</Badge>;
     if (row.status === "running") return <SpinnerRing active>{row.step}</SpinnerRing>;
+    if (row.status === "failed") return <Badge tone="red">{XIcon}</Badge>; // bist-ui
     return row2 === "pending" ? (
       <SpinnerRing>{row.step}</SpinnerRing>
     ) : row2 === "failed" ? (
@@ -171,6 +174,12 @@ export default function TaskRows({
         </span>
       );
     if (row.status === "running") return null;
+    if (row.status === "failed") // bist-ui: durağan failed hapı (tekrar ikonu yok)
+      return (
+        <span className="inline-flex h-5.5 items-center rounded-full bg-red-tint px-2 text-[11.5px] font-medium text-red">
+          {copy.failed}
+        </span>
+      );
     return row2 === "failed" ? (
       <span className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-red-tint px-2 text-[11.5px] font-medium text-red" style={{ animation: "fade-in 200ms ease-out both" }}>
         {copy.failed} <span style={{ animation: "spin 1.2s linear infinite" }} className="flex">{RetryIcon}</span>

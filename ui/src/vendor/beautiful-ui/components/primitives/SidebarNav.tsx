@@ -1,20 +1,30 @@
 "use client";
+/* Beautiful UI (MIT, Copyright (c) 2026 Shane Levine) — slev12397/beautiful-ui@44a274e,
+ * components/primitives/SidebarNav.tsx. bist-ui uyarlaması: `bist-ui:` yorumları; ADAPTED.md. */
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { IconArrowBoxLeft } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconArrowBoxLeft";
-import { IconCheckmark1Small } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconCheckmark1Small";
-import { IconChevronDownSmall } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconChevronDownSmall";
-import { IconCrossSmall } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconCrossSmall";
-import { IconEditBig } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconEditBig";
-import { IconHome } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconHome";
-import { IconMagnifyingGlass } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconMagnifyingGlass";
-import { IconPlusMedium } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconPlusMedium";
-import { IconPopsicle2 } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconPopsicle2";
-import { IconSettingsGear1 } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconSettingsGear1";
-import { IconSidebarLeftArrow } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconSidebarLeftArrow";
-import { IconUserAdd } from "@central-icons-react/round-outlined-radius-2-stroke-2/IconUserAdd";
+import { Check, Database, EditPencil, Home, LogOut, NavArrowDown, Plus, Search, Settings, SidebarCollapse, UserPlus, Xmark } from "iconoir-react";
 import GlideMenu from "@/components/primitives/GlideMenu";
+
+/* bist-ui: ücretli @central-icons-react yerine iconoir-react (MIT; Beautiful UI README'sinin
+ * önerdiği değişim). Aynı `size` arayüzü korunur. */
+type IconProps = { size?: number; className?: string };
+const icon = (C: typeof Home) => ({ size = 16, className }: IconProps) => (
+  <C width={size} height={size} strokeWidth={1.8} className={className} />
+);
+const IconArrowBoxLeft = icon(LogOut);
+const IconCheckmark1Small = icon(Check);
+const IconChevronDownSmall = icon(NavArrowDown);
+const IconCrossSmall = icon(Xmark);
+const IconEditBig = icon(EditPencil);
+const IconHome = icon(Home);
+const IconMagnifyingGlass = icon(Search);
+const IconPlusMedium = icon(Plus);
+const IconPopsicle2 = icon(Database);
+const IconSettingsGear1 = icon(Settings);
+const IconSidebarLeftArrow = icon(SidebarCollapse);
+const IconUserAdd = icon(UserPlus);
 
 /* ─────────────────────────────────────────────────────────
  * SIDEBAR NAV

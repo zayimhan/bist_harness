@@ -1,4 +1,6 @@
 "use client";
+/* Beautiful UI (MIT, Copyright (c) 2026 Shane Levine) — slev12397/beautiful-ui@44a274e,
+ * components/primitives/StreamingText.tsx. bist-ui uyarlaması: `bist-ui:` yorumları; ADAPTED.md. */
 
 import { useEffect, useState } from "react";
 
@@ -12,7 +14,7 @@ const WORD_MS = 55;
 const HOLD_MS = 3400;
 
 /* one streamed word, or a `cite` placeholder that renders an inline source chip */
-export type StreamingToken = { text: string; cite?: boolean };
+export type StreamingToken = { text: string; cite?: boolean; source?: number }; // bist-ui: source
 
 const TOKENS: StreamingToken[] = [
   ..."Pistachio is your fastest-growing flavor — sales are up 23% this month and margins beat vanilla by 8 points."
@@ -42,22 +44,21 @@ const SOURCE_IMAGES = {
 export type StreamingSource = { name: string; domain: string; href: string; image: string };
 
 const SOURCES: StreamingSource[] = [
-  { name: "Scoop Data", domain: "scoopdata.io", href: "https://scoopdata.io/", image: SOURCE_IMAGES.scoop },
-  { name: "Trends Index", domain: "trends.google.com", href: "https://trends.google.com/trends/", image: SOURCE_IMAGES.trends },
-  { name: "Market Basket", domain: "marketbasket.io", href: "https://marketbasket.io/", image: SOURCE_IMAGES.market },
+  { name: "Scoop Data", domain: "scoopdata.io", href: "" /* bist-ui: demo dış bağlantısı kaldırıldı */, image: SOURCE_IMAGES.scoop },
+  { name: "Trends Index", domain: "trends.google.com", href: "" /* bist-ui: demo dış bağlantısı kaldırıldı */, image: SOURCE_IMAGES.trends },
+  { name: "Market Basket", domain: "marketbasket.io", href: "" /* bist-ui: demo dış bağlantısı kaldırıldı */, image: SOURCE_IMAGES.market },
 ];
 
 function sourceImage(source: StreamingSource) {
   return source.image;
 }
 
-function SourceChip({ source }: { source?: StreamingSource }) {
+function SourceChip({ source, onClick }: { source?: StreamingSource; onClick?: () => void }) {
   if (!source) return null;
+  const Tag = onClick ? "button" : "a"; // bist-ui: bağlantı yerine tıklama (yerel zarf)
   return (
-    <a
-      href={source.href}
-      target="_blank"
-      rel="noreferrer"
+    <Tag
+      {...(onClick ? { type: "button" as const, onClick } : { href: source.href, target: "_blank", rel: "noreferrer" })}
       className="ml-0 mr-1 inline-flex h-4.5 translate-y-[-1px] items-center gap-1 rounded-[5px]
         bg-inset pr-[3px] pl-[3px] align-middle font-mono text-[10.5px] text-ink-2 shadow-hairline
         transition-colors duration-150 hover:bg-hover hover:text-ink"
@@ -65,7 +66,7 @@ function SourceChip({ source }: { source?: StreamingSource }) {
     >
       <img src={sourceImage(source)} alt="" className="source-avatar size-3 rounded-[3px]" />
       <span>{source.domain}</span>
-    </a>
+    </Tag>
   );
 }
 
@@ -97,8 +98,14 @@ export default function StreamingText({
   fill = false,
   onDone,
   onFollowUp,
+  instant = false,
+  onSource,
 }: {
   variant?: string;
+  /** bist-ui: akış animasyonu olmadan tamamını göster */
+  instant?: boolean;
+  /** bist-ui: kaynak (chip veya liste satırı) tıklaması; verilirse dış bağlantı yok */
+  onSource?: (index: number) => void;
   /** the streamed tokens; `cite` tokens render an inline source chip */
   content?: StreamingToken[];
   /** cited sources shown in the chip, avatar stack, and expanded list */
@@ -116,11 +123,12 @@ export default function StreamingText({
   onFollowUp?: (text: string, index: number) => void;
 } = {}) {
   const l = { ...DEFAULT_LABELS, ...labels };
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(instant ? content.length : 0);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const done = count >= content.length;
 
   useEffect(() => {
+    if (instant) { setCount(content.length); return; } // bist-ui
     if (done && !loop) {
       onDone?.();
       return;
@@ -131,14 +139,15 @@ export default function StreamingText({
     );
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [count, done, loop]);
+  }, [count, done, loop, instant, content.length]);
 
   return (
     <div className={fill ? "w-full" : "min-h-[15.5rem] w-full max-w-95"}>
       <p className="text-[13px] leading-relaxed text-ink">
         {content.slice(0, count).map((token, i) =>
           token.cite ? (
-            <SourceChip key={i} source={sources[0]} />
+            <SourceChip key={i} source={sources[token.source ?? 0]}
+              onClick={onSource ? () => onSource(token.source ?? 0) : undefined} />
           ) : (
             <span key={i} className="inline">
               {token.text}{" "}
@@ -158,7 +167,7 @@ export default function StreamingText({
         className="mt-2 flex items-center gap-0.5 transition-opacity duration-400"
         style={{ opacity: done ? 1 : 0, pointerEvents: done ? "auto" : "none" }}
       >
-        {ACTION_ICONS.map((icon, i) => (
+        {!onSource && ACTION_ICONS.map((icon, i) => ( /* bist-ui: işlevsiz demo ikonları yok */
           <button
             key={i}
             type="button"
@@ -201,13 +210,13 @@ export default function StreamingText({
       >
         <div className="overflow-hidden">
           <div className="mt-1.5 flex flex-col rounded-[10px] bg-inset p-1 shadow-hairline">
-            {sources.map((source) => (
+            {sources.map((source, si) => (
               <a
                 key={source.domain}
-                href={source.href}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 rounded-[6px] px-1.5 py-1 text-[12px] text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
+                {...(onSource
+                  ? { role: "button", onClick: () => onSource(si) } /* bist-ui */
+                  : { href: source.href, target: "_blank", rel: "noreferrer" })}
+                className="flex cursor-pointer items-center gap-2 rounded-[6px] px-1.5 py-1 text-[12px] text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
               >
                 <img src={sourceImage(source)} alt="" className="source-avatar size-4 rounded-[4px]" />
                 <span className="animated-underline">{source.name}</span>
@@ -219,7 +228,7 @@ export default function StreamingText({
       </div>
 
       {/* follow-ups */}
-      <div
+      {followUps.length > 0 && <div /* bist-ui: öneri yoksa bölüm yok */
         className="mt-2.5 transition-opacity duration-400"
         style={{ opacity: done ? 1 : 0, pointerEvents: done ? "auto" : "none" }}
       >
@@ -246,7 +255,7 @@ export default function StreamingText({
             </button>
           ))}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

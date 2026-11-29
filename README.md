@@ -72,6 +72,26 @@ bist-ask --replay <analysis_id>          # kayıtlı analizi tekrar oynat (model
 `<soru>` ve `<analysis_id>` yer tutucudur; kendi sorunuzla ve çıktıdaki kimlikle değiştirin.
 Kurulum gerektirmeyen eşdeğeri: `python -m bist.harness.cli …`.
 
+### Yerel arayüz: `bist-ui`
+
+Aynı harness'in tarayıcı arayüzü (soru, canlı akış, sonuç ve kanıt; zarflar tıklanınca açılır).
+Tamamen yereldir: sunucu yalnız `127.0.0.1`'e bağlanır, sayfa dışarıya istek yapmaz (CSP). Derlenmiş
+ön yüz repoda (`src/bist/ui/static/`), çalıştırmak için node gerekmez. Ayrıntı:
+[docs/ui_design.md](docs/ui_design.md).
+
+```powershell
+pip install -e ".[ui]"
+bist-ui
+```
+
+Tarayıcıda `http://127.0.0.1:8765/` açılır (`bist-ui --port 8800 --no-browser`). Model listesi
+Ollama'daki modellerden gelir; harness biçimi `bist.harness.models` eşlemesinden (biçimi tanımlı
+olmayan model listede gösterilmez). Ön yüzü değiştirdikten sonra (node 22, bir kez `npm ci`):
+
+```powershell
+Set-Location ui; npm ci; npm run build; Set-Location ..
+```
+
 ## 4. Veri hazırlığı (internet gerekir, bir kez)
 
 Ham veri Git'e girmez (yalnız manifestler ve `data/reference/`); bu adımlar `data/raw/` altını üretir.
@@ -151,6 +171,8 @@ src/bist/
   analytics/     saf hesap fonksiyonları
   tools/         deterministik analiz araçları (zarf, görünüm, şema, kanıt paketi)
   harness/       router, planlar, politika, motor, RISK_GATE, doğrulayıcı, günlük, Ollama, CLI
+  ui/            bist-ui arka ucu (FastAPI, SSE) ve derlenmiş ön yüz (static/); çekirdek import etmez
+ui/              bist-ui ön yüz kaynağı (Vite, React, Tailwind; Beautiful UI bileşenleri, MIT)
 research/        senaryo raporları ve üretici
 finetune/        FT verisi, bölümler, Colab notebook, şablon testi
 eval/            soru setleri, golden, değerlendirme betikleri, sonuçlar

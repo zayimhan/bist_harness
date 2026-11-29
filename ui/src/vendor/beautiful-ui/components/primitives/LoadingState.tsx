@@ -1,4 +1,6 @@
 "use client";
+/* Beautiful UI (MIT, Copyright (c) 2026 Shane Levine) — slev12397/beautiful-ui@44a274e,
+ * components/primitives/LoadingState.tsx. bist-ui uyarlaması: `bist-ui:` yorumları; ADAPTED.md. */
 
 import { useEffect, useState } from "react";
 
@@ -78,7 +80,7 @@ export default function LoadingState({
    *  production (the local /public/subway-surfers.mp4 stays gitignored).
    *  Heavily compressed (288px, 20fps, no audio → ~265 KB, from 1.1 MB) to keep
    *  Blob data transfer down. */
-  videoSrc = "https://95dnc2a95qgwt9ff.public.blob.vercel-storage.com/subway-surfers-min.mp4",
+  videoSrc = "", // bist-ui: uzak video yok (çevrimdışı); Surfer varyantı kullanılmaz
 }: {
   label?: string;
   variant?: string;

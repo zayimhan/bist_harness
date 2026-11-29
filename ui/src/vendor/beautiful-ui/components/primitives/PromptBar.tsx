@@ -1,4 +1,6 @@
 "use client";
+/* Beautiful UI (MIT, Copyright (c) 2026 Shane Levine) — slev12397/beautiful-ui@44a274e,
+ * components/primitives/PromptBar.tsx. bist-ui uyarlaması: `bist-ui:` yorumları; ADAPTED.md. */
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createShader, playSweep, accentChain, ACCENTS } from "glimm";
@@ -149,8 +151,21 @@ export default function PromptBar({
   tall = false,
   placeholder,
   onSend,
+  models,
+  modelKey,
+  onModelChange,
+  tools = true,
+  disabled = false,
 }: {
   variant?: string;
+  /** bist-ui: model menüsü veriden (verilmezse demo listesi) */
+  models?: { key: string; name: string; tag: string }[];
+  modelKey?: string;
+  onModelChange?: (key: string) => void;
+  /** bist-ui: false -> +, @ kaynak, / komut ve dikte kapalı (yalnız metin ve model) */
+  tools?: boolean;
+  /** bist-ui: koşu sürerken gönderim kilidi */
+  disabled?: boolean;
   /** the self-running walkthrough; turn off when embedding in a real surface */
   demo?: boolean;
   /** hero sizing: a multi-line input with controls on their own row */
@@ -163,7 +178,9 @@ export default function PromptBar({
   const [dismissed, setDismissed] = useState(false);
   const [plusOpen, setPlusOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
-  const [model, setModel] = useState(MODELS[1]);
+  const MODEL_LIST = models && models.length ? models : MODELS; // bist-ui
+  const [pickedModel, setModel] = useState(MODEL_LIST[1] ?? MODEL_LIST[0]);
+  const model = MODEL_LIST.find((m) => m.key === (modelKey ?? pickedModel.key)) ?? MODEL_LIST[0];
   const [attachments, setAttachments] = useState<string[]>([]);
   const [connected, setConnected] = useState(false);
   const [active, setActive] = useState(0);
@@ -196,7 +213,7 @@ export default function PromptBar({
     if (auto && event.target === inputRef.current) setDraft("");
   };
 
-  const token = dismissed ? null : parseToken(draft);
+  const token = dismissed || !tools ? null : parseToken(draft); // bist-ui: tools
   const menu: "at" | "slash" | null = plusOpen ? "at" : token?.kind ?? null;
   const query = plusOpen ? "" : token?.query ?? "";
 
@@ -221,7 +238,7 @@ export default function PromptBar({
 
   /* same gliding highlight in the model menu — floats to the hovered
    * row, falling back to the currently-selected model */
-  const modelIndex = MODELS.findIndex((m) => m.key === model.key);
+  const modelIndex = MODEL_LIST.findIndex((m) => m.key === model.key);
   useLayoutEffect(() => {
     if (!modelOpen) return;
     const target = modelRowRefs.current[modelHovered ?? modelIndex];
@@ -301,8 +318,9 @@ export default function PromptBar({
     });
   };
 
-  const selectModel = (next: (typeof MODELS)[number]) => {
+  const selectModel = (next: (typeof MODEL_LIST)[number]) => {
     setModel(next);
+    onModelChange?.(next.key); // bist-ui
     setModelOpen(false);
     if (next.key === "sprinkles-5") celebrate();
   };
@@ -391,7 +409,7 @@ export default function PromptBar({
     inputRef.current?.focus();
   };
 
-  const canSend = draft.trim().length > 0 || attachments.length > 0;
+  const canSend = !disabled && (draft.trim().length > 0 || attachments.length > 0); // bist-ui
   const send = () => {
     if (!canSend) return;
     onSend?.(draft.trim());
@@ -502,7 +520,7 @@ export default function PromptBar({
                 "top 220ms cubic-bezier(0.23,1,0.32,1), height 220ms cubic-bezier(0.23,1,0.32,1), opacity 150ms ease",
             }}
           />
-          {MODELS.map((m, i) => (
+          {MODEL_LIST.map((m, i) => (
             <button
               key={m.key}
               type="button"
@@ -596,6 +614,8 @@ export default function PromptBar({
               setPlusOpen((current) => !current);
               inputRef.current?.focus();
             }}
+            disabled={!tools} /* bist-ui: tools=false -> görünmez yer tutucu */
+            style={tools ? undefined : { visibility: "hidden" }}
             className={`flex size-7 shrink-0 items-center justify-center justify-self-start text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover hover:text-ink active:scale-[0.94] ${
               pill ? "rounded-full" : "rounded-[8px]"
             } ${plusOpen ? "bg-hover text-ink" : ""} ${wide ? "col-start-1 row-start-2" : "col-start-1 row-start-1"}`}
@@ -668,6 +688,8 @@ export default function PromptBar({
             type="button"
             aria-label={listening ? "Stop dictation" : "Start dictation"}
             aria-pressed={listening}
+            disabled={!tools} /* bist-ui */
+            style={tools ? undefined : { visibility: "hidden" }}
             onClick={() => setListening((current) => !current)}
             className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-150 active:scale-[0.94] ${
               pill ? "rounded-full" : "rounded-[8px]"

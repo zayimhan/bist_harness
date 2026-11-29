@@ -1,4 +1,6 @@
 "use client";
+/* Beautiful UI (MIT, Copyright (c) 2026 Shane Levine) — slev12397/beautiful-ui@44a274e,
+ * components/primitives/ThinkingState.tsx. bist-ui uyarlaması: `bist-ui:` yorumları; ADAPTED.md. */
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
@@ -61,9 +63,9 @@ const VARIANTS: Record<
     done: "Searched the web",
     query: "best waffle cone supplier",
     rows: [
-      { primary: "Joy Cone", secondary: "joycone.com", href: "https://joycone.com/fs_products/waffle-cones/" },
-      { primary: "WebstaurantStore", secondary: "webstaurantstore.com", href: "https://www.webstaurantstore.com/ice-cream-shop-supplies.html" },
-      { primary: "The Konery", secondary: "thekonery.com", href: "https://www.thekonery.com/" },
+      { primary: "Joy Cone", secondary: "joycone.com", href: "" /* bist-ui: demo dış bağlantısı kaldırıldı */ },
+      { primary: "WebstaurantStore", secondary: "webstaurantstore.com", href: "" /* bist-ui: demo dış bağlantısı kaldırıldı */ },
+      { primary: "The Konery", secondary: "thekonery.com", href: "" /* bist-ui: demo dış bağlantısı kaldırıldı */ },
     ],
   },
   Coding: {
@@ -97,8 +99,11 @@ export default function ThinkingState({
   active,
   done,
   icon,
+  working: live,
 }: {
   variant?: string;
+  /** bist-ui: canlı mod — verilirse zaman çizelgesi yerine bu durum kullanılır (tüm satırlar görünür) */
+  working?: boolean;
   onSettled?: () => void;
   /** override the built-in trace content (keeps the primitive reusable) */
   rows?: Row[];
@@ -107,7 +112,8 @@ export default function ThinkingState({
   /** override the header glyph (defaults to the sparkle) */
   icon?: ReactNode;
 }) {
-  const stage = useSequence(STAGES);
+  const timed = useSequence(STAGES);
+  const stage = live === undefined ? timed : live ? 2 : 4; // bist-ui: canlı mod
   const [manualExpanded, setManualExpanded] = useState<boolean | null>(null);
   const [selectedTool, setSelectedTool] = useState<string | null>(null);
   const base = VARIANTS[variant] ?? VARIANTS.Steps;
@@ -117,10 +123,11 @@ export default function ThinkingState({
     active: active ?? base.active,
     done: done ?? base.done,
   };
-  const autoExpanded = stage >= 1 && stage < 4;
+  const autoExpanded = live !== undefined ? live : stage >= 1 && stage < 4; // bist-ui
   const expanded = manualExpanded ?? autoExpanded;
   const working = stage < 3;
-  const visible = stage < 2 ? 0 : stage === 2 ? Math.min(2, v.rows.length) : v.rows.length;
+  const visible = live !== undefined ? v.rows.length // bist-ui: canlı modda tüm satırlar
+    : stage < 2 ? 0 : stage === 2 ? Math.min(2, v.rows.length) : v.rows.length;
   const traceRef = useRef<HTMLDivElement>(null);
   const [lineHeight, setLineHeight] = useState(0);
   useLayoutEffect(() => {
