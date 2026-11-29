@@ -1,4 +1,6 @@
 "use client";
+/* Beautiful UI (MIT, Copyright (c) 2026 Shane Levine) — slev12397/beautiful-ui@44a274e,
+ * components/primitives/RecordsTable.tsx. bist-ui uyarlaması: `bist-ui:` yorumları; ADAPTED.md. */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import GlideMenu from "@/components/primitives/GlideMenu";
@@ -431,9 +433,35 @@ function InputPicker({
   );
 }
 
-export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { rows?: RecordRow[]; fill?: boolean; variant?: string }) {
+/* bist-ui: başlık metinleri, durum etiketleri, satır açma ve salt okunur mod (CRM demo menüleri kapalı) */
+export type RecordsTableLabels = { company: string; categories: string; last: string; strength: string; links: string; count: string };
+const DEFAULT_RECORD_LABELS: RecordsTableLabels = { company: "Company", categories: "Categories", last: "Last interaction", strength: "Connection strength", links: "Links", count: "count" };
+
+export default function RecordsTable({
+  rows = INITIAL_ROWS,
+  fill = false,
+  labels,
+  strengthLabels,
+  onOpen,
+  readOnly = false,
+  defaultSort,
+}: {
+  rows?: RecordRow[];
+  fill?: boolean;
+  variant?: string;
+  labels?: Partial<RecordsTableLabels>;
+  strengthLabels?: Partial<Record<Strength, string>>;
+  /** verilirse ad ve bağlantı hücresi dış adrese değil bu geri çağrıya gider */
+  onOpen?: (id: string) => void;
+  /** özellik/hesap/AI menüleri ve alt bilgi satırı kapalı */
+  readOnly?: boolean;
+  /** ilk sıralama (ör. en yeni kayıt önce) */
+  defaultSort?: { key: SortKey; dir: 1 | -1 };
+}) {
+  const L = { ...DEFAULT_RECORD_LABELS, ...labels };
+  const strengthLabel = (s: Strength) => strengthLabels?.[s] ?? STRENGTH[s].label;
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "name", dir: 1 });
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>(defaultSort ?? { key: "name", dir: 1 }); // bist-ui
   const [columnWidths, setColumnWidths] = useState(DEFAULT_COLUMN_WIDTHS);
   const [actionColumnWidth, setActionColumnWidth] = useState(100);
   const [columnWidthsLocked, setColumnWidthsLocked] = useState(false);
@@ -541,6 +569,7 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
   }, [prop, addOpen, tableMenuOpen]);
 
   const openProp = (col: string) => (event: React.MouseEvent) => {
+    if (readOnly) return; // bist-ui
     const th = (event.currentTarget as Element).closest("th");
     if (!th) return;
     setAddOpen(null);
@@ -648,14 +677,14 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               <th className={`records-header-cell records-sticky-cell ${prop?.col === "Company" ? "is-colsel" : ""}`}>
                 <div className="records-company-header" style={{ cursor: "pointer" }} onClick={(event) => openProp("Company")(event)}>
                   <Checkbox checked={allSelected} mixed={partiallySelected} onChange={toggleAll} label="Select all companies" />
-                  <span>Company</span>
+                  <span>{L.company}</span>
                 </div>
                 <span role="separator" aria-orientation="vertical" aria-label="Resize Company column" className={`records-resize-handle ${resizingColumn === "company" ? "is-resizing" : ""}`} onPointerDown={startColumnResize("company", 180)} />
               </th>
-              <HeaderCell label="Categories" selected={prop?.col === "Categories"} onPick={openProp("Categories")} sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("categories")} resizing={resizingColumn === "categories"} icon={<Icon size={15}>{TYPE_GLYPHS["Multi select"]}</Icon>} />
-              <HeaderCell label="Last interaction" selected={prop?.col === "Last interaction"} onPick={openProp("Last interaction")} sortKey="last" sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("last")} resizing={resizingColumn === "last"} icon={<Icon size={15}>{TYPE_GLYPHS.Date}</Icon>} />
-              <HeaderCell label="Connection strength" selected={prop?.col === "Connection strength"} onPick={openProp("Connection strength")} sortKey="strength" sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("strength")} resizing={resizingColumn === "strength"} icon={<Icon size={15}>{TYPE_GLYPHS["Single select"]}</Icon>} />
-              <HeaderCell label="Links" selected={prop?.col === "Links"} onPick={openProp("Links")} sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("links")} resizing={resizingColumn === "links"} icon={<Icon size={15}>{TYPE_GLYPHS.URL}</Icon>} />
+              <HeaderCell label={L.categories} selected={prop?.col === "Categories"} onPick={openProp("Categories")} sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("categories")} resizing={resizingColumn === "categories"} icon={<Icon size={15}>{TYPE_GLYPHS["Multi select"]}</Icon>} />
+              <HeaderCell label={L.last} selected={prop?.col === "Last interaction"} onPick={openProp("Last interaction")} sortKey="last" sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("last")} resizing={resizingColumn === "last"} icon={<Icon size={15}>{TYPE_GLYPHS.Date}</Icon>} />
+              <HeaderCell label={L.strength} selected={prop?.col === "Connection strength"} onPick={openProp("Connection strength")} sortKey="strength" sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("strength")} resizing={resizingColumn === "strength"} icon={<Icon size={15}>{TYPE_GLYPHS["Single select"]}</Icon>} />
+              <HeaderCell label={L.links} selected={prop?.col === "Links"} onPick={openProp("Links")} sort={sort} onSort={toggleSort} onResizeStart={startColumnResize("links")} resizing={resizingColumn === "links"} icon={<Icon size={15}>{TYPE_GLYPHS.URL}</Icon>} />
               {aiAdded && (
                 <th ref={aiThRef} className={`records-header-cell ${prop?.col === AI_LABEL ? "is-colsel" : ""}`}>
                   <button type="button" className="records-header-button" onClick={openProp(AI_LABEL)}>
@@ -666,7 +695,7 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
                 </th>
               )}
               <th className="records-header-cell">
-                <div className="flex h-[35px] items-center gap-1 px-2">
+                <div className="flex h-[35px] items-center gap-1 px-2" style={readOnly ? { visibility: "hidden" } : undefined}>
                   <button
                     type="button"
                     aria-label="New property"
@@ -709,11 +738,11 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               const selectedRow = selected.has(row.id);
               const strength = STRENGTH[row.strength];
               return <tr key={row.id} className={`records-row ${selectedRow ? "is-selected" : ""}`}>
-                <td className={`records-cell records-sticky-cell records-company-cell ${prop?.col === "Company" ? "is-colsel" : ""}`}><span className="records-rownum">{index + 1}</span><Checkbox checked={selectedRow} onChange={() => toggleRow(row.id)} label={`Select ${row.name}`} /><span className="records-company-mark">{row.name.slice(0, 1).toUpperCase()}</span><a href={row.website ? `https://${row.website}` : "#"} onClick={(event) => !row.website && event.preventDefault()} title={row.name} className={`records-company-name ${row.website ? "has-link" : ""}`}>{row.name}</a></td>
+                <td className={`records-cell records-sticky-cell records-company-cell ${prop?.col === "Company" ? "is-colsel" : ""}`}><span className="records-rownum">{index + 1}</span><Checkbox checked={selectedRow} onChange={() => toggleRow(row.id)} label={`Select ${row.name}`} /><span className="records-company-mark">{row.name.slice(0, 1).toUpperCase()}</span>{onOpen ? <a href="#" onClick={(event) => { event.preventDefault(); onOpen(row.id); }} title={row.name} className="records-company-name has-link">{row.name}</a> : <a href={row.website ? "#" /* bist-ui: dış bağlantı kurulmaz (çevrimdışı) */ : "#"} onClick={(event) => !row.website && event.preventDefault()} title={row.name} className={`records-company-name ${row.website ? "has-link" : ""}`}>{row.name}</a>}</td>
                 <td className={`records-cell ${prop?.col === "Categories" ? "is-colsel" : ""}`}>{isCalc("Categories", index) ? <CalcCell /> : <TagList tags={row.tags} />}</td>
                 <td className={`records-cell ${row.last === "No contact" ? "records-muted" : ""} ${prop?.col === "Last interaction" ? "is-colsel" : ""}`}>{isCalc("Last interaction", index) ? <CalcCell /> : row.last}</td>
-                <td className={`records-cell ${prop?.col === "Connection strength" ? "is-colsel" : ""}`}>{isCalc("Connection strength", index) ? <CalcCell /> : <span className="records-strength"><span className="records-strength-dot" style={{ background: strength.color }} />{strength.label}</span>}</td>
-                <td className={`records-cell ${prop?.col === "Links" ? "is-colsel" : ""}`}>{isCalc("Links", index) ? <CalcCell /> : row.website ? <a className="records-link" href={`https://${row.website}`} title={row.website} target="_blank" rel="noreferrer"><span className="records-link-label">{row.website}</span><Icon size={12}><path d="M14 5h5v5M19 5l-8 8" /></Icon></a> : <span className="records-muted">—</span>}</td>
+                <td className={`records-cell ${prop?.col === "Connection strength" ? "is-colsel" : ""}`}>{isCalc("Connection strength", index) ? <CalcCell /> : <span className="records-strength"><span className="records-strength-dot" style={{ background: strength.color }} />{strengthLabel(row.strength)}</span>}</td>
+                <td className={`records-cell ${prop?.col === "Links" ? "is-colsel" : ""}`}>{isCalc("Links", index) ? <CalcCell /> : row.website && onOpen ? <span className="records-link font-mono" title={row.website}><span className="records-link-label">{row.website}</span></span> : row.website ? <a className="records-link" href={"#" /* bist-ui: dış bağlantı kurulmaz (çevrimdışı) */} title={row.website} target="_blank" rel="noreferrer"><span className="records-link-label">{row.website}</span><Icon size={12}><path d="M14 5h5v5M19 5l-8 8" /></Icon></a> : <span className="records-muted">—</span>}</td>
                 {aiAdded && (
                   <td className={`records-cell ${prop?.col === AI_LABEL ? "is-colsel" : ""}`}>
                     {calc?.col === AI_LABEL ? (index < calc.resolved ? competitorsFor(index) : <CalcCell />) : aiDone ? competitorsFor(index) : <span className="records-muted">—</span>}
@@ -723,7 +752,7 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               </tr>;
             })}
           </tbody>
-          <tfoot>
+          {!readOnly && <tfoot>
             <tr className="records-calculation-row">
               <td className="records-cell records-sticky-cell">
                 <span className="records-footer-value records-calculation-label"><span className="records-calculation-number">{rows.length}</span> count</span>
@@ -739,7 +768,7 @@ export default function RecordsTable({ rows = INITIAL_ROWS, fill = false }: { ro
               {aiAdded && <td className="records-cell records-muted"><span className="records-footer-value">{aiDone ? `${rows.length} filled` : "—"}</span></td>}
               <td className="records-cell" />
             </tr>
-          </tfoot>
+          </tfoot>}
         </table>
       </div>
 

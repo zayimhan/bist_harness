@@ -1,12 +1,14 @@
 // Ana ekran (adım c): soru paneli, canlı akış, sonuç ve kanıt; zarf paneli (CodeBlock).
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { SegmentedControl } from "@/components/atoms/SegmentedControl";
 import CodeBlock from "@/components/primitives/CodeBlock";
 
 import { AppLayout, ErrorNotice } from "../components/custom";
 import { getEnvelope, getHealth, startRun, streamRun } from "../data/api";
 import { applyEvent, emptyLive, type LiveState } from "../data/live";
 import type { Health } from "../data/types";
+import { HistoryList, SavedAnalysis } from "./HistoryPage";
 import { T } from "./i18n";
 import LiveStream from "./LiveStream";
 import QuestionPanel, { type Options } from "./QuestionPanel";
@@ -21,6 +23,8 @@ export default function App() {
   const [options, setOptions] = useState<Options>({ model: "", setup: "D", asOf: "" });
   const [live, setLive] = useState<LiveState | null>(null);
   const [drawer, setDrawer] = useState<Drawer>(null);
+  const [page, setPage] = useState<string>(T.pageAsk);
+  const [opened, setOpened] = useState<string | null>(null);
   const liveEnvelopes = useRef<Map<string, unknown>>(new Map());
 
   useEffect(() => {
@@ -38,6 +42,7 @@ export default function App() {
     async (question: string) => {
       setError(null);
       setDrawer(null);
+      setPage(T.pageAsk);
       liveEnvelopes.current = new Map();
       setLive(emptyLive());
       try {
@@ -56,12 +61,12 @@ export default function App() {
 
   const openEnvelope = useCallback(
     async (eid: string) => {
-      const local = liveEnvelopes.current.get(eid);
-      const aid = live?.result?.analysis_id;
+      const local = page === T.pageAsk ? liveEnvelopes.current.get(eid) : undefined;
+      const aid = page === T.pageAsk ? live?.result?.analysis_id : opened;
       const envelope = local ?? (aid ? await getEnvelope(aid, eid) : null);
       if (envelope) setDrawer({ eid, text: JSON.stringify(envelope, null, 1) });
     },
-    [live],
+    [live, page, opened],
   );
 
   return (
@@ -70,6 +75,7 @@ export default function App() {
         <div className="flex items-baseline gap-3">
           <span className="text-[14px] font-semibold">{T.title}</span>
           <span className="text-[12px] text-ink-3">{T.subtitle}</span>
+          <SegmentedControl className="ml-auto" options={[T.pageAsk, T.pageHistory]} value={page} onChange={(p) => { setPage(p); setDrawer(null); }} />
         </div>
       }
       left={<QuestionPanel health={health} options={options} onOptions={setOptions} onAsk={ask} running={!!live?.running} />}
@@ -77,9 +83,13 @@ export default function App() {
         <>
           {error && <ErrorNotice title={T.error}>{error}</ErrorNotice>}
           {live?.error && <ErrorNotice title={live.error.error}>{live.error.message}</ErrorNotice>}
-          {live && <LiveStream live={live} onOpenEnvelope={openEnvelope} />}
-          {live?.result && <ResultView view={live.result.view} onOpenEnvelope={openEnvelope} />}
-          {live?.result && (
+          {page === T.pageHistory && !opened && <HistoryList onOpen={setOpened} />}
+          {page === T.pageHistory && opened && (
+            <SavedAnalysis aid={opened} decisions={health?.review_decisions ?? []} onBack={() => setOpened(null)} onOpenEnvelope={openEnvelope} />
+          )}
+          {page === T.pageAsk && live && <LiveStream live={live} onOpenEnvelope={openEnvelope} />}
+          {page === T.pageAsk && live?.result && <ResultView view={live.result.view} onOpenEnvelope={openEnvelope} />}
+          {page === T.pageAsk && live?.result && (
             <ReviewPanel
               aid={live.result.analysis_id}
               view={live.result.view}

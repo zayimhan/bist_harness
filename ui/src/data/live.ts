@@ -93,3 +93,15 @@ export function applyEvent(s: LiveState, e: RunEvent): LiveState {
       return { ...s, other: [...s.other, e] };
   }
 }
+
+/** Kayıtlı analizden aynı akış görünümü: zaman çizelgesi olaylara çevrilip aynı indirgeyiciden
+ *  geçer (canlı ve kayıtlı görünüm tek kod yolu). */
+export function liveFromView(aid: string, view: AnalysisView): LiveState {
+  let s: LiveState = { ...emptyLive(), route: view.route };
+  let seq = 0;
+  for (const item of view.timeline) {
+    if (item.kind === "state" && item.state) s = applyEvent(s, { seq: seq++, t: 0, type: "state", state: item.state });
+    s = applyEvent(s, { seq: seq++, t: 0, type: "message", ...item, message: { content: item.content ?? "" } });
+  }
+  return { ...s, running: false, waiting: false, result: { analysis_id: aid, view } };
+}

@@ -20,6 +20,37 @@ export const getHealth = () => fetch("/api/health").then((r) => json<Health>(r))
 export const getAnalysis = (aid: string) =>
   fetch(`/api/analyses/${encodeURIComponent(aid)}`).then((r) => json<AnalysisView>(r));
 
+export type Summary = {
+  analysis_id: string;
+  question: string;
+  as_of: string | null;
+  model: string;
+  format: string | null;
+  setup: string | null;
+  lang: string | null;
+  gate: string | null;
+  label: string | null;
+  delivered_by: string;
+  review: string;
+  source: string | null;
+  written: number;
+};
+
+export const getAnalyses = (limit = 200, offset = 0, q = "") =>
+  fetch(`/api/analyses?limit=${limit}&offset=${offset}&q=${encodeURIComponent(q)}`).then((r) =>
+    json<{ total: number; rows: Summary[] }>(r),
+  );
+
+export type ReplayResult = {
+  analysis_id: string;
+  replay_ok: boolean;
+  mismatches: string[];
+  rows: { key: string; label: string; ok: boolean; detail: string[] }[];
+};
+
+export const postReplay = (aid: string) =>
+  fetch(`/api/analyses/${encodeURIComponent(aid)}/replay`, { method: "POST" }).then((r) => json<ReplayResult>(r));
+
 export const getEnvelope = (aid: string, eid: string) =>
   fetch(`/api/analyses/${encodeURIComponent(aid)}/envelopes/${encodeURIComponent(eid)}`).then((r) =>
     json<Record<string, unknown>>(r),

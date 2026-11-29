@@ -325,3 +325,11 @@ Toplam yaklaşık 12 saat çalışma; her commit öncesi `ruff format . ; ruff c
   Ön yüz ApprovalCard (1: karar + "Yalnız not", 2: not), geçmiş ThinkingState satırları. Test
   `tests/test_ui_reviews.py`: önceki satırlar bayt bayt aynı, log.json'da yalnız `human_review`
   değişir, mesajlar/zarflar aynı, replay sonucu aynı. Elle: canlı koşuda yalnız not kaydı.
+- **(e)** Günlük listesi `GET /api/analyses` (yeniden eskiye, `q` metin süzgeci, okunamayan günlük
+  atlanır, özetler değişiklik zamanına göre önbellekte) ve `POST /api/analyses/{aid}/replay`
+  (`harness.log.replay`; satırlar: çalıştırılan her zarf aynı/farklı + zarfa bağlanmayan farklar).
+  Ön yüz: başlıkta SegmentedControl (Soru | Geçmiş), RecordsTable (salt okunur; ad hücresi analizi
+  açar; sütun başlıkları ve inceleme etiketleri prop), kayıtlı analiz canlı akışla **aynı**
+  bileşenlerle (zaman çizelgesi aynı indirgeyiciden geçer: `liveFromView`), inceleme ve replay
+  (TaskRows). Arayüzden başlatılan koşularda model adı `canonical` ("bist-ft:latest" -> "bist-ft").
+  Elle: 884 günlük listelendi, THYAO analizi açıldı, replay AYNI.

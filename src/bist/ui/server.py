@@ -7,6 +7,8 @@
     GET  /api/analyses/{aid}               görünüm modeli (karar günlüğünden)
     GET  /api/analyses/{aid}/envelopes/{eid}  tam zarf
     POST /api/analyses/{aid}/review        {decision?, note?} insan incelemesi (yalnız ekleme)
+    GET  /api/analyses?limit=&offset=&q=   karar günlüğü listesi (yeniden eskiye)
+    POST /api/analyses/{aid}/replay        harness.log.replay: zarflar ve kararlar yeniden üretilir
 
 Her yanıtta CSP: tarayıcı yalnız bu sunucuya bağlanır (çevrimdışı güvence).
 """
@@ -28,7 +30,7 @@ from bist.harness.llm import DEFAULT_MODEL
 from bist.harness.models import UnknownModelError, format_for
 from bist.ui import reviews
 from bist.ui.runs import ModelFactory, RunManager, ollama_model
-from bist.ui.view import analysis_view
+from bist.ui.view import analysis_view, replay_rows, summary
 
 STATIC = Path(__file__).resolve().parent / "static"
 CSP = ("default-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; "
@@ -127,6 +129,33 @@ def create_app(model_factory: ModelFactory = ollama_model, logs: Path = hlog.LOG
 
         return StreamingResponse(stream(), media_type="text/event-stream",
                                  headers={"Cache-Control": "no-cache"})  # fmt: skip
+
+    cache: dict[str, tuple[float, dict]] = {}
+
+    @app.get("/api/analyses")
+    def analyses(limit: int = 200, offset: int = 0, q: str = "") -> dict:
+        paths = sorted(logs.glob("*/log.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+        rows = []
+        for path in paths:
+            mtime = path.stat().st_mtime
+            hit = cache.get(str(path))
+            if not hit or hit[0] != mtime:
+                try:
+                    hit = (mtime, summary(json.loads(path.read_text(encoding="utf-8"))))
+                except (OSError, ValueError):
+                    continue
+                cache[str(path)] = hit
+            rows.append({**hit[1], "analysis_id": hit[1]["analysis_id"] or path.parent.name,
+                         "written": mtime})  # fmt: skip
+        if q:
+            rows = [r for r in rows if q.lower() in json.dumps(r, ensure_ascii=False).lower()]
+        return {"total": len(rows), "rows": rows[offset : offset + limit]}
+
+    @app.post("/api/analyses/{aid}/replay")
+    def replay(aid: str) -> dict:
+        log, _, _ = _load(aid)
+        out = hlog.replay(aid, logs)
+        return {**out, "rows": replay_rows(log, out)}
 
     def _load(aid: str):
         try:

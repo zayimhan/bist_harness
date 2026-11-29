@@ -13,6 +13,7 @@ Tüm uyarlamalar geriye uyumludur (yeni prop verilmezse kütüphanenin davranı�
 | primitives/LoadingState.tsx | Varsayılan uzak video (`videoSrc`) kaldırıldı | Çevrimdışı; Surfer varyantı kullanılmaz |
 | primitives/PromptBar.tsx | `models`/`modelKey`/`onModelChange` (model menüsü veriden), `tools={false}` (+, @, /, dikte kapalı), `disabled` (koşu sürerken) | Model listesi Ollama'dan; demo araçlarının karşılığı yok |
 | primitives/ApprovalCard.tsx | `onSubmitted(answers, custom)`: serbest metin cevapları da iletilir (ikinci argüman) | İnsan incelemesinin notu |
+| primitives/RecordsTable.tsx | `labels` (sütun başlıkları), `strengthLabels`, `onOpen(id)` (ad/bağlantı hücresi dış adres yerine analiz açar), `defaultSort`, `readOnly` (CRM özellik/hesap/AI menüleri ve alt bilgi kapalı); `https://<website>` bağlantısı hiç kurulmaz | Günlük listesi; demo menülerinin karşılığı yok; çevrimdışı |
 | primitives/SidebarNav.tsx | `@central-icons-react` (ücretli) yerine `iconoir-react` (MIT) ikonları, aynı `size` arayüzü | Kütüphane README'sinin önerdiği değişim; lisans |
 
 Kütüphane dışı bileşenler (`ui/src/components/custom.tsx`): AppLayout, Section, DateField,

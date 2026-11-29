@@ -16,7 +16,7 @@ from pathlib import Path
 
 from bist.harness import engine
 from bist.harness import log as hlog
-from bist.harness.models import resolve_format
+from bist.harness.models import canonical, resolve_format
 from bist.ui.events import EventModel
 from bist.ui.view import analysis_view
 
@@ -61,6 +61,7 @@ class RunManager:
 
     def start(self, question: str, model: str, setup: str = "D", as_of: str | None = None,
               fmt: str | None = None) -> Run:  # fmt: skip
+        model = canonical(model)  # "ad:latest" -> "ad" (bist-ask ile aynı kayıt)
         fmt = resolve_format(model, fmt)  # bilinmeyen model: UnknownModelError (çağıran 400 verir)
         if setup not in engine.SETUPS:
             raise ValueError(f"kurulum {setup}; geçerli: {engine.SETUPS}")

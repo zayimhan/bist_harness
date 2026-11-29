@@ -86,3 +86,25 @@ def test_run_streams_events_and_writes_log(tmp_path, lang):
     messages = [e for e in events if e["type"] == "message"]
     log_messages = json.loads((tmp_path / aid / "messages.json").read_text("utf-8"))
     assert [e["message"] for e in messages] == log_messages
+
+
+@needs_data
+def test_history_list_and_replay(tmp_path):
+    from bist.harness import engine
+    from bist.harness import log as hlog
+
+    sc = scenario("S2", "en")
+    result = engine.run(sc["question"], teacher.ScriptedModel(sc), "D", "t", sc.get("as_of"))
+    aid = hlog.write(result, {"source": "test", "model": "bist-ft"}, root=tmp_path)
+    (tmp_path / "bozuk").mkdir()
+    (tmp_path / "bozuk" / "log.json").write_text("{", "utf-8")  # okunamayan günlük atlanır
+    client = TestClient(create_app(logs=tmp_path, list_models=lambda: []))
+    listing = client.get("/api/analyses").json()
+    assert listing["total"] == 1 and listing["rows"][0]["analysis_id"] == aid
+    row = listing["rows"][0]
+    assert row["model"] == result["model"] and row["review"] == "PENDING" and row["question"]
+    assert client.get("/api/analyses", params={"q": "yok-böyle-bir-şey"}).json()["total"] == 0
+    replay = client.post(f"/api/analyses/{aid}/replay").json()
+    assert replay["replay_ok"] and replay["mismatches"] == []
+    executed = [c["eid"] for c in [*result["harness_calls"], *result["calls"]] if c.get("eid")]
+    assert [r["key"] for r in replay["rows"]] == executed and all(r["ok"] for r in replay["rows"])

@@ -112,6 +112,44 @@ def envelope_summary(eid: str, envelope: dict) -> dict:
     }
 
 
+def summary(log: dict) -> dict:
+    """Günlük listesi satırı (eski günlüklerde eksik alanlar varsayılanla)."""
+    data = {**DEFAULTS, **log}
+    meta = data.get("meta") or {}
+    gate = data.get("gate") or {}
+    review = review_state(data)
+    return {
+        "analysis_id": data.get("analysis_id"),
+        "question": data.get("question") or "",
+        "as_of": data.get("as_of") or data.get("analysis_date"),
+        "model": data.get("model") or meta.get("model") or "—",
+        "format": data.get("format") or meta.get("format"),
+        "setup": data.get("setup"),
+        "lang": data.get("lang"),
+        "gate": gate.get("gate") if isinstance(gate, dict) else None,
+        "label": (gate.get("labels") or {}).get("primary") if isinstance(gate, dict) else None,
+        "delivered_by": data["delivered_by"],
+        "review": review["status"],
+        "source": meta.get("source") or meta.get("eval"),
+    }
+
+
+def replay_rows(log: dict, replay: dict) -> list[dict]:
+    """Replay sonucu satırları: çalıştırılan her zarf (aynı/farklı) + zarfa bağlanmayan farklar."""
+    mismatches = list(replay.get("mismatches") or [])
+    rows, used = [], set()
+    for call in [*(log.get("harness_calls") or []), *(log.get("calls") or [])]:
+        eid = call.get("eid")
+        if not eid:
+            continue
+        name = call.get("tool") or call.get("name")
+        hit = [m for m in mismatches if m.startswith(f"{eid} ")]
+        used.update(hit)
+        rows.append({"key": eid, "label": f"{eid} {name}", "ok": not hit, "detail": hit})
+    rows += [{"key": m, "label": m, "ok": False, "detail": []} for m in mismatches if m not in used]
+    return rows
+
+
 def analysis_view(log: dict, messages: list[dict], records: list[tuple[str, dict]],
                   history: list[dict] | None = None) -> dict:  # fmt: skip
     """Günlük (log.json alanları), mesajlar ve zarflardan görünüm modeli."""
