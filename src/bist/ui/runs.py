@@ -84,7 +84,7 @@ class RunManager:
                                  root=self.logs)  # fmt: skip
                 run.analysis_id = aid
                 # Görünüm günlükten kurulur: canlı sonuç = sonradan açılan analiz (meta dahil).
-                view = analysis_view(*hlog.load(aid, self.logs))
+                view = analysis_view(*hlog.load(aid, self.logs), [])
                 run.emit({"type": "result", "analysis_id": aid, "view": view})
             except Exception as error:  # noqa: BLE001  (arayüze açıklama; koşu durur)
                 run.emit({"type": "error", "error": type(error).__name__, "message": str(error),

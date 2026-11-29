@@ -25,6 +25,13 @@ export const getEnvelope = (aid: string, eid: string) =>
     json<Record<string, unknown>>(r),
   );
 
+export const postReview = (aid: string, decision: string | null, note: string) =>
+  fetch(`/api/analyses/${encodeURIComponent(aid)}/review`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ decision, note }),
+  }).then((r) => json<{ entry: Record<string, unknown>; view: AnalysisView }>(r));
+
 export type RunRequest = { question: string; model: string; setup: string; as_of: string | null };
 
 export const startRun = (req: RunRequest) =>

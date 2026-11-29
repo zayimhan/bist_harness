@@ -41,4 +41,15 @@ export const T = {
   error: "Koşu hatası",
   route: "Router",
   calls_in_state: (n: number) => `${n} çağrı`,
+  // İnsan incelemesi: karar kodları sunucudan; bilinen kodların Türkçesi, bilinmeyen kod olduğu gibi.
+  decision: (code: string) => ({ ACCEPT: "Onayla", REJECT: "Reddet", MODIFY: "Değiştir" })[code] ?? code,
+  noteOnly: "Yalnız not",
+  reviewQuestion: "Bu analizin sonucu için kararın?",
+  reviewNote: "Not (isteğe bağlı)",
+  notePlaceholder: "Not ekle…",
+  skip: "Atla",
+  continue: "Devam",
+  send: "Kaydet",
+  saved: "Karar günlüğe yazıldı",
+  reviewHistory: (n: number) => `${n} inceleme kaydı`,
 };

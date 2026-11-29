@@ -11,6 +11,7 @@ import { T } from "./i18n";
 import LiveStream from "./LiveStream";
 import QuestionPanel, { type Options } from "./QuestionPanel";
 import ResultView from "./ResultView";
+import ReviewPanel from "./ReviewPanel";
 
 type Drawer = { eid: string; text: string } | null;
 
@@ -78,6 +79,14 @@ export default function App() {
           {live?.error && <ErrorNotice title={live.error.error}>{live.error.message}</ErrorNotice>}
           {live && <LiveStream live={live} onOpenEnvelope={openEnvelope} />}
           {live?.result && <ResultView view={live.result.view} onOpenEnvelope={openEnvelope} />}
+          {live?.result && (
+            <ReviewPanel
+              aid={live.result.analysis_id}
+              view={live.result.view}
+              decisions={health?.review_decisions ?? []}
+              onUpdated={(view) => setLive((s) => (s?.result ? { ...s, result: { ...s.result, view } } : s))}
+            />
+          )}
           {drawer && (
             <div className="fixed inset-y-0 right-0 z-40 w-full max-w-[460px] overflow-y-auto bg-canvas p-4 shadow-overlay">
               <div className="mb-2 flex items-center justify-between">

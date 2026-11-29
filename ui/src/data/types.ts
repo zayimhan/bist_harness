@@ -89,6 +89,7 @@ export type Health = {
   setups: string[];
   ollama_error: string | null;
   models: ModelRow[];
+  review_decisions: string[];
 };
 
 // Canlı koşu olayı (src/bist/ui/events.py, runs.py): `type` bilinmiyorsa genel olay.

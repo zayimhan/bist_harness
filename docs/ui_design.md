@@ -319,3 +319,9 @@ Toplam yaklaşık 12 saat çalışma; her commit öncesi `ruff format . ; ruff c
 - Testler: `tests/test_ui_static.py` (build güncel, dış adres yok, ön yüz ve arka uç kodunda model/
   durum/araç/etiket adı yok), `tests/test_ui_api.py`, `tests/test_ui_events.py`, mimari testi.
 - Elle: bist-ft ile canlı soru (TR) tarayıcıda; tüm istekler 127.0.0.1, konsol hatası yok.
+- **(d)** İnsan incelemesi `src/bist/ui/reviews.py` + `POST /api/analyses/{aid}/review`: karar
+  `harness.log.add_review` ile (ACCEPT/REJECT/MODIFY, sunucudan), her kayıt `reviews.jsonl`'a yalnız
+  ekleme (zaman damgası UTC, karar, not, sonraki durum); karar yoksa yalnız not, durum değişmez.
+  Ön yüz ApprovalCard (1: karar + "Yalnız not", 2: not), geçmiş ThinkingState satırları. Test
+  `tests/test_ui_reviews.py`: önceki satırlar bayt bayt aynı, log.json'da yalnız `human_review`
+  değişir, mesajlar/zarflar aynı, replay sonucu aynı. Elle: canlı koşuda yalnız not kaydı.

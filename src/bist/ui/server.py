@@ -6,6 +6,7 @@
     GET  /api/runs/{run_id}/events         SSE: koşu olayları (Last-Event-ID ile devam)
     GET  /api/analyses/{aid}               görünüm modeli (karar günlüğünden)
     GET  /api/analyses/{aid}/envelopes/{eid}  tam zarf
+    POST /api/analyses/{aid}/review        {decision?, note?} insan incelemesi (yalnız ekleme)
 
 Her yanıtta CSP: tarayıcı yalnız bu sunucuya bağlanır (çevrimdışı güvence).
 """
@@ -25,6 +26,7 @@ from bist.harness import engine
 from bist.harness import log as hlog
 from bist.harness.llm import DEFAULT_MODEL
 from bist.harness.models import UnknownModelError, format_for
+from bist.ui import reviews
 from bist.ui.runs import ModelFactory, RunManager, ollama_model
 from bist.ui.view import analysis_view
 
@@ -32,6 +34,11 @@ STATIC = Path(__file__).resolve().parent / "static"
 CSP = ("default-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; "
        "style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; "
        "base-uri 'none'; frame-ancestors 'none'")  # fmt: skip
+
+
+class ReviewRequest(BaseModel):
+    decision: str | None = None
+    note: str = ""
 
 
 class RunRequest(BaseModel):
@@ -79,6 +86,7 @@ def create_app(model_factory: ModelFactory = ollama_model, logs: Path = hlog.LOG
             names, ollama_error = [], f"{type(error).__name__}: {error}"
         return {"ok": True, "analysis_date": config.ANALYSIS_DATE, "default_model": DEFAULT_MODEL,
                 "setups": list(engine.SETUPS), "ollama_error": ollama_error,
+                "review_decisions": list(reviews.DECISIONS),
                 "models": model_rows(names)}  # fmt: skip
 
     @app.get("/api/models")
@@ -129,7 +137,21 @@ def create_app(model_factory: ModelFactory = ollama_model, logs: Path = hlog.LOG
     @app.get("/api/analyses/{aid}")
     def analysis(aid: str) -> dict:
         log, messages, records = _load(aid)
-        return analysis_view(log, messages, records)
+        return analysis_view(log, messages, records, reviews.history(aid, logs))
+
+    @app.post("/api/analyses/{aid}/review")
+    def review(aid: str, req: ReviewRequest) -> dict:
+        try:
+            entry = reviews.add(aid, req.decision, req.note, logs)
+        except KeyError as error:
+            raise HTTPException(404, str(error)) from error
+        except ValueError as error:
+            raise HTTPException(400, str(error)) from error
+        log, messages, records = _load(aid)
+        return {
+            "entry": entry,
+            "view": analysis_view(log, messages, records, reviews.history(aid, logs)),
+        }
 
     @app.get("/api/analyses/{aid}/envelopes/{eid}")
     def envelope(aid: str, eid: str) -> JSONResponse:

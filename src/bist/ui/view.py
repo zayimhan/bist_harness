@@ -94,6 +94,8 @@ def charts(records: list[tuple[str, dict]], limit: int = 6) -> list[dict]:
         found: list = []
         _rate_pairs(envelope.get("result"), "result", found)
         out += [{"eid": eid, "tool": envelope.get("tool"), **c} for c in found]
+    # Önce özet düzeyi (sığ yol), sonra kırılımlar; aynı derinlikte zarf ve bulunma sırası.
+    out.sort(key=lambda c: c["path"].count(".") + c["path"].count("["))
     return out[:limit]
 
 

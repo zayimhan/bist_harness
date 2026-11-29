@@ -12,6 +12,7 @@ Tüm uyarlamalar geriye uyumludur (yeni prop verilmezse kütüphanenin davranı�
 | primitives/StreamingText.tsx | `instant`, cite belirtecinde `source` dizini, `onSource(i)` (dış bağlantı yerine zarf açma), öneri yoksa bölüm yok, demo kaynak bağlantıları kaldırıldı | Kanıt satırındaki E-kimliği ilgili zarfı açar; çevrimdışı |
 | primitives/LoadingState.tsx | Varsayılan uzak video (`videoSrc`) kaldırıldı | Çevrimdışı; Surfer varyantı kullanılmaz |
 | primitives/PromptBar.tsx | `models`/`modelKey`/`onModelChange` (model menüsü veriden), `tools={false}` (+, @, /, dikte kapalı), `disabled` (koşu sürerken) | Model listesi Ollama'dan; demo araçlarının karşılığı yok |
+| primitives/ApprovalCard.tsx | `onSubmitted(answers, custom)`: serbest metin cevapları da iletilir (ikinci argüman) | İnsan incelemesinin notu |
 | primitives/SidebarNav.tsx | `@central-icons-react` (ücretli) yerine `iconoir-react` (MIT) ikonları, aynı `size` arayüzü | Kütüphane README'sinin önerdiği değişim; lisans |
 
 Kütüphane dışı bileşenler (`ui/src/components/custom.tsx`): AppLayout, Section, DateField,

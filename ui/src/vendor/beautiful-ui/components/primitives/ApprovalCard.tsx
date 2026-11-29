@@ -1,4 +1,6 @@
 "use client";
+/* Beautiful UI (MIT, Copyright (c) 2026 Shane Levine) — slev12397/beautiful-ui@44a274e,
+ * components/primitives/ApprovalCard.tsx. bist-ui uyarlaması: `bist-ui:` yorumları; ADAPTED.md. */
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/atoms/Button";
@@ -148,7 +150,8 @@ export default function ApprovalCard({
 }: {
   questions?: ApprovalQuestion[];
   labels?: Partial<ApprovalLabels>;
-  onSubmitted?: (answers: Record<number, number[]>) => void;
+  /** bist-ui: ikinci argüman serbest metin cevapları (soru dizini -> metin) */
+  onSubmitted?: (answers: Record<number, number[]>, custom: Record<number, string>) => void;
   onAnswerChange?: (questionIndex: number, answer: number[]) => void;
   resettable?: boolean;
   variant?: string;
@@ -208,7 +211,7 @@ export default function ApprovalCard({
   const send = () => {
     if (advanceTimer.current) clearTimeout(advanceTimer.current);
     setSent(true);
-    onSubmitted?.(answers);
+    onSubmitted?.(answers, custom); // bist-ui: serbest metin de iletilir
   };
 
   const advance = () => {
