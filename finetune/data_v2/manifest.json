@@ -2,7 +2,7 @@
  "seed": 42,
  "limit": null,
  "format": "harness_fmt_v3",
- "commit": "f5874c590f67e8c185ac994cf0ec97ea586ae760",
+ "commit": "c09a7fe3bb464e9e34a4d783386390ef74c3ad41",
  "max_tokens": 8192,
  "examples": {
   "train": 1228,
@@ -15,16 +15,16 @@
    "bytes": 18114
   },
   "test.jsonl": {
-   "sha256": "0dfb8e595cfb4678da814180211680a81fa8c995e09708170767bc665f7fd2ae",
-   "bytes": 1350554
+   "sha256": "0136dff82a413f79fda1934604dd39a0b7b78a9bb7dcb7ccaa99b9bf26fa6811",
+   "bytes": 1350874
   },
   "train.jsonl": {
-   "sha256": "f259b414f8be025e73093e15cc2534ea230f5204b4fe769314a4a75289e7cb80",
-   "bytes": 9582835
+   "sha256": "d1c379e64c6051d6fed02858143f794bee926fa4bcf08fec239e7e7b452331ce",
+   "bytes": 9586638
   },
   "val.jsonl": {
-   "sha256": "caaf0c75097109ba4cb484fdf4e4fea33213cf06c0c15ec84ec1a700ff6a7d94",
-   "bytes": 1316131
+   "sha256": "cf626788decf2e9c3647e510b99c03477dac6f094d40661129a7d75141ee2cae",
+   "bytes": 1316553
   }
  },
  "quotas": {

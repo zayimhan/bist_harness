@@ -150,6 +150,13 @@ v1 öğretmeni (`eval/teacher/generator.py`, `answers.py`, `templates.py`) bist-
   (`MIN_QUOTAS`; önce 0'a yuvarlanan en yakın analiz, kapsam dışı ve large_move). Senaryo
   192 / 28 / 28.
 
+- week_sequence (d80270a, 4a18c4c, c09a7fe): A (fark etmez) günleri artık sonuca girmiyor; sonuç
+  yalnız koşuldan sonraki U/D günleri (UDAAA: yalnız Salı; docs/patterns.md). Önceden soru "Pzt↑
+  Sal↓ haftası" iken sonuç Sal–Cum bileşikti ve cevap koşul sayısını "örüntü" diye veriyordu. Cevap
+  artık koşul ve tam örüntü hafta sayısını ayrı veriyor, ardından sonuç ortalaması, koşulsuz
+  ortalama ve Welch p. Değişmezlik: A'sız işaretlerde (DDDUU dahil) zarf aynı; altın konuşmalarda
+  yalnız schema_tokens; research raporlarında yalnız commit satırı; bist-ft verisi şema dışında aynı.
+
 **Yeniden üretim (2026-11-29):** `finetune/data_v2/` eğitim 1.228 / doğrulama 174 / test 174 örnek
 (192 / 28 / 28 senaryo, TR = EN), dolmayan kota yok, her bölümde 20 alt türün hepsi; elenen 94
 konuşma (uygun değil 47: sinyal/iyileşen çeyrek/p yok; sızıntı 43: araç çıktısında yalnız

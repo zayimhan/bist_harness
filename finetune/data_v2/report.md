@@ -1,6 +1,6 @@
 # bist-ft2 veri raporu (finetune/data_v2)
 
-Biçim harness_fmt_v3, seed 42, commit `f5874c590f67e8c185ac994cf0ec97ea586ae760`; en çok 8192 token/örnek, cevap ≤ 600 token (B8). Tasarım docs/finetune_v2_design.md.
+Biçim harness_fmt_v3, seed 42, commit `c09a7fe3bb464e9e34a4d783386390ef74c3ad41`; en çok 8192 token/örnek, cevap ≤ 600 token (B8). Tasarım docs/finetune_v2_design.md.
 
 ## Örnek sayıları
 
@@ -93,8 +93,8 @@ Biçim harness_fmt_v3, seed 42, commit `f5874c590f67e8c185ac994cf0ec97ea586ae760
 
 ## Uzunluk
 
-- Örnek token: min 561, medyan 2171, p90 4504, p99 5915, maks 6543
-- Öğretilen cevap token (B8): min 60, medyan 224, p90 378, p99 482, maks 505
+- Örnek token: min 561, medyan 2176, p90 4504, p99 5915, maks 6543
+- Öğretilen cevap token (B8): min 60, medyan 230, p90 378, p99 482, maks 505
 
 ## Elenenler
 

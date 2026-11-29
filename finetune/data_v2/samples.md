@@ -1224,7 +1224,7 @@ Goal: test the pattern with the question's in-sample and out-of-sample periods.
 
 **araç (test_weekday_pattern)**
 ```
-{"eid": "E2", "tool": "test_weekday_pattern", "as_of": "2026-03-31", "data_window": {"start": "2024-01-01", "end": "2026-03-31"}, "result": {"pattern": {"type": "week_sequence", "signs": "UDAAA"}, "cost_round_trip_pct": 0.5, "stability": "not_significant", "n_tests_in_family": 1, "in_sample": {"period": {"start": "2024-01-01", "end": "2026-03-31"}, "n_full_weeks": 98, "n_partial_weeks_excluded": 20, "outcome_days": ["Tue", "Wed", "Thu", "Fri"], "n_condition": 48, "n_full_pattern": 20, "conditional": {"n": 48, "mean_pct": 0.2, "median_pct": 0.79, "up_rate_pct": 52.08}, "unconditional": {"n": 98, "mean_pct": 0.64, "median_pct": 1.3, "up_rate_pct": 59.18}, "mean_diff_pp": -0.44, "welch_p": 0.36 …(kısaltıldı)
+{"eid": "E2", "tool": "test_weekday_pattern", "as_of": "2026-03-31", "data_window": {"start": "2024-01-01", "end": "2026-03-31"}, "result": {"pattern": {"type": "week_sequence", "signs": "UDAAA"}, "cost_round_trip_pct": 0.5, "stability": "not_significant", "n_tests_in_family": 1, "in_sample": {"period": {"start": "2024-01-01", "end": "2026-03-31"}, "n_full_weeks": 98, "n_partial_weeks_excluded": 20, "outcome_days": ["Tue"], "n_condition": 48, "n_full_pattern": 20, "conditional": {"n": 48, "mean_pct": 0.26, "median_pct": 0.28, "up_rate_pct": 58.33}, "unconditional": {"n": 98, "mean_pct": 0.18, "median_pct": 0.18, "up_rate_pct": 54.08}, "mean_diff_pp": 0.08, "welch_p": 0.7082, "binomial_p": 0. …(kısaltıldı)
 ```
 
 **kullanıcı / harness**
@@ -1240,9 +1240,9 @@ Write the answer in the format.
 
 **model**
 ```
-Short answer: In TCELL, the pattern appeared in 48 weeks; no out-of-sample period was asked. It is not a signal on its own.
+Short answer: In TCELL, the condition (Mon) appeared in 48 weeks and the full pattern in 20 weeks; the outcome (Tue) mean was 0.26% vs 0.18% unconditional (Welch p 0.7082); no out-of-sample period was asked. It is not a signal on its own.
 Evidence:
-- [E2 test_weekday_pattern] In sample: condition (Mon) in 48 of 98 full weeks; outcome (Tue, Wed, Thu, Fri) mean 0.2%, unconditional 0.64%, Welch p 0.3612.
+- [E2 test_weekday_pattern] In sample: condition (Mon) in 48 of 98 full weeks, full pattern in 20 weeks; outcome (Tue) mean 0.26%, unconditional 0.18%, Welch p 0.7082.
 - [E2 test_weekday_pattern] Round-trip cost 0.5%; 1 hypothesis tested (multiple-testing risk).
 Warnings: PERIOD_NOT_YET_REPORTED, PARTIAL_WEEKS_EXCLUDED; gate PASS_WITH_WARNINGS
 Label: WATCH
