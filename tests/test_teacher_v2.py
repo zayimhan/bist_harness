@@ -1,0 +1,111 @@
+"""bist-ft2 öğretmen üreticisi (docs/finetune_v2_design.md §1, §1b): kalıplar, soru denetimi,
+alt tür konuşmaları, hata varyantları ve kalıp sızıntısı. Model çağrılmaz."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from bist import config
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "eval" / "teacher"))
+
+import answers as v1  # noqa: E402
+import generator_v2 as g2  # noqa: E402
+import templates_v2 as tv2  # noqa: E402
+
+from bist.harness.completeness import evidence_completeness  # noqa: E402
+
+NEEDED = [config.PRICE_DIR / "AKBNK.parquet", config.MACRO_DIR / "usdtry.parquet"]
+needs_data = pytest.mark.skipif(not all(p.exists() for p in NEEDED), reason="gerçek veri yok")
+
+
+@pytest.mark.parametrize("lang", ["tr", "en"])
+def test_every_subtype_has_at_least_eight_templates(lang):
+    for key, pool in tv2.TEMPLATES_V2[lang].items():
+        assert len(pool) >= 8, (lang, key)
+
+
+@needs_data
+@pytest.mark.parametrize("subtype", sorted(g2.EXAMPLES))
+def test_example_question_passes_router_and_extraction(subtype):
+    assert g2.question_problems(g2.EXAMPLES[subtype]) == []
+
+
+@needs_data
+@pytest.mark.parametrize("subtype", sorted(g2.EXAMPLES))
+def test_example_conversation_is_valid_and_complete(subtype):
+    p = g2.EXAMPLES[subtype]
+    conv = g2.run(p, f"t-{subtype}")
+    assert conv["failed_states"] == [] and conv["invalid_calls"] == []
+    assert conv["validations"][-1]["ok"], conv["validations"][-1]
+    golden = v1.golden_like(conv["_spec"], p.lang)
+    envelopes = [env for _, env in conv["_store"]]
+    comp = evidence_completeness(golden, envelopes, conv["messages"][-1]["content"], p.lang)
+    assert comp["completeness"] == 1.0, comp["missing"]
+    evidence = [ln for ln in conv["messages"][-1]["content"].splitlines() if ln.startswith("- ")]
+    assert len(evidence) <= 6  # B8
+    assert conv["format"] == "harness_fmt_v3"
+
+
+@needs_data
+@pytest.mark.parametrize(
+    ("subtype", "field", "value"),
+    [
+        ("weekday_effect", "call_error", "entity_mismatch"),
+        ("event", "call_error", "entity_mismatch"),
+        ("fundamental", "call_error", "entity_mismatch"),
+        ("weekday_effect", "answer_error", "wrong_p"),
+        ("fundamental", "answer_error", "wrong_direction"),
+        ("macro_advice", "answer_error", "wrong_correlation"),
+    ],
+)
+def test_error_variants_are_caught_and_corrected(subtype, field, value):
+    conv = g2.run(replace(g2.EXAMPLES[subtype], **{field: value}), f"v-{subtype}")
+    assert conv["failed_states"] == [] and conv["validations"][-1]["ok"]
+    if field == "call_error":
+        assert conv["invalid_calls"] == ["ENTITY_MISMATCH"]
+    else:
+        assert len(conv["validations"]) == 2 and not conv["validations"][0]["ok"]
+    assert any(not d["train"] for d in conv["decisions"])  # bilinçli hata öğretilmez
+
+
+def _grams(text: str, n: int = 8) -> set[tuple[str, ...]]:
+    words = re.findall(r"\w+", text.lower())
+    return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
+
+
+def _v2_questions() -> list[str]:
+    """Her kalıp, alt türün örnek parametreleriyle üretilir (TR ve EN)."""
+    out = []
+    for p in g2.EXAMPLES.values():
+        key = g2.template_key(p)
+        if key is None:
+            continue
+        for lang in ("tr", "en"):
+            for i in range(len(tv2.TEMPLATES_V2[lang][key])):
+                out.append(g2.question(replace(p, lang=lang, variant=i)))
+    return out
+
+
+def test_v2_templates_do_not_overlap_evaluation_questions():
+    """Değerlendirme setleri (router setleri, param_set_v1/v2, tarama seti, hocanın soruları)
+    ile aynı soru ya da 8-gram örtüşmesi yok."""
+    paths = [p for p in ROOT.glob("eval/questions/*.jsonl") if not p.name.startswith("test_")]
+    paths += list(ROOT.glob("eval/router_set_*.jsonl")) + list(ROOT.glob("eval/param_set_*.jsonl"))
+    paths += [ROOT / "eval" / "scan_set_v1.jsonl"]
+    evaluation = [json.loads(line)["question"] for path in paths
+                  for line in path.read_text("utf-8").splitlines() if line]  # fmt: skip
+    eval_grams = set().union(*(_grams(q) for q in evaluation))
+    eval_set = {q.strip().lower() for q in evaluation}
+    hits = []
+    for q in _v2_questions():
+        if q.strip().lower() in eval_set or _grams(q) & eval_grams:
+            hits.append((q, sorted(_grams(q) & eval_grams)[:1]))
+    assert hits == [], hits[:5]

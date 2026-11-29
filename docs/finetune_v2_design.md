@@ -112,6 +112,27 @@ Soru kalıpları: her alt tür için TR ve EN'de en az 8 router'dan geçen kalı
 kalıplar **param_set_v1, param_set_v2, router setleri ve hocanın soruları ile 8-gram örtüşmesiz** (sızıntı testi
 `tests/test_finetune_templates.py`, `tests/test_finetune_data.py` param_set denetimi).
 
+## 1d. Uygulama: v2 öğretmeni (2026-11-29)
+
+v1 öğretmeni (`eval/teacher/generator.py`, `answers.py`, `templates.py`) bist-ft'nin donmuş verisini
+üretir, değiştirilmez. bist-ft2 için ayrı modüller:
+
+- `eval/teacher/templates_v2.py`: alt tür başına TR/EN ≥ 8 kalıp ve ifade sözlükleri (olay, koşul,
+  ölçü, kur, gösterge; B6 olay adları).
+- `eval/teacher/generator_v2.py`: `ParamsV2`, 20 alt tür (`SUBTYPES`), soru üretimi, ideal çağrılar
+  (fmt_v3), çağrı hataları (v1 + ENTITY_MISMATCH, B7), `question_problems` (router türü/plan/varlık/
+  dönem + `extract_params` ideal çağrıyla aynı; geçmeyen kalıp kullanılmaz), `EXAMPLES` (alt tür
+  başına temsilî senaryo).
+- `eval/teacher/answers_v2.py`: alt tür cevap kurucuları ve `spec`; B8 en çok 6 kanıt satırı; A4
+  karşıt örnekleri (`wrong_p`, `wrong_direction`, `wrong_correlation`) + v1 cevap hataları.
+- Test `tests/test_teacher_v2.py`: kalıp sayısı, örnek soruların denetimi, her alt türde konuşma
+  (başarısız durum yok, doğrulayıcı geçer, tamlık 1,0, ≤ 6 kanıt satırı, fmt_v3), hata varyantları,
+  kalıpların değerlendirme setleriyle (router setleri, param_set_v1/v2, tarama seti, hocanın soruları)
+  8-gram örtüşmemesi.
+- Kodlama sırasında bulunan ve genel kuralla düzeltilenler: `large_move_reversal` `primary_horizon`
+  varsayılanı (docs/patterns.md), olay çalışmasında p yalnız 5 günde ve taban oran diğer ufuklarda
+  `baseline`'da (cevap "p yalnız 5 günlük ufukta hesaplanır" der).
+
 ## 2. Kotalar ve veri boyutu
 
 - Senaryo: eğitim 120 → **180**, doğrulama/test 18 → **27** (her senaryo TR + EN). Tahmini örnek:
