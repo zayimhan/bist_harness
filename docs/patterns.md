@@ -12,7 +12,7 @@ olur; sahte gün eklenmez.
 | Şablon | Parametreler | Ne ölçülür |
 |---|---|---|
 | `weekday_effect` | — | Her hafta günü için n, ortalama, medyan, yükseliş oranı. Her gün için "o gün vs diğer günler" Welch t-testi (Holm düzeltmeli). 5 gün için Kruskal–Wallis |
-| `week_sequence` | `signs` (5 karakter, Pzt..Cum: `U` yükseliş, `D` düşüş, `A` fark etmez), `condition_days` (opsiyonel) | Koşul = ilk k gün; sonuç = kalan günlerin bileşik getirisi (ör. DDDUU: Çar kapanışı → Cum kapanışı) |
+| `week_sequence` | `signs` (5 karakter, Pzt..Cum: `U` yükseliş, `D` düşüş, `A` fark etmez, sonuca dahil değil), `condition_days` (opsiyonel) | Koşul = ilk k gün; sonuç = koşuldan sonraki **U/D işaretli** günlerin bileşik getirisi (ör. DDDUU: Çar kapanışı → Cum kapanışı; UDAAA: yalnız Salı) |
 | `streak_reversal` | `n` = 3, `m` = 2, `direction` = `down` (bist-ft2, 2026-11-29: `up`) | `down`: n. ardışık düşüş günü (her seride bir olay) sonrası m günlük bileşik getiri, beklenen yön yükseliş. `up`: n. ardışık yükseliş günü (getiri > 0) sonrası m günlük bileşik getiri, beklenen yön **düşüş** (karşılaştırma işareti −1: binom alternatifi "less", maliyet sonrası ortalama işarete göre). `direction` verilmezse çıktı ve parametre yankısı önceki sürümle bayt bayt aynı (`down` zarfa yazılmaz) |
 | `large_move_reversal` | `threshold_pct` = 3, `horizons` = [1, 3, 5], `primary_horizon` = 3 (2026-11-29: verilmezse 3 ufuklardaysa 3, değilse en küçük ufuk) | Günlük getiri ≤ −x% olan günden sonra h günlük bileşik getiri |
 
@@ -21,6 +21,14 @@ DDDUU → k = 3 (DDD koşul, UU sonuç). Farklı bir bölünme için `condition_
 sayı raporlanır:
 - `n_condition`: Koşulun gerçekleştiği hafta sayısı.
 - `n_full_pattern`: Koşul ve sonuç işaretlerinin gün gün tuttuğu hafta sayısı.
+
+**`A` günleri sonuca girmez (2026-11-29).** Sonuç getirisi yalnız koşuldan sonra gelen `U`/`D`
+işaretli günlerin bileşik getirisidir; `A` günleri ne koşulu ne sonucu kısıtlar ve getirileri
+toplanmaz. UDAAA: koşul Pzt yükselişi, sonuç yalnız Salı getirisi (önceden Sal–Cum bileşikti; soru
+"Pazartesi yükselip Salı düşen hafta" iken sonuç A günlerini de içeriyordu). DAAAU: koşul Pzt, sonuç
+yalnız Cuma. `outcome_days` yalnız sonuca giren günleri listeler; `outcome_signs` k'dan sonraki
+işaretlerin tamamıdır (A dahil). Koşuldan sonra U/D işaretli gün yoksa (ör. UAAAA) çağrı
+INVALID_PARAMS alır. `A` içermeyen işaretlerde (DDDUU dahil) sonuç ve zarf değişmez.
 
 İstatistikler koşul haftalarındaki **sonuç getirisi** üzerindendir. Sonuç işaretleri yalnız beklenen
 yönü belirler: hepsi U ise yükseliş, hepsi D ise düşüş, karışıksa iki yönlü.
