@@ -212,7 +212,9 @@ def run(
                 preview()
                 preview_done = True
             attempts = po.StateAttempts(spec)
-            context = fm.context_lines(r, as_of, lang) if fmt == fm.FORMAT_V2 else None
+            context = None if fmt == fm.FORMAT_V1 else fm.context_lines(r, as_of, lang)
+            if fmt == fm.FORMAT_V3:  # bist-ft2: sorudan çıkarılan araç parametreleri
+                context = [*context, *fm.question_lines(expected, spec.tools, lang)]
             messages.append(fm.state(k, n, spec, lang=lang, context=context))
             while attempts.status == "open":
                 turn = model.act(messages, spec.tools, spec.name, ctx)

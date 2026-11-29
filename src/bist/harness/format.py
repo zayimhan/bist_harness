@@ -19,7 +19,10 @@ from bist.config import Action
 
 FORMAT_V1 = "harness_fmt_v1"  # 2026-11-24 donduruldu (docs/harness_design.md §2)
 FORMAT_V2 = "harness_fmt_v2"  # 2026-11-25: durum mesajında sorudan çıkarılan değerler (§12)
-FORMATS = (FORMAT_V1, FORMAT_V2)
+# 2026-11-29 (bist-ft2, docs/finetune_v2_design.md §4): "Sorudan" bölümüne sorudan çıkarılan
+# araç parametreleri (örüntü, olay, koşullar, ufuklar, strateji, kur, iyileşme ölçüsü) eklenir.
+FORMAT_V3 = "harness_fmt_v3"
+FORMATS = (FORMAT_V1, FORMAT_V2, FORMAT_V3)
 FORMAT_VERSION = FORMAT_V2  # varsayılan; v1 yalnız donmuş konuşmaları üretmek için
 SYSTEM_VERSION = "harness_system_v1"
 LANGS = ("tr", "en")
@@ -258,6 +261,52 @@ def context_lines(route, as_of: str, lang: str = "tr") -> list[str]:
         lines.append(f"Window: {route.window} trading days" if en
                      else f"Pencere: {route.window} işlem günü")  # fmt: skip
     lines.append(f"{'Analysis date' if en else 'Analiz tarihi'}: {as_of}")
+    return lines
+
+
+# fmt_v3: alan -> (onu taşıyan araçlar, TR, EN etiket); yalnız durumun aracındaki alan yazılır.
+QUESTION_FIELDS = (
+    ("pattern", ("test_weekday_pattern",), "Örüntü", "Pattern"),
+    ("event_type", ("detect_reversal_events",), "Olay", "Event"),
+    ("conditions", ("detect_reversal_events",), "Koşullar", "Conditions"),
+    ("strategy", ("run_backtest",), "Strateji", "Strategy"),
+    ("improvement", ("calculate_fundamental_change",), "İyileşme ölçüsü", "Improvement measure"),
+    ("fx", ("get_macro_context",), "Kur", "Currency"),
+    ("horizons", ("detect_reversal_events", "run_backtest", "calculate_fundamental_change"),
+     "Ufuklar", "Horizons"),
+)  # fmt: skip
+
+
+def _question_value(name: str, value, expected: dict, en: bool) -> str:
+    if name == "pattern":
+        return json.dumps(value, ensure_ascii=False)
+    if name in ("conditions", "horizons"):
+        return ", ".join(map(str, value))
+    if name == "strategy" and value == "reversal_event" and expected.get("event_type"):
+        hold = expected.get("hold")
+        extra = f"event_type={expected['event_type']}" + (
+            f", {'hold' if en else 'tut'} {hold}" if hold else ""
+        )
+        return f"{value} ({extra})"
+    if name == "strategy" and expected.get("hold"):
+        return f"{value} ({'hold' if en else 'tut'} {expected['hold']})"
+    return str(value)
+
+
+def question_lines(expected: dict, tools: tuple[str, ...], lang: str = "tr") -> list[str]:
+    """harness_fmt_v3: durumun araçlarına ait, sorudan çıkarılan parametreler (`params`).
+
+    `{}` beklenti (verilmemeli; B3 nearest_macro) ayrı satırla söylenir."""
+    en = lang == "en"
+    lines = []
+    for name, owners, tr, en_label in QUESTION_FIELDS:
+        value = expected.get(name)
+        if value in (None, {}, []) or not set(owners) & set(tools):
+            continue
+        lines.append(f"{en_label if en else tr}: {_question_value(name, value, expected, en)}")
+    if "get_macro_context" in tools and expected.get("ticker") == {}:
+        lines.append("Do not give ticker or fx (the currency relation is not tested)." if en
+                     else "ticker ve fx verme (kur ilişkisi sınanmaz).")  # fmt: skip
     return lines
 
 
