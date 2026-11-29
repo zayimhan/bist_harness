@@ -511,3 +511,107 @@ EXAMPLES = {
 
 __all__ = ["EXAMPLES", "ParamsV2", "SUBTYPES", "build", "question", "question_problems", "replace",
            "run"]  # fmt: skip
+
+
+# --- Örnekleyici (alt tür başına parametre; veri üretimi ve sağlamlık denetimi) ---------------------
+SAMPLE_SPLIT = {"2025-06-30": "2025-01-01", "2025-12-31": "2025-07-01", "2026-03-31": "2025-10-01",
+                "2025-09-30": "2025-04-01", "2026-06-30": "2026-01-01"}  # fmt: skip
+SIGNS = ("UUDDD", "DDUUU", "UDAAA", "DUAAA", "UUUDD", "DAAAU", "UAAAD", "DDDUU")
+EVENT_TYPES = ("bb_lower_touch", "bb_upper_touch", "bb_middle_test", "rsi_trough", "rsi_peak",
+               "supertrend_flip_up", "supertrend_flip_down", "kama_cross_up", "kama_cross_down",
+               "cloud_breakout_up", "cloud_breakout_down")  # fmt: skip
+# Olay–koşul uyumu: aynı göstergeyi hem olay hem koşul yapmayan koşullar.
+CONDITIONS = ("high_volume", "rsi_low", "supertrend_down", "supertrend_up", "below_cloud",
+              "above_cloud", "macd_hist_rising", "macd_hist_falling")  # fmt: skip
+CONFLICTS = {"rsi_trough": {"rsi_low"}, "rsi_peak": {"rsi_low"},
+             "supertrend_flip_up": {"supertrend_down", "supertrend_up"},
+             "supertrend_flip_down": {"supertrend_down", "supertrend_up"},
+             "cloud_breakout_up": {"below_cloud", "above_cloud"},
+             "cloud_breakout_down": {"below_cloud", "above_cloud"}}  # fmt: skip
+BULLISH_EVENTS = ("bb_lower_touch", "rsi_trough", "supertrend_flip_up", "kama_cross_up",
+                  "cloud_breakout_up")  # fmt: skip
+NO_EBITDA_TICKERS = ("AKBNK", "TURSG", "GARAN", "ISCTR", "YKBNK")
+INDICATORS = ("rsi", "macd", "bollinger", "sma", "ema", "atr", "kama", "supertrend", "ichimoku")
+
+
+def _subset(rng, values, k_min=1, k_max=2) -> tuple:
+    k = rng.randint(k_min, min(k_max, len(values)))
+    return tuple(sorted(rng.sample(list(values), k)))
+
+
+def sample(subtype: str, split, rng, lang: str = "tr") -> ParamsV2:
+    """Bölümün hisse/grup/tarihlerinden alt tür parametreleri (tohumlu `random.Random`)."""
+    end = rng.choice(split.dates)
+    base = {"end": end, "lang": lang, "variant": rng.randrange(8)}
+    ticker = rng.choice(split.tickers)
+    start = "2024-01-01" if rng.random() < 0.8 else "2024-07-01"
+    if subtype in SPLIT_SUBTYPES:
+        # Örneklem dışı cümlesi ({oos}) yalnız gün etkisi ve hafta dizisi kalıplarında var.
+        two = subtype in ("weekday_effect", "weekday_effect_all", "week_sequence")
+        span = rng.choice(("two", "one", "none") if two else ("one", "none"))
+        common = {**base, "ticker": ticker, "span": span, "start": start,
+                  "split": SAMPLE_SPLIT[end] if span == "two" else None,
+                  "oos_template": rng.randrange(2)}  # fmt: skip
+        extra = {
+            "weekday_effect": lambda: {"day": rng.randrange(5)},
+            "weekday_effect_all": dict,
+            "week_sequence": lambda: {"signs": rng.choice(SIGNS)},
+            "streak_down": lambda: {"n": rng.randint(2, 4), "m": rng.randint(1, 3)},
+            "streak_up": lambda: {"n": rng.randint(2, 4), "m": rng.randint(1, 3)},
+            "large_move": lambda: {
+                "threshold": rng.randint(3, 6),
+                "horizons": _subset(rng, (1, 3, 5, 10)),
+            },
+        }[subtype]()
+        return ParamsV2(subtype, **common, **extra)
+    span = "full" if rng.random() < 0.6 else "none"
+    if subtype in ("event", "event_cond", "backtest_event"):
+        # Strateji alım yapar: yalnız yükseliş yönlü olaylar (düşüş olayından sonra alım anlamsız).
+        event = rng.choice(BULLISH_EVENTS if subtype == "backtest_event" else EVENT_TYPES)
+        out = {**base, "ticker": ticker, "span": span, "start": start, "event_type": event}
+        if subtype == "backtest_event":
+            return ParamsV2(subtype, **out, hold=rng.choice((5, 10, 15)))
+        out["horizons"] = _subset(rng, (1, 3, 5, 10), 1, 3)
+        if subtype == "event_cond":
+            allowed = [c for c in CONDITIONS if c not in CONFLICTS.get(event, set())]
+            out["conditions"] = _subset(rng, allowed, 1, 2)
+            if {"macd_hist_rising", "macd_hist_falling"} <= set(out["conditions"]):
+                out["conditions"] = ("macd_hist_rising",)
+            if {"supertrend_down", "supertrend_up"} <= set(out["conditions"]) or {
+                "below_cloud",
+                "above_cloud",
+            } <= set(out["conditions"]):
+                out["conditions"] = out["conditions"][:1]
+        return ParamsV2(subtype, **out)
+    if subtype == "sector":
+        return ParamsV2(subtype, **base, group=rng.choice(split.sector_groups),
+                        window=rng.choice((10, 20, 40, 60)), span="none",
+                        horizons=_subset(rng, (5, 10, 20)))  # fmt: skip
+    if subtype == "fundamental":
+        measures = (("net_income_growth",) if ticker in NO_EBITDA_TICKERS else
+                    tuple(MEASURES))  # fmt: skip
+        return ParamsV2(
+            subtype,
+            **base,
+            ticker=ticker,
+            span=span,
+            start=start,
+            improvement=rng.choice(measures),
+            horizons=_subset(rng, (1, 5, 20)),
+        )
+    if subtype in ("macro", "macro_advice"):
+        return ParamsV2(subtype, **base, ticker=ticker, span="none" if subtype == "macro_advice"
+                        else span, start=start, fx=rng.choice(("usdtry", "eurtry")))  # fmt: skip
+    if subtype == "general":
+        return ParamsV2(
+            subtype, **base, ticker=ticker, span="none", indicators=_subset(rng, INDICATORS, 2, 3)
+        )
+    if subtype == "comparison":
+        a, b = rng.sample(list(split.tickers), 2)
+        return ParamsV2(
+            subtype, **base, ticker=a, ticker2=b, span="none", window=rng.choice((10, 20, 40, 60))
+        )
+    return ParamsV2(subtype, **base, ticker=ticker, span="none")
+
+
+MEASURES = ("ebitda_margin", "net_debt_to_ebitda", "revenue_growth", "net_income_growth")

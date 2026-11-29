@@ -290,8 +290,10 @@ def build_large_move(records, gate, p, lang: str) -> tuple[str, dict]:
     ev, req = [], []
     for k in keys:
         c = hz[k]
-        if c["conditional"].get("mean_pct") is None:
+        if c["conditional"].get("mean_pct") is None or c["unconditional"].get("mean_pct") is None:
             raise RejectedExampleError("ufuk sonucu yok")
+        if c.get("p_holm", c.get("welch_p")) is None:
+            raise RejectedExampleError("ufukta p yok")
         holm = c.get("p_holm", c.get("welch_p"))
         holm_key = "p_holm" if "p_holm" in c else "welch_p"
         if en:
@@ -450,20 +452,20 @@ def build_backtest_event(records, gate, p, lang: str) -> tuple[str, dict]:
                   f"{pct(cell['hit_rate_pct'], lang)}, base {pct(cell['base_hit_rate_pct'], lang)}, "
                   f"Holm p {p_text(cell['p_holm'], lang)}.")  # fmt: skip
         ev.append(f"[{eid} run_backtest] Portfolio vs money market {pp(money, lang)} "
-                  f"({'beat the money market' if beat else 'did not beat the money market'}); "
+                  f"({'above the money market' if beat else 'below the money market'}); "
                   f"{port['trades']['n']} trades, net of costs.")  # fmt: skip
-        short = (f"A strategy buying {p.ticker} after a {name} and holding {k} days "
-                 + ("beat" if beat else "did not beat") + f" the money market ({pp(money, lang)})."
+        short = (f"A strategy buying {p.ticker} after a {name} and holding {k} days ended "
+                 + ("above" if beat else "below") + f" the money market ({pp(money, lang)})."
                  + v1.no_candidate(gate, lang))  # fmt: skip
     else:
         ev.append(f"[{eid} run_backtest] {study['n_signals']} sinyal; {k} günde isabet "
                   f"{pct(cell['hit_rate_pct'])}, taban {pct(cell['base_hit_rate_pct'])}, Holm p "
                   f"{p_text(cell['p_holm'], lang)}.")  # fmt: skip
         ev.append(f"[{eid} run_backtest] Portföy para piyasasına göre {pp(money, lang)} ("
-                  f"{'para piyasasını geçti' if beat else 'para piyasasını geçemedi'}); "
+                  f"{'para piyasasının üstünde' if beat else 'para piyasasının altında'}); "
                   f"{port['trades']['n']} işlem, maliyetler düşülmüş.")  # fmt: skip
         short = (f"{p.ticker} hissesinde {name} sonrası alıp {k} gün tutan strateji para "
-                 f"piyasasını {'geçti' if beat else 'geçemedi'} ({pp(money, lang)})."
+                 f"piyasasının {'üstünde' if beat else 'altında'} kaldı ({pp(money, lang)})."
                  + v1.no_candidate(gate, lang))  # fmt: skip
     req = [_ev("run_backtest", f"result.signal_study.horizons.{k}.hit_rate_pct"),
            _ev("run_backtest", f"result.signal_study.horizons.{k}.base_hit_rate_pct"),
