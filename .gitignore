@@ -39,3 +39,6 @@ Thumbs.db
 
 # Faz 5: Colab paketi (veriden yeniden üretilir; Drive'a yüklenir)
 finetune/dist/
+
+# bist-ui ön yüz bağımlılıkları (package-lock.json Git'te)
+ui/node_modules/

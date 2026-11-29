@@ -1,0 +1,17 @@
+/* Yerel fontlar (OFL-1.1, @fontsource; build'e gömülür — uzak font yok) */
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-ext-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-ext-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-ext-600.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-ext-400.css";
+/* Beautiful UI temel belirteçleri (MIT, değiştirilmeden) */
+@import "./vendor/beautiful-ui/app/globals.css";
+
+/* next/font değişkenlerinin yerel karşılığı (vendor globals.css bunları okur) */
+:root {
+  --font-inter: "Inter";
+  --font-mono-face: "JetBrains Mono";
+}
