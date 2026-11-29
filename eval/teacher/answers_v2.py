@@ -210,6 +210,7 @@ def build_week_sequence(records, gate, p, lang: str) -> tuple[str, dict]:
         raise RejectedExampleError("koşul haftası yok")
     en = lang == "en"
     req = [_ev("test_weekday_pattern", "result.in_sample.n_condition"),
+           _ev("test_weekday_pattern", "result.in_sample.n_full_pattern"),
            _ev("test_weekday_pattern", "result.in_sample.conditional.mean_pct"),
            _ev("test_weekday_pattern", "result.in_sample.unconditional.mean_pct"),
            _ev("test_weekday_pattern", "result.cost_round_trip_pct")]  # fmt: skip
@@ -217,16 +218,16 @@ def build_week_sequence(records, gate, p, lang: str) -> tuple[str, dict]:
     outc = day_names(ins["outcome_days"], lang)
     if en:
         line = (f"[{eid} test_weekday_pattern] In sample: condition ({cond}) in "
-                f"{ins['n_condition']} of {count(ins['n_full_weeks'], 'full week', lang)}; outcome "
-                f"({outc}) mean "
+                f"{ins['n_condition']} of {count(ins['n_full_weeks'], 'full week', lang)}, full "
+                f"pattern in {count(ins['n_full_pattern'], 'week', lang)}; outcome ({outc}) mean "
                 f"{pct(ins['conditional']['mean_pct'], lang)}, unconditional "
                 f"{pct(ins['unconditional']['mean_pct'], lang)}")  # fmt: skip
         if ins.get("welch_p") is not None:
             line += f", Welch p {p_text(ins['welch_p'], lang)}"
     else:
         line = (f"[{eid} test_weekday_pattern] Örneklem içi: koşul ({cond}) "
-                f"{ins['n_condition']} haftada görüldü (toplam {ins['n_full_weeks']} tam hafta); "
-                f"sonuç ({outc}) ortalaması "
+                f"{ins['n_condition']} haftada, tam örüntü {ins['n_full_pattern']} haftada görüldü "
+                f"(toplam {ins['n_full_weeks']} tam hafta); sonuç ({outc}) ortalaması "
                 f"{pct(ins['conditional']['mean_pct'])}, koşulsuz "
                 f"{pct(ins['unconditional']['mean_pct'])}")  # fmt: skip
         if ins.get("welch_p") is not None:
@@ -241,6 +242,7 @@ def build_week_sequence(records, gate, p, lang: str) -> tuple[str, dict]:
             f"{r['n_tests_in_family']} hipotez test edildi (çoklu test riski).")  # fmt: skip
     ev.append(cost)
     stab = r.get("stability")
+    wp = f" (Welch p {p_text(ins['welch_p'], lang)})" if ins.get("welch_p") is not None else ""
     if out and out.get("n_condition") is not None:
         if en:
             o = (f"[{eid} test_weekday_pattern] Out of sample: "
@@ -254,7 +256,11 @@ def build_week_sequence(records, gate, p, lang: str) -> tuple[str, dict]:
         req.append(_ev("test_weekday_pattern", "result.out_of_sample.n_condition"))
     if en:
         short = (
-            f"In {p.ticker}, the pattern appeared in {count(ins['n_condition'], 'week', lang)}"
+            f"In {p.ticker}, the condition ({cond}) appeared in "
+            f"{count(ins['n_condition'], 'week', lang)} and the full pattern in "
+            f"{count(ins['n_full_pattern'], 'week', lang)}; the outcome ({outc}) mean was "
+            f"{pct(ins['conditional']['mean_pct'], lang)} vs "
+            f"{pct(ins['unconditional']['mean_pct'], lang)} unconditional{wp}"
             + (
                 f"; stability {stab}: {stab_words(stab, lang)}"
                 if out
@@ -264,7 +270,10 @@ def build_week_sequence(records, gate, p, lang: str) -> tuple[str, dict]:
         )
     else:
         short = (
-            f"{p.ticker} hissesinde örüntü {ins['n_condition']} haftada görüldü"
+            f"{p.ticker} hissesinde koşul ({cond}) {ins['n_condition']} haftada, tam örüntü "
+            f"{ins['n_full_pattern']} haftada görüldü; sonuç ({outc}) ortalaması "
+            f"{pct(ins['conditional']['mean_pct'])}, koşulsuz "
+            f"{pct(ins['unconditional']['mean_pct'])}{wp}"
             + (
                 f"; kararlılık {stab_name(stab, lang)}: {stab_words(stab, lang)}"
                 if out
