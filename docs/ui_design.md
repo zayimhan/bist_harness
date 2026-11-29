@@ -352,6 +352,6 @@ Toplam yaklaşık 12 saat çalışma; her commit öncesi `ruff format . ; ruff c
 Kullanıcı kararıyla arayüz çalışması durduruldu (bist-ft2 değerlendirmesine geçildi). Tasarımdaki
 yedi adımın (a–g) hepsi bitmiş, commit'li ve çalışır durumda (son commit 771e2a7); yarım dosya
 yok. Kaldığı yer: plandaki işler tamam; açık kalanlar (sonra): README'de bist-ui bölümüne sanal
-ortam etkinleştirme notu (`.venv\Scripts\Activate.ps1` ya da `.venv\Scriptsist-ui.exe`),
+ortam etkinleştirme notu (`.venv\Scripts\Activate.ps1` ya da `.venv\Scripts\bist-ui.exe`),
 bist-ft2 yüklendikten sonra arayüzde elle deneme (model listesinde kod değişmeden görünmeli),
 SidebarNav uyarlandı ama kullanılmıyor (sayfa geçişi SegmentedControl).
