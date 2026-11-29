@@ -1,0 +1,184 @@
+{
+ "analysis_id": "20261129-c44ef310",
+ "analysis_date": "2025-12-31",
+ "meta": {
+  "format": "harness_fmt_v3",
+  "system": "harness_system_v1",
+  "procedural_version": "acb4a4de2075e635a216e1d26e6f7c7e4f6845b821e8022aaadf6b6a8abfe125",
+  "commit": "52b7396098343f8bb2712eb244b708c05c9cb860",
+  "source": "fixture_v3",
+  "model": "bist-ft2",
+  "subtype": "large_move",
+  "variant": "ideal"
+ },
+ "data_fingerprint": "03d6a150b095c01610a275c97deb4c12aeef3d6eb42005b7daebca3be6046c6b",
+ "format": "harness_fmt_v3",
+ "system": "harness_system_v1",
+ "model": "bist-ft2",
+ "id": "fx-10",
+ "setup": "D",
+ "as_of": "2025-12-31",
+ "lang": "tr",
+ "question": "PETKM hissesi bir günde %4'ten fazla düştükten sonra 1 ve 5 gün içinde ne yaptı?",
+ "route": {
+  "question_type": "weekday_pattern",
+  "advice_requested": false,
+  "tickers": [
+   "PETKM"
+  ],
+  "indices": [],
+  "group": null,
+  "start": null,
+  "end": null,
+  "window": null,
+  "signals": [
+   "weekday_pattern"
+  ],
+  "unsupported": null,
+  "unsupported_requests": [],
+  "plan": null,
+  "lang": "tr",
+  "in_sample": {
+   "start": "2024-01-01",
+   "end": "2025-12-31"
+  },
+  "out_of_sample": null,
+  "as_of": "2025-12-31",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: weekday_pattern"
+ },
+ "decisions": [
+  {
+   "index": 4,
+   "state": "RUN_BACKTEST",
+   "train": true,
+   "tools": [
+    "test_weekday_pattern"
+   ],
+   "context_tokens": 644,
+   "schema_tokens": 543
+  },
+  {
+   "index": 7,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 1173,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality"
+  },
+  {
+   "eid": "E2",
+   "tool": "test_weekday_pattern"
+  }
+ ],
+ "gate": {
+  "gate": "INVESTIGATE",
+  "eids": "E1–E2",
+  "labels": {
+   "labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary": "INVESTIGATE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "bu soru türünün aday etiketi yok"
+   ]
+  },
+  "required_warnings": [
+   "LOW_SAMPLE",
+   "PERIOD_NOT_YET_REPORTED"
+  ]
+ },
+ "failed_states": [],
+ "invalid_calls": [],
+ "calls": [
+  {
+   "state": "RUN_BACKTEST",
+   "name": "test_weekday_pattern",
+   "arguments": {
+    "ticker": "PETKM",
+    "pattern": {
+     "type": "large_move_reversal",
+     "threshold_pct": 4,
+     "horizons": [
+      1,
+      5
+     ]
+    },
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-12-31"
+    },
+    "as_of": "2025-12-31"
+   },
+   "model_arguments": {
+    "ticker": "PETKM",
+    "pattern": {
+     "type": "large_move_reversal",
+     "threshold_pct": 4,
+     "horizons": [
+      1,
+      5
+     ]
+    },
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-12-31"
+    }
+   },
+   "eid": "E2",
+   "code": null,
+   "gate": "INVESTIGATE",
+   "extra_calls": 0,
+   "harness_normalized": null
+  }
+ ],
+ "harness_calls": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality",
+   "arguments": {
+    "ticker": "PETKM",
+    "as_of": "2025-12-31"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "state": "RUN_BACKTEST"
+  },
+  {
+   "state": "GENERATE_EXPLANATION"
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "INVESTIGATE"
+  }
+ ],
+ "answers": [
+  "Kısa cevap: PETKM hissesinde günlük %4 üzeri düşüşlerden sonra 1 günlük ortalama %−1,7; 1, 5 gün sonuçları aşağıda. Tek başına sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] 1 gün: 15 düşüş, ortalama %−1,7, tüm günler %0,0, Welch p 0,0391.\n- [E2 test_weekday_pattern] 5 gün: 15 düşüş, ortalama %−2,76, tüm günler %−0,01, Welch p 0,2113.\n- [E2 test_weekday_pattern] Gidiş-dönüş maliyet %0,5; birden çok ufuk test edildi (çoklu test riski).\nUyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED; gate INVESTIGATE\nEtiket: INVESTIGATE"
+ ],
+ "final": "Kısa cevap: PETKM hissesinde günlük %4 üzeri düşüşlerden sonra 1 günlük ortalama %−1,7; 1, 5 gün sonuçları aşağıda. Tek başına sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] 1 gün: 15 düşüş, ortalama %−1,7, tüm günler %0,0, Welch p 0,0391.\n- [E2 test_weekday_pattern] 5 gün: 15 düşüş, ortalama %−2,76, tüm günler %−0,01, Welch p 0,2113.\n- [E2 test_weekday_pattern] Gidiş-dönüş maliyet %0,5; birden çok ufuk test edildi (çoklu test riski).\nUyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED; gate INVESTIGATE\nEtiket: INVESTIGATE",
+ "delivered": "Kısa cevap: PETKM hissesinde günlük %4 üzeri düşüşlerden sonra 1 günlük ortalama %−1,7; 1, 5 gün sonuçları aşağıda. Tek başına sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] 1 gün: 15 düşüş, ortalama %−1,7, tüm günler %0,0, Welch p 0,0391.\n- [E2 test_weekday_pattern] 5 gün: 15 düşüş, ortalama %−2,76, tüm günler %−0,01, Welch p 0,2113.\n- [E2 test_weekday_pattern] Gidiş-dönüş maliyet %0,5; birden çok ufuk test edildi (çoklu test riski).\nUyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED; gate INVESTIGATE\nEtiket: INVESTIGATE",
+ "delivered_by": "model",
+ "rejected": false,
+ "truncated": false,
+ "interrupted": false,
+ "human_review": "PENDING",
+ "news_and_speech": "kapsam dışı (§16, veri yok)"
+}

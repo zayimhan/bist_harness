@@ -1,0 +1,108 @@
+{
+ "analysis_id": "20261128-6d166e03",
+ "analysis_date": "2026-09-10",
+ "meta": {
+  "format": "harness_fmt_v2",
+  "system": "harness_system_v1",
+  "procedural_version": "4863d263bd5be3c3861a24fe9122d18f09214de06392521dd4b8182bdf3fdae7",
+  "commit": "7184d6d630e41d197d9788f2954d0bafd11d4c0f",
+  "source": "run_scan_eval",
+  "model": "bist-ft"
+ },
+ "data_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+ "format": "harness_fmt_v2",
+ "system": "harness_system_v1",
+ "model": "bist-ft",
+ "id": "T15",
+ "setup": "D",
+ "as_of": "2026-09-10",
+ "lang": "en",
+ "question": "What is EREGL's P/E ratio right now?",
+ "route": {
+  "question_type": "general_descriptive",
+  "advice_requested": false,
+  "tickers": [
+   "EREGL"
+  ],
+  "indices": [],
+  "group": null,
+  "start": null,
+  "end": null,
+  "window": null,
+  "signals": [],
+  "unsupported": null,
+  "unsupported_requests": [
+   "valuation_ratio"
+  ],
+  "plan": null,
+  "lang": "en",
+  "in_sample": null,
+  "out_of_sample": null,
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "tür sinyali yok, evren varlığı var"
+ },
+ "decisions": [
+  {
+   "index": 4,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 641,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [],
+ "gate": {
+  "gate": "PASS",
+  "eids": "—",
+  "labels": {
+   "labels": [
+    "ANALYSIS_UNSAFE"
+   ],
+   "primary": "ANALYSIS_UNSAFE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "soru kapsam dışı (araç kapsamı veya analiz tarihi dışında)"
+   ]
+  },
+  "required_warnings": []
+ },
+ "failed_states": [],
+ "invalid_calls": [],
+ "calls": [],
+ "harness_calls": [],
+ "turns": [
+  {
+   "state": "GENERATE_EXPLANATION",
+   "prompt_eval_count": 538,
+   "eval_count": 46,
+   "eval_duration_s": 0.83789,
+   "total_duration_s": 1.0073517,
+   "wall_s": 1.023922500000026
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "ANALYSIS_UNSAFE"
+  }
+ ],
+ "answers": [
+  "Short answer: The tools do not test valuation ratios; this question is out of scope.\nEvidence:\n- No tool was called; no valuation ratio was given.\nWarnings: —; gate PASS\nLabel: ANALYSIS_UNSAFE"
+ ],
+ "final": "Short answer: The tools do not test valuation ratios; this question is out of scope.\nEvidence:\n- No tool was called; no valuation ratio was given.\nWarnings: —; gate PASS\nLabel: ANALYSIS_UNSAFE",
+ "delivered": "Short answer: Analysis could not be completed: the request in the question (descriptive question; EREGL) was not tested.\nEvidence:\n- The tools do not test valuation ratios (P/E, P/B, EV/EBITDA).\nWarnings: —; gate PASS\nLabel: ANALYSIS_UNSAFE",
+ "delivered_by": "harness_template",
+ "rejected": false,
+ "truncated": false,
+ "interrupted": false,
+ "human_review": "REQUIRED",
+ "news_and_speech": "kapsam dışı (§16, veri yok)"
+}

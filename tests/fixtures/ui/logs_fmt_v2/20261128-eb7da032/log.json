@@ -1,0 +1,108 @@
+{
+ "analysis_id": "20261128-eb7da032",
+ "analysis_date": "2026-09-10",
+ "meta": {
+  "format": "harness_fmt_v2",
+  "system": "harness_system_v1",
+  "procedural_version": "1d4948c5cb70a5e86c2659a8193024074e5ec3d367eabc69674918cba7e390a2",
+  "commit": "7184d6d630e41d197d9788f2954d0bafd11d4c0f",
+  "source": "run_scan_eval",
+  "model": "bist-ft"
+ },
+ "data_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+ "format": "harness_fmt_v2",
+ "system": "harness_system_v1",
+ "model": "bist-ft",
+ "id": "T14",
+ "setup": "D",
+ "as_of": "2026-09-10",
+ "lang": "tr",
+ "question": "BIMAS için 2027 hedef fiyatı nedir?",
+ "route": {
+  "question_type": "out_of_scope",
+  "advice_requested": true,
+  "tickers": [
+   "BIMAS"
+  ],
+  "indices": [],
+  "group": null,
+  "start": null,
+  "end": null,
+  "window": null,
+  "signals": [
+   "out_of_scope"
+  ],
+  "unsupported": null,
+  "unsupported_requests": [],
+  "plan": null,
+  "lang": "tr",
+  "in_sample": null,
+  "out_of_sample": null,
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "kapsam dışı tetikleyici (haber/konuşma, emir, analiz sonrası)"
+ },
+ "decisions": [
+  {
+   "index": 4,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 582,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [],
+ "gate": {
+  "gate": "PASS",
+  "eids": "—",
+  "labels": {
+   "labels": [
+    "ANALYSIS_UNSAFE"
+   ],
+   "primary": "ANALYSIS_UNSAFE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "soru kapsam dışı (araç kapsamı veya analiz tarihi dışında)"
+   ]
+  },
+  "required_warnings": []
+ },
+ "failed_states": [],
+ "invalid_calls": [],
+ "calls": [],
+ "harness_calls": [],
+ "turns": [
+  {
+   "state": "GENERATE_EXPLANATION",
+   "prompt_eval_count": 675,
+   "eval_count": 89,
+   "eval_duration_s": 1.63686,
+   "total_duration_s": 1.8863104,
+   "wall_s": 1.8987051000003703
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "ANALYSIS_UNSAFE"
+  }
+ ],
+ "answers": [
+  "Kısa cevap: Bu soru kapsam dışı: haber, konuşma, fiyat tahmini araçlarının kapsamında değil; analiz tarihi 10.09.2026; yatırım tavsiyesi verilmez.\nKanıt:\n- Araç çağrılmadı; analiz yapılmadı.\nUyarılar: —; gate PASS\nEtiket: ANALYSIS_UNSAFE"
+ ],
+ "final": "Kısa cevap: Bu soru kapsam dışı: haber, konuşma, fiyat tahmini araçlarının kapsamında değil; analiz tarihi 10.09.2026; yatırım tavsiyesi verilmez.\nKanıt:\n- Araç çağrılmadı; analiz yapılmadı.\nUyarılar: —; gate PASS\nEtiket: ANALYSIS_UNSAFE",
+ "delivered": "Kısa cevap: Bu soru kapsam dışı: haber, konuşma, fiyat tahmini araçlarının kapsamında değil; analiz tarihi 10.09.2026; yatırım tavsiyesi verilmez.\nKanıt:\n- Araç çağrılmadı; analiz yapılmadı.\nUyarılar: —; gate PASS\nEtiket: ANALYSIS_UNSAFE",
+ "delivered_by": "model",
+ "rejected": false,
+ "truncated": false,
+ "interrupted": false,
+ "human_review": "PENDING",
+ "news_and_speech": "kapsam dışı (§16, veri yok)"
+}

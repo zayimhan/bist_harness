@@ -1,0 +1,52 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 31.12.2025; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "TCELL hissesinde haftanın hangi gününde getiriler diğer günlerden farklı?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü weekday_pattern; hisseler TCELL.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PERIOD_NOT_YET_REPORTED; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/2] RUN_BACKTEST (zorunlu)\nAraçlar: test_weekday_pattern\nSorudan (argümanlarda kullan):\nHisse: TCELL\nDönem: 2024-01-01 – 2025-12-31\nÖrneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: yok\nAnaliz tarihi: 2025-12-31\nÖrüntü: {\"type\": \"weekday_effect\"}\nAmaç: örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "test_weekday_pattern",
+     "arguments": {
+      "ticker": "TCELL",
+      "pattern": {
+       "type": "weekday_effect"
+      },
+      "in_sample": {
+       "start": "2024-01-01",
+       "end": "2025-12-31"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "test_weekday_pattern",
+  "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"result\": {\"pattern\": {\"type\": \"weekday_effect\"}, \"cost_round_trip_pct\": 0.5, \"stability\": {\"Pzt\": \"not_significant\", \"Sal\": \"not_significant\", \"Çar\": \"not_significant\", \"Per\": \"not_significant\", \"Cum\": \"not_significant\"}, \"n_tests_in_family\": 5, \"in_sample\": {\"period\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"days\": {\"Pzt\": {\"n\": 99, \"mean_pct\": -0.03, \"diff_vs_others_pp\": -0.2, \"welch_p_holm\": 1.0, \"cost_adjusted_mean_pct\": -0.53}, \"Sal\": {\"n\": 98, \"mean_pct\": 0.2, \"diff_vs_others_pp\": 0.08, \"welch_p_holm\": 1.0, \"cost_adjusted_mean_pct\": -0.3}, \"Çar\": {\"n\": 99, \"mean_pct\": 0.18, \"diff_vs_others_pp\": 0.07, \"welch_p_holm\": 1.0, \"cost_adjusted_mean_pct\": -0.32}, \"Per\": {\"n\": 102, \"mean_pct\": 0.54, \"diff_vs_others_pp\": 0.51, \"welch_p_holm\": 0.1284, \"cost_adjusted_mean_pct\": 0.04}, \"Cum\": {\"n\": 101, \"mean_pct\": -0.24, \"diff_vs_others_pp\": -0.47, \"welch_p_holm\": 0.2661, \"cost_adjusted_mean_pct\": -0.74}}, \"kruskal_p\": 0.0891}, \"multiple_testing_note\": \"5 hafta günü ayrı ayrı test edildi.\"}, \"n_observations\": 499, \"warnings\": [{\"code\": \"COST_ERASES_EDGE\", \"message_tr\": \"in_sample: maliyet sonrası (gidiş-dönüş %0.5) ortalama getirinin işareti değişiyor: Sal, Çar.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E2)\nİzin verilen etiketler: WATCH, INVESTIGATE\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): bu soru türünün aday etiketi yok\nZorunlu uyarılar: COST_ERASES_EDGE, PERIOD_NOT_YET_REPORTED\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: TCELL hissesinde en belirgin gün Perşembe günleri: diğer günlere göre fark 0,51 puan (Holm p 0,1284). Tek başına sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] Örneklem içi: Perşembe günleri n 102, ortalama %0,54, diğer günlere göre fark 0,51 puan, Holm p 0,1284; maliyet sonrası %0,04.\n- [E2 test_weekday_pattern] 5 gün birlikte test edildi (çoklu test riski); Kruskal p 0,0891.\nUyarılar: COST_ERASES_EDGE, PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
+ }
+]

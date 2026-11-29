@@ -1,0 +1,46 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 31.12.2025; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "Enflasyon arttığında SASA hissesi yükseliyor mu?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü macro_relation; hisseler SASA.\n[HARNESS] Desteklenmiyor: araçlar enflasyon ile hisse ilişkisini sınamıyor; sınanmış gibi sunma.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PERIOD_NOT_YET_REPORTED, PLACEHOLDER_ROWS_DROPPED, VOLUME_UNRELIABLE; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/2] LOAD_MACRO_CONTEXT (zorunlu)\nAraçlar: get_macro_context\nSorudan (argümanlarda kullan):\nHisse: SASA\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nticker ve fx verme (kur ilişkisi sınanmaz).\nAmaç: yalnız makro bağlamı al (hisse ve kur ilişkisi yok)."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "get_macro_context",
+     "arguments": {
+      "start": "2024-01-01",
+      "end": "2025-12-31"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "get_macro_context",
+  "content": "{\"eid\": \"E2\", \"tool\": \"get_macro_context\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2025-12-31\", \"end\": \"2025-12-31\"}, \"result\": {\"date\": \"2025-12-31\", \"usdtry\": {\"level\": 42.9395, \"date\": \"2025-12-31\", \"chg_20d_pct\": 1.19, \"chg_60d_pct\": 2.98, \"ytd_pct\": 21.69}, \"eurtry\": {\"level\": 50.5441, \"date\": \"2025-12-31\", \"chg_20d_pct\": 2.59, \"chg_60d_pct\": 3.86, \"ytd_pct\": 37.31}, \"cpi\": {\"month\": \"2025-11\", \"annual_pct\": 31.07, \"monthly_pct\": 0.87, \"released\": \"2025-12-03\"}, \"policy_rate\": {\"rate_pct\": 38.0, \"last_decision_date\": \"2025-12-11\", \"last_change_date\": \"2025-12-11\", \"last_change_bp\": -150, \"real_rate_pp\": 6.93}, \"fed_rate\": {\"lower_pct\": 3.5, \"upper_pct\": 3.75, \"last_change_date\": \"2025-12-11\"}}, \"n_observations\": 1, \"gate\": \"PASS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E2)\nİzin verilen etiketler: WATCH, INVESTIGATE\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): bu soru türünün aday etiketi yok\nZorunlu uyarılar: PERIOD_NOT_YET_REPORTED\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: Araçlar enflasyon ile hisse ilişkisini sınamıyor; aşağıdaki yalnız makro bağlamdır (TÜFE, reel faiz). Bununla SASA arasında ilişki sınanmadı; kur testi kanıt gibi sunulmadı.\nKanıt:\n- [E2 get_macro_context] Politika faizi %38,0, son karar 2025-12-11, son değişim 2025-12-11.\n- [E2 get_macro_context] Yıllık TÜFE %31,07 (2025-11); reel faiz 6,93 puan.\nUyarılar: PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
+ }
+]

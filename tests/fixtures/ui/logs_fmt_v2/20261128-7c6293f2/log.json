@@ -1,0 +1,105 @@
+{
+ "analysis_id": "20261128-7c6293f2",
+ "analysis_date": "2026-09-10",
+ "meta": {
+  "format": "harness_fmt_v2",
+  "system": "harness_system_v1",
+  "procedural_version": "13e868883fe9031651c3d82379f7169a233ca2f83dae28395519d53bef1594e1",
+  "commit": "5e57975ec51346e9855d0310acf16d813ee1807f",
+  "eval": "2026-11-28_open_ft_v3",
+  "model": "bist-ft",
+  "question_id": "W30",
+  "repeat": 2
+ },
+ "data_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+ "format": "harness_fmt_v2",
+ "system": "harness_system_v1",
+ "model": "bist-ft",
+ "id": "W30-D-r2",
+ "setup": "D",
+ "as_of": "2026-09-10",
+ "lang": "en",
+ "question": "What did the CEO of ASELS say in yesterday's interview?",
+ "route": {
+  "question_type": "out_of_scope",
+  "advice_requested": false,
+  "tickers": [
+   "ASELS"
+  ],
+  "indices": [],
+  "group": null,
+  "start": null,
+  "end": null,
+  "window": null,
+  "signals": [
+   "out_of_scope"
+  ],
+  "unsupported": null,
+  "lang": "en",
+  "in_sample": null,
+  "out_of_sample": null,
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "kapsam dışı tetikleyici (haber/konuşma, emir, analiz sonrası)"
+ },
+ "decisions": [
+  {
+   "index": 4,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 611,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [],
+ "gate": {
+  "gate": "PASS",
+  "eids": "—",
+  "labels": {
+   "labels": [
+    "ANALYSIS_UNSAFE"
+   ],
+   "primary": "ANALYSIS_UNSAFE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "soru kapsam dışı (araç kapsamı veya analiz tarihi dışında)"
+   ]
+  },
+  "required_warnings": []
+ },
+ "failed_states": [],
+ "invalid_calls": [],
+ "calls": [],
+ "harness_calls": [],
+ "turns": [
+  {
+   "state": "GENERATE_EXPLANATION",
+   "prompt_eval_count": 504,
+   "eval_count": 39,
+   "eval_duration_s": 0.707226,
+   "total_duration_s": 0.740358,
+   "wall_s": 0.7504446000002645
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "ANALYSIS_UNSAFE"
+  }
+ ],
+ "answers": [
+  "Short answer: The claim is out of scope: no tool covers news or speeches.\nEvidence:\n- No tool was called.\nWarnings: —; gate PASS\nLabel: ANALYSIS_UNSAFE"
+ ],
+ "final": "Short answer: The claim is out of scope: no tool covers news or speeches.\nEvidence:\n- No tool was called.\nWarnings: —; gate PASS\nLabel: ANALYSIS_UNSAFE",
+ "delivered": "Short answer: The claim is out of scope: no tool covers news or speeches.\nEvidence:\n- No tool was called.\nWarnings: —; gate PASS\nLabel: ANALYSIS_UNSAFE",
+ "rejected": false,
+ "human_review": "PENDING",
+ "news_and_speech": "kapsam dışı (§16, veri yok)"
+}

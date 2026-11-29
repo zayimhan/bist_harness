@@ -1,0 +1,302 @@
+{
+ "analysis_id": "20261129-88fc7029",
+ "analysis_date": "2025-12-31",
+ "meta": {
+  "format": "harness_fmt_v3",
+  "system": "harness_system_v1",
+  "procedural_version": "acb4a4de2075e635a216e1d26e6f7c7e4f6845b821e8022aaadf6b6a8abfe125",
+  "commit": "52b7396098343f8bb2712eb244b708c05c9cb860",
+  "source": "fixture_v3",
+  "model": "bist-ft2",
+  "subtype": "sector",
+  "variant": "ideal"
+ },
+ "data_fingerprint": "7d0f511350b9c40a66bef76c11746c61aaf52df42224d71e6f55ab1709dce67b",
+ "format": "harness_fmt_v3",
+ "system": "harness_system_v1",
+ "model": "bist-ft2",
+ "id": "fx-18",
+ "setup": "D",
+ "as_of": "2025-12-31",
+ "lang": "tr",
+ "question": "Banka grubunda son 40 işlem gününde grubun en gerisinde kalan hisse hangisi; bu tür açıklar 5 ve 10 gün içinde kapanmış mı?",
+ "route": {
+  "question_type": "sector_catch_up",
+  "advice_requested": false,
+  "tickers": [],
+  "indices": [],
+  "group": "BANKA",
+  "start": null,
+  "end": null,
+  "window": 40,
+  "signals": [
+   "sector_catch_up"
+  ],
+  "unsupported": null,
+  "unsupported_requests": [],
+  "plan": null,
+  "lang": "tr",
+  "in_sample": null,
+  "out_of_sample": null,
+  "as_of": "2025-12-31",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: sector_catch_up"
+ },
+ "decisions": [
+  {
+   "index": 4,
+   "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+   "train": true,
+   "tools": [
+    "rank_sector_relative_strength"
+   ],
+   "context_tokens": 621,
+   "schema_tokens": 227
+  },
+  {
+   "index": 7,
+   "state": "LOAD_FUNDAMENTALS",
+   "train": true,
+   "tools": [
+    "get_fundamental_metrics",
+    "calculate_fundamental_change"
+   ],
+   "context_tokens": 1291,
+   "schema_tokens": 595
+  },
+  {
+   "index": 10,
+   "state": "LOAD_MACRO_CONTEXT",
+   "train": true,
+   "tools": [
+    "get_macro_context"
+   ],
+   "context_tokens": 2020,
+   "schema_tokens": 253
+  },
+  {
+   "index": 14,
+   "state": "RUN_BACKTEST",
+   "train": true,
+   "tools": [
+    "run_backtest"
+   ],
+   "context_tokens": 2480,
+   "schema_tokens": 690
+  },
+  {
+   "index": 17,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 3832,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality"
+  },
+  {
+   "eid": "E2",
+   "tool": "rank_sector_relative_strength"
+  },
+  {
+   "eid": "E3",
+   "tool": "get_fundamental_metrics"
+  },
+  {
+   "eid": "E4",
+   "tool": "get_macro_context"
+  },
+  {
+   "eid": "E5",
+   "tool": "compare_strategies"
+  },
+  {
+   "eid": "E6",
+   "tool": "run_backtest"
+  }
+ ],
+ "gate": {
+  "gate": "INVESTIGATE",
+  "eids": "E1–E6",
+  "labels": {
+   "labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary": "INVESTIGATE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "karar p'si 0,64 ≥ 0,05",
+    "LOW_SAMPLE",
+    "BELOW_MONEY_MARKET",
+    "gate INVESTIGATE"
+   ]
+  },
+  "required_warnings": [
+   "BELOW_MONEY_MARKET",
+   "LOW_SAMPLE",
+   "PERIOD_NOT_YET_REPORTED"
+  ]
+ },
+ "failed_states": [],
+ "invalid_calls": [],
+ "calls": [
+  {
+   "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+   "name": "rank_sector_relative_strength",
+   "arguments": {
+    "group": "BANKA",
+    "window": 40,
+    "as_of": "2025-12-31"
+   },
+   "model_arguments": {
+    "group": "BANKA",
+    "window": 40
+   },
+   "eid": "E2",
+   "code": null,
+   "gate": "PASS_WITH_WARNINGS",
+   "extra_calls": 0,
+   "harness_normalized": null
+  },
+  {
+   "state": "LOAD_FUNDAMENTALS",
+   "name": "get_fundamental_metrics",
+   "arguments": {
+    "ticker": "AKBNK",
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "metrics": [
+     "net_income_growth",
+     "roe",
+     "loan_to_deposit"
+    ],
+    "as_of": "2025-12-31"
+   },
+   "model_arguments": {
+    "ticker": "AKBNK",
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "metrics": [
+     "net_income_growth",
+     "roe",
+     "loan_to_deposit"
+    ]
+   },
+   "eid": "E3",
+   "code": null,
+   "gate": "PASS_WITH_WARNINGS",
+   "extra_calls": 0,
+   "harness_normalized": null
+  },
+  {
+   "state": "LOAD_MACRO_CONTEXT",
+   "name": "get_macro_context",
+   "arguments": {
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "as_of": "2025-12-31"
+   },
+   "model_arguments": {
+    "start": "2024-01-01",
+    "end": "2025-12-31"
+   },
+   "eid": "E4",
+   "code": null,
+   "gate": "PASS",
+   "extra_calls": 0,
+   "harness_normalized": null
+  },
+  {
+   "state": "RUN_BACKTEST",
+   "name": "run_backtest",
+   "arguments": {
+    "strategy": "sector_catch_up",
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "group": "BANKA",
+    "horizons": [
+     5,
+     10
+    ],
+    "as_of": "2025-12-31"
+   },
+   "model_arguments": {
+    "strategy": "sector_catch_up",
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "group": "BANKA",
+    "horizons": [
+     5,
+     10
+    ]
+   },
+   "eid": "E6",
+   "code": null,
+   "gate": "INVESTIGATE",
+   "extra_calls": 0,
+   "harness_normalized": null
+  }
+ ],
+ "harness_calls": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality",
+   "arguments": {
+    "group": "BANKA",
+    "as_of": "2025-12-31"
+   }
+  },
+  {
+   "eid": "E5",
+   "tool": "compare_strategies",
+   "arguments": {
+    "as_of": "2025-12-31"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "state": "RUN_SECTOR_RELATIVE_ANALYSIS"
+  },
+  {
+   "state": "LOAD_FUNDAMENTALS"
+  },
+  {
+   "state": "LOAD_MACRO_CONTEXT"
+  },
+  {
+   "state": "RUN_BACKTEST"
+  },
+  {
+   "state": "GENERATE_EXPLANATION"
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "INVESTIGATE"
+  }
+ ],
+ "answers": [
+  "Kısa cevap: Son 40 işlem gününde grubun en çok gerisinde kalan hisse GARAN. Benzer geride kalmaların sonrası Holm sonrası tabanı aşmıyor. Aday etiketi verilmez.\nKanıt:\n- [E2 rank_sector_relative_strength] GARAN lag_40 −1,26 puan, lider AKBNK 7,46 puan.\n- [E6 run_backtest] 18 sinyal. h=5 isabet %55,56, taban %54,53, Holm p 0,64; h=10 isabet %61,11, taban %52,77, Holm p 0,64.\n- [E6 run_backtest] h=10 yanlış pozitif oranı %38,89 (ör. AKBNK 2024-05-31, göreli %−7,68).\n- [E6 run_backtest] Portföy para piyasasına göre −58,07 puan.\n- [E3 get_fundamental_metrics] GARAN sepet hissesi, mali tablosu yok; temel veri grubun en geride kalan evren hissesi AKBNK için. AKBNK 2025_3 çeyreklik net kâr büyümesi %55,74. Bu, geride kalmanın yapısal değil geçici olabileceğini düşündürüyor.\n- [E4 get_macro_context] Politika faizi %38,0, yıllık TÜFE %31,07; USD/TRY 20 günde %1,19. Makro koşullar grubun tamamını etkiler.\nUyarılar: BELOW_MONEY_MARKET, LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, IAS29_NOMINAL, MISSING_DAYS, OVERLAPPING_SIGNALS, PEER_ONLY_IN_GROUP, Q4_APPROX, RETURN_BASIS_MISMATCH; gate INVESTIGATE\nEtiket: INVESTIGATE"
+ ],
+ "final": "Kısa cevap: Son 40 işlem gününde grubun en çok gerisinde kalan hisse GARAN. Benzer geride kalmaların sonrası Holm sonrası tabanı aşmıyor. Aday etiketi verilmez.\nKanıt:\n- [E2 rank_sector_relative_strength] GARAN lag_40 −1,26 puan, lider AKBNK 7,46 puan.\n- [E6 run_backtest] 18 sinyal. h=5 isabet %55,56, taban %54,53, Holm p 0,64; h=10 isabet %61,11, taban %52,77, Holm p 0,64.\n- [E6 run_backtest] h=10 yanlış pozitif oranı %38,89 (ör. AKBNK 2024-05-31, göreli %−7,68).\n- [E6 run_backtest] Portföy para piyasasına göre −58,07 puan.\n- [E3 get_fundamental_metrics] GARAN sepet hissesi, mali tablosu yok; temel veri grubun en geride kalan evren hissesi AKBNK için. AKBNK 2025_3 çeyreklik net kâr büyümesi %55,74. Bu, geride kalmanın yapısal değil geçici olabileceğini düşündürüyor.\n- [E4 get_macro_context] Politika faizi %38,0, yıllık TÜFE %31,07; USD/TRY 20 günde %1,19. Makro koşullar grubun tamamını etkiler.\nUyarılar: BELOW_MONEY_MARKET, LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, IAS29_NOMINAL, MISSING_DAYS, OVERLAPPING_SIGNALS, PEER_ONLY_IN_GROUP, Q4_APPROX, RETURN_BASIS_MISMATCH; gate INVESTIGATE\nEtiket: INVESTIGATE",
+ "delivered": "Kısa cevap: Son 40 işlem gününde grubun en çok gerisinde kalan hisse GARAN. Benzer geride kalmaların sonrası Holm sonrası tabanı aşmıyor. Aday etiketi verilmez.\nKanıt:\n- [E2 rank_sector_relative_strength] GARAN lag_40 −1,26 puan, lider AKBNK 7,46 puan.\n- [E6 run_backtest] 18 sinyal. h=5 isabet %55,56, taban %54,53, Holm p 0,64; h=10 isabet %61,11, taban %52,77, Holm p 0,64.\n- [E6 run_backtest] h=10 yanlış pozitif oranı %38,89 (ör. AKBNK 2024-05-31, göreli %−7,68).\n- [E6 run_backtest] Portföy para piyasasına göre −58,07 puan.\n- [E3 get_fundamental_metrics] GARAN sepet hissesi, mali tablosu yok; temel veri grubun en geride kalan evren hissesi AKBNK için. AKBNK 2025_3 çeyreklik net kâr büyümesi %55,74. Bu, geride kalmanın yapısal değil geçici olabileceğini düşündürüyor.\n- [E4 get_macro_context] Politika faizi %38,0, yıllık TÜFE %31,07; USD/TRY 20 günde %1,19. Makro koşullar grubun tamamını etkiler.\nUyarılar: BELOW_MONEY_MARKET, LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, IAS29_NOMINAL, MISSING_DAYS, OVERLAPPING_SIGNALS, PEER_ONLY_IN_GROUP, Q4_APPROX, RETURN_BASIS_MISMATCH; gate INVESTIGATE\nEtiket: INVESTIGATE",
+ "delivered_by": "model",
+ "rejected": false,
+ "truncated": false,
+ "interrupted": false,
+ "human_review": "PENDING",
+ "news_and_speech": "kapsam dışı (§16, veri yok)"
+}

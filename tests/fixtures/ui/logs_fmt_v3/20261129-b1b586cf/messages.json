@@ -1,0 +1,51 @@
+[
+ {
+  "role": "system",
+  "content": "You are an educational analysis assistant for BIST 100 stocks. You do not calculate: you call tools and write in English based only on tool outputs. The analysis date is 31.12.2025; do not use or predict any information after it.\n\nThe harness guides you state by state. In every [STATE] message:\n- Call only one of the listed tools; do not write free text.\n- Give dates as YYYY-MM-DD; in parameters use only the names and values in the schema. Give only one of group, tickers and ticker.\n- Do not give advanced thresholds unless the question explicitly asks for them.\n- If a tool returns INVALID_PARAMS, call the same tool once more with the fix in the error message; do not repeat the same arguments.\n- If the state message has a \"Continue\" line: make one more call if needed, otherwise write only DONE.\n\nIn the [STATE] GENERATE_EXPLANATION message do not call tools; write the answer exactly in this format:\nShort answer: <one or two sentences>\nEvidence:\n- [E<n> <tool>] <only the numbers in that envelope>\nWarnings: <warning codes>; gate <status>\nLabel: <exactly one of the allowed labels>\n\nRules: Write numbers as the value in the tool output (decimal point); do not calculate new numbers. Do not use investment advice, buy/sell recommendations, target prices or certainty words such as \"definitely\". Choose the label only from the allowed list in the [STATE] message. If a [FIX] message arrives, fix only the listed problems and rewrite the answer in the same format."
+ },
+ {
+  "role": "user",
+  "content": "Did TRALT form a golden cross, and what did the price do afterwards?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: question type general_descriptive; stocks TRALT.\n[HARNESS] Not supported: the tools do not test moving-average crossovers (golden/death cross); do not present it as tested.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; warnings ADJ_REBASED, MISSING_DAYS, PERIOD_NOT_YET_REPORTED, PLACEHOLDER_ROWS_DROPPED; no HARD_BLOCK.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: skipped (out of scope)."
+ },
+ {
+  "role": "user",
+  "content": "[STATE 1/2] CALCULATE_TECHNICALS (mandatory)\nTools: calculate_indicators\nFrom the question (use in the arguments):\nStock: TRALT\nPeriod: 2024-01-01 – 2025-12-31\nAnalysis date: 2025-12-31\nGoal: get the stock's current moving-average state."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "calculate_indicators",
+     "arguments": {
+      "ticker": "TRALT",
+      "start": "2025-09-21",
+      "end": "2025-12-31",
+      "indicators": [
+       "sma",
+       "ema"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "calculate_indicators",
+  "content": "{\"eid\": \"E2\", \"tool\": \"calculate_indicators\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2025-09-22\", \"end\": \"2025-12-31\"}, \"result\": {\"currency\": \"TRY\", \"price_basis\": \"adjusted_ohlc\", \"date\": \"2025-12-31\", \"close\": 40.98, \"close_unadjusted\": 40.98, \"indicators\": {\"sma\": {\"sma_20\": {\"value\": 40.86, \"price_vs\": \"above\", \"distance_pct\": 0.29}, \"sma_50\": {\"value\": 35.12, \"price_vs\": \"above\", \"distance_pct\": 16.68}}, \"ema\": {\"ema_20\": {\"value\": 40.45, \"price_vs\": \"above\", \"distance_pct\": 1.32}}}, \"series_tail\": [{\"date\": \"2025-12-29\", \"close\": 40.64}, {\"date\": \"2025-12-30\", \"close\": 40.88}, {\"date\": \"2025-12-31\", \"close\": 40.98}]}, \"n_observations\": 71, \"incomplete\": {\"count\": 1, \"reason\": \"işlem takviminde olup seride olmayan günler\"}, \"warnings\": [{\"code\": \"MISSING_DAYS\", \"message_en\": \"Some trading-calendar days are missing in the series (previous close used).\"}, {\"code\": \"PLACEHOLDER_ROWS_DROPPED\", \"message_en\": \"Placeholder rows without trading data were dropped.\"}, {\"code\": \"ADJ_REBASED\", \"message_en\": \"adj_close was rebased to remove a dividend after the analysis date.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[STATE 2/2] GENERATE_EXPLANATION (no tools)\nGate: PASS_WITH_WARNINGS (E1–E2)\nAllowed labels: WATCH, INVESTIGATE\nForbidden labels: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nReason (labels.py): this question type has no candidate label\nRequired warnings: PERIOD_NOT_YET_REPORTED\nWrite the answer in the format."
+ },
+ {
+  "role": "assistant",
+  "content": "Short answer: The tools do not test moving-average crossovers (golden/death cross); what follows is only the current SMA/EMA state. No crossover event study was run; no other event is presented as a crossover.\nEvidence:\n- [E2 calculate_indicators] 2025-12-31 close 40.98; SMA_20 40.86 (price above); SMA_50 35.12 (price above); EMA_20 40.45 (price above).\nWarnings: PERIOD_NOT_YET_REPORTED, ADJ_REBASED, MISSING_DAYS, PLACEHOLDER_ROWS_DROPPED; gate PASS_WITH_WARNINGS\nLabel: WATCH"
+ }
+]

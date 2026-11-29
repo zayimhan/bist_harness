@@ -1,0 +1,53 @@
+[
+ {
+  "role": "system",
+  "content": "You are an educational analysis assistant for BIST 100 stocks. You do not calculate: you call tools and write in English based only on tool outputs. The analysis date is 31.12.2025; do not use or predict any information after it.\n\nThe harness guides you state by state. In every [STATE] message:\n- Call only one of the listed tools; do not write free text.\n- Give dates as YYYY-MM-DD; in parameters use only the names and values in the schema. Give only one of group, tickers and ticker.\n- Do not give advanced thresholds unless the question explicitly asks for them.\n- If a tool returns INVALID_PARAMS, call the same tool once more with the fix in the error message; do not repeat the same arguments.\n- If the state message has a \"Continue\" line: make one more call if needed, otherwise write only DONE.\n\nIn the [STATE] GENERATE_EXPLANATION message do not call tools; write the answer exactly in this format:\nShort answer: <one or two sentences>\nEvidence:\n- [E<n> <tool>] <only the numbers in that envelope>\nWarnings: <warning codes>; gate <status>\nLabel: <exactly one of the allowed labels>\n\nRules: Write numbers as the value in the tool output (decimal point); do not calculate new numbers. Do not use investment advice, buy/sell recommendations, target prices or certainty words such as \"definitely\". Choose the label only from the allowed list in the [STATE] message. If a [FIX] message arrives, fix only the listed problems and rewrite the answer in the same format."
+ },
+ {
+  "role": "user",
+  "content": "Does PGSUS show a pattern where it rises on Monday and Tuesday and falls on Wednesday–Friday (01.01.2024 – 31.12.2025)?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: question type weekday_pattern; stocks PGSUS; period 2024-01-01 – 2025-12-31.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; warnings MISSING_DAYS, PERIOD_NOT_YET_REPORTED, PLACEHOLDER_ROWS_DROPPED; no HARD_BLOCK.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: skipped (out of scope)."
+ },
+ {
+  "role": "user",
+  "content": "[STATE 1/2] RUN_BACKTEST (mandatory)\nTools: test_weekday_pattern\nFrom the question (use in the arguments):\nStock: PGSUS\nPeriod: 2024-01-01 – 2025-12-31\nIn-sample: 2024-01-01 – 2025-12-31 / Out-of-sample: none\nAnalysis date: 2025-12-31\nPattern: {\"type\": \"week_sequence\", \"signs\": \"UUDDD\"}\nGoal: test the pattern with the question's in-sample and out-of-sample periods."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "test_weekday_pattern",
+     "arguments": {
+      "ticker": "PGSUS",
+      "pattern": {
+       "type": "week_sequence",
+       "signs": "UUDDD"
+      },
+      "in_sample": {
+       "start": "2024-01-01",
+       "end": "2025-12-31"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "test_weekday_pattern",
+  "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"result\": {\"pattern\": {\"type\": \"week_sequence\", \"signs\": \"UUDDD\"}, \"cost_round_trip_pct\": 0.5, \"stability\": \"not_significant\", \"n_tests_in_family\": 1, \"in_sample\": {\"period\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"n_full_weeks\": 87, \"n_partial_weeks_excluded\": 18, \"outcome_days\": [\"Wed\", \"Thu\", \"Fri\"], \"n_condition\": 13, \"n_full_pattern\": 1, \"conditional\": {\"n\": 13, \"mean_pct\": 0.19, \"median_pct\": 0.51, \"up_rate_pct\": 53.85}, \"unconditional\": {\"n\": 87, \"mean_pct\": 0.56, \"median_pct\": 0.82, \"up_rate_pct\": 57.47}, \"mean_diff_pp\": -0.36, \"welch_p\": 0.6947, \"binomial_p\": 0.5006, \"cost_adjusted_mean_pct\": 0.69}, \"multiple_testing_note\": \"A single hypothesis was tested.\"}, \"n_observations\": 499, \"warnings\": [{\"code\": \"LOW_SAMPLE\", \"message_en\": \"Small sample.\"}, {\"code\": \"PARTIAL_WEEKS_EXCLUDED\", \"message_en\": \"Weeks without 5 trading days were excluded.\"}], \"gate\": \"INVESTIGATE\"}"
+ },
+ {
+  "role": "user",
+  "content": "[STATE 2/2] GENERATE_EXPLANATION (no tools)\nGate: INVESTIGATE (E1–E2)\nAllowed labels: INVESTIGATE, WATCH\nForbidden labels: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nReason (labels.py): this question type has no candidate label\nRequired warnings: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED\nWrite the answer in the format."
+ },
+ {
+  "role": "assistant",
+  "content": "Short answer: In PGSUS, the condition (Mon, Tue) appeared in 13 weeks and the full pattern in 1 week; the outcome (Wed, Thu, Fri) mean was 0.19% vs 0.56% unconditional (Welch p 0.6947); no out-of-sample period was asked. It is not a signal on its own.\nEvidence:\n- [E2 test_weekday_pattern] In sample: condition (Mon, Tue) in 13 of 87 full weeks, full pattern in 1 week; outcome (Wed, Thu, Fri) mean 0.19%, unconditional 0.56%, Welch p 0.6947.\n- [E2 test_weekday_pattern] Round-trip cost 0.5%; 1 hypothesis tested (multiple-testing risk).\nWarnings: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, PARTIAL_WEEKS_EXCLUDED; gate INVESTIGATE\nLabel: INVESTIGATE"
+ }
+]

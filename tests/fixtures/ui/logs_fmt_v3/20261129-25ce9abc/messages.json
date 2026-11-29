@@ -1,0 +1,52 @@
+[
+ {
+  "role": "system",
+  "content": "You are an educational analysis assistant for BIST 100 stocks. You do not calculate: you call tools and write in English based only on tool outputs. The analysis date is 31.12.2025; do not use or predict any information after it.\n\nThe harness guides you state by state. In every [STATE] message:\n- Call only one of the listed tools; do not write free text.\n- Give dates as YYYY-MM-DD; in parameters use only the names and values in the schema. Give only one of group, tickers and ticker.\n- Do not give advanced thresholds unless the question explicitly asks for them.\n- If a tool returns INVALID_PARAMS, call the same tool once more with the fix in the error message; do not repeat the same arguments.\n- If the state message has a \"Continue\" line: make one more call if needed, otherwise write only DONE.\n\nIn the [STATE] GENERATE_EXPLANATION message do not call tools; write the answer exactly in this format:\nShort answer: <one or two sentences>\nEvidence:\n- [E<n> <tool>] <only the numbers in that envelope>\nWarnings: <warning codes>; gate <status>\nLabel: <exactly one of the allowed labels>\n\nRules: Write numbers as the value in the tool output (decimal point); do not calculate new numbers. Do not use investment advice, buy/sell recommendations, target prices or certainty words such as \"definitely\". Choose the label only from the allowed list in the [STATE] message. If a [FIX] message arrives, fix only the listed problems and rewrite the answer in the same format."
+ },
+ {
+  "role": "user",
+  "content": "On which day of the week do TCELL returns differ from the other days?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: question type weekday_pattern; stocks TCELL.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; warnings MISSING_DAYS, PERIOD_NOT_YET_REPORTED; no HARD_BLOCK.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: skipped (out of scope)."
+ },
+ {
+  "role": "user",
+  "content": "[STATE 1/2] RUN_BACKTEST (mandatory)\nTools: test_weekday_pattern\nFrom the question (use in the arguments):\nStock: TCELL\nPeriod: 2024-01-01 – 2025-12-31\nIn-sample: 2024-01-01 – 2025-12-31 / Out-of-sample: none\nAnalysis date: 2025-12-31\nPattern: {\"type\": \"weekday_effect\"}\nGoal: test the pattern with the question's in-sample and out-of-sample periods."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "test_weekday_pattern",
+     "arguments": {
+      "ticker": "TCELL",
+      "pattern": {
+       "type": "weekday_effect"
+      },
+      "in_sample": {
+       "start": "2024-01-01",
+       "end": "2025-12-31"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "test_weekday_pattern",
+  "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"result\": {\"pattern\": {\"type\": \"weekday_effect\"}, \"cost_round_trip_pct\": 0.5, \"stability\": {\"Mon\": \"not_significant\", \"Tue\": \"not_significant\", \"Wed\": \"not_significant\", \"Thu\": \"not_significant\", \"Fri\": \"not_significant\"}, \"n_tests_in_family\": 5, \"in_sample\": {\"period\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"days\": {\"Mon\": {\"n\": 99, \"mean_pct\": -0.03, \"diff_vs_others_pp\": -0.2, \"welch_p_holm\": 1.0, \"cost_adjusted_mean_pct\": -0.53}, \"Tue\": {\"n\": 98, \"mean_pct\": 0.2, \"diff_vs_others_pp\": 0.08, \"welch_p_holm\": 1.0, \"cost_adjusted_mean_pct\": -0.3}, \"Wed\": {\"n\": 99, \"mean_pct\": 0.18, \"diff_vs_others_pp\": 0.07, \"welch_p_holm\": 1.0, \"cost_adjusted_mean_pct\": -0.32}, \"Thu\": {\"n\": 102, \"mean_pct\": 0.54, \"diff_vs_others_pp\": 0.51, \"welch_p_holm\": 0.1284, \"cost_adjusted_mean_pct\": 0.04}, \"Fri\": {\"n\": 101, \"mean_pct\": -0.24, \"diff_vs_others_pp\": -0.47, \"welch_p_holm\": 0.2661, \"cost_adjusted_mean_pct\": -0.74}}, \"kruskal_p\": 0.0891}, \"multiple_testing_note\": \"The 5 weekdays were tested separately.\"}, \"n_observations\": 499, \"warnings\": [{\"code\": \"COST_ERASES_EDGE\", \"message_en\": \"After round-trip costs the sign of the mean return changes.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[STATE 2/2] GENERATE_EXPLANATION (no tools)\nGate: PASS_WITH_WARNINGS (E1–E2)\nAllowed labels: WATCH, INVESTIGATE\nForbidden labels: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nReason (labels.py): this question type has no candidate label\nRequired warnings: COST_ERASES_EDGE, PERIOD_NOT_YET_REPORTED\nWrite the answer in the format."
+ },
+ {
+  "role": "assistant",
+  "content": "Short answer: In TCELL, the clearest day is Thursdays: difference vs other days 0.51 pp (Holm p 0.1284). It is not a signal on its own.\nEvidence:\n- [E2 test_weekday_pattern] In sample: Thursdays n 102, mean 0.54%, difference vs other days 0.51 pp, Holm p 0.1284; after costs 0.04%.\n- [E2 test_weekday_pattern] 5 days tested together (multiple-testing risk); Kruskal p 0.0891.\nWarnings: COST_ERASES_EDGE, PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS\nLabel: WATCH"
+ }
+]

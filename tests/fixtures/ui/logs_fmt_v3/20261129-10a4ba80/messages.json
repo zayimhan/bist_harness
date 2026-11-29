@@ -1,0 +1,99 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 31.12.2025; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "TTKOM hissesinde yüksek hacimle alt Bollinger bandına dokunduktan sonra 5 gün içinde fiyat ne yaptı (01.01.2024 – 31.12.2025)?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü technical_reversal; hisseler TTKOM; dönem 2024-01-01 – 2025-12-31.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PERIOD_NOT_YET_REPORTED; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/3] CALCULATE_TECHNICALS (zorunlu)\nAraçlar: calculate_indicators, find_support_resistance\nSorudan (argümanlarda kullan):\nHisse: TTKOM\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nAmaç: hissenin güncel teknik durumunu al."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "calculate_indicators",
+     "arguments": {
+      "ticker": "TTKOM",
+      "start": "2025-09-21",
+      "end": "2025-12-31"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "calculate_indicators",
+  "content": "{\"eid\": \"E2\", \"tool\": \"calculate_indicators\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2025-09-22\", \"end\": \"2025-12-31\"}, \"result\": {\"currency\": \"TRY\", \"price_basis\": \"adjusted_ohlc\", \"date\": \"2025-12-31\", \"close\": 57.5, \"close_unadjusted\": 57.5, \"indicators\": {\"sma\": {\"sma_20\": {\"value\": 56.72, \"price_vs\": \"above\", \"distance_pct\": 1.38}, \"sma_50\": {\"value\": 55.58, \"price_vs\": \"above\", \"distance_pct\": 3.45}}, \"ema\": {\"ema_20\": {\"value\": 56.63, \"price_vs\": \"above\", \"distance_pct\": 1.54}}, \"rsi\": {\"value\": 56.75, \"zone\": \"neutral\"}, \"macd\": {\"macd\": 0.292, \"signal\": 0.3698, \"histogram\": -0.0779, \"histogram_sign\": \"negative\", \"last_cross\": {\"date\": \"2025-12-04\", \"type\": \"bearish\"}}, \"bollinger\": {\"middle\": 56.72, \"upper\": 57.99, \"lower\": 55.45, \"percent_b\": 0.8086, \"bandwidth_pct\": 4.47, \"position\": \"inside\"}, \"atr\": {\"value\": 1.31, \"atr_pct\": 2.29}, \"kama\": {\"value\": 55.95, \"price_vs\": \"above\", \"distance_pct\": 2.77, \"slope_5d_pct\": 0.21, \"slope_direction\": \"rising\"}, \"supertrend\": {\"value\": 53.96, \"direction\": \"up\", \"since\": \"2025-11-05\"}, \"ichimoku\": {\"tenkan\": 56.6, \"kijun\": 56.83, \"senkou_a\": 54.32, \"senkou_b\": 52.61, \"cloud_top\": 54.32, \"cloud_bottom\": 52.61, \"price_vs_cloud\": \"above\", \"cloud_color\": \"green\", \"tenkan_vs_kijun\": \"below\"}}, \"series_tail\": [{\"date\": \"2025-12-29\", \"close\": 55.7, \"rsi\": 45.99, \"macd_hist\": -0.2221, \"bb_percent_b\": 0.1022, \"supertrend_direction\": \"up\"}, {\"date\": \"2025-12-30\", \"close\": 57.15, \"rsi\": 54.9, \"macd_hist\": -0.1498, \"bb_percent_b\": 0.6687, \"supertrend_direction\": \"up\"}, {\"date\": \"2025-12-31\", \"close\": 57.5, \"rsi\": 56.75, \"macd_hist\": -0.0779, \"bb_percent_b\": 0.8086, \"supertrend_direction\": \"up\"}]}, \"n_observations\": 72, \"gate\": \"PASS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/3] CALCULATE_TECHNICALS (zorunlu)\nAraçlar: calculate_indicators, find_support_resistance\nSorudan (argümanlarda kullan):\nHisse: TTKOM\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nDevam: başka çağrı gerekmiyorsa TAMAM yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "TAMAM"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/3] RUN_PATTERN_AND_REVERSAL_ANALYSIS (zorunlu)\nAraçlar: detect_reversal_events, run_backtest\nSorudan (argümanlarda kullan):\nHisse: TTKOM\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nOlay: bb_lower_touch\nKoşullar: high_volume\nUfuklar: 5\nAmaç: sorudaki olayı ve koşul setlerini geçmişte sına."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "detect_reversal_events",
+     "arguments": {
+      "ticker": "TTKOM",
+      "start": "2024-01-01",
+      "end": "2025-12-31",
+      "event_type": "bb_lower_touch",
+      "horizons": [
+       5
+      ],
+      "conditions": [
+       "high_volume"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "detect_reversal_events",
+  "content": "{\"eid\": \"E3\", \"tool\": \"detect_reversal_events\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-01-02\", \"end\": \"2025-12-31\"}, \"result\": {\"event_type\": \"bb_lower_touch\", \"expected_direction\": \"up\", \"n_events\": 19, \"n_overlapping\": 7, \"summary\": {\"5\": {\"n\": 18, \"n_incomplete\": 1, \"success_ret\": 11, \"failure_ret\": 7, \"success_rate_ret_pct\": 61.11, \"success_rate_mfe_pct\": 83.33, \"mean_return_pct\": 1.5, \"median_return_pct\": 1.36, \"mean_strength\": 0.4396, \"base_rate_pct\": 54.14, \"p_value\": 0.3634}}, \"baseline\": {\"5\": {\"success_rate_ret_pct\": 54.14, \"success_rate_diff_pct\": 6.97, \"mean_return_diff_pct\": 0.56}}, \"by_condition\": {\"high_volume\": {\"n\": 5, \"success_rate_ret_pct\": 80.0, \"mean_return_pct\": 3.91, \"p_value\": 0.2435}}, \"by_regime\": {\"market_up\": {\"n\": 5, \"success_rate_ret_pct\": 40.0, \"mean_return_pct\": 0.42, \"p_value\": 0.86}, \"market_down\": {\"n\": 11, \"success_rate_ret_pct\": 72.73, \"mean_return_pct\": 2.21, \"p_value\": 0.1758}, \"high_vol\": {\"n\": 10, \"success_rate_ret_pct\": 60.0, \"mean_return_pct\": 1.54, \"p_value\": 0.4821}, \"low_vol\": {\"n\": 8, \"success_rate_ret_pct\": 62.5, \"mean_return_pct\": 1.46, \"p_value\": 0.457}}, \"events\": [{\"date\": \"2025-06-19\", \"direction\": \"up\", \"ret_5d_pct\": 2.89, \"complete\": true, \"rsi_low\": false, \"high_volume\": false, \"supertrend\": \"down\", \"cloud_position\": \"inside\"}, {\"date\": \"2025-09-02\", \"direction\": \"up\", \"ret_5d_pct\": -3.23, \"complete\": true, \"rsi_low\": false, \"high_volume\": true, \"supertrend\": \"down\", \"cloud_position\": \"below\"}, {\"date\": \"2025-10-14\", \"direction\": \"up\", \"ret_5d_pct\": 0.77, \"complete\": true, \"rsi_low\": false, \"high_volume\": true, \"supertrend\": \"down\", \"cloud_position\": \"below\"}, {\"date\": \"2025-10-17\", \"direction\": \"up\", \"ret_5d_pct\": 9.62, \"complete\": true, \"rsi_low\": false, \"high_volume\": true, \"supertrend\": \"down\", \"cloud_position\": \"below\"}, {\"date\": \"2025-12-30\", \"direction\": \"up\", \"complete\": false, \"rsi_low\": false, \"high_volume\": false, \"supertrend\": \"up\", \"cloud_position\": \"above\"}]}, \"n_observations\": 500, \"warnings\": [{\"code\": \"INCOMPLETE_FORWARD\", \"message_tr\": \"Son olayların ileri getirisi henüz tamamlanmadı (as_of sonrası veri yok).\"}, {\"code\": \"LOW_SAMPLE\", \"message_tr\": \"5 günlük ufukta n < 10 olan hücreler: by_condition.high_volume, by_regime.market_up, by_regime.low_vol.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/3] RUN_PATTERN_AND_REVERSAL_ANALYSIS (zorunlu)\nAraçlar: detect_reversal_events, run_backtest\nSorudan (argümanlarda kullan):\nHisse: TTKOM\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nOlay: bb_lower_touch\nKoşullar: high_volume\nUfuklar: 5\nDevam: başka çağrı gerekmiyorsa TAMAM yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "TAMAM"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] E4 PREVIEW_STRATEGIES (compare_strategies): test döneminde hiçbir varyant tabanı Holm'a göre aşmadı; en iyi varyant yok (aday A, Holm p 0,2060)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 3/3] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E4)\nİzin verilen etiketler: INVESTIGATE, WATCH\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): karar p'si 0,3634 ≥ 0,05; LOW_SAMPLE\nZorunlu uyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: TTKOM hissesinde alt Bollinger bandı dokunuşu olayı 19 kez görüldü; beklenen yön yükseliş. 5 günde başarı %61,11, taban %54,14 (p 0,3634). Küçük örneklem.\nKanıt:\n- [E2 calculate_indicators] 2025-12-31 kapanış 57,5; RSI 56,75.\n- [E3 detect_reversal_events] 5 gün: 11 başarılı, 7 başarısız, başarı %61,11, taban %54,14, p 0,3634.\n- [E3 detect_reversal_events] Koşullar 5 günde: high_volume 5 dokunuş (p 0,2435).\n- [E3 detect_reversal_events] 5 günde tamamlanmamış: 1; tamamlanmamış olaylar istatistiğe girmedi.\nUyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, INCOMPLETE_FORWARD; gate PASS_WITH_WARNINGS\nEtiket: INVESTIGATE"
+ }
+]

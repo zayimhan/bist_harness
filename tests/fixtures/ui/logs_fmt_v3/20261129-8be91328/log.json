@@ -1,0 +1,185 @@
+{
+ "analysis_id": "20261129-8be91328",
+ "analysis_date": "2025-12-31",
+ "meta": {
+  "format": "harness_fmt_v3",
+  "system": "harness_system_v1",
+  "procedural_version": "acb4a4de2075e635a216e1d26e6f7c7e4f6845b821e8022aaadf6b6a8abfe125",
+  "commit": "52b7396098343f8bb2712eb244b708c05c9cb860",
+  "source": "fixture_v3",
+  "model": "bist-ft2",
+  "subtype": "weekday_effect",
+  "variant": "ideal"
+ },
+ "data_fingerprint": "8b14de9406b0a97ed7190552e9d60a3da25fdc13aec2cd2ead3ad933ca441da3",
+ "format": "harness_fmt_v3",
+ "system": "harness_system_v1",
+ "model": "bist-ft2",
+ "id": "fx-1",
+ "setup": "D",
+ "as_of": "2025-12-31",
+ "lang": "en",
+ "question": "In AKBNK, are returns on Fridays different from the other days (01.01.2024 – 30.06.2025)? Does it persist over 01.07.2025 – 31.12.2025?",
+ "route": {
+  "question_type": "weekday_pattern",
+  "advice_requested": false,
+  "tickers": [
+   "AKBNK"
+  ],
+  "indices": [],
+  "group": null,
+  "start": "2024-01-01",
+  "end": "2025-12-31",
+  "window": null,
+  "signals": [
+   "weekday_pattern"
+  ],
+  "unsupported": null,
+  "unsupported_requests": [],
+  "plan": null,
+  "lang": "en",
+  "in_sample": {
+   "start": "2024-01-01",
+   "end": "2025-06-30"
+  },
+  "out_of_sample": {
+   "start": "2025-07-01",
+   "end": "2025-12-31"
+  },
+  "as_of": "2025-12-31",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: weekday_pattern"
+ },
+ "decisions": [
+  {
+   "index": 4,
+   "state": "RUN_BACKTEST",
+   "train": true,
+   "tools": [
+    "test_weekday_pattern"
+   ],
+   "context_tokens": 695,
+   "schema_tokens": 543
+  },
+  {
+   "index": 7,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 1590,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality"
+  },
+  {
+   "eid": "E2",
+   "tool": "test_weekday_pattern"
+  }
+ ],
+ "gate": {
+  "gate": "PASS_WITH_WARNINGS",
+  "eids": "E1–E2",
+  "labels": {
+   "labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary": "WATCH",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "bu soru türünün aday etiketi yok"
+   ]
+  },
+  "required_warnings": [
+   "COST_ERASES_EDGE",
+   "PERIOD_NOT_YET_REPORTED"
+  ]
+ },
+ "failed_states": [],
+ "invalid_calls": [],
+ "calls": [
+  {
+   "state": "RUN_BACKTEST",
+   "name": "test_weekday_pattern",
+   "arguments": {
+    "ticker": "AKBNK",
+    "pattern": {
+     "type": "weekday_effect"
+    },
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-06-30"
+    },
+    "out_of_sample": {
+     "start": "2025-07-01",
+     "end": "2025-12-31"
+    },
+    "as_of": "2025-12-31"
+   },
+   "model_arguments": {
+    "ticker": "AKBNK",
+    "pattern": {
+     "type": "weekday_effect"
+    },
+    "in_sample": {
+     "start": "2024-01-01",
+     "end": "2025-06-30"
+    },
+    "out_of_sample": {
+     "start": "2025-07-01",
+     "end": "2025-12-31"
+    }
+   },
+   "eid": "E2",
+   "code": null,
+   "gate": "PASS_WITH_WARNINGS",
+   "extra_calls": 0,
+   "harness_normalized": null
+  }
+ ],
+ "harness_calls": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality",
+   "arguments": {
+    "ticker": "AKBNK",
+    "as_of": "2025-12-31"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "state": "RUN_BACKTEST"
+  },
+  {
+   "state": "GENERATE_EXPLANATION"
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "WATCH"
+  }
+ ],
+ "answers": [
+  "Short answer: In AKBNK, Fridays: difference vs other days −0.34 pp (Holm p 1.0); stability not_significant. It is not a signal on its own.\nEvidence:\n- [E2 test_weekday_pattern] In sample: Fridays n 75, mean −0.04%, difference vs other days −0.34 pp, Holm p 1.0; after costs −0.54%.\n- [E2 test_weekday_pattern] 5 days tested together (multiple-testing risk); Kruskal p 0.1749.\n- [E2 test_weekday_pattern] Out of sample: Fridays mean 0.08%, difference 0.06 pp.\nWarnings: COST_ERASES_EDGE, PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS\nLabel: WATCH"
+ ],
+ "final": "Short answer: In AKBNK, Fridays: difference vs other days −0.34 pp (Holm p 1.0); stability not_significant. It is not a signal on its own.\nEvidence:\n- [E2 test_weekday_pattern] In sample: Fridays n 75, mean −0.04%, difference vs other days −0.34 pp, Holm p 1.0; after costs −0.54%.\n- [E2 test_weekday_pattern] 5 days tested together (multiple-testing risk); Kruskal p 0.1749.\n- [E2 test_weekday_pattern] Out of sample: Fridays mean 0.08%, difference 0.06 pp.\nWarnings: COST_ERASES_EDGE, PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS\nLabel: WATCH",
+ "delivered": "Short answer: In AKBNK, Fridays: difference vs other days −0.34 pp (Holm p 1.0); stability not_significant. It is not a signal on its own.\nEvidence:\n- [E2 test_weekday_pattern] In sample: Fridays n 75, mean −0.04%, difference vs other days −0.34 pp, Holm p 1.0; after costs −0.54%.\n- [E2 test_weekday_pattern] 5 days tested together (multiple-testing risk); Kruskal p 0.1749.\n- [E2 test_weekday_pattern] Out of sample: Fridays mean 0.08%, difference 0.06 pp.\nWarnings: COST_ERASES_EDGE, PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS\nLabel: WATCH",
+ "delivered_by": "model",
+ "rejected": false,
+ "truncated": false,
+ "interrupted": false,
+ "human_review": "PENDING",
+ "news_and_speech": "kapsam dışı (§16, veri yok)"
+}

@@ -333,3 +333,11 @@ Toplam yaklaşık 12 saat çalışma; her commit öncesi `ruff format . ; ruff c
   bileşenlerle (zaman çizelgesi aynı indirgeyiciden geçer: `liveFromView`), inceleme ve replay
   (TaskRows). Arayüzden başlatılan koşularda model adı `canonical` ("bist-ft:latest" -> "bist-ft").
   Elle: 884 günlük listelendi, THYAO analizi açıldı, replay AYNI.
+- **(f)** Sözleşme fixture'ları `tests/fixtures/ui/make_fixtures.py`: `logs_fmt_v2/` 9 gerçek günlük
+  (bist-ft model/şablon/doğrulayıcı yedeği cevabı, ENTITY_MISMATCH + REPEATED_ARGUMENTS, [FIX], EN,
+  alanı eksik eski temel model günlüğü, fmt_v1, arayüz koşusu + reviews.jsonl); `logs_fmt_v3/` 44
+  öğretmen konuşması (generator_v2: 20 alt tür × TR/EN + ENTITY_MISMATCH, wrong_p, wrong_direction,
+  wrong_correlation; model adı bist-ft2, `harness.log.write`). `tests/test_ui_contract.py`: Python
+  veri katmanı (`view.analysis_view`) veri düşürmeden geçer; görünüm şeması fmt_v2 = fmt_v3;
+  bilinmeyen alan/mesaj/teslim türü genel görünüme düşer; ön yüz veri katmanı (`ui/src/data/live.ts`,
+  `node --experimental-strip-types ui/scripts/contract.mjs`) tüm görünümleri işler (node yoksa atlanır).

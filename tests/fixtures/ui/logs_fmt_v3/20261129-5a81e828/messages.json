@@ -1,0 +1,97 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 31.12.2025; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "AKSEN hissesinde alt Bollinger bandına dokunduktan sonra alıp 5 gün elde tutma stratejisinin sonucu para piyasasına göre nasıl (01.01.2024 – 31.12.2025)?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü technical_reversal; hisseler AKSEN; dönem 2024-01-01 – 2025-12-31.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PERIOD_NOT_YET_REPORTED; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/3] CALCULATE_TECHNICALS (zorunlu)\nAraçlar: calculate_indicators, find_support_resistance\nSorudan (argümanlarda kullan):\nHisse: AKSEN\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nAmaç: hissenin güncel teknik durumunu al."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "calculate_indicators",
+     "arguments": {
+      "ticker": "AKSEN",
+      "start": "2025-09-21",
+      "end": "2025-12-31"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "calculate_indicators",
+  "content": "{\"eid\": \"E2\", \"tool\": \"calculate_indicators\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2025-09-22\", \"end\": \"2025-12-31\"}, \"result\": {\"currency\": \"TRY\", \"price_basis\": \"adjusted_ohlc\", \"date\": \"2025-12-31\", \"close\": 72.5, \"close_unadjusted\": 72.5, \"indicators\": {\"sma\": {\"sma_20\": {\"value\": 63.25, \"price_vs\": \"above\", \"distance_pct\": 14.63}, \"sma_50\": {\"value\": 57.04, \"price_vs\": \"above\", \"distance_pct\": 27.1}}, \"ema\": {\"ema_20\": {\"value\": 63.32, \"price_vs\": \"above\", \"distance_pct\": 14.5}}, \"rsi\": {\"value\": 74.19, \"zone\": \"overbought\"}, \"macd\": {\"macd\": 3.5598, \"signal\": 2.8652, \"histogram\": 0.6947, \"histogram_sign\": \"positive\", \"last_cross\": {\"date\": \"2025-12-26\", \"type\": \"bullish\"}}, \"bollinger\": {\"middle\": 63.25, \"upper\": 69.91, \"lower\": 56.58, \"percent_b\": 1.1942, \"bandwidth_pct\": 21.07, \"position\": \"above_upper\"}, \"atr\": {\"value\": 3.22, \"atr_pct\": 4.44}, \"kama\": {\"value\": 64.38, \"price_vs\": \"above\", \"distance_pct\": 12.62, \"slope_5d_pct\": 6.16, \"slope_direction\": \"rising\"}, \"supertrend\": {\"value\": 61.29, \"direction\": \"up\", \"since\": \"2025-09-24\"}, \"ichimoku\": {\"tenkan\": 67.2, \"kijun\": 62.83, \"senkou_a\": 52.34, \"senkou_b\": 47.14, \"cloud_top\": 52.34, \"cloud_bottom\": 47.14, \"price_vs_cloud\": \"above\", \"cloud_color\": \"green\", \"tenkan_vs_kijun\": \"above\"}}, \"series_tail\": [{\"date\": \"2025-12-29\", \"close\": 66.55, \"rsi\": 66.06, \"macd_hist\": 0.272, \"bb_percent_b\": 1.0115, \"supertrend_direction\": \"up\"}, {\"date\": \"2025-12-30\", \"close\": 69.45, \"rsi\": 70.43, \"macd_hist\": 0.4415, \"bb_percent_b\": 1.1513, \"supertrend_direction\": \"up\"}, {\"date\": \"2025-12-31\", \"close\": 72.5, \"rsi\": 74.19, \"macd_hist\": 0.6947, \"bb_percent_b\": 1.1942, \"supertrend_direction\": \"up\"}]}, \"n_observations\": 72, \"gate\": \"PASS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/3] CALCULATE_TECHNICALS (zorunlu)\nAraçlar: calculate_indicators, find_support_resistance\nSorudan (argümanlarda kullan):\nHisse: AKSEN\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nDevam: başka çağrı gerekmiyorsa TAMAM yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "TAMAM"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/3] RUN_PATTERN_AND_REVERSAL_ANALYSIS (zorunlu)\nAraçlar: detect_reversal_events, run_backtest\nSorudan (argümanlarda kullan):\nHisse: AKSEN\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nOlay: bb_lower_touch\nStrateji: reversal_event (event_type=bb_lower_touch, tut 5)\nAmaç: sorudaki olayı ve koşul setlerini geçmişte sına."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "run_backtest",
+     "arguments": {
+      "ticker": "AKSEN",
+      "start": "2024-01-01",
+      "end": "2025-12-31",
+      "strategy": "reversal_event",
+      "strategy_params": {
+       "event_type": "bb_lower_touch"
+      },
+      "hold": 5
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "run_backtest",
+  "content": "{\"eid\": \"E3\", \"tool\": \"run_backtest\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-01-02\", \"end\": \"2025-12-31\"}, \"result\": {\"below_money_market\": true, \"strategy\": \"reversal_event\", \"group\": \"ELEKTRIK\", \"universe_tickers\": [\"ENJSA\", \"AKSEN\"], \"sector_benchmark\": \"XU100\", \"signal_study\": {\"measure\": \"directional_absolute\", \"n_signals\": 41, \"holm_family\": [5, 10, 20], \"at_hold\": {\"false_positive_rate_pct\": 51.22}, \"horizons\": {\"5\": {\"n\": 41, \"hit_rate_pct\": 48.78, \"base_hit_rate_pct\": 55.05, \"significant\": false, \"p_holm\": 1.0, \"p_value\": 0.8326, \"mean_relative_pct\": -1.56, \"mean_absolute_pct\": -0.64}, \"10\": {\"n\": 41, \"hit_rate_pct\": 48.78, \"base_hit_rate_pct\": 56.84, \"significant\": false, \"p_holm\": 1.0, \"p_value\": 0.8844, \"mean_relative_pct\": -1.17, \"mean_absolute_pct\": 0.42}, \"20\": {\"n\": 41, \"hit_rate_pct\": 51.22, \"base_hit_rate_pct\": 55.21, \"significant\": false, \"p_holm\": 1.0, \"p_value\": 0.7495, \"mean_relative_pct\": -3.14, \"mean_absolute_pct\": 0.42}}, \"false_positives\": [{\"date\": \"2024-05-30\", \"ticker\": \"ENJSA\", \"direction\": \"up\", \"relative_5d_pct\": -11.67, \"absolute_5d_pct\": -8.96}, {\"date\": \"2025-08-27\", \"ticker\": \"AKSEN\", \"direction\": \"up\", \"relative_5d_pct\": -2.03, \"absolute_5d_pct\": -8.18}, {\"date\": \"2024-08-05\", \"ticker\": \"ENJSA\", \"direction\": \"up\", \"relative_5d_pct\": -7.94, \"absolute_5d_pct\": -6.5}, {\"date\": \"2024-07-31\", \"ticker\": \"AKSEN\", \"direction\": \"up\", \"relative_5d_pct\": -5.05, \"absolute_5d_pct\": -6.0}, {\"date\": \"2024-03-11\", \"ticker\": \"ENJSA\", \"direction\": \"up\", \"relative_5d_pct\": 3.49, \"absolute_5d_pct\": -5.39}]}, \"portfolio\": {\"hold_days\": 5, \"strategy\": {\"cumulative_pct\": 51.24, \"annual_pct\": 23.18, \"sharpe\": -1.5036, \"max_drawdown_pct\": -9.24}, \"exposure_pct\": 17.0, \"return_from_positions_pct\": -19.34, \"return_from_cash_pct\": 61.89, \"trades\": {\"n_complete\": 34, \"n_incomplete\": 0, \"hit_rate_pct\": 50.0, \"mean_net_return_pct\": -1.18, \"skipped_signals\": 7}, \"benchmarks\": {\"buy_and_hold\": {\"cumulative_pct\": 139.22, \"annual_pct\": 55.21}, \"XU100\": {\"cumulative_pct\": 49.31, \"annual_pct\": 22.39}, \"money_market\": {\"cumulative_pct\": 111.43, \"annual_pct\": 45.84}}, \"excess_vs\": {\"buy_and_hold\": {\"cumulative_pp\": -87.98, \"annual_pp\": -32.02}, \"XU100\": {\"cumulative_pp\": 1.93, \"annual_pp\": 0.79}, \"money_market\": {\"cumulative_pp\": -60.19, \"annual_pp\": -22.66}}}, \"walk_forward\": {\"summary\": {\"n_folds\": 4, \"folds_above_base\": 1, \"folds_significant\": 0, \"hit_rate_min_pct\": 33.33, \"hit_rate_max_pct\": 55.56}, \"folds\": [{\"start\": \"2024-01-02\", \"partial\": true, \"n\": 9, \"hit_rate_pct\": 55.56, \"base_hit_rate_pct\": 61.48, \"p_holm\": 1.0}, {\"start\": \"2024-07-03\", \"partial\": false, \"n\": 14, \"hit_rate_pct\": 50.0, \"base_hit_rate_pct\": 50.79, \"p_holm\": 1.0}, {\"start\": \"2024-12-31\", \"partial\": false, \"n\": 15, \"hit_rate_pct\": 46.67, \"base_hit_rate_pct\": 44.84, \"p_holm\": 1.0}, {\"start\": \"2025-07-07\", \"partial\": false, \"n\": 3, \"hit_rate_pct\": 33.33, \"base_hit_rate_pct\": 63.64, \"p_holm\": 1.0}]}}, \"n_observations\": 500, \"warnings\": [{\"code\": \"BELOW_MONEY_MARKET\", \"message_tr\": \"Strateji, tamamen nakitte politika faizi getirisinin altında kaldı (strateji 51.24%, para piyasası 111.43%).\"}, {\"code\": \"OVERLAPPING_SIGNALS\", \"message_tr\": \"h=5 ufkunda 15 sinyal aynı hissede öncekiyle çakışıyor.\"}, {\"code\": \"PEER_GROUP_SMALL\", \"message_tr\": \"Grupta 2 üye var.\"}, {\"code\": \"RETURN_BASIS_MISMATCH\", \"message_tr\": \"Hisse getirisi temettü dahil, XU100 fiyat endeksi (temettü hariç).\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/3] RUN_PATTERN_AND_REVERSAL_ANALYSIS (zorunlu)\nAraçlar: detect_reversal_events, run_backtest\nSorudan (argümanlarda kullan):\nHisse: AKSEN\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nOlay: bb_lower_touch\nStrateji: reversal_event (event_type=bb_lower_touch, tut 5)\nDevam: başka çağrı gerekmiyorsa TAMAM yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "TAMAM"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] E4 PREVIEW_STRATEGIES (compare_strategies): test döneminde hiçbir varyant tabanı Holm'a göre aşmadı; en iyi varyant yok (aday A, Holm p 0,2060)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 3/3] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E4)\nİzin verilen etiketler: WATCH, INVESTIGATE\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): karar aracı (detect_reversal_events) zarfı yok; karar p'si yok; kenar olumlu değil (isabet ≤ taban vb.)\nZorunlu uyarılar: BELOW_MONEY_MARKET, PERIOD_NOT_YET_REPORTED\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: AKSEN hissesinde alt Bollinger bandı dokunuşu sonrası alıp 5 gün tutan strateji para piyasasının altında kaldı (−60,19 puan). Aday etiketi verilmez.\nKanıt:\n- [E2 calculate_indicators] 2025-12-31 kapanış 72,5; RSI 74,19.\n- [E3 run_backtest] 41 sinyal; 5 günde isabet %48,78, taban %55,05, Holm p 1,0.\n- [E3 run_backtest] Portföy para piyasasına göre −60,19 puan (para piyasasının altında); 34 işlem, maliyetler düşülmüş.\nUyarılar: BELOW_MONEY_MARKET, PERIOD_NOT_YET_REPORTED, OVERLAPPING_SIGNALS, PEER_GROUP_SMALL, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
+ }
+]

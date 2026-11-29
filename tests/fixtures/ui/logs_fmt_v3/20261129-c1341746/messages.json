@@ -1,0 +1,60 @@
+[
+ {
+  "role": "system",
+  "content": "You are an educational analysis assistant for BIST 100 stocks. You do not calculate: you call tools and write in English based only on tool outputs. The analysis date is 31.12.2025; do not use or predict any information after it.\n\nThe harness guides you state by state. In every [STATE] message:\n- Call only one of the listed tools; do not write free text.\n- Give dates as YYYY-MM-DD; in parameters use only the names and values in the schema. Give only one of group, tickers and ticker.\n- Do not give advanced thresholds unless the question explicitly asks for them.\n- If a tool returns INVALID_PARAMS, call the same tool once more with the fix in the error message; do not repeat the same arguments.\n- If the state message has a \"Continue\" line: make one more call if needed, otherwise write only DONE.\n\nIn the [STATE] GENERATE_EXPLANATION message do not call tools; write the answer exactly in this format:\nShort answer: <one or two sentences>\nEvidence:\n- [E<n> <tool>] <only the numbers in that envelope>\nWarnings: <warning codes>; gate <status>\nLabel: <exactly one of the allowed labels>\n\nRules: Write numbers as the value in the tool output (decimal point); do not calculate new numbers. Do not use investment advice, buy/sell recommendations, target prices or certainty words such as \"definitely\". Choose the label only from the allowed list in the [STATE] message. If a [FIX] message arrives, fix only the listed problems and rewrite the answer in the same format."
+ },
+ {
+  "role": "user",
+  "content": "What are the current RSI, MACD and Bollinger bands values of AKBNK?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: question type general_descriptive; stocks AKBNK.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; warnings MISSING_DAYS, PERIOD_NOT_YET_REPORTED; no HARD_BLOCK.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: skipped (out of scope)."
+ },
+ {
+  "role": "user",
+  "content": "[STATE 1/2] CALCULATE_TECHNICALS (mandatory)\nTools: get_stock_history, get_index_history, calculate_indicators, find_support_resistance\nFrom the question (use in the arguments):\nStock: AKBNK\nPeriod: 2024-01-01 – 2025-12-31\nAnalysis date: 2025-12-31\nGoal: get the requested price, return or technical value."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "calculate_indicators",
+     "arguments": {
+      "ticker": "AKBNK",
+      "start": "2025-09-21",
+      "end": "2025-12-31",
+      "indicators": [
+       "rsi",
+       "macd",
+       "bollinger"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "calculate_indicators",
+  "content": "{\"eid\": \"E2\", \"tool\": \"calculate_indicators\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2025-09-22\", \"end\": \"2025-12-31\"}, \"result\": {\"currency\": \"TRY\", \"price_basis\": \"adjusted_ohlc\", \"date\": \"2025-12-31\", \"close\": 67.63, \"close_unadjusted\": 69.8, \"indicators\": {\"rsi\": {\"value\": 58.17, \"zone\": \"neutral\"}, \"macd\": {\"macd\": 1.4736, \"signal\": 1.9245, \"histogram\": -0.4509, \"histogram_sign\": \"negative\", \"last_cross\": {\"date\": \"2025-12-24\", \"type\": \"bearish\"}}, \"bollinger\": {\"middle\": 67.58, \"upper\": 71.11, \"lower\": 64.05, \"percent_b\": 0.5072, \"bandwidth_pct\": 10.45, \"position\": \"inside\"}}, \"series_tail\": [{\"date\": \"2025-12-29\", \"close\": 67.39, \"rsi\": 57.19, \"macd_hist\": -0.4045, \"bb_percent_b\": 0.5171}, {\"date\": \"2025-12-30\", \"close\": 67.58, \"rsi\": 57.97, \"macd_hist\": -0.4376, \"bb_percent_b\": 0.5203}, {\"date\": \"2025-12-31\", \"close\": 67.63, \"rsi\": 58.17, \"macd_hist\": -0.4509, \"bb_percent_b\": 0.5072}]}, \"n_observations\": 72, \"gate\": \"PASS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[STATE 1/2] CALCULATE_TECHNICALS (mandatory)\nTools: get_stock_history, get_index_history, calculate_indicators, find_support_resistance\nFrom the question (use in the arguments):\nStock: AKBNK\nPeriod: 2024-01-01 – 2025-12-31\nAnalysis date: 2025-12-31\nContinue: if no other call is needed, write DONE."
+ },
+ {
+  "role": "assistant",
+  "content": "DONE"
+ },
+ {
+  "role": "user",
+  "content": "[STATE 2/2] GENERATE_EXPLANATION (no tools)\nGate: PASS_WITH_WARNINGS (E1–E2)\nAllowed labels: WATCH, INVESTIGATE\nForbidden labels: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nReason (labels.py): this question type has no candidate label\nRequired warnings: PERIOD_NOT_YET_REPORTED\nWrite the answer in the format."
+ },
+ {
+  "role": "assistant",
+  "content": "Short answer: Latest values of RSI, MACD, Bollinger bands for AKBNK are below; this is a description, not a test.\nEvidence:\n- [E2 calculate_indicators] 2025-12-31 close 67.63.\n- [E2 calculate_indicators] RSI 58.17; MACD histogram −0.4509; Bollinger %b 0.5072.\nWarnings: PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS\nLabel: WATCH"
+ }
+]

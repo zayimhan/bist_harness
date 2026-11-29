@@ -1,0 +1,134 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 31.12.2025; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "Banka grubunda son 40 işlem gününde grubun en gerisinde kalan hisse hangisi; bu tür açıklar 5 ve 10 gün içinde kapanmış mı?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü sector_catch_up; grup BANKA.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PERIOD_NOT_YET_REPORTED; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/5] RUN_SECTOR_RELATIVE_ANALYSIS (zorunlu)\nAraçlar: rank_sector_relative_strength\nSorudan (argümanlarda kullan):\nGrup: BANKA\nDönem: 2024-01-01 – 2025-12-31\nPencere: 40 işlem günü\nAnaliz tarihi: 2025-12-31\nAmaç: gruptaki geride kalanı ve lideri bul."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "rank_sector_relative_strength",
+     "arguments": {
+      "group": "BANKA",
+      "window": 40
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "rank_sector_relative_strength",
+  "content": "{\"eid\": \"E2\", \"tool\": \"rank_sector_relative_strength\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2025-10-07\", \"end\": \"2025-12-31\"}, \"result\": {\"mode\": \"group\", \"group\": \"BANKA\", \"main_window\": 40, \"date\": \"2025-12-31\", \"members\": [{\"ticker\": \"AKBNK\", \"rank\": 1, \"return_pct\": 14.05, \"lag_pp\": 7.46}, {\"ticker\": \"ISCTR\", \"rank\": 2, \"return_pct\": 7.56, \"lag_pp\": 0.97, \"peer_only\": true}, {\"ticker\": \"YKBNK\", \"rank\": 3, \"return_pct\": 6.59, \"lag_pp\": -0.97, \"peer_only\": true}, {\"ticker\": \"GARAN\", \"rank\": 4, \"return_pct\": 6.3, \"lag_pp\": -1.26, \"peer_only\": true}], \"group_median_pct\": 7.07, \"sector_benchmark\": \"XBANK\", \"market_return_pct\": 2.65, \"sector_return\": {\"source\": \"sector_index\", \"return_pct\": 9.56}, \"sector_vs_market_pp\": 6.9, \"sector_strong\": true, \"leader\": {\"ticker\": \"AKBNK\", \"return_pct\": 14.05, \"lag_pp\": 7.46}, \"laggard\": {\"ticker\": \"GARAN\", \"return_pct\": 6.3, \"lag_pp\": -1.26, \"lag_percentile_pct\": 37.61, \"lag_zscore\": -0.4128, \"history_n\": 460, \"peer_only\": true}, \"gap_pp\": 7.76}, \"n_observations\": 61, \"incomplete\": {\"count\": 2, \"reason\": \"işlem takviminde olup seride olmayan günler\"}, \"warnings\": [{\"code\": \"RETURN_BASIS_MISMATCH\", \"message_tr\": \"Hisse getirisi temettü dahil, XBANK, XU100 fiyat endeksi (temettü hariç).\"}, {\"code\": \"PEER_ONLY_IN_GROUP\", \"message_tr\": \"Sıralamada sepet hissesi var: GARAN, ISCTR, YKBNK (analiz evreni dışında.\"}, {\"code\": \"MISSING_DAYS\", \"message_tr\": \"Pencerelerde işlem takviminde olup seride olmayan günler (önceki kapanış kullanıldı): XBANK: 2025-12-25; XU100: 2025-12-25.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/5] LOAD_FUNDAMENTALS (zorunlu)\nAraçlar: get_fundamental_metrics, calculate_fundamental_change\nSorudan (argümanlarda kullan):\nGrup: BANKA\nDönem: 2024-01-01 – 2025-12-31\nPencere: 40 işlem günü\nAnaliz tarihi: 2025-12-31\nUfuklar: 5, 10\nAmaç: geride kalanın son çeyrek temel verilerine bak (kalıcı mı geçici mi)."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "get_fundamental_metrics",
+     "arguments": {
+      "ticker": "AKBNK",
+      "start": "2024-01-01",
+      "end": "2025-12-31",
+      "metrics": [
+       "net_income_growth",
+       "roe",
+       "loan_to_deposit"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "get_fundamental_metrics",
+  "content": "{\"eid\": \"E3\", \"tool\": \"get_fundamental_metrics\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-02-02\", \"end\": \"2025-10-24\"}, \"result\": {\"ticker\": \"AKBNK\", \"template\": \"banks\", \"ias29\": \"nominal\", \"unit\": \"milyar TL (_bn_try), yüzde (_pct)\", \"periods\": [{\"period\": \"2023_4\", \"announced\": \"2024-02-02\", \"net_income_growth_ytd_pct\": 10.78, \"roe_ttm_pct\": 36.45, \"loan_to_deposit\": 0.7441}, {\"period\": \"2024_1\", \"announced\": \"2024-05-02\", \"net_income_growth_q_pct\": 23.09, \"roe_ttm_pct\": 32.51, \"loan_to_deposit\": 0.7692}, {\"period\": \"2024_2\", \"announced\": \"2024-07-30\", \"net_income_growth_q_pct\": -46.23, \"roe_ttm_pct\": 27.56, \"loan_to_deposit\": 0.8083}, {\"period\": \"2024_3\", \"announced\": \"2024-10-25\", \"net_income_growth_q_pct\": -55.84, \"roe_ttm_pct\": 21.78, \"loan_to_deposit\": 0.8201}, {\"period\": \"2024_4\", \"announced\": \"2025-01-31\", \"net_income_growth_ytd_pct\": -36.29, \"roe_ttm_pct\": 18.76, \"loan_to_deposit\": 0.8428}, {\"period\": \"2025_1\", \"announced\": \"2025-04-28\", \"net_income_growth_q_pct\": 4.17, \"roe_ttm_pct\": 17.76, \"loan_to_deposit\": 0.8295}, {\"period\": \"2025_2\", \"announced\": \"2025-07-30\", \"net_income_growth_q_pct\": 1.88, \"roe_ttm_pct\": 17.27, \"loan_to_deposit\": 0.8258}, {\"period\": \"2025_3\", \"announced\": \"2025-10-24\", \"net_income_growth_q_pct\": 55.74, \"roe_ttm_pct\": 18.6, \"loan_to_deposit\": 0.8617}]}, \"n_observations\": 8, \"warnings\": [{\"code\": \"IAS29_NOMINAL\", \"message_tr\": \"AKBNK değerleri nominal TL (UMS 29 yok), büyüme enflasyonu içerir.\"}, {\"code\": \"PERIOD_NOT_YET_REPORTED\", \"message_tr\": \"Raporu 2025-12-31 itibarıyla açıklanmamış dönem(ler): 2025_4 (dönem sonu geçti, kullanılmadı).\"}, {\"code\": \"Q4_APPROX\", \"message_tr\": \"4. çeyrek değerleri yıllık − 9 aylık olarak hesaplandı (farklı raporlar, UMS 29 altında yaklaşık).\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 3/5] LOAD_MACRO_CONTEXT (zorunlu)\nAraçlar: get_macro_context\nSorudan (argümanlarda kullan):\nGrup: BANKA\nDönem: 2024-01-01 – 2025-12-31\nPencere: 40 işlem günü\nAnaliz tarihi: 2025-12-31\nAmaç: dönemin makro bağlamını al."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "get_macro_context",
+     "arguments": {
+      "start": "2024-01-01",
+      "end": "2025-12-31"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "get_macro_context",
+  "content": "{\"eid\": \"E4\", \"tool\": \"get_macro_context\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2025-12-31\", \"end\": \"2025-12-31\"}, \"result\": {\"date\": \"2025-12-31\", \"usdtry\": {\"level\": 42.9395, \"date\": \"2025-12-31\", \"chg_20d_pct\": 1.19, \"chg_60d_pct\": 2.98, \"ytd_pct\": 21.69}, \"eurtry\": {\"level\": 50.5441, \"date\": \"2025-12-31\", \"chg_20d_pct\": 2.59, \"chg_60d_pct\": 3.86, \"ytd_pct\": 37.31}, \"cpi\": {\"month\": \"2025-11\", \"annual_pct\": 31.07, \"monthly_pct\": 0.87, \"released\": \"2025-12-03\"}, \"policy_rate\": {\"rate_pct\": 38.0, \"last_decision_date\": \"2025-12-11\", \"last_change_date\": \"2025-12-11\", \"last_change_bp\": -150, \"real_rate_pp\": 6.93}, \"fed_rate\": {\"lower_pct\": 3.5, \"upper_pct\": 3.75, \"last_change_date\": \"2025-12-11\"}}, \"n_observations\": 1, \"gate\": \"PASS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] E5 PREVIEW_STRATEGIES (compare_strategies): test döneminde hiçbir varyant tabanı Holm'a göre aşmadı; en iyi varyant yok (aday A, Holm p 0,2060)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 4/5] RUN_BACKTEST (zorunlu)\nAraçlar: run_backtest\nSorudan (argümanlarda kullan):\nGrup: BANKA\nDönem: 2024-01-01 – 2025-12-31\nPencere: 40 işlem günü\nAnaliz tarihi: 2025-12-31\nStrateji: sector_catch_up\nUfuklar: 5, 10\nAmaç: bulunan geride kalma durumunu sorunun dönemi ve ufuklarıyla geçmişte sına."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "run_backtest",
+     "arguments": {
+      "strategy": "sector_catch_up",
+      "start": "2024-01-01",
+      "end": "2025-12-31",
+      "group": "BANKA",
+      "horizons": [
+       5,
+       10
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "run_backtest",
+  "content": "{\"eid\": \"E6\", \"tool\": \"run_backtest\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-01-02\", \"end\": \"2025-12-31\"}, \"result\": {\"below_money_market\": true, \"strategy\": \"sector_catch_up\", \"group\": \"BANKA\", \"universe_tickers\": [\"AKBNK\"], \"sector_benchmark\": \"XBANK\", \"signal_study\": {\"measure\": \"relative_to_peers\", \"n_signals\": 18, \"holm_family\": [5, 10], \"at_hold\": {\"median_closed_share\": 0.1923, \"false_positive_rate_pct\": 38.89}, \"horizons\": {\"5\": {\"n\": 18, \"hit_rate_pct\": 55.56, \"base_hit_rate_pct\": 54.53, \"significant\": false, \"p_holm\": 0.64, \"p_value\": 0.5617, \"closing_rate_pct\": 16.67, \"mean_relative_pct\": 0.24}, \"10\": {\"n\": 18, \"hit_rate_pct\": 61.11, \"base_hit_rate_pct\": 52.77, \"significant\": false, \"p_holm\": 0.64, \"p_value\": 0.32, \"closing_rate_pct\": 16.67, \"mean_relative_pct\": 1.01}}, \"false_positives\": [{\"date\": \"2024-05-31\", \"ticker\": \"AKBNK\", \"signal_lag_pp\": -6.76, \"direction\": \"up\", \"relative_10d_pct\": -7.68, \"absolute_10d_pct\": -8.05}, {\"date\": \"2025-07-22\", \"ticker\": \"AKBNK\", \"signal_lag_pp\": -6.32, \"direction\": \"up\", \"relative_10d_pct\": -6.56, \"absolute_10d_pct\": -1.55}, {\"date\": \"2025-07-29\", \"ticker\": \"AKBNK\", \"signal_lag_pp\": -5.2, \"direction\": \"up\", \"relative_10d_pct\": -1.21, \"absolute_10d_pct\": 2.02}, {\"date\": \"2025-03-25\", \"ticker\": \"AKBNK\", \"signal_lag_pp\": -5.69, \"direction\": \"up\", \"relative_10d_pct\": -1.16, \"absolute_10d_pct\": -9.36}, {\"date\": \"2025-09-24\", \"ticker\": \"AKBNK\", \"signal_lag_pp\": -5.62, \"direction\": \"up\", \"relative_10d_pct\": -1.07, \"absolute_10d_pct\": -11.9}]}, \"portfolio\": {\"hold_days\": 10, \"strategy\": {\"cumulative_pct\": 53.36, \"annual_pct\": 24.05, \"sharpe\": -0.6791, \"max_drawdown_pct\": -17.36}, \"exposure_pct\": 26.0, \"return_from_positions_pct\": -8.12, \"return_from_cash_pct\": 55.14, \"trades\": {\"n_complete\": 13, \"n_incomplete\": 0, \"hit_rate_pct\": 46.15, \"mean_net_return_pct\": -0.61, \"skipped_signals\": 5}, \"benchmarks\": {\"buy_and_hold\": {\"cumulative_pct\": 100.78, \"annual_pct\": 42.09}, \"XU100\": {\"cumulative_pct\": 49.31, \"annual_pct\": 22.39}, \"money_market\": {\"cumulative_pct\": 111.43, \"annual_pct\": 45.84}, \"XBANK\": {\"cumulative_pct\": 87.32, \"annual_pct\": 37.21}}, \"excess_vs\": {\"buy_and_hold\": {\"cumulative_pp\": -47.42, \"annual_pp\": -18.04}, \"XU100\": {\"cumulative_pp\": 4.05, \"annual_pp\": 1.66}, \"money_market\": {\"cumulative_pp\": -58.07, \"annual_pp\": -21.79}, \"XBANK\": {\"cumulative_pp\": -33.96, \"annual_pp\": -13.16}}}, \"walk_forward\": {\"summary\": {\"n_folds\": 4, \"folds_above_base\": 2, \"folds_significant\": 0, \"hit_rate_min_pct\": 20.0, \"hit_rate_max_pct\": 100.0}, \"folds\": [{\"start\": \"2024-01-02\", \"partial\": true, \"n\": 4, \"hit_rate_pct\": 50.0, \"base_hit_rate_pct\": 50.98, \"p_holm\": 1.0}, {\"start\": \"2024-07-03\", \"partial\": false, \"n\": 5, \"hit_rate_pct\": 100.0, \"base_hit_rate_pct\": 61.11, \"p_holm\": 0.3408}, {\"start\": \"2024-12-31\", \"partial\": false, \"n\": 4, \"hit_rate_pct\": 75.0, \"base_hit_rate_pct\": 44.44, \"p_holm\": 0.7023}, {\"start\": \"2025-07-07\", \"partial\": false, \"n\": 5, \"hit_rate_pct\": 20.0, \"base_hit_rate_pct\": 54.31, \"p_holm\": 1.0}]}}, \"n_observations\": 500, \"warnings\": [{\"code\": \"BELOW_MONEY_MARKET\", \"message_tr\": \"Strateji, tamamen nakitte politika faizi getirisinin altında kaldı (strateji 53.36%, para piyasası 111.43%).\"}, {\"code\": \"LOW_SAMPLE\", \"message_tr\": \"Tamamlanmış işlem/sinyal sayısı düşük (portföy: 13, sinyal çalışması h=10: 18; en az 20 önerilir).\"}, {\"code\": \"OVERLAPPING_SIGNALS\", \"message_tr\": \"h=10 ufkunda 6 sinyal aynı hissede öncekiyle çakışıyor.\"}, {\"code\": \"RETURN_BASIS_MISMATCH\", \"message_tr\": \"Hisse getirisi temettü dahil, XU100, XBANK fiyat endeksi (temettü hariç).\"}], \"gate\": \"INVESTIGATE\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 5/5] GENERATE_EXPLANATION (araç yok)\nGate: INVESTIGATE (E1–E6)\nİzin verilen etiketler: INVESTIGATE, WATCH\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): karar p'si 0,64 ≥ 0,05; LOW_SAMPLE; BELOW_MONEY_MARKET; gate INVESTIGATE\nZorunlu uyarılar: BELOW_MONEY_MARKET, LOW_SAMPLE, PERIOD_NOT_YET_REPORTED\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: Son 40 işlem gününde grubun en çok gerisinde kalan hisse GARAN. Benzer geride kalmaların sonrası Holm sonrası tabanı aşmıyor. Aday etiketi verilmez.\nKanıt:\n- [E2 rank_sector_relative_strength] GARAN lag_40 −1,26 puan, lider AKBNK 7,46 puan.\n- [E6 run_backtest] 18 sinyal. h=5 isabet %55,56, taban %54,53, Holm p 0,64; h=10 isabet %61,11, taban %52,77, Holm p 0,64.\n- [E6 run_backtest] h=10 yanlış pozitif oranı %38,89 (ör. AKBNK 2024-05-31, göreli %−7,68).\n- [E6 run_backtest] Portföy para piyasasına göre −58,07 puan.\n- [E3 get_fundamental_metrics] GARAN sepet hissesi, mali tablosu yok; temel veri grubun en geride kalan evren hissesi AKBNK için. AKBNK 2025_3 çeyreklik net kâr büyümesi %55,74. Bu, geride kalmanın yapısal değil geçici olabileceğini düşündürüyor.\n- [E4 get_macro_context] Politika faizi %38,0, yıllık TÜFE %31,07; USD/TRY 20 günde %1,19. Makro koşullar grubun tamamını etkiler.\nUyarılar: BELOW_MONEY_MARKET, LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, IAS29_NOMINAL, MISSING_DAYS, OVERLAPPING_SIGNALS, PEER_ONLY_IN_GROUP, Q4_APPROX, RETURN_BASIS_MISMATCH; gate INVESTIGATE\nEtiket: INVESTIGATE"
+ }
+]

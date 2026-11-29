@@ -1,0 +1,79 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 31.12.2025; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "TCELL hissesinde net borç/FAVÖK oranının düştüğü çeyreklerde açıklamadan sonraki 5 gün getirisi diğer çeyreklerden iyi mi (01.01.2024 – 31.12.2025)?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü fundamental_reaction; hisseler TCELL; dönem 2024-01-01 – 2025-12-31.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PERIOD_NOT_YET_REPORTED; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/3] LOAD_FUNDAMENTALS (zorunlu)\nAraçlar: get_fundamental_metrics\nSorudan (argümanlarda kullan):\nHisse: TCELL\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nAmaç: çeyreklik metrikleri al."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "get_fundamental_metrics",
+     "arguments": {
+      "ticker": "TCELL",
+      "start": "2024-01-01",
+      "end": "2025-12-31",
+      "metrics": [
+       "net_debt_to_ebitda"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "get_fundamental_metrics",
+  "content": "{\"eid\": \"E2\", \"tool\": \"get_fundamental_metrics\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-03-21\", \"end\": \"2025-11-07\"}, \"result\": {\"ticker\": \"TCELL\", \"template\": \"holding\", \"ias29\": \"inflation_adjusted\", \"unit\": \"milyar TL (_bn_try), yüzde (_pct)\", \"periods\": [{\"period\": \"2023_4\", \"announced\": \"2024-03-21\", \"net_debt_to_ebitda\": 0.5977}, {\"period\": \"2024_1\", \"announced\": \"2024-05-28\", \"net_debt_to_ebitda\": 0.7112}, {\"period\": \"2024_2\", \"announced\": \"2024-09-13\", \"net_debt_to_ebitda\": 0.727}, {\"period\": \"2024_3\", \"announced\": \"2024-11-08\", \"net_debt_to_ebitda\": 0.3351}, {\"period\": \"2024_4\", \"announced\": \"2025-02-28\", \"net_debt_to_ebitda\": 0.4274}, {\"period\": \"2025_1\", \"announced\": \"2025-05-12\", \"net_debt_to_ebitda\": 0.4347}, {\"period\": \"2025_2\", \"announced\": \"2025-08-14\", \"net_debt_to_ebitda\": 0.4958}, {\"period\": \"2025_3\", \"announced\": \"2025-11-07\", \"net_debt_to_ebitda\": 0.4667}]}, \"n_observations\": 8, \"warnings\": [{\"code\": \"HOLDING_EBITDA_LIMITED\", \"message_tr\": \"Holding şablonu: konsolide FAVÖK farklı sektörleri içerir, sektör şirketleriyle karşılaştırılmamalı.\"}, {\"code\": \"PERIOD_NOT_YET_REPORTED\", \"message_tr\": \"Raporu 2025-12-31 itibarıyla açıklanmamış dönem(ler): 2025_4 (dönem sonu geçti, kullanılmadı).\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/3] RUN_BACKTEST (zorunlu)\nAraçlar: calculate_fundamental_change\nSorudan (argümanlarda kullan):\nHisse: TCELL\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nİyileşme ölçüsü: net_debt_to_ebitda\nUfuklar: 5\nAmaç: açıklama sonrası fiyat tepkisini sına."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "calculate_fundamental_change",
+     "arguments": {
+      "ticker": "TCELL",
+      "start": "2024-01-01",
+      "end": "2025-12-31",
+      "improvement": "net_debt_to_ebitda",
+      "horizons": [
+       5
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "calculate_fundamental_change",
+  "content": "{\"eid\": \"E3\", \"tool\": \"calculate_fundamental_change\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-03-21\", \"end\": \"2025-12-31\"}, \"result\": {\"latest_completion\": {\"period\": \"2025_3\", \"announced\": \"2025-11-07\", \"h5_end_date\": \"2025-11-13\", \"complete\": true}, \"ticker\": \"TCELL\", \"group\": \"TELEKOM\", \"improvement_metric\": \"net_debt_to_ebitda\", \"peers\": [\"TTKOM\"], \"improvement_basis\": \"Geçen yılın aynı dönem raporundaki oran; düşüş iyileşmedir.\", \"events\": [{\"period\": \"2023_4\", \"announced\": \"2024-03-21\", \"horizons\": {\"5\": {\"xu100_pp\": 5.47, \"peers_pp\": -1.56}}}, {\"period\": \"2024_1\", \"announced\": \"2024-05-28\", \"horizons\": {\"5\": {\"xu100_pp\": 15.45, \"peers_pp\": 9.39}}}, {\"period\": \"2024_2\", \"announced\": \"2024-09-13\", \"horizons\": {\"5\": {\"xu100_pp\": -8.86, \"peers_pp\": -8.49}}}, {\"period\": \"2024_3\", \"announced\": \"2024-11-08\", \"horizons\": {\"5\": {\"xu100_pp\": 2.56, \"peers_pp\": 8.34}}}, {\"period\": \"2024_4\", \"announced\": \"2025-02-28\", \"improvement\": {\"change\": -0.1703, \"improved\": true}, \"horizons\": {\"5\": {\"xu100_pp\": -7.65, \"peers_pp\": -4.58}}}, {\"period\": \"2025_1\", \"announced\": \"2025-05-12\", \"improvement\": {\"change\": -0.2766, \"improved\": true}, \"horizons\": {\"5\": {\"xu100_pp\": 1.81, \"peers_pp\": -1.22}}}, {\"period\": \"2025_2\", \"announced\": \"2025-08-14\", \"improvement\": {\"change\": -0.2311, \"improved\": true}, \"horizons\": {\"5\": {\"xu100_pp\": -1.79, \"peers_pp\": 1.97}}}, {\"period\": \"2025_3\", \"announced\": \"2025-11-07\", \"improvement\": {\"change\": 0.1316, \"improved\": false}, \"horizons\": {\"5\": {\"xu100_pp\": -2.26, \"peers_pp\": -9.16}}}], \"summary\": {\"5\": {\"n_improved\": 3, \"n_not_improved\": 1, \"xu100\": {\"improved_mean_pp\": -2.54, \"not_improved_mean_pp\": -2.26}, \"peers\": {\"improved_mean_pp\": -1.27, \"not_improved_mean_pp\": -9.16}}}, \"note\": \"Olay çalışmasıdır, nedensellik değildir.\"}, \"n_observations\": 8, \"warnings\": [{\"code\": \"HOLDING_EBITDA_LIMITED\", \"message_tr\": \"Holding şablonu: konsolide FAVÖK farklı sektörleri içerir, sektör şirketleriyle karşılaştırılmamalı.\"}, {\"code\": \"PERIOD_NOT_YET_REPORTED\", \"message_tr\": \"Raporu 2025-12-31 itibarıyla açıklanmamış dönem(ler): 2025_4 (dönem sonu geçti, kullanılmadı).\"}, {\"code\": \"RETURN_BASIS_MISMATCH\", \"message_tr\": \"Hisse getirisi temettü dahil, XU100 fiyat endeksi (temettü hariç).\"}, {\"code\": \"LOW_SAMPLE\", \"message_tr\": \"İyileşen 3, iyileşmeyen 1 çeyrek var (her grupta en az 20 önerilir), karşılaştırma ve p-değeri güvenilir değil.\"}, {\"code\": \"IMPROVEMENT_UNDEFINED\", \"message_tr\": \"İyileşme hesaplanamayan dönemler (değer NaN, ör. FAVÖK ≤ 0 veya önceki yıl raporu yok): 2023_4, 2024_1, 2024_2, 2024_3. Bu dönemler karşılaştırmaya girmedi.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 3/3] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E3)\nİzin verilen etiketler: INVESTIGATE, WATCH\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): karar p'si yok; kenar olumlu değil (isabet ≤ taban vb.); LOW_SAMPLE\nZorunlu uyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: TCELL hissesinde net borç/FAVÖK oranının düştüğü çeyrekler 5 gün ufkunda karşılaştırıldı; bu bir olay çalışmasıdır, nedensellik kanıtı değildir.\nKanıt:\n- [E2 get_fundamental_metrics] 2025_3 net borç/FAVÖK 0,4667.\n- [E3 calculate_fundamental_change] 5 gün: iyileşen 3 çeyrek XU100'e göre −2,54 puan, diğer 1 çeyrek −2,26 puan.\n- [E3 calculate_fundamental_change] Tamamlanma kontrolü: 3Ç25 açıklaması 07.11.2025; 5 günlük ufuk 13.11.2025'te bitti, analiz tarihinden önce, tamamlandı.\nUyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, HOLDING_EBITDA_LIMITED, IMPROVEMENT_UNDEFINED, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nEtiket: INVESTIGATE"
+ }
+]

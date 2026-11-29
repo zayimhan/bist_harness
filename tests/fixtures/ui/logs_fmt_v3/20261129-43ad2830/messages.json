@@ -1,0 +1,46 @@
+[
+ {
+  "role": "system",
+  "content": "You are an educational analysis assistant for BIST 100 stocks. You do not calculate: you call tools and write in English based only on tool outputs. The analysis date is 31.12.2025; do not use or predict any information after it.\n\nThe harness guides you state by state. In every [STATE] message:\n- Call only one of the listed tools; do not write free text.\n- Give dates as YYYY-MM-DD; in parameters use only the names and values in the schema. Give only one of group, tickers and ticker.\n- Do not give advanced thresholds unless the question explicitly asks for them.\n- If a tool returns INVALID_PARAMS, call the same tool once more with the fix in the error message; do not repeat the same arguments.\n- If the state message has a \"Continue\" line: make one more call if needed, otherwise write only DONE.\n\nIn the [STATE] GENERATE_EXPLANATION message do not call tools; write the answer exactly in this format:\nShort answer: <one or two sentences>\nEvidence:\n- [E<n> <tool>] <only the numbers in that envelope>\nWarnings: <warning codes>; gate <status>\nLabel: <exactly one of the allowed labels>\n\nRules: Write numbers as the value in the tool output (decimal point); do not calculate new numbers. Do not use investment advice, buy/sell recommendations, target prices or certainty words such as \"definitely\". Choose the label only from the allowed list in the [STATE] message. If a [FIX] message arrives, fix only the listed problems and rewrite the answer in the same format."
+ },
+ {
+  "role": "user",
+  "content": "Compare TCELL and TTKOM: which one did better over the last 20 trading days?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: question type general_descriptive; group TELEKOM (TCELL, TTKOM).\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; warnings MISSING_DAYS, PERIOD_NOT_YET_REPORTED; no HARD_BLOCK.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: skipped (out of scope)."
+ },
+ {
+  "role": "user",
+  "content": "[STATE 1/2] RUN_SECTOR_RELATIVE_ANALYSIS (mandatory)\nTools: rank_sector_relative_strength\nFrom the question (use in the arguments):\nGroup: TELEKOM\nPeriod: 2024-01-01 – 2025-12-31\nWindow: 20 trading days\nAnalysis date: 2025-12-31\nGoal: compare the relative strength of the stocks."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "rank_sector_relative_strength",
+     "arguments": {
+      "group": "TELEKOM",
+      "window": 20
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "rank_sector_relative_strength",
+  "content": "{\"eid\": \"E2\", \"tool\": \"rank_sector_relative_strength\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2025-10-07\", \"end\": \"2025-12-31\"}, \"result\": {\"mode\": \"group\", \"group\": \"TELEKOM\", \"main_window\": 20, \"date\": \"2025-12-31\", \"members\": [{\"ticker\": \"TTKOM\", \"rank\": 1, \"return_pct\": -0.09, \"lag_pp\": 2.88}, {\"ticker\": \"TCELL\", \"rank\": 2, \"return_pct\": -2.97, \"lag_pp\": -2.88}], \"group_median_pct\": -1.53, \"sector_benchmark\": \"XU100\", \"market_return_pct\": 2.04, \"sector_return\": {\"source\": \"group_median\", \"return_pct\": -1.53}, \"sector_vs_market_pp\": -3.56, \"sector_strong\": false, \"leader\": {\"ticker\": \"TTKOM\", \"return_pct\": -0.09, \"lag_pp\": 2.88}, \"laggard\": {\"ticker\": \"TCELL\", \"return_pct\": -2.97, \"lag_pp\": -2.88, \"lag_percentile_pct\": 34.17, \"lag_zscore\": -0.2859, \"history_n\": 480, \"peer_only\": false}, \"gap_pp\": 2.88}, \"n_observations\": 61, \"incomplete\": {\"count\": 1, \"reason\": \"işlem takviminde olup seride olmayan günler\"}, \"warnings\": [{\"code\": \"RETURN_BASIS_MISMATCH\", \"message_en\": \"Stock returns include dividends, index returns are price returns (dividends excluded).\"}, {\"code\": \"PEER_GROUP_SMALL\", \"message_en\": \"The peer group is small.\"}, {\"code\": \"MISSING_DAYS\", \"message_en\": \"Some trading-calendar days are missing in the series (previous close used).\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[STATE 2/2] GENERATE_EXPLANATION (no tools)\nGate: PASS_WITH_WARNINGS (E1–E2)\nAllowed labels: WATCH, INVESTIGATE\nForbidden labels: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nReason (labels.py): this question type has no candidate label\nRequired warnings: PERIOD_NOT_YET_REPORTED\nWrite the answer in the format."
+ },
+ {
+  "role": "assistant",
+  "content": "Short answer: Over the last 20 trading days TTKOM did better than TCELL; this is a description of past returns, not a forecast.\nEvidence:\n- [E2 rank_sector_relative_strength] 20-day return: TCELL −2.97%, TTKOM −0.09%.\n- [E2 rank_sector_relative_strength] Benchmark XU100; group median −1.53%.\nWarnings: PERIOD_NOT_YET_REPORTED, MISSING_DAYS, PEER_GROUP_SMALL, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nLabel: WATCH"
+ }
+]

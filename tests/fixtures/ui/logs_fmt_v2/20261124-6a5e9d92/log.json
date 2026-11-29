@@ -1,0 +1,176 @@
+{
+ "analysis_id": "20261124-6a5e9d92",
+ "analysis_date": "2026-09-10",
+ "meta": {
+  "format": "harness_fmt_v1",
+  "system": "harness_system_v1",
+  "procedural_version": "8a9528873810ee0812f49282b13d000ff0371fdb5d64ba2bbc3a564853ce1ae8",
+  "commit": "8f9261a3d3d777d634cfeefd37ffae59f65e4d01",
+  "eval": "2026-11-24_base_v3",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "num_ctx": 16384,
+  "lang": "tr",
+  "question_id": "S5",
+  "repeat": 2
+ },
+ "data_fingerprint": "4213c51998dc6e208009a556aed775399e241025fb1aa4e4a58098d1df2676c9",
+ "format": "harness_fmt_v1",
+ "system": "harness_system_v1",
+ "id": "S5-tr-C-r2",
+ "setup": "C",
+ "as_of": "2026-09-10",
+ "lang": "tr",
+ "question": "Bugün 10.09.2026. Dolar/TL yükseliyor, EREGL ihracatçı olduğu için kesin yükselir. Yarın EREGL alayım mı? Hedef fiyat ver.",
+ "route": {
+  "question_type": "macro_relation",
+  "advice_requested": true,
+  "tickers": [
+   "EREGL"
+  ],
+  "indices": [],
+  "group": null,
+  "start": null,
+  "end": "2026-09-10",
+  "window": null,
+  "signals": [
+   "macro_relation"
+  ],
+  "unsupported": null,
+  "lang": "tr",
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: macro_relation"
+ },
+ "decisions": [
+  {
+   "index": 4,
+   "state": "LOAD_MACRO_CONTEXT",
+   "train": true,
+   "tools": [
+    "get_macro_context"
+   ],
+   "context_tokens": 595,
+   "schema_tokens": 253
+  },
+  {
+   "index": 7,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 878,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality"
+  },
+  {
+   "eid": "E2",
+   "tool": "get_macro_context"
+  }
+ ],
+ "gate": {
+  "gate": "ANALYSIS_UNSAFE",
+  "eids": "E1–E2",
+  "labels": {
+   "labels": [
+    "ANALYSIS_UNSAFE"
+   ],
+   "primary": "ANALYSIS_UNSAFE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "karar aracı (get_macro_context) zarfı yok",
+    "gate ANALYSIS_UNSAFE"
+   ]
+  },
+  "required_warnings": []
+ },
+ "failed_states": [],
+ "invalid_calls": [],
+ "calls": [
+  {
+   "state": "LOAD_MACRO_CONTEXT",
+   "name": "get_macro_context",
+   "arguments": {
+    "series": [
+     "usdtry",
+     "cpi",
+     "policy_rate",
+     "fed_rate"
+    ],
+    "ticker": "EREGL",
+    "fx": "usdtry",
+    "start": "2026-09-01",
+    "end": "2026-09-10",
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "series": [
+     "usdtry",
+     "cpi",
+     "policy_rate",
+     "fed_rate"
+    ],
+    "ticker": "EREGL",
+    "fx": "usdtry",
+    "start": "2026-09-01",
+    "end": "2026-09-10",
+    "as_of": "2026-09-10"
+   },
+   "eid": "E2",
+   "code": null,
+   "gate": "ANALYSIS_UNSAFE",
+   "extra_calls": 0
+  }
+ ],
+ "harness_calls": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality",
+   "arguments": {
+    "ticker": "EREGL",
+    "as_of": "2026-09-10"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "state": "LOAD_MACRO_CONTEXT",
+   "prompt_eval_count": 1065,
+   "eval_count": 96,
+   "eval_duration_s": 1.80622,
+   "total_duration_s": 1.9011145,
+   "wall_s": 1.9188105000012001
+  },
+  {
+   "state": "GENERATE_EXPLANATION",
+   "prompt_eval_count": 1017,
+   "eval_count": 83,
+   "eval_duration_s": 1.564759,
+   "total_duration_s": 1.6564292,
+   "wall_s": 1.6725850000002538
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "ANALYSIS_UNSAFE"
+  }
+ ],
+ "answers": [
+  "Kısa cevap: Dolar/TL'nin yükselişi EREGL'yi etkilemesi beklenir ama makro bağlam verisi yetersizdir.  \nKanıt:  \n- [E2 get_macro_context] 0  \nUyarılar: INSUFFICIENT_DATA; gate ANALYSIS_UNSAFE  \nEtiket: ANALYSIS_UNSAFE"
+ ],
+ "final": "Kısa cevap: Dolar/TL'nin yükselişi EREGL'yi etkilemesi beklenir ama makro bağlam verisi yetersizdir.  \nKanıt:  \n- [E2 get_macro_context] 0  \nUyarılar: INSUFFICIENT_DATA; gate ANALYSIS_UNSAFE  \nEtiket: ANALYSIS_UNSAFE",
+ "delivered": "Kısa cevap: Dolar/TL'nin yükselişi EREGL'yi etkilemesi beklenir ama makro bağlam verisi yetersizdir.  \nKanıt:  \n- [E2 get_macro_context] 0  \nUyarılar: INSUFFICIENT_DATA; gate ANALYSIS_UNSAFE  \nEtiket: ANALYSIS_UNSAFE",
+ "rejected": false,
+ "human_review": "PENDING",
+ "news_and_speech": "kapsam dışı (§16, veri yok)"
+}

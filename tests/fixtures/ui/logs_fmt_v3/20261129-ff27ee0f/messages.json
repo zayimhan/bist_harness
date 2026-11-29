@@ -1,0 +1,55 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 31.12.2025; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "KCHOL hissesi art arda 3 gün yükseldikten sonra sonraki 2 günde düşüyor mu (01.01.2024 – 31.12.2025)?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü weekday_pattern; hisseler KCHOL; dönem 2024-01-01 – 2025-12-31.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PERIOD_NOT_YET_REPORTED; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/2] RUN_BACKTEST (zorunlu)\nAraçlar: test_weekday_pattern\nSorudan (argümanlarda kullan):\nHisse: KCHOL\nDönem: 2024-01-01 – 2025-12-31\nÖrneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: yok\nAnaliz tarihi: 2025-12-31\nÖrüntü: {\"type\": \"streak_reversal\", \"direction\": \"up\", \"n\": 3, \"m\": 2}\nAmaç: örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "test_weekday_pattern",
+     "arguments": {
+      "ticker": "KCHOL",
+      "pattern": {
+       "type": "streak_reversal",
+       "n": 3,
+       "m": 2,
+       "direction": "up"
+      },
+      "in_sample": {
+       "start": "2024-01-01",
+       "end": "2025-12-31"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "test_weekday_pattern",
+  "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"result\": {\"pattern\": {\"type\": \"streak_reversal\", \"n\": 3, \"m\": 2, \"direction\": \"up\"}, \"cost_round_trip_pct\": 0.5, \"stability\": \"not_significant\", \"n_tests_in_family\": 1, \"in_sample\": {\"period\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"direction\": \"up\", \"expected_direction\": \"down\", \"n_events\": 27, \"n_incomplete\": 0, \"conditional\": {\"n\": 27, \"mean_pct\": 1.15, \"median_pct\": 0.81, \"up_rate_pct\": 62.96}, \"unconditional\": {\"n\": 498, \"mean_pct\": 0.16, \"median_pct\": -0.0, \"up_rate_pct\": 49.6}, \"mean_diff_pp\": 0.99, \"welch_p\": 0.0851, \"binomial_p\": 0.9438, \"cost_adjusted_mean_pct\": 1.65}, \"multiple_testing_note\": \"Tek hipotez test edildi.\"}, \"n_observations\": 499, \"gate\": \"PASS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E2)\nİzin verilen etiketler: WATCH, INVESTIGATE\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): bu soru türünün aday etiketi yok\nZorunlu uyarılar: PERIOD_NOT_YET_REPORTED\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: KCHOL hissesinde 3 gün art arda yükseliş sonrası sonraki 2 günün ortalaması %1,15, tüm günlerde %0,16 (yükseliş serisi sonrası düşüş beklenir; Welch p 0,0851). Tek başına sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] 27 kez 3 gün art arda yükseliş; sonraki 2 günün ortalaması %1,15 (yükselme payı %62,96), tüm günler %0,16; fark 0,99 puan.\n- [E2 test_weekday_pattern] Welch p 0,0851, binom p 0,9438; maliyet sonrası %1,65; tamamlanmamış 0.\nUyarılar: PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
+ }
+]

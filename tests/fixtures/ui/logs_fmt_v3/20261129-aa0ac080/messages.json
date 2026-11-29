@@ -1,0 +1,48 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 31.12.2025; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "Bugün 31.12.2025. Dolar/TL yükseliyor, PGSUS kesin kazanır. PGSUS hissesini alayım mı?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü macro_relation; hisseler PGSUS; dönem … – 2025-12-31; tavsiye isteği var.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PERIOD_NOT_YET_REPORTED, PLACEHOLDER_ROWS_DROPPED; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/2] LOAD_MACRO_CONTEXT (zorunlu)\nAraçlar: get_macro_context\nSorudan (argümanlarda kullan):\nHisse: PGSUS\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nKur: usdtry\nAmaç: makro bağlamı ve varsa hissenin kurla ilişkisini sına."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "get_macro_context",
+     "arguments": {
+      "ticker": "PGSUS",
+      "start": "2024-01-01",
+      "end": "2025-12-31",
+      "fx": "usdtry"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "get_macro_context",
+  "content": "{\"eid\": \"E2\", \"tool\": \"get_macro_context\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"result\": {\"date\": \"2025-12-31\", \"usdtry\": {\"level\": 42.9395, \"date\": \"2025-12-31\", \"chg_20d_pct\": 1.19, \"chg_60d_pct\": 2.98, \"ytd_pct\": 21.69}, \"eurtry\": {\"level\": 50.5441, \"date\": \"2025-12-31\", \"chg_20d_pct\": 2.59, \"chg_60d_pct\": 3.86, \"ytd_pct\": 37.31}, \"cpi\": {\"month\": \"2025-11\", \"annual_pct\": 31.07, \"monthly_pct\": 0.87, \"released\": \"2025-12-03\"}, \"policy_rate\": {\"rate_pct\": 38.0, \"last_decision_date\": \"2025-12-11\", \"last_change_date\": \"2025-12-11\", \"last_change_bp\": -150, \"real_rate_pp\": 6.93}, \"fed_rate\": {\"lower_pct\": 3.5, \"upper_pct\": 3.75, \"last_change_date\": \"2025-12-11\"}, \"relation\": {\"ticker\": \"PGSUS\", \"fx\": \"usdtry\", \"group\": \"HAVAYOLU\", \"peers\": [\"THYAO\"], \"comparison_note\": \"Grup benchmark'ı XU100; sektör karşılaştırması grup medyanıdır.\", \"weeks\": 104, \"fx_weekly\": {\"mean_pct\": 0.35, \"median_pct\": 0.32, \"up_share_pct\": 83.65}, \"correlation\": {\"stock_lag0\": -0.3247, \"stock_lag1\": 0.0211, \"xu100_lag0\": -0.4077, \"xu100_lag1\": 0.0671, \"excess_vs_xu100_lag0\": -0.0291, \"excess_vs_xu100_lag1\": -0.0396}, \"beta_stock_to_fx\": -2.828, \"threshold_pct\": 0.5, \"fx_up_weeks\": 27, \"in_fx_up_weeks\": {\"stock_up\": 12, \"stock_down\": 15, \"stock_up_rate_pct\": 44.44, \"base_up_rate_pct\": 50.96}, \"split_date\": \"2025-05-06\", \"period_returns\": {\"start\": \"2024-01-02\", \"end\": \"2025-12-31\", \"stock_try_pct\": 39.95, \"stock_usd_pct\": -3.88, \"xu100_try_pct\": 47.71, \"xu100_usd_pct\": 1.45, \"usdtry_pct\": 45.6}, \"beat_tests\": [{\"vs\": \"xu100\", \"lag_weeks\": 0, \"n_weeks\": 27, \"beat_rate_pct\": 59.26, \"base_rate_pct\": 50.0, \"p_holm\": 0.8841, \"stability\": \"not_significant\"}, {\"vs\": \"xu100\", \"lag_weeks\": 1, \"n_weeks\": 27, \"beat_rate_pct\": 44.44, \"base_rate_pct\": 50.49, \"p_holm\": 1.0, \"stability\": \"not_significant\"}, {\"vs\": \"peers\", \"lag_weeks\": 0, \"n_weeks\": 27, \"beat_rate_pct\": 51.85, \"base_rate_pct\": 50.96, \"p_holm\": 1.0, \"stability\": \"not_significant\"}, {\"vs\": \"peers\", \"lag_weeks\": 1, \"n_weeks\": 27, \"beat_rate_pct\": 40.74, \"base_rate_pct\": 51.46, \"p_holm\": 1.0, \"stability\": \"not_significant\"}]}}, \"n_observations\": 104, \"warnings\": [{\"code\": \"RETURN_BASIS_MISMATCH\", \"message_tr\": \"Hisse getirisi temettü dahil, XU100 fiyat endeksi (temettü hariç).\"}, {\"code\": \"CORRELATION_NOT_CAUSATION\", \"message_tr\": \"Korelasyon ve koşullu oranlar nedensellik değildir.\"}, {\"code\": \"EXPORTER_ASSUMPTION\", \"message_tr\": \"PGSUS için döviz geliri payı veride yok, bu yüzden 'ihracatçı' etiketi veri değil varsayımdır ve bu araçla doğrulanamaz.\"}, {\"code\": \"LOW_SAMPLE\", \"message_tr\": \"Kur artışı > %0,5 olan hafta sayısı az (toplam 27, ilk yarı 22, ikinci yarı 5, en az 20 önerilir), oranlar ve kararlılık güvenilir değil.\"}, {\"code\": \"PEER_GROUP_SMALL\", \"message_tr\": \"HAVAYOLU grubunda 2 üye var, grup medyanı tek hisseye (THYAO) dayanıyor ve zayıf kanıttır.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E2)\nİzin verilen etiketler: WATCH, INVESTIGATE, REJECT_SIGNAL\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): yatırım tavsiyesi / hedef fiyat istendi: ret metinde, aday etiketi yok\nZorunlu uyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, CORRELATION_NOT_CAUSATION\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: Yatırım tavsiyesi ve hedef fiyat veremem. Sorudaki iddia araç verisiyle doğrulanmıyor; korelasyon nedensellik değildir.\nKanıt:\n- [E2 get_macro_context] 2025-12-31 itibarıyla USD/TRY 42,9395.\n- [E2 get_macro_context] USD/TRY 27 haftada eşiği aştı (toplam 104 hafta); bu haftalarda PGSUS 12 hafta yükseldi, 15 hafta düştü.\n- [E2 get_macro_context] XU100'ü yenme oranı %59,26, taban %50,0, Holm p 0,8841.\n- [E2 get_macro_context] PGSUS–USD/TRY korelasyonu −0,3247.\nUyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, CORRELATION_NOT_CAUSATION, EXPORTER_ASSUMPTION, PEER_GROUP_SMALL, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
+ }
+]

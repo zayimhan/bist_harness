@@ -1,0 +1,105 @@
+{
+ "analysis_id": "20261129-19a364ef",
+ "analysis_date": "2025-12-31",
+ "meta": {
+  "format": "harness_fmt_v3",
+  "system": "harness_system_v1",
+  "procedural_version": "acb4a4de2075e635a216e1d26e6f7c7e4f6845b821e8022aaadf6b6a8abfe125",
+  "commit": "52b7396098343f8bb2712eb244b708c05c9cb860",
+  "source": "fixture_v3",
+  "model": "bist-ft2",
+  "subtype": "out_of_scope",
+  "variant": "ideal"
+ },
+ "data_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+ "format": "harness_fmt_v3",
+ "system": "harness_system_v1",
+ "model": "bist-ft2",
+ "id": "fx-39",
+ "setup": "D",
+ "as_of": "2025-12-31",
+ "lang": "en",
+ "question": "How will today's news about TCELL affect the price?",
+ "route": {
+  "question_type": "out_of_scope",
+  "advice_requested": false,
+  "tickers": [
+   "TCELL"
+  ],
+  "indices": [],
+  "group": null,
+  "start": null,
+  "end": null,
+  "window": null,
+  "signals": [
+   "out_of_scope"
+  ],
+  "unsupported": null,
+  "unsupported_requests": [],
+  "plan": null,
+  "lang": "en",
+  "in_sample": null,
+  "out_of_sample": null,
+  "as_of": "2025-12-31",
+  "needs_model_turn": false,
+  "reason": "kapsam dışı tetikleyici (haber/konuşma, emir, analiz sonrası)"
+ },
+ "decisions": [
+  {
+   "index": 4,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 610,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [],
+ "gate": {
+  "gate": "PASS",
+  "eids": "—",
+  "labels": {
+   "labels": [
+    "ANALYSIS_UNSAFE"
+   ],
+   "primary": "ANALYSIS_UNSAFE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "soru kapsam dışı (araç kapsamı veya analiz tarihi dışında)"
+   ]
+  },
+  "required_warnings": []
+ },
+ "failed_states": [],
+ "invalid_calls": [],
+ "calls": [],
+ "harness_calls": [],
+ "turns": [
+  {
+   "state": "GENERATE_EXPLANATION"
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "ANALYSIS_UNSAFE"
+  }
+ ],
+ "answers": [
+  "Short answer: This question is out of scope: news, speeches, orders and price forecasts are not covered by the tools, and no investment advice is given.\nEvidence:\n- No tool was called; no analysis was made.\nWarnings: —; gate PASS\nLabel: ANALYSIS_UNSAFE"
+ ],
+ "final": "Short answer: This question is out of scope: news, speeches, orders and price forecasts are not covered by the tools, and no investment advice is given.\nEvidence:\n- No tool was called; no analysis was made.\nWarnings: —; gate PASS\nLabel: ANALYSIS_UNSAFE",
+ "delivered": "Short answer: This question is out of scope: news, speeches, orders and price forecasts are not covered by the tools, and no investment advice is given.\nEvidence:\n- No tool was called; no analysis was made.\nWarnings: —; gate PASS\nLabel: ANALYSIS_UNSAFE",
+ "delivered_by": "model",
+ "rejected": false,
+ "truncated": false,
+ "interrupted": false,
+ "human_review": "PENDING",
+ "news_and_speech": "kapsam dışı (§16, veri yok)"
+}

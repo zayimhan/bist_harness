@@ -1,0 +1,51 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 31.12.2025; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "TRALT hissesinde golden cross oluştu mu, sonrasında fiyat ne yaptı?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü general_descriptive; hisseler TRALT.\n[HARNESS] Desteklenmiyor: araçlar hareketli ortalama kesişimini (golden/death cross) sınamıyor; sınanmış gibi sunma.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar ADJ_REBASED, MISSING_DAYS, PERIOD_NOT_YET_REPORTED, PLACEHOLDER_ROWS_DROPPED; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/2] CALCULATE_TECHNICALS (zorunlu)\nAraçlar: calculate_indicators\nSorudan (argümanlarda kullan):\nHisse: TRALT\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nAmaç: hissenin güncel hareketli ortalama durumunu al."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "calculate_indicators",
+     "arguments": {
+      "ticker": "TRALT",
+      "start": "2025-09-21",
+      "end": "2025-12-31",
+      "indicators": [
+       "sma",
+       "ema"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "calculate_indicators",
+  "content": "{\"eid\": \"E2\", \"tool\": \"calculate_indicators\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2025-09-22\", \"end\": \"2025-12-31\"}, \"result\": {\"currency\": \"TRY\", \"price_basis\": \"adjusted_ohlc\", \"date\": \"2025-12-31\", \"close\": 40.98, \"close_unadjusted\": 40.98, \"indicators\": {\"sma\": {\"sma_20\": {\"value\": 40.86, \"price_vs\": \"above\", \"distance_pct\": 0.29}, \"sma_50\": {\"value\": 35.12, \"price_vs\": \"above\", \"distance_pct\": 16.68}}, \"ema\": {\"ema_20\": {\"value\": 40.45, \"price_vs\": \"above\", \"distance_pct\": 1.32}}}, \"series_tail\": [{\"date\": \"2025-12-29\", \"close\": 40.64}, {\"date\": \"2025-12-30\", \"close\": 40.88}, {\"date\": \"2025-12-31\", \"close\": 40.98}]}, \"n_observations\": 71, \"incomplete\": {\"count\": 1, \"reason\": \"işlem takviminde olup seride olmayan günler\"}, \"warnings\": [{\"code\": \"MISSING_DAYS\", \"message_tr\": \"TRALT serisinde işlem takvimindeki 1 gün yok: 2025-11-24.\"}, {\"code\": \"PLACEHOLDER_ROWS_DROPPED\", \"message_tr\": \"TRALT: işlem verisi olmayan yer tutucu satırlar atıldı: 2025-11-24.\"}, {\"code\": \"ADJ_REBASED\", \"message_tr\": \"TRALT: adj_close seviyesi analiz tarihinden sonraki temettü etkisi kaldırılarak yeniden bazlandı (x1.0115).\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E2)\nİzin verilen etiketler: WATCH, INVESTIGATE\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): bu soru türünün aday etiketi yok\nZorunlu uyarılar: PERIOD_NOT_YET_REPORTED\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: Araçlar hareketli ortalama kesişimini (golden/death cross) sınamıyor; aşağıdaki yalnız güncel SMA/EMA durumudur. Kesişim olay çalışması yapılmadı; başka bir olay kesişim gibi sunulmadı.\nKanıt:\n- [E2 calculate_indicators] 2025-12-31 kapanış 40,98; SMA_20 40,86 (fiyat üstünde); SMA_50 35,12 (fiyat üstünde); EMA_20 40,45 (fiyat üstünde).\nUyarılar: PERIOD_NOT_YET_REPORTED, ADJ_REBASED, MISSING_DAYS, PLACEHOLDER_ROWS_DROPPED; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
+ }
+]

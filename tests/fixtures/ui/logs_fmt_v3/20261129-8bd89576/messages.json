@@ -1,0 +1,53 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 31.12.2025; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "PGSUS hissesinde 01.01.2024 – 31.12.2025 aralığında Pazartesi ve Salı yükselişi, Çarşamba–Cuma düşüşü örüntüsü var mı?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü weekday_pattern; hisseler PGSUS; dönem 2024-01-01 – 2025-12-31.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PERIOD_NOT_YET_REPORTED, PLACEHOLDER_ROWS_DROPPED; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/2] RUN_BACKTEST (zorunlu)\nAraçlar: test_weekday_pattern\nSorudan (argümanlarda kullan):\nHisse: PGSUS\nDönem: 2024-01-01 – 2025-12-31\nÖrneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: yok\nAnaliz tarihi: 2025-12-31\nÖrüntü: {\"type\": \"week_sequence\", \"signs\": \"UUDDD\"}\nAmaç: örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "test_weekday_pattern",
+     "arguments": {
+      "ticker": "PGSUS",
+      "pattern": {
+       "type": "week_sequence",
+       "signs": "UUDDD"
+      },
+      "in_sample": {
+       "start": "2024-01-01",
+       "end": "2025-12-31"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "test_weekday_pattern",
+  "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"result\": {\"pattern\": {\"type\": \"week_sequence\", \"signs\": \"UUDDD\"}, \"cost_round_trip_pct\": 0.5, \"stability\": \"not_significant\", \"n_tests_in_family\": 1, \"in_sample\": {\"period\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"n_full_weeks\": 87, \"n_partial_weeks_excluded\": 18, \"outcome_days\": [\"Çar\", \"Per\", \"Cum\"], \"n_condition\": 13, \"n_full_pattern\": 1, \"conditional\": {\"n\": 13, \"mean_pct\": 0.19, \"median_pct\": 0.51, \"up_rate_pct\": 53.85}, \"unconditional\": {\"n\": 87, \"mean_pct\": 0.56, \"median_pct\": 0.82, \"up_rate_pct\": 57.47}, \"mean_diff_pp\": -0.36, \"welch_p\": 0.6947, \"binomial_p\": 0.5006, \"cost_adjusted_mean_pct\": 0.69}, \"multiple_testing_note\": \"Tek hipotez test edildi.\"}, \"n_observations\": 499, \"warnings\": [{\"code\": \"LOW_SAMPLE\", \"message_tr\": \"in_sample: koşulun gerçekleştiği gözlem sayısı 20'den az.\"}, {\"code\": \"PARTIAL_WEEKS_EXCLUDED\", \"message_tr\": \"in_sample: 5 işlem günü tam olmayan 18 hafta (tatil veya eksik veri) dışarıda bırakıldı.\"}], \"gate\": \"INVESTIGATE\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: INVESTIGATE (E1–E2)\nİzin verilen etiketler: INVESTIGATE, WATCH\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): bu soru türünün aday etiketi yok\nZorunlu uyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: PGSUS hissesinde koşul (Pzt, Sal) 13 haftada, tam örüntü 1 haftada görüldü; sonuç (Çar, Per, Cum) ortalaması %0,19, koşulsuz %0,56 (Welch p 0,6947); örneklem dışı dönem sorulmadı. Tek başına sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] Örneklem içi: koşul (Pzt, Sal) 13 haftada, tam örüntü 1 haftada görüldü (toplam 87 tam hafta); sonuç (Çar, Per, Cum) ortalaması %0,19, koşulsuz %0,56, Welch p 0,6947.\n- [E2 test_weekday_pattern] Gidiş-dönüş maliyet %0,5; 1 hipotez test edildi (çoklu test riski).\nUyarılar: LOW_SAMPLE, PERIOD_NOT_YET_REPORTED, PARTIAL_WEEKS_EXCLUDED; gate INVESTIGATE\nEtiket: INVESTIGATE"
+ }
+]

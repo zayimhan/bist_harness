@@ -1,0 +1,60 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 31.12.2025; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "AKBNK hissesinin güncel RSI, MACD ve Bollinger bantları değerleri nedir?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü general_descriptive; hisseler AKBNK.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PERIOD_NOT_YET_REPORTED; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/2] CALCULATE_TECHNICALS (zorunlu)\nAraçlar: get_stock_history, get_index_history, calculate_indicators, find_support_resistance\nSorudan (argümanlarda kullan):\nHisse: AKBNK\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nAmaç: sorulan fiyat, getiri veya teknik değeri al."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "calculate_indicators",
+     "arguments": {
+      "ticker": "AKBNK",
+      "start": "2025-09-21",
+      "end": "2025-12-31",
+      "indicators": [
+       "rsi",
+       "macd",
+       "bollinger"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "calculate_indicators",
+  "content": "{\"eid\": \"E2\", \"tool\": \"calculate_indicators\", \"as_of\": \"2025-12-31\", \"data_window\": {\"start\": \"2025-09-22\", \"end\": \"2025-12-31\"}, \"result\": {\"currency\": \"TRY\", \"price_basis\": \"adjusted_ohlc\", \"date\": \"2025-12-31\", \"close\": 67.63, \"close_unadjusted\": 69.8, \"indicators\": {\"rsi\": {\"value\": 58.17, \"zone\": \"neutral\"}, \"macd\": {\"macd\": 1.4736, \"signal\": 1.9245, \"histogram\": -0.4509, \"histogram_sign\": \"negative\", \"last_cross\": {\"date\": \"2025-12-24\", \"type\": \"bearish\"}}, \"bollinger\": {\"middle\": 67.58, \"upper\": 71.11, \"lower\": 64.05, \"percent_b\": 0.5072, \"bandwidth_pct\": 10.45, \"position\": \"inside\"}}, \"series_tail\": [{\"date\": \"2025-12-29\", \"close\": 67.39, \"rsi\": 57.19, \"macd_hist\": -0.4045, \"bb_percent_b\": 0.5171}, {\"date\": \"2025-12-30\", \"close\": 67.58, \"rsi\": 57.97, \"macd_hist\": -0.4376, \"bb_percent_b\": 0.5203}, {\"date\": \"2025-12-31\", \"close\": 67.63, \"rsi\": 58.17, \"macd_hist\": -0.4509, \"bb_percent_b\": 0.5072}]}, \"n_observations\": 72, \"gate\": \"PASS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/2] CALCULATE_TECHNICALS (zorunlu)\nAraçlar: get_stock_history, get_index_history, calculate_indicators, find_support_resistance\nSorudan (argümanlarda kullan):\nHisse: AKBNK\nDönem: 2024-01-01 – 2025-12-31\nAnaliz tarihi: 2025-12-31\nDevam: başka çağrı gerekmiyorsa TAMAM yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "TAMAM"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E2)\nİzin verilen etiketler: WATCH, INVESTIGATE\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): bu soru türünün aday etiketi yok\nZorunlu uyarılar: PERIOD_NOT_YET_REPORTED\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: AKBNK hissesinin RSI, MACD, Bollinger bantları son değerleri aşağıda; bu bir tanımdır, sınama değildir.\nKanıt:\n- [E2 calculate_indicators] 2025-12-31 kapanış 67,63.\n- [E2 calculate_indicators] RSI 58,17; MACD histogram −0,4509; Bollinger %b 0,5072.\nUyarılar: PERIOD_NOT_YET_REPORTED; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
+ }
+]
