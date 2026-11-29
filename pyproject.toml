@@ -56,6 +56,8 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "N"]
 "eval/run_harness_eval.py" = ["E501"]
 # Colab hücreleri: importlar Drive bağlandıktan ve kurulumdan sonra gelir.
 "finetune/colab_train.ipynb" = ["E402"]
+"finetune/colab_train_v2.ipynb" = ["E402"]
+"finetune/kaggle_train_v2.ipynb" = ["E402"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["bist"]

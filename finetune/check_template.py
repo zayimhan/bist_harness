@@ -17,6 +17,10 @@ Karar noktası başına üç ölçüm:
      ayrıştırılarak karşılaştırılır; 64'te kesilen <tool_call> Ollama'da 500 verir).
 Eşit değilse render edilmiş metinler yan yana yazılır (finetune/template_check/).
 
+`--rows <jsonl>` (ör. bist-ft2 için finetune/data_v2/test.jsonl): altın konuşmalara ek olarak eğitim
+verisi satırları (bağlam = messages, hedef = target, araçlar = satırın kendi şemaları) aynı
+ölçümlerle denetlenir; `--per-subtype N` her alt tür × karar durumu × dil için ilk N satır.
+
 <think> bloğu: Jinja şablonu son kullanıcı mesajından sonraki son assistant turuna önek ekler.
 Eğitim örneğinde hedef tur dahil render edilir (add_generation_prompt=False, hedef son mesaj);
 çıkarımda üretim istemi (add_generation_prompt=True) render edilir. Test ikisinin hedef turdan
@@ -91,8 +95,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tokenizer", required=True)
     parser.add_argument("--model", default=MODEL, help="Ollama modeli (varsayılan base)")
     parser.add_argument("--out", type=Path, default=OUT, help="rapor klasörü")
-    parser.add_argument("--golden", nargs="+", type=Path, default=GOLDEN,
-                        help="altın konuşmalar (varsayılan: güncel TR ve EN S1)")  # fmt: skip
+    parser.add_argument("--golden", nargs="*", type=Path, default=GOLDEN,
+                        help="altın konuşmalar (varsayılan TR ve EN S1; boş = yok)")  # fmt: skip
+    parser.add_argument("--rows", type=Path, help="eğitim verisi jsonl (ör. data_v2/test.jsonl)")
+    parser.add_argument("--per-subtype", type=int, default=1,
+                        help="--rows: alt tür × durum × dil başına satır")  # fmt: skip
     args = parser.parse_args(argv)
     out = args.out
     ACTIVE["model"] = args.model
@@ -114,10 +121,36 @@ def main(argv: list[str] | None = None) -> int:
         rows = check_conversation(json.loads(path.read_text(encoding="utf-8")), tokenizer, env,
                                   template_text, name, out)  # fmt: skip
         report["conversations"][name] = {"decisions": rows, "ok": all(r["ok"] for r in rows)}
+    if args.rows:
+        picked = pick_rows(args.rows, args.per_subtype)
+        rows = [check_decision(r["messages"], r["target"], r["tools"] or None, tokenizer, env,
+                               template_text, f"rows_{r['id'].replace('#', '_')}", r["state"],
+                               out) for r in picked]  # fmt: skip
+        for r, row in zip(picked, rows, strict=True):
+            row["id"] = r["id"]
+            row["data_prompt_tokens_equal"] = row["hf_tokens"] == r["prompt_tokens"]
+            row["ok"] = row["ok"] and row["data_prompt_tokens_equal"]
+        report["conversations"][f"rows/{args.rows.name}"] = {
+            "decisions": rows,
+            "ok": all(r["ok"] for r in rows),
+        }
     report["ok"] = all(c["ok"] for c in report["conversations"].values())
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), "utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0 if report["ok"] else 1
+
+
+def pick_rows(path: Path, per: int) -> list[dict]:
+    """Her (alt tür, karar durumu, dil) için dosyadaki ilk `per` satır (deterministik)."""
+    seen: dict[tuple, int] = {}
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        key = (row.get("subtype"), row["state"], row["lang"])
+        if seen.get(key, 0) < per:
+            seen[key] = seen.get(key, 0) + 1
+            out.append(row)
+    return out
 
 
 def check_conversation(conversation, tokenizer, env, template_text, name, out=OUT) -> list[dict]:
@@ -126,54 +159,62 @@ def check_conversation(conversation, tokenizer, env, template_text, name, out=OU
         context = conversation["messages"][: d["index"]]
         target = conversation["messages"][d["index"]]
         tools = schemas(d["tools"]) or None
-        rendered = tokenizer.apply_chat_template(
-            hf_messages(context), tools=tools, tokenize=False, add_generation_prompt=True
-        )
-        trained = tokenizer.apply_chat_template(
-            hf_messages([*context, target]), tools=tools, tokenize=False
-        )
-        jinja_render = env.from_string(template_text).render(
-            messages=hf_messages(context), tools=tools, add_generation_prompt=True
-        )
-        gguf_train = env.from_string(template_text).render(
-            messages=hf_messages([*context, target]), tools=tools, add_generation_prompt=False
-        )
-        n_hf = len(tokenizer(rendered, add_special_tokens=False)["input_ids"])
-        unload()
-        chat = ollama(
-            "/api/chat",
-            {"model": ACTIVE["model"], "messages": context, "tools": tools or [], "stream": False,
-             "options": {"num_predict": 512, "temperature": 0, "seed": 0, "num_ctx": 16384}},
-        )  # fmt: skip
-        unload()
-        raw = ollama(
-            "/api/generate",
-            {"model": ACTIVE["model"], "prompt": rendered, "raw": True, "stream": False,
-             "options": {"num_predict": 512, "temperature": 0, "seed": 0, "num_ctx": 16384}},
-        )  # fmt: skip
-        row = {
-            "state": d["state"],
-            "hf_tokens": n_hf,
-            "ollama_chat_prompt_eval_count": chat.get("prompt_eval_count"),
-            "ollama_raw_prompt_eval_count": raw.get("prompt_eval_count"),
-            "jinja_equals_hf": jinja_render == rendered,
-            "train_prefix_equals_inference": trained.startswith(rendered),
-            "greedy_equal": same_output(chat["message"], raw.get("response", "")),
-            # GGUF şablonuyla eğitilseydi hedef turdan önce <think> öneki gelirdi:
-            "gguf_train_think_prefix": "<think>" in gguf_train[len(jinja_render) - 30 :],
-        }
-        row["ok"] = (
-            n_hf == row["ollama_chat_prompt_eval_count"] == row["ollama_raw_prompt_eval_count"]
-            and row["jinja_equals_hf"]
-            and row["train_prefix_equals_inference"]
-        )  # greedy_equal bilgi amaçlı: araç çağrısında llama.cpp kısıtlı çözümleme uygulayabilir
-        rows.append(row)
-        if not row["ok"]:
-            stem = out / f"{name.replace('/', '_')}_{d['index']:02d}_{d['state']}"
-            stem.with_suffix(".hf.txt").write_text(rendered, encoding="utf-8")
-            stem.with_suffix(".train.txt").write_text(trained, encoding="utf-8")
-            stem.with_suffix(".jinja.txt").write_text(jinja_render, encoding="utf-8")
+        stem = f"{name.replace('/', '_')}_{d['index']:02d}_{d['state']}"
+        rows.append(check_decision(context, target, tools, tokenizer, env, template_text, stem,
+                                   d["state"], out))  # fmt: skip
     return rows
+
+
+def check_decision(context, target, tools, tokenizer, env, template_text, stem, state,
+                   out=OUT) -> dict:  # fmt: skip
+    """Tek karar noktası: HF/Jinja/Ollama render ve token sayıları, eğitim öneki."""
+    rendered = tokenizer.apply_chat_template(
+        hf_messages(context), tools=tools, tokenize=False, add_generation_prompt=True
+    )
+    trained = tokenizer.apply_chat_template(
+        hf_messages([*context, target]), tools=tools, tokenize=False
+    )
+    jinja_render = env.from_string(template_text).render(
+        messages=hf_messages(context), tools=tools, add_generation_prompt=True
+    )
+    gguf_train = env.from_string(template_text).render(
+        messages=hf_messages([*context, target]), tools=tools, add_generation_prompt=False
+    )
+    n_hf = len(tokenizer(rendered, add_special_tokens=False)["input_ids"])
+    unload()
+    chat = ollama(
+        "/api/chat",
+        {"model": ACTIVE["model"], "messages": context, "tools": tools or [], "stream": False,
+         "options": {"num_predict": 512, "temperature": 0, "seed": 0, "num_ctx": 16384}},
+    )  # fmt: skip
+    unload()
+    raw = ollama(
+        "/api/generate",
+        {"model": ACTIVE["model"], "prompt": rendered, "raw": True, "stream": False,
+         "options": {"num_predict": 512, "temperature": 0, "seed": 0, "num_ctx": 16384}},
+    )  # fmt: skip
+    row = {
+        "state": state,
+        "hf_tokens": n_hf,
+        "ollama_chat_prompt_eval_count": chat.get("prompt_eval_count"),
+        "ollama_raw_prompt_eval_count": raw.get("prompt_eval_count"),
+        "jinja_equals_hf": jinja_render == rendered,
+        "train_prefix_equals_inference": trained.startswith(rendered),
+        "greedy_equal": same_output(chat["message"], raw.get("response", "")),
+        # GGUF şablonuyla eğitilseydi hedef turdan önce <think> öneki gelirdi:
+        "gguf_train_think_prefix": "<think>" in gguf_train[len(jinja_render) - 30 :],
+    }
+    row["ok"] = (
+        n_hf == row["ollama_chat_prompt_eval_count"] == row["ollama_raw_prompt_eval_count"]
+        and row["jinja_equals_hf"]
+        and row["train_prefix_equals_inference"]
+    )  # greedy_equal bilgi amaçlı: araç çağrısında llama.cpp kısıtlı çözümleme uygulayabilir
+    if not row["ok"]:
+        base = out / stem
+        base.with_suffix(".hf.txt").write_text(rendered, encoding="utf-8")
+        base.with_suffix(".train.txt").write_text(trained, encoding="utf-8")
+        base.with_suffix(".jinja.txt").write_text(jinja_render, encoding="utf-8")
+    return row
 
 
 if __name__ == "__main__":

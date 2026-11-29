@@ -7,10 +7,14 @@ Tasarım: `docs/finetune_design.md`. Bu klasör: veri üretimi, bölümler, şab
 | `splits.py` | Bölümler (eğitim/doğrulama/test) ve sızıntı denetimi |
 | `build_data.py` | Deterministik veri üretimi (seed 42) → `data/*.jsonl`, `data/manifest.json` |
 | `report_data.py` | Veri raporu → `data/report.md` |
-| `pack_colab.py` | Colab paketi → `dist/bist_ft_bundle.zip` (repo özel; Drive'dan okunur) |
-| `colab_train.ipynb` | Eğitim, doğrulama kaybı, checkpoint, GGUF q4_K_M, Modelfile |
-| `check_template.py` | Şablon eşleşme testi (base veya `--model` ile FT) |
+| `pack_colab.py` | Colab paketi → `dist/bist_ft_bundle.zip`; `--v2` → `dist/bist_ft2_bundle.zip` (repo özel; Drive/Kaggle'dan okunur) |
+| `colab_train.ipynb` | bist-ft: eğitim, doğrulama kaybı, checkpoint, GGUF q4_K_M, Modelfile (değiştirilmez) |
+| `build_data_v2.py`, `report_data_v2.py` | bist-ft2 verisi → `data_v2/` (fmt_v3), `data_v2/report.md`, `data_v2/samples.md` |
+| `notebooks_v2.py` | bist-ft2 notebook'larını üretir: `colab_train_v2.ipynb` (asıl), `kaggle_train_v2.ipynb` (yedek) |
+| `check_template.py` | Şablon eşleşme testi (base veya `--model` ile FT; `--rows` ile eğitim verisi satırları) |
 | `templates/` | Base GGUF Jinja şablonu ve Modelfile Go şablonu (değiştirilmez) |
+
+# bist-ft (ilk model)
 
 ## 1. Veri (bilgisayarda)
 
@@ -71,6 +75,102 @@ python finetune/check_template.py --tokenizer Qwen/Qwen3-4B-Instruct-2507 --mode
 ```
 
 Rapor `finetune/template_check_ft/report.json`; `"ok": true` değilse Faz 7'ye geçilmez.
+
+# bist-ft2
+
+Tasarım `docs/finetune_v2_design.md`. Eğitim ayarları bist-ft ile aynı (r 16, alpha 32, lr 2e-4,
+2 epoch, etkin batch 16, cosine, ısınma %5, seed 42, max_seq_length 8192; en uzun örnek veri
+raporunda). Tek fark kayıt sıklığı: doğrulama ve checkpoint her **20** adımda (bist-ft 25).
+Kütüphane sürümleri bist-ft eğitimindekilere sabitlenir (`notebooks_v2.PINS`).
+
+**Önemli:** eğitim T4'te tahmini **3,5–4 saat**. Ücretsiz Colab oturumu bu süre dolmadan
+kapanabilir (boşta kalma, GPU kotası). Checkpoint'ler Drive'a yazıldığı için en çok ~20 adım
+kaybolur; aşağıdaki "Kaldığı yerden devam" adımlarıyla sürer.
+
+## 1. Paket (bilgisayarda)
+
+```powershell
+.venv\Scripts\Activate.ps1
+python finetune/build_data_v2.py
+python finetune/report_data_v2.py
+python finetune/pack_colab.py --v2
+```
+
+Çıktı `finetune/dist/bist_ft2_bundle.zip` (+ `.sha256`). Veri zaten üretildiyse yalnız son komut.
+
+## 2. Colab'da eğitim
+
+1. Google Drive'da `MyDrive/bist_ft2/` klasörünü aç, `bist_ft2_bundle.zip`'i yükle.
+2. `finetune/colab_train_v2.ipynb`'yi Colab'da aç (Dosya → Not defteri yükle).
+3. 🔑 Secrets → `HF_TOKEN` (bist-ft'de eklediysen yalnız bu not defterine erişim ver).
+4. Çalışma zamanı türü: **T4 GPU**.
+5. Hücreleri 1. bölümden 13. bölüme sırayla çalıştır. 4. bölümde "bist-ft sürümlerinden farklı:
+   yok" ve 5. bölümde tüm dosyalar `ok` görünmeli.
+
+**Kaldığı yerden devam (oturum koparsa):** Çalışma zamanı → Yeniden bağlan → 1–7. bölümleri
+sırayla çalıştır (7. bölüm kayıtlı checkpoint'leri, tamamlanan ve kalan adımı yazar) → 8. bölüm
+son tam checkpoint'ten devam eder. Yarım yazılmış checkpoint `checkpoints/_incomplete/` altına
+alınır, kullanılmaz. GPU kotası dolduysa birkaç saat sonra aynı adımlar ya da Kaggle (3).
+
+Çıktılar `MyDrive/bist_ft2/export/`: `bist-ft2-qwen3-4b-q4_k_m.gguf` (~2,5 GB), `Modelfile`,
+`run_info.json`, `loss_history.json`, `lora_adapter/`.
+
+## 3. Yedek: Kaggle
+
+1. Kaggle → Datasets → New Dataset (**Private**) → `bist_ft2_bundle.zip`'i yükle.
+2. Kaggle → Code → New Notebook → File → Import Notebook → `finetune/kaggle_train_v2.ipynb`.
+3. Add Input → yüklediğin dataset. Add-ons → Secrets → `HF_TOKEN` (bu notebook'a bağla).
+4. Settings → Accelerator **GPU T4 x2**, Internet **on** (telefon doğrulaması gerekir).
+5. **Save Version → Save & Run All (Commit)**: tarayıcı açık kalmadan en çok 12 saat çalışır.
+   Bitince Output sekmesinden `bist_ft2/export/` dosyalarını indir.
+
+Devam: yarıda kalan sürümün çıktısını (ya da Colab'daki Drive `checkpoints/` klasörünü yeni bir
+dataset olarak) Add Input ile ekle; 3. bölüm checkpoint'leri kopyalar, 8. bölüm devam eder.
+
+## 4. Bilgisayara indirme ve Ollama'ya yükleme
+
+1. `export/` içindeki `bist-ft2-qwen3-4b-q4_k_m.gguf`, `Modelfile` ve `run_info.json`'ı
+   `C:\models\bist-ft2\` klasörüne indir (repo dışında; GGUF repoya girmez). `loss_history.json`
+   da aynı klasöre.
+2. SHA-256'yı `run_info.json` → `files` ile karşılaştır:
+
+```powershell
+Get-FileHash C:\models\bist-ft2\bist-ft2-qwen3-4b-q4_k_m.gguf -Algorithm SHA256
+```
+
+3. Modelfile'ı kontrol et: `FROM ./bist-ft2-qwen3-4b-q4_k_m.gguf`, base'in Go şablonu `TEMPLATE`
+   ve base ayarları (temperature 0, top_k 1, seed 42, num_ctx 16384, repeat_penalty 1, stop
+   `<|im_start|>` / `<|im_end|>`). bist-ft Modelfile'ıyla yalnız `FROM` satırı farklı olmalı:
+
+```powershell
+Compare-Object (Get-Content C:\models\bist-ft\Modelfile) (Get-Content C:\models\bist-ft2\Modelfile)
+```
+
+4. Modeli oluştur (göreli `FROM` yolu için komut o klasörde çalışır):
+
+```powershell
+Set-Location C:\models\bist-ft2
+ollama create bist-ft2 -f Modelfile
+```
+
+5. Şablon ve ayarları denetle (`template source` = `gguf_chat_template`, parametreler yukarıdaki):
+
+```powershell
+ollama show bist-ft2
+ollama show bist-ft2 --parameters
+```
+
+## 5. Şablon testi (Faz 7 öncesi, bist-ft2)
+
+Altın S1 konuşmaları (TR ve EN) ve bist-ft2 test bölümünden her alt tür × karar durumu × dil için
+bir satır (fmt_v3); her karar noktasında HF render = Jinja render, Ollama token sayısı = HF = veri
+`prompt_tokens`, eğitim öneki = çıkarım öneki. Repo klasöründe (Ollama açık olmalı):
+
+```powershell
+python finetune/check_template.py --tokenizer Qwen/Qwen3-4B-Instruct-2507 --model bist-ft2 --rows finetune/data_v2/test.jsonl --per-subtype 1 --out finetune/template_check_ft2
+```
+
+Rapor `finetune/template_check_ft2/report.json`; `"ok": true` değilse Faz 7 ölçümüne geçilmez.
 
 ## Notlar
 
