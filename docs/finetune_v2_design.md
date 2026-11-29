@@ -248,6 +248,26 @@ kesişimi): beklenen gerekçeli INVESTIGATE/ANALYSIS_UNSAFE.
   Hazırlık: notebook'ta yol değişkenleri parametreli (tek hücre), Kaggle'da duman testi (1 adım).
 - Model adı `bist-ft2`; bist-ft silinmez (`C:\models\bist-ft\` ve Ollama'da kalır).
 
+**Eğitim sonucu (2026-11-29, Colab T4; `C:\models\bist_ft2\run_info.json`, `loss_history.json`):**
+- Veri `finetune/data_v2` (manifest commit c09a7fe, veri commit 97b8405): 1.228 / 174 örnek
+  (eğitim / doğrulama). Ayarlar bist-ft ile aynı; kayıt ve doğrulama her 20 adımda.
+- 154 adım (2 epoch), eğitim süresi 12.753 sn (**3 sa 33 dk**; tahmin ~3 sa 55 dk). Sürümler sabit
+  paketle aynı: unsloth / unsloth_zoo 2026.11.12, transformers 5.17.0, trl 1.15.0, peft 0.21.2,
+  datasets 4.8.5, gguf 0.19.0, bitsandbytes 0.50.2, torch 2.14.1+cu130.
+- Doğrulama kaybı (adım): 0,2076 (20) → 0,0825 (40) → 0,0383 (60) → 0,0195 (80) → 0,0119 (100) →
+  0,0088 (120) → 0,0079 (140) → **0,0079 (154)**; her değerlendirmede düştü. En iyi checkpoint
+  154 (son adım). Eğitim kaybı 1,037 (5) → 0,005–0,014 (140–154); ortalama 0,132. bist-ft: 0,0128
+  (checkpoint 100/106).
+- Aşırı öğrenme belirtisi yok: doğrulama kaybı yükselmedi, eğitim kaybıyla arasında açılma yok
+  (son bölümde eğitim 0,005–0,014, doğrulama 0,0079). Sınır: doğrulama bölümü aynı öğretmenden
+  (aynı kalıp ailesi) olduğundan düşük kayıp genellemeyi kanıtlamaz; genelleme ayrılmış setlerle
+  (Faz 7 setleri, param_set_v1/v2, router_set_v3) ölçülür.
+- GGUF q4_K_M SHA-256 `b24b15cc…d024ecb` (run_info ile aynı, kullanıcı doğruladı). Dosyalar
+  `C:\models\bist_ft2\` (repo dışı). `ollama create bist-ft2`: template source
+  `gguf_chat_template`; parametreler bist-ft ile birebir (temperature 0, top_k 1, seed 42, num_ctx
+  16384, repeat_penalty 1, stop `<|im_start|>` / `<|im_end|>`); Modelfile bist-ft'ninkinden yalnız
+  `FROM` satırında farklı.
+
 ## 7. bist-ft2 kabul ölçütleri (kullanıcı onayı 2026-11-28; sonuçlardan önce commit'lendi)
 
 Karşılaştırma aynı harness sürümüyle (b açık, fmt farkı hariç): bist-ft + fmt_v2 ile bist-ft2 +
