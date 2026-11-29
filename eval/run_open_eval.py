@@ -54,6 +54,7 @@ from bist.harness import log as hlog  # noqa: E402
 from bist.harness import policy as po  # noqa: E402
 from bist.harness.format import WORDS, is_correction  # noqa: E402
 from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL, OllamaModel  # noqa: E402
+from bist.harness.models import resolve_format  # noqa: E402
 from bist.harness.params import extract_params  # noqa: E402
 from bist.harness.router import fx_of  # noqa: E402
 from bist.harness.validator import _dates_after  # noqa: E402
@@ -216,7 +217,8 @@ def run_all(args) -> list[dict]:
                         continue
                     run_id = f"{row['id']}-{setup}-r{repeat}"
                     started = time.perf_counter()
-                    result = engine.run(row["question"], model, setup, run_id, row.get("as_of"))
+                    result = engine.run(row["question"], model, setup, run_id, row.get("as_of"),
+                                        fmt=args.fmt)  # fmt: skip
                     seconds = time.perf_counter() - started
                     meta = {"eval": args.out.name, "model": args.model,
                             "question_id": row["id"], "repeat": repeat}  # fmt: skip
@@ -376,10 +378,13 @@ def main() -> int:
     parser.add_argument("--compare", type=Path, help="yan yana özet için başka koşunun raw.jsonl'i")
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--resume", action="store_true", help="raw.jsonl'deki kayıtları atla")
+    parser.add_argument("--format", dest="fmt", default=None,
+                        help="harness biçimi (varsayılan: modelin biçimi)")  # fmt: skip
     args = parser.parse_args()
     if args.base and args.model:
         parser.error("--base ve --model birlikte verilmez")
     args.model = BASE_MODEL if args.base else (args.model or DEFAULT_MODEL)
+    args.fmt = resolve_format(args.model, args.fmt)
     args.out.mkdir(parents=True, exist_ok=True)
     if args.rebuild:
         records = rescore_params(load_jsonl(args.out / "raw.jsonl"), load_jsonl(args.set))

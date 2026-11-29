@@ -41,6 +41,7 @@ from run_model_eval import ERROR_AS_LABEL  # noqa: E402
 from bist.harness import policy as po  # noqa: E402
 from bist.harness.completeness import evidence_completeness  # noqa: E402
 from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL, DEFAULT_OPTIONS, OllamaModel  # noqa: E402
+from bist.harness.models import format_for  # noqa: E402
 from bist.harness.plans import PLANS  # noqa: E402
 from bist.harness.validator import validate  # noqa: E402
 from bist.tools.core.evidence import build_evidence_bundle  # noqa: E402
@@ -145,8 +146,19 @@ def measure(row: dict, turn, conv: dict) -> dict:
     return out
 
 
+def check_formats(models: list[str], rows: list[dict]) -> None:
+    """Karar noktaları sabit veriden (finetune/data, fmt_v2); her model kendi biçimiyle ölçülmeli
+    (harness.models). Uyuşmazlıkta koşu başlamaz."""
+    data_formats = {r["format"] for r in rows}
+    for name in models:
+        if format_for(name) not in data_formats:
+            raise SystemExit(f"{name} biçimi {format_for(name)}, karar noktası verisi "
+                             f"{sorted(data_formats)}; bu model bu veriyle ölçülmez")  # fmt: skip
+
+
 def run_all(args: argparse.Namespace) -> list[dict]:
     rows, convs = rebuild_conversations()
+    check_formats(args.models, rows)
     rows = rows[: args.limit] if args.limit else rows
     raw = args.out / "raw.jsonl"
     # --resume: yarıda kalan koşuda tamamlanan (model, karar noktası) kayıtları korunur, atlanır.

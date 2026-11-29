@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from bist.harness import engine  # noqa: E402
 from bist.harness import log as hlog  # noqa: E402
 from bist.harness.llm import DEFAULT_MODEL, OllamaModel  # noqa: E402
+from bist.harness.models import resolve_format  # noqa: E402
 from bist.harness.params import extract_params  # noqa: E402
 from bist.harness.router import route  # noqa: E402
 from bist.harness.validator import SEMANTIC_PROBLEMS, validate  # noqa: E402
@@ -75,9 +76,9 @@ def before(row: dict) -> dict | None:
     }
 
 
-def after(row: dict, model) -> dict:
+def after(row: dict, model, fmt: str) -> dict:
     started = time.perf_counter()
-    result = engine.run(row["question"], model, "D", row["id"], row["as_of"])
+    result = engine.run(row["question"], model, "D", row["id"], row["as_of"], fmt=fmt)
     aid = hlog.write(result, {"source": "run_scan_eval", "model": model.model}, root=hlog.LOGS)
     problems = [p for v in result["validations"]
                 for p in [*v["hard"], *v["soft"], *v.get("info", [])]]  # fmt: skip
@@ -139,7 +140,10 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--rebuild", action="store_true")
+    parser.add_argument("--format", dest="fmt", default=None,
+                        help="harness biçimi (varsayılan: modelin biçimi)")  # fmt: skip
     args = parser.parse_args()
+    args.fmt = resolve_format(args.model, args.fmt)
     args.out.mkdir(parents=True, exist_ok=True)
     raw = args.out / "raw.jsonl"
     if args.rebuild:
@@ -151,7 +155,7 @@ def main() -> int:
         with raw.open("w", encoding="utf-8", newline="\n") as f:
             for row in rows:
                 record = {"id": row["id"], "question": row["question"], "before": before(row),
-                          "after": after(row, model)}  # fmt: skip
+                          "after": after(row, model, args.fmt)}  # fmt: skip
                 f.write(json.dumps(record, ensure_ascii=False) + "\n")
                 f.flush()
                 records.append(record)

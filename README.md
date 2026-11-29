@@ -65,6 +65,7 @@ bist-ask "<soru>" --as-of 2026-06-30     # analiz tarihi
 bist-ask "<soru>" --base                 # temel model; --model <ad> başka bir Ollama modeli
 bist-ask "<soru>" --setup C              # deney kurulumu (RISK_GATE ve doğrulayıcı turu yok)
 bist-ask "<soru>" --verbose              # tam zarflar
+bist-ask "<soru>" --model bist-ft2       # harness biçimi modelden (bilinmeyen model: --format)
 bist-ask --replay <analysis_id>          # kayıtlı analizi tekrar oynat (model çağrılmaz)
 ```
 

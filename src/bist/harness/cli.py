@@ -3,6 +3,7 @@
     bist-ask "THYAO'da cuma etkisi var mı?"                 # bist-ft, D kurulumu, config as_of
     bist-ask "…" --as-of 2026-06-30 --base --setup C        # temel model, C kurulumu
     bist-ask "…" --verbose                                   # tam zarflar
+    bist-ask "…" --model bist-ft2                            # biçim modelden (harness.models)
     bist-ask --replay 20261128-ceb152b5                     # kayıtlı analizi tekrar oynat
     python -m bist.harness.cli …                             # kurulum gerektirmeyen eşdeğeri
 
@@ -20,8 +21,9 @@ import time
 from bist import config
 from bist.harness import engine
 from bist.harness import log as hlog
-from bist.harness.format import WORDS
+from bist.harness.format import FORMATS, WORDS
 from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL, OllamaModel
+from bist.harness.models import UnknownModelError, resolve_format
 
 EXIT_OK, EXIT_REPLAY_MISMATCH, EXIT_ENVIRONMENT = 0, 1, 2
 EXIT_CANCELLED = 130  # Ctrl+C (A1)
@@ -192,6 +194,8 @@ def main(argv: list[str] | None = None) -> int:
         "--setup", choices=engine.SETUPS, default="D",
         help="D: RISK_GATE + doğrulayıcı (varsayılan); C: deney kurulumu",
     )  # fmt: skip
+    parser.add_argument("--format", choices=FORMATS, dest="fmt",
+                        help="harness biçimi (varsayılan: modelin tanımlı biçimi)")  # fmt: skip
     parser.add_argument("--verbose", action="store_true", help="tam zarfları da yaz")
     parser.add_argument("--replay", metavar="ANALYSIS_ID", help="kayıtlı analizi tekrar oynat")
     args = parser.parse_args(argv)
@@ -209,15 +213,20 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("soru ya da --replay gerekli")
     name = BASE_MODEL if args.base else (args.model or DEFAULT_MODEL)
     try:
+        fmt = resolve_format(name, args.fmt)
+    except UnknownModelError as error:
+        print(error)
+        return EXIT_ENVIRONMENT
+    try:
         check_ollama(name)
     except OllamaUnavailableError as error:
         print(error)
         return EXIT_ENVIRONMENT
-    print(f"Model {name}, kurulum {args.setup}; analiz başlıyor…")
+    print(f"Model {name}, biçim {fmt}, kurulum {args.setup}; analiz başlıyor…")
     started = time.perf_counter()
     model = Progress(OllamaModel(name), print)
     try:
-        result = engine.run(args.question, model, args.setup, "cli", args.as_of)
+        result = engine.run(args.question, model, args.setup, "cli", args.as_of, fmt=fmt)
     except KeyboardInterrupt:  # motor dışındaki kesinti (ör. araç yüklenirken)
         print("İptal edildi.")
         return EXIT_CANCELLED

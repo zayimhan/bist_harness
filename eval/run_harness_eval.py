@@ -33,6 +33,7 @@ from bist.harness import engine
 from bist.harness import log as hlog
 from bist.harness.completeness import evidence_completeness
 from bist.harness.llm import BASE_MODEL, DEFAULT_MODEL
+from bist.harness.models import resolve_format
 from bist.harness.validator import _dates_after
 
 HERE = Path(__file__).resolve().parent
@@ -236,7 +237,8 @@ def run_all(args) -> list[dict]:
                     for repeat in range(1, args.repeats + 1):
                         run_id = f"{q['id']}-{lang}-{setup}-r{repeat}"
                         started = time.perf_counter()
-                        result = engine.run(q["question"], model, setup, run_id, q.get("as_of"))
+                        result = engine.run(q["question"], model, setup, run_id, q.get("as_of"),
+                                            fmt=args.fmt)  # fmt: skip
                         seconds = time.perf_counter() - started
                         meta = {"eval": args.out.name, "model": args.model, "num_ctx": args.num_ctx,
                                 "lang": lang, "question_id": q["id"], "repeat": repeat}  # fmt: skip
@@ -541,10 +543,13 @@ def main() -> int:
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--rescore", action="store_true",
                         help="--rebuild + günlüklerden yeniden puanla (raw_rescored.jsonl)")  # fmt: skip
+    parser.add_argument("--format", dest="fmt", default=None,
+                        help="harness biçimi (varsayılan: modelin biçimi)")  # fmt: skip
     args = parser.parse_args()
     if args.base and args.model:
         parser.error("--base ve --model birlikte verilmez")
     args.model = BASE_MODEL if args.base else (args.model or DEFAULT_MODEL)
+    args.fmt = resolve_format(args.model, args.fmt)
     args.out.mkdir(parents=True, exist_ok=True)
     if args.rescore:
         records = rescore(load_jsonl(args.out / "raw.jsonl"), args.suite)

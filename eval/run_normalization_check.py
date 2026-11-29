@@ -19,6 +19,7 @@ from pathlib import Path
 from bist.harness import engine
 from bist.harness import log as hlog
 from bist.harness.llm import DEFAULT_MODEL, OllamaModel
+from bist.harness.models import resolve_format
 
 AS_OFS = ("2025-06-30", "2025-05-15", "2026-06-30")
 # {end}: as_of, GG.AA.YYYY (soru dönemi analiz tarihinde biter).
@@ -40,11 +41,12 @@ def technicals_call(result: dict) -> dict | None:
     )  # fmt: skip
 
 
-def run(model: OllamaModel, as_of: str, out_name: str) -> list[dict]:
+def run(model: OllamaModel, as_of: str, out_name: str, fmt: str) -> list[dict]:
     end = f"{as_of[8:10]}.{as_of[5:7]}.{as_of[:4]}"
     rows = []
     for qid, lang, template in QUESTIONS:
-        result = engine.run(template.format(end=end), model, "D", f"{qid}-{lang}", as_of=as_of)
+        result = engine.run(template.format(end=end), model, "D", f"{qid}-{lang}", as_of=as_of,
+                            fmt=fmt)  # fmt: skip
         aid = hlog.write(result, {"eval": out_name, "model": model.model, "question_id": qid})
         call = technicals_call(result)
         rows.append({
@@ -92,9 +94,12 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--as-of", nargs="+", default=list(AS_OFS))
+    parser.add_argument("--format", dest="fmt", default=None,
+                        help="harness biçimi (varsayılan: modelin biçimi)")  # fmt: skip
     args = parser.parse_args()
+    fmt = resolve_format(args.model, args.fmt)
     model = OllamaModel(args.model)
-    rows = [r for as_of in args.as_of for r in run(model, as_of, args.out.name)]
+    rows = [r for as_of in args.as_of for r in run(model, as_of, args.out.name, fmt)]
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "report.md").write_text(report(rows, args.out.name, args.model), encoding="utf-8",
                                         newline="\n")  # fmt: skip

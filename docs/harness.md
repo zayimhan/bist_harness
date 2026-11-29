@@ -439,6 +439,7 @@ bist-ask "<soru>" --as-of 2026-06-30       # analiz tarihi
 bist-ask "<soru>" --base                   # temel model (--model <ad> ile başka bir Ollama modeli)
 bist-ask "<soru>" --setup C                # deney kurulumu (RISK_GATE ve doğrulayıcı turu yok)
 bist-ask "<soru>" --verbose                # tam zarflar
+bist-ask "<soru>" --model bist-ft2         # biçim modelden (harness.models); --format ile elle
 bist-ask --replay <analysis_id>            # kayıtlı analizi tekrar oynat (model çağrılmaz)
 ```
 
@@ -452,6 +453,18 @@ bist-ask --replay <analysis_id>            # kayıtlı analizi tekrar oynat (mod
   Replay farkı çıkış kodu 1.
 - Test: `tests/test_harness_cli.py` (öğretmen betiğiyle çıktı bölümleri, `--verbose --base
   --setup C`, replay, bilinmeyen analysis_id, Ollama kapalı ve model eksik iletileri).
+
+## Model–biçim eşlemesi (`models.py`, 2026-11-29)
+
+Her model, ince ayarda gördüğü biçimle koşulur. Tek tanım yeri `models.MODEL_FORMATS`:
+bist-ft → harness_fmt_v2, bist-ft2 → harness_fmt_v3, temel model (`llm.BASE_MODEL`) →
+harness_fmt_v2. `format_for(model)` Ollama'nın `:latest` ekini atar. **Bilinmeyen model varsayılana
+düşmez**, `UnknownModelError` verir (yanlış biçimle sessiz koşu ölçümü bozar); elle seçim
+`resolve_format(model, override)`, komutlarda `--format`. Kullananlar: `bist-ask`, `eval/run_harness_eval.py`,
+`run_open_eval.py`, `run_scan_eval.py`, `run_normalization_check.py`, bist-ui.
+`run_step_eval.py` karar noktalarını sabit veriden (finetune/data, fmt_v2) aldığı için biçimi
+uyuşmayan modelde koşmaz. `engine.run`'ın kendi `fmt` varsayılanı ve betikli öğretmen koşuları
+değişmedi (altın konuşmalar ve bist-ft verisi aynı). Test `tests/test_harness_models.py`.
 
 ## Motor (`engine.py`), Ollama modeli (`llm.py`), karar günlüğü ve replay (`log.py`)
 
