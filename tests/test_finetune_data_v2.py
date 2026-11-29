@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "finetune"))
 sys.path.insert(0, str(ROOT / "eval" / "teacher"))
 
 import build_data_v2 as b2  # noqa: E402
+import lang_check  # noqa: E402
 
 DATA = ROOT / "finetune" / "data_v2"
 has_data = pytest.mark.skipif(not (DATA / "train.jsonl").exists(), reason="veri üretilmedi")
@@ -24,7 +25,15 @@ def test_quotas_sum_to_scenarios():
     assert sum(b2.SUBTYPE_QUOTAS.values()) == b2.SCENARIOS["train"]
     for total in b2.SCENARIOS.values():
         assert sum(b2.quotas(total).values()) == total
-    assert b2.quotas(180) == b2.SUBTYPE_QUOTAS
+    assert b2.quotas(b2.SCENARIOS["train"]) == b2.SUBTYPE_QUOTAS
+
+
+def test_every_subtype_in_every_split():
+    """Oransal küçültme hiçbir alt türü 0'a yuvarlamaz; en yakın analiz eğitimde en az 6."""
+    for total in b2.SCENARIOS.values():
+        assert min(b2.quotas(total).values()) >= 1
+    for sub in ("nearest_valuation", "nearest_ma_cross", "nearest_rate", "nearest_inflation"):
+        assert b2.SUBTYPE_QUOTAS[sub] >= 6
 
 
 def _rows(name: str) -> list[dict]:
@@ -62,3 +71,24 @@ def test_questions_do_not_overlap_evaluation_sets():
             if q.strip().lower() in questions or _grams(q) & grams:
                 hits.add(row["id"])
     assert hits == set(), sorted(hits)[:5]
+
+
+@has_data
+def test_taught_answers_language_is_clean():
+    """EN cevapta Türkçe gün/karakter/sözcük yok, TR cevapta İngilizce yok; sayı-ad uyumu
+    (lang_check; kodlar ve alan adları hariç)."""
+    bad = {}
+    for name in ("train", "val", "test"):
+        for row in _rows(name):
+            if row["state"] == "GENERATE_EXPLANATION":
+                found = lang_check.problems(row["target"]["content"], row["lang"])
+                if found:
+                    bad[row["id"]] = found
+    assert bad == {}, list(bad.items())[:5]
+
+
+@has_data
+def test_every_subtype_present_in_every_split():
+    for name in ("train", "val", "test"):
+        subs = {row["subtype"] for row in _rows(name)}
+        assert subs == set(b2.SUBTYPE_QUOTAS), (name, set(b2.SUBTYPE_QUOTAS) - subs)

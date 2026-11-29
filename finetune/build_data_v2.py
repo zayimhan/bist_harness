@@ -4,7 +4,8 @@
     python finetune/build_data_v2.py --limit 2        # duman testi (alt tür başına 2 senaryo)
 
 v1 (`build_data.py`, bist-ft verisi) ile aynı kabul ölçütleri ve bölümler (`splits`); farklar:
-alt tür kotaları (`SUBTYPE_QUOTAS`, eğitim 180 senaryo; doğrulama/test oransal), v2 öğretmeni
+alt tür kotaları (`SUBTYPE_QUOTAS`, eğitim 192 senaryo; doğrulama/test oransal, her alt türden en
+az 1), v2 öğretmeni
 (`eval/teacher/generator_v2.py`, `answers_v2.py`), hata varyantları (v1 çağrı/cevap hataları +
 ENTITY_MISMATCH B7 + A4 karşıt örnekleri B2) ve iki ek kabul ölçütü: soru denetimi
 (`question_problems`: router + parametre çıkarımı) ve B8 cevap bütçesi (öğretilen cevap
@@ -39,20 +40,24 @@ OUT = ROOT / "finetune" / "data_v2"
 MAX_TOKENS = bd.MAX_TOKENS
 MAX_ANSWER_TOKENS = 600  # B8
 MAX_ATTEMPTS_PER_QUOTA = 8
-# Eğitim bölümü alt tür kotaları (senaryo; her senaryo TR + EN). Toplam 180.
+# Eğitim bölümü alt tür kotaları (senaryo; her senaryo TR + EN). Toplam 192. En yakın analiz
+# alt türleri en az 6; örnek toplamı ~1.200 kalsın diye en çok örnek üreten dört alt tür
+# birer eksik.
 SUBTYPE_QUOTAS = {
-    "event": 16, "event_cond": 16, "backtest_event": 8,  # teknik 40
+    "event": 15, "event_cond": 15, "backtest_event": 8,  # teknik 38
     "weekday_effect": 8, "weekday_effect_all": 6, "week_sequence": 8, "streak_down": 5,
     "streak_up": 5, "large_move": 4,  # takvim 36
-    "sector": 30,
-    "fundamental": 30,
+    "sector": 29,
+    "fundamental": 29,
     "macro": 12, "macro_advice": 6,  # makro 18
-    "nearest_valuation": 2, "nearest_ma_cross": 2, "nearest_rate": 2, "nearest_inflation": 2,
+    "nearest_valuation": 6, "nearest_ma_cross": 6, "nearest_rate": 6, "nearest_inflation": 6,
     "general": 5,
     "comparison": 8,
     "out_of_scope": 5,
 }  # fmt: skip
-SCENARIOS = {"train": 180, "val": 27, "test": 27}
+SCENARIOS = {"train": 192, "val": 28, "test": 28}
+# Her bölümde her alt türden en az 1 senaryo (oransal küçültme hiçbir alt türü 0'a yuvarlamaz).
+MIN_QUOTAS = dict.fromkeys(SUBTYPE_QUOTAS, 1)
 # Hata varyantı olasılıkları (geri kalan: ideal).
 P_ENTITY, P_A4, P_CALL, P_ANSWER = 0.10, 0.08, 0.10, 0.10
 ENTITY_SUBTYPES = ("weekday_effect", "weekday_effect_all", "week_sequence", "streak_down",
@@ -72,15 +77,26 @@ CALL_ERRORS_OF = {
 
 
 def quotas(total: int) -> dict[str, int]:
-    """Alt tür kotası: eğitim kotalarıyla orantılı, en büyük kalanla `total`'a tamlanır."""
-    base = sum(SUBTYPE_QUOTAS.values())
+    """Alt tür kotası: `MIN_QUOTAS` alt sınırları önce ayrılır, kalan senaryolar diğer alt türlere
+    eğitim kotalarıyla orantılı dağıtılır (en büyük kalanla `total`'a tamlanır). Oransal pay alt
+    sınırın altında kalan alt tür alt sınırda sabitlenir; `quotas(eğitim toplamı)` eğitim
+    kotalarıdır."""
     order = list(SUBTYPE_QUOTAS)
-    raw = {k: v * total / base for k, v in SUBTYPE_QUOTAS.items()}
+    fixed: dict[str, int] = {}
+    while True:
+        free = [k for k in order if k not in fixed]
+        left = total - sum(fixed.values())
+        base = sum(SUBTYPE_QUOTAS[k] for k in free)
+        raw = {k: SUBTYPE_QUOTAS[k] * left / base for k in free}
+        low = [k for k in free if raw[k] < MIN_QUOTAS.get(k, 0)]
+        if not low:
+            break
+        fixed.update({k: MIN_QUOTAS[k] for k in low})
     out = {k: int(v) for k, v in raw.items()}
-    rest = sorted(order, key=lambda k: (-(raw[k] - out[k]), order.index(k)))
-    for k in rest[: total - sum(out.values())]:
+    rest = sorted(free, key=lambda k: (-(raw[k] - out[k]), order.index(k)))
+    for k in rest[: left - sum(out.values())]:
         out[k] += 1
-    return out
+    return {k: fixed.get(k, out.get(k, 0)) for k in order}
 
 
 def variant_of(subtype: str, rng: random.Random, base: g2.ParamsV2) -> dict:
