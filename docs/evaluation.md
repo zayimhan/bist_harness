@@ -589,3 +589,23 @@ değil **davranış** olarak ölçülür (`unsupported_behavior`): router isteğ
 satırı içeriyor ("sınamıyor" / "do not test"), aday etiket yok. Ayrıca ölçümün desteksiz sayı
 hesabında [DÜZELT] mesajı izinli metne girmez (harness ile aynı kural). Önceki raporlar
 `--rebuild` ile yeniden üretilmedi; yeni koşular bu tanımla.
+
+### Eklenti sonrası taban (bist-ft2 kabulünün karşılaştırma değeri, 2026-11-29)
+
+`eval/results/2026-11-29_param_v2_ft_ext` (bist-ft, D, 2 tekrar, 40 koşu; 740edde: şemadan örnekler
+kaldırıldı, B1 alanları görünür, streak `direction` ve MACD histogram koşulu, B3 planları, Q12
+davranış ölçüsü, [DÜZELT] muafiyeti kapalı). İlk 24 koşu bir oturumda, kalan 16'sı `--resume` ile
+aynı kodla. Kabul ölçütleri (docs/finetune_v2_design.md §7) bu değerle karşılaştırılır.
+
+| Ölçü | Eklenti öncesi (be8d3bb) | Eklenti sonrası |
+|---|---|---|
+| Tüm alanlar ilk çağrı | 17/40 | **21/40** (%52,5) |
+| Örüntü ilk / çalışan | 0 / 4 (12) | **4 / 6** (12) |
+| Tüm alanlar çalışan çağrı | 23/40 | 24/40 (%60) |
+| Q12 davranışı (unsupported_behavior) | ölçülmedi | 2/2 |
+| REPEATED_ARGUMENTS koşusu | 6 | 5 |
+| Desteksiz sayı | 0/457 | 2/481 |
+
+Model değişmeden örüntü ilk çağrıda 0'dan 4'e çıktı: şemadaki "ör. DDDUU" örneğinin kaldırılması ve
+örüntü alanlarının görünmesi etkili. Desteksiz sayıdaki artış ölçümün sıkılaşmasıdır ([DÜZELT]
+mesajındaki sayılar artık izinli değil), kötüleşme değil.
