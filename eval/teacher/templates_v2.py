@@ -28,6 +28,8 @@ DAY_PLURAL = {
            "Cuma günleri"),
     "en": ("Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays"),
 }  # fmt: skip
+# Zarftaki gün kodlarının (Pzt…Cum) cevap dilindeki kısaltması.
+DAY_SHORT = {"tr": ("Pzt", "Sal", "Çar", "Per", "Cum"), "en": ("Mon", "Tue", "Wed", "Thu", "Fri")}
 SIGN_WORDS = {"tr": {"U": "yükselişi", "D": "düşüşü"}, "en": {"U": "up", "D": "down"}}
 
 # Olay ifadeleri: `params.EVENTS` / `RSI_EVENTS` kalıplarının tanıdığı biçimler (B6 sözlüğü).

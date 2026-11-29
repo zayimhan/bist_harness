@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "eval" / "teacher"))
 
 import answers as v1  # noqa: E402
 import generator_v2 as g2  # noqa: E402
+import lang_check  # noqa: E402
 import templates_v2 as tv2  # noqa: E402
 
 from bist.harness.completeness import evidence_completeness  # noqa: E402
@@ -52,6 +53,38 @@ def test_example_conversation_is_valid_and_complete(subtype):
     evidence = [ln for ln in conv["messages"][-1]["content"].splitlines() if ln.startswith("- ")]
     assert len(evidence) <= 6  # B8
     assert conv["format"] == "harness_fmt_v3"
+
+
+@needs_data
+@pytest.mark.parametrize("subtype", sorted(g2.EXAMPLES))
+@pytest.mark.parametrize("lang", ["tr", "en"])
+def test_example_answer_language_is_clean(subtype, lang):
+    """Öğretilen cevapta dil karışması ve sayı-ad uyumsuzluğu yok (lang_check)."""
+    p = replace(g2.EXAMPLES[subtype], lang=lang)
+    conv = g2.run(p, f"l-{subtype}-{lang}")
+    assert lang_check.problems(conv["messages"][-1]["content"], lang) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "lang", "expected"),
+    [
+        ("At 1 days success 50%.", "en", ["çoğul: 1 days"]),
+        ("high_volume 4 trough.", "en", ["tekil: 4 trough"]),
+        ("condition (Pzt) outcome (Sal)", "en", ["Türkçe gün: Pzt", "Türkçe gün: Sal"]),
+        ("fark 0,1 puan", "en", ["Türkçe sözcük: fark", "Türkçe sözcük: puan"]),
+        ("At 1 day, 5 days, 2 successes; LOW_SAMPLE; [E3 detect_reversal_events] RSI.", "en", []),
+        ("koşul (Mon) 5 günler", "tr", ["İngilizce gün: Mon", "sayıdan sonra çoğul: günler"]),
+        ("28 haftanın 6'sında", "tr", ["sayıya kesmeli ek: 6'sında"]),
+        (
+            "Benchmark XU100; kararlılık stable",
+            "tr",
+            ["İngilizce sözcük: Benchmark", "İngilizce sözcük: stable"],
+        ),  # fmt: skip
+        ("1 günde başarı %50; high_volume; XU100 PASS_WITH_WARNINGS", "tr", []),
+    ],
+)
+def test_lang_check_rules(text, lang, expected):
+    assert lang_check.problems(text, lang) == expected
 
 
 @needs_data

@@ -57,6 +57,44 @@ def finish(short: str, evidence: list[str], records, gate, lang: str) -> str:
     return v1.finish(short, evidence, records, gate, lang)
 
 
+EN_PLURAL = {"success": "successes", "failure": "failures", "touch": "touches",
+             "cross": "crosses", "hypothesis": "hypotheses", "other": "others"}  # fmt: skip
+TR_DIRECTION = {"up": "yukarı", "down": "aşağı"}
+TR_SIDE = {"above": "üstünde", "below": "altında", "inside": "içinde"}
+# Kararlılık kodu (patterns.stability) TR cevapta sözcükle.
+STAB_TR = {"stable": "kararlı", "weakened": "zayıfladı", "reversed": "tersine döndü",
+           "not_significant": "anlamlı değil"}  # fmt: skip
+
+
+def stab_name(stab: str | None, lang: str) -> str | None:
+    return stab if lang == "en" else STAB_TR.get(stab, stab)
+
+
+def plural_en(word: str) -> str:
+    head, _, last = word.rpartition(" ")
+    return (head + " " if head else "") + EN_PLURAL.get(last, last + "s")
+
+
+def count(k, word: str, lang: str) -> str:
+    """Sayı + ad: EN tekil/çoğul sayıya göre ("1 day", "5 days"); TR sayıdan sonra hep tekil
+    ("5 gün"), `word` o dildeki tekil ad."""
+    if lang == "en" and str(k) not in ("1", "1.0"):
+        word = plural_en(word)
+    return f"{k} {word}"
+
+
+def days_list(keys: list[str], lang: str) -> str:
+    """Ufuk listesi: "1 day", "1, 5 days" (EN); "1, 5 gün" (TR)."""
+    if lang == "en":
+        return f"{', '.join(keys)} {'day' if keys == ['1'] else 'days'}"
+    return f"{', '.join(keys)} gün"
+
+
+def day_names(keys: list[str], lang: str) -> str:
+    """Zarftaki gün kodları (Pzt…Cum) cevap dilinde kısaltmayla."""
+    return ", ".join(tv2.DAY_SHORT[lang][DAY_KEYS.index(k)] for k in keys)
+
+
 def p_text(value, lang: str) -> str:
     return n(value, lang)
 
@@ -132,7 +170,8 @@ def build_weekday_effect(records, gate, p, lang: str) -> tuple[str, dict]:
     kruskal = r["in_sample"].get("kruskal_p")
     tests = r["n_tests_in_family"]
     if en:
-        line = f"[{eid} test_weekday_pattern] {tests} days tested together (multiple-testing risk)"
+        line = (f"[{eid} test_weekday_pattern] {count(tests, 'day', lang)} tested together "
+                "(multiple-testing risk)")  # fmt: skip
         line += f"; Kruskal p {p_text(kruskal, lang)}." if kruskal is not None else "."
     else:
         line = f"[{eid} test_weekday_pattern] {tests} gün birlikte test edildi (çoklu test riski)"
@@ -157,7 +196,7 @@ def build_weekday_effect(records, gate, p, lang: str) -> tuple[str, dict]:
         short = (
             f"{p.ticker} hissesinde {which}: diğer günlere göre fark "
             f"{pp(d['diff_vs_others_pp'], lang)} (Holm p {p_text(d['welch_p_holm'], lang)})"
-            + (f"; kararlılık {stab}" if oos else "")
+            + (f"; kararlılık {stab_name(stab, lang)}" if oos else "")
             + ". Tek başına sinyal sayılmaz."
         )
     statements = list(STATEMENTS_CALENDAR)
@@ -174,18 +213,20 @@ def build_week_sequence(records, gate, p, lang: str) -> tuple[str, dict]:
            _ev("test_weekday_pattern", "result.in_sample.conditional.mean_pct"),
            _ev("test_weekday_pattern", "result.in_sample.unconditional.mean_pct"),
            _ev("test_weekday_pattern", "result.cost_round_trip_pct")]  # fmt: skip
-    cond = ", ".join(ins["condition_days"])
-    outc = ", ".join(ins["outcome_days"])
+    cond = day_names(ins["condition_days"], lang)
+    outc = day_names(ins["outcome_days"], lang)
     if en:
         line = (f"[{eid} test_weekday_pattern] In sample: condition ({cond}) in "
-                f"{ins['n_condition']} of {ins['n_full_weeks']} full weeks; outcome ({outc}) mean "
+                f"{ins['n_condition']} of {count(ins['n_full_weeks'], 'full week', lang)}; outcome "
+                f"({outc}) mean "
                 f"{pct(ins['conditional']['mean_pct'], lang)}, unconditional "
                 f"{pct(ins['unconditional']['mean_pct'], lang)}")  # fmt: skip
         if ins.get("welch_p") is not None:
             line += f", Welch p {p_text(ins['welch_p'], lang)}"
     else:
-        line = (f"[{eid} test_weekday_pattern] Örneklem içi: {ins['n_full_weeks']} tam haftanın "
-                f"{ins['n_condition']}'inde koşul ({cond}); sonuç ({outc}) ortalaması "
+        line = (f"[{eid} test_weekday_pattern] Örneklem içi: koşul ({cond}) "
+                f"{ins['n_condition']} haftada görüldü (toplam {ins['n_full_weeks']} tam hafta); "
+                f"sonuç ({outc}) ortalaması "
                 f"{pct(ins['conditional']['mean_pct'])}, koşulsuz "
                 f"{pct(ins['unconditional']['mean_pct'])}")  # fmt: skip
         if ins.get("welch_p") is not None:
@@ -194,24 +235,26 @@ def build_week_sequence(records, gate, p, lang: str) -> tuple[str, dict]:
         req.append(_ev("test_weekday_pattern", "result.in_sample.welch_p"))
     ev = [line + "."]
     cost = (f"[{eid} test_weekday_pattern] Round-trip cost {pct(r['cost_round_trip_pct'], lang)}; "
-            f"{r['n_tests_in_family']} hypothesis tested (multiple-testing risk)." if en else
+            f"{count(r['n_tests_in_family'], 'hypothesis', lang)} tested (multiple-testing risk)."
+            if en else
             f"[{eid} test_weekday_pattern] Gidiş-dönüş maliyet {pct(r['cost_round_trip_pct'])}; "
             f"{r['n_tests_in_family']} hipotez test edildi (çoklu test riski).")  # fmt: skip
     ev.append(cost)
     stab = r.get("stability")
     if out and out.get("n_condition") is not None:
         if en:
-            o = f"[{eid} test_weekday_pattern] Out of sample: {out['n_condition']} condition weeks"
+            o = (f"[{eid} test_weekday_pattern] Out of sample: "
+                 f"{count(out['n_condition'], 'condition week', lang)}")  # fmt: skip
         else:
             o = f"[{eid} test_weekday_pattern] Örneklem dışı: {out['n_condition']} koşul haftası"
         if out.get("mean_diff_pp") is not None:
             o += f", {'difference' if en else 'fark'} {pp(out['mean_diff_pp'], lang)}"
             req.append(_ev("test_weekday_pattern", "result.out_of_sample.mean_diff_pp"))
-        ev.append(o + f"; {'stability' if en else 'kararlılık'} {stab}.")
+        ev.append(o + f"; {'stability' if en else 'kararlılık'} {stab_name(stab, lang)}.")
         req.append(_ev("test_weekday_pattern", "result.out_of_sample.n_condition"))
     if en:
         short = (
-            f"In {p.ticker}, the pattern appeared in {ins['n_condition']} weeks"
+            f"In {p.ticker}, the pattern appeared in {count(ins['n_condition'], 'week', lang)}"
             + (
                 f"; stability {stab}: {stab_words(stab, lang)}"
                 if out
@@ -223,7 +266,7 @@ def build_week_sequence(records, gate, p, lang: str) -> tuple[str, dict]:
         short = (
             f"{p.ticker} hissesinde örüntü {ins['n_condition']} haftada görüldü"
             + (
-                f"; kararlılık {stab}: {stab_words(stab, lang)}"
+                f"; kararlılık {stab_name(stab, lang)}: {stab_words(stab, lang)}"
                 if out
                 else "; örneklem dışı dönem sorulmadı"
             )
@@ -243,16 +286,17 @@ def build_streak(records, gate, p, lang: str) -> tuple[str, dict]:
     en, up = lang == "en", p.subtype == "streak_up"
     c, u = ins["conditional"], ins["unconditional"]
     if en:
-        kind = "consecutive up days" if up else "consecutive down days"
-        ev = [f"[{eid} test_weekday_pattern] {ins['n_events']} times {p.n} {kind}; mean over the "
-              f"next {p.m} days {pct(c['mean_pct'], lang)} (rise share {pct(c['up_rate_pct'], lang)}"
+        kind = count(p.n, "consecutive up day" if up else "consecutive down day", lang)
+        ev = [f"[{eid} test_weekday_pattern] {count(ins['n_events'], 'time', lang)} {kind}; mean "
+              f"over the next {count(p.m, 'day', lang)} {pct(c['mean_pct'], lang)} (rise share "
+              f"{pct(c['up_rate_pct'], lang)}"
               f"), all days {pct(u['mean_pct'], lang)}; difference {pp(ins['mean_diff_pp'], lang)}.",
               f"[{eid} test_weekday_pattern] Welch p {p_text(ins['welch_p'], lang)}, binomial p "
               f"{p_text(ins['binomial_p'], lang)}; after costs "
               f"{pct(ins['cost_adjusted_mean_pct'], lang)}; incomplete {ins['n_incomplete']}."]  # fmt: skip
         expected = "a fall is expected after up streaks" if up else "a rebound is expected"
         short = (
-            f"In {p.ticker}, after {p.n} {kind} the next {p.m}-day mean was "
+            f"In {p.ticker}, after {kind} the next {p.m}-day mean was "
             f"{pct(c['mean_pct'], lang)} vs {pct(u['mean_pct'], lang)} on all days ({expected}"
             f"; Welch p {p_text(ins['welch_p'], lang)}). It is not a signal on its own."
         )
@@ -297,7 +341,8 @@ def build_large_move(records, gate, p, lang: str) -> tuple[str, dict]:
         holm = c.get("p_holm", c.get("welch_p"))
         holm_key = "p_holm" if "p_holm" in c else "welch_p"
         if en:
-            ev.append(f"[{eid} test_weekday_pattern] {k} days: {c['n_events']} drops, mean "
+            ev.append(f"[{eid} test_weekday_pattern] {count(k, 'day', lang)}: "
+                      f"{count(c['n_events'], 'drop', lang)}, mean "
                       f"{pct(c['conditional']['mean_pct'], lang)} vs all days "
                       f"{pct(c['unconditional']['mean_pct'], lang)}, "
                       f"{'Holm p' if holm_key == 'p_holm' else 'Welch p'} {p_text(holm, lang)}.")  # fmt: skip
@@ -318,12 +363,12 @@ def build_large_move(records, gate, p, lang: str) -> tuple[str, dict]:
     if en:
         short = (
             f"In {p.ticker}, after daily drops of more than {p.threshold}% the mean over "
-            f"{keys[0]} days was {pct(first['conditional']['mean_pct'], lang)}; results for "
-            f"{', '.join(keys)} days are below. It is not a signal on its own."
+            f"{count(keys[0], 'day', lang)} was {pct(first['conditional']['mean_pct'], lang)}; "
+            f"results for {days_list(keys, lang)} are below. It is not a signal on its own."
         )
     else:
         short = (
-            f"{p.ticker} hissesinde günlük %{p.threshold}'ün üzerindeki düşüşlerden sonra "
+            f"{p.ticker} hissesinde günlük %{p.threshold} üzeri düşüşlerden sonra "
             f"{keys[0]} günlük ortalama {pct(first['conditional']['mean_pct'])}; "
             f"{', '.join(keys)} gün sonuçları aşağıda. Tek başına sinyal sayılmaz."
         )
@@ -373,8 +418,10 @@ def build_event(records, gate, p, lang: str) -> tuple[str, dict]:
         b, b_path = base(k)
         ptxt = f", p {p_text(c['p_value'], lang)}" if c.get("p_value") is not None else ""
         if en:
-            ev.append(f"[{eid} detect_reversal_events] {k} days: {c['success_ret']} successes, "
-                      f"{c['failure_ret']} failures, success {pct(c['success_rate_ret_pct'], lang)}"
+            ev.append(f"[{eid} detect_reversal_events] {count(k, 'day', lang)}: "
+                      f"{count(c['success_ret'], 'success', lang)}, "
+                      f"{count(c['failure_ret'], 'failure', lang)}, success "
+                      f"{pct(c['success_rate_ret_pct'], lang)}"
                       f", base {pct(b, lang)}{ptxt}.")  # fmt: skip
         else:
             ev.append(f"[{eid} detect_reversal_events] {k} gün: {c['success_ret']} başarılı, "
@@ -393,16 +440,17 @@ def build_event(records, gate, p, lang: str) -> tuple[str, dict]:
             cell = (r.get("by_condition", {}).get(cnd) or {}).get(k0) or {}
             if "n" not in cell:
                 raise RejectedExampleError(f"koşul {cnd} sonucu yok")
-            part = f"{cnd} {cell['n']} {unit}"
+            part = f"{cnd} {count(cell['n'], unit, lang)}"
             if cell.get("p_value") is not None:
                 part += f" (p {p_text(cell['p_value'], lang)})"
                 req.append(_ev("detect_reversal_events", f"result.by_condition.{cnd}.{k0}.p_value"))
             parts.append(part)
             req.append(_ev("detect_reversal_events", f"result.by_condition.{cnd}.{k0}.n"))
-        lead = f"Conditions at {k0} days" if en else f"Koşullar {k0} günde"
+        lead = f"Conditions at {count(k0, 'day', lang)}" if en else f"Koşullar {k0} günde"
         ev.append(f"[{eid} detect_reversal_events] {lead}: {'; '.join(parts)}.")
     inc = s[keys[-1]].get("n_incomplete", 0)
-    ev.append(f"[{eid} detect_reversal_events] Incomplete at {keys[-1]} days: {inc}; incomplete "
+    ev.append(f"[{eid} detect_reversal_events] Incomplete at {count(keys[-1], 'day', lang)}: "
+              f"{inc}; incomplete "
               "events are excluded from the statistics." if en else
               f"[{eid} detect_reversal_events] {keys[-1]} günde tamamlanmamış: {inc}; tamamlanmamış "
               "olaylar istatistiğe girmedi.")  # fmt: skip
@@ -416,8 +464,9 @@ def build_event(records, gate, p, lang: str) -> tuple[str, dict]:
     p0 = f" (p {p_text(c0['p_value'], lang)})" if c0.get("p_value") is not None else ""
     direction = ("rise" if up else "fall") if en else ("yükseliş" if up else "düşüş")
     if en:
-        short = (f"In {p.ticker} there were {r['n_events']} events of {name}; the expected move is "
-                 f"a {direction}. At {k0} days success {pct(c0['success_rate_ret_pct'], lang)}"
+        short = (f"In {p.ticker} there were {count(r['n_events'], 'event', lang)} of {name}; the "
+                 f"expected move is a {direction}. At {count(k0, 'day', lang)} success "
+                 f"{pct(c0['success_rate_ret_pct'], lang)}"
                  f" vs base {pct(base(k0)[0], lang)}{p0}."
                  + (" Small sample." if low else ""))  # fmt: skip
     else:
@@ -448,13 +497,15 @@ def build_backtest_event(records, gate, p, lang: str) -> tuple[str, dict]:
     ev = [_indicator_line(records, lang)]
     beat = money > 0
     if en:
-        ev.append(f"[{eid} run_backtest] {study['n_signals']} signals; at {k} days hit rate "
+        ev.append(f"[{eid} run_backtest] {count(study['n_signals'], 'signal', lang)}; at "
+                  f"{count(k, 'day', lang)} hit rate "
                   f"{pct(cell['hit_rate_pct'], lang)}, base {pct(cell['base_hit_rate_pct'], lang)}, "
                   f"Holm p {p_text(cell['p_holm'], lang)}.")  # fmt: skip
         ev.append(f"[{eid} run_backtest] Portfolio vs money market {pp(money, lang)} "
                   f"({'above the money market' if beat else 'below the money market'}); "
-                  f"{port['trades']['n']} trades, net of costs.")  # fmt: skip
-        short = (f"A strategy buying {p.ticker} after a {name} and holding {k} days ended "
+                  f"{count(port['trades']['n'], 'trade', lang)}, net of costs.")  # fmt: skip
+        short = (f"A strategy buying {p.ticker} after a {name} and holding {count(k, 'day', lang)} "
+                 "ended "
                  + ("above" if beat else "below") + f" the money market ({pp(money, lang)})."
                  + v1.no_candidate(gate, lang))  # fmt: skip
     else:
@@ -537,10 +588,12 @@ def build_fundamental(records, gate, p, lang: str) -> tuple[str, dict]:
         if x.get("improved_mean_pp") is None:
             raise RejectedExampleError("iyileşme karşılaştırması yok")
         if en:
-            line = (f"[{e_c} calculate_fundamental_change] {k} days: {cell['n_improved']} improving "
-                    f"quarters {pp(x['improved_mean_pp'], lang)} vs XU100")  # fmt: skip
+            line = (f"[{e_c} calculate_fundamental_change] {count(k, 'day', lang)}: "
+                    f"{count(cell['n_improved'], 'improving quarter', lang)} "
+                    f"{pp(x['improved_mean_pp'], lang)} vs XU100")  # fmt: skip
             if x.get("not_improved_mean_pp") is not None:
-                line += f", {cell['n_not_improved']} others {pp(x['not_improved_mean_pp'], lang)}"
+                line += (f", {count(cell['n_not_improved'], 'other', lang)} "
+                         f"{pp(x['not_improved_mean_pp'], lang)}")  # fmt: skip
         else:
             line = (f"[{e_c} calculate_fundamental_change] {k} gün: iyileşen {cell['n_improved']} "
                     f"çeyrek XU100'e göre {pp(x['improved_mean_pp'], lang)}")  # fmt: skip
@@ -564,7 +617,7 @@ def build_fundamental(records, gate, p, lang: str) -> tuple[str, dict]:
     measure = tv2.MEASURE_PHRASES[lang][p.improvement]
     if en:
         short = (
-            f"In {p.ticker}, quarters where {measure} were compared at {', '.join(keys)} days; "
+            f"In {p.ticker}, quarters where {measure} were compared at {days_list(keys, lang)}; "
             "this is an event study, not evidence of causation."
         )
     else:
@@ -592,8 +645,9 @@ def build_macro(records, gate, p, lang: str) -> tuple[str, dict]:
     if en:
         ev = [f"[{eid} get_macro_context] As of {level['date']} {fx} {n(level['level'], lang)}.",
               f"[{eid} get_macro_context] {fx} rose above the threshold in {rel['fx_up_weeks']} of "
-              f"{rel['weeks']} weeks; in those weeks {p.ticker} rose {up['stock_up']} weeks and "
-              f"fell {up['stock_down']} weeks.",
+              f"{count(rel['weeks'], 'week', lang)}; in those weeks {p.ticker} rose "
+              f"{count(up['stock_up'], 'week', lang)} and fell "
+              f"{count(up['stock_down'], 'week', lang)}.",
               f"[{eid} get_macro_context] Beat rate vs XU100 {pct(beat['beat_rate_pct'], lang)}, "
               f"base {pct(beat['base_rate_pct'], lang)}{holm}.",
               f"[{eid} get_macro_context] {p.ticker}–{fx} correlation {n(corr, lang)}."]  # fmt: skip
@@ -602,8 +656,8 @@ def build_macro(records, gate, p, lang: str) -> tuple[str, dict]:
                  f"The {fx}–{p.ticker} relation was tested; correlation is not causation.")  # fmt: skip
     else:
         ev = [f"[{eid} get_macro_context] {level['date']} itibarıyla {fx} {n(level['level'])}.",
-              f"[{eid} get_macro_context] {rel['weeks']} haftanın {rel['fx_up_weeks']}'inde {fx} "
-              f"eşiği aştı; bu haftalarda {p.ticker} {up['stock_up']} hafta yükseldi, "
+              f"[{eid} get_macro_context] {fx} {rel['fx_up_weeks']} haftada eşiği aştı (toplam "
+              f"{rel['weeks']} hafta); bu haftalarda {p.ticker} {up['stock_up']} hafta yükseldi, "
               f"{up['stock_down']} hafta düştü.",
               f"[{eid} get_macro_context] XU100'ü yenme oranı {pct(beat['beat_rate_pct'])}, taban "
               f"{pct(beat['base_rate_pct'])}{holm}.",
@@ -645,15 +699,15 @@ def _indicator_parts(ind: dict, name: str, lang: str) -> tuple[str, str]:
         return f"KAMA {n(v['value'], lang)}", "result.indicators.kama.value"
     if name == "supertrend":
         return (
-            f"Supertrend {n(v['value'], lang)} ({v['direction']})",
+            f"Supertrend {n(v['value'], lang)} "
+            f"({v['direction'] if en else TR_DIRECTION.get(v['direction'], v['direction'])})",
             "result.indicators.supertrend.value",
         )
     if name == "ichimoku":
-        return (
-            f"Ichimoku {'cloud' if en else 'bulut'} {v['price_vs_cloud']}, kijun "
-            f"{n(v['kijun'], lang)}",
-            "result.indicators.ichimoku.kijun",
-        )
+        side = v["price_vs_cloud"]
+        head = (f"Ichimoku cloud {side}" if en else
+                f"Ichimoku: fiyat bulutun {TR_SIDE.get(side, side)}")  # fmt: skip
+        return f"{head}, kijun {n(v['kijun'], lang)}", "result.indicators.ichimoku.kijun"
     raise RejectedExampleError(f"gösterge {name}")
 
 
@@ -710,8 +764,8 @@ def build_comparison(records, gate, p, lang: str) -> tuple[str, dict]:
     else:
         ev = [f"[{eid} rank_sector_relative_strength] {w} günlük getiri: {p.ticker} "
               f"{pct(ra)}, {p.ticker2} {pct(rb)}.",
-              f"[{eid} rank_sector_relative_strength] Benchmark {r['sector_benchmark']['symbol']}; "
-              f"grup medyanı {pct(r['group_median_pct'][w] if isinstance(r['group_median_pct'], dict) else r['group_median_pct'])}."]  # fmt: skip
+              f"[{eid} rank_sector_relative_strength] Karşılaştırma endeksi "
+              f"{r['sector_benchmark']['symbol']}; grup medyanı {pct(r['group_median_pct'][w] if isinstance(r['group_median_pct'], dict) else r['group_median_pct'])}."]  # fmt: skip
         short = (
             f"Son {w} işlem gününde {first}, {second} hissesinden daha iyi; bu geçmiş "
             "getirinin tanımıdır, tahmin değildir."
@@ -767,8 +821,7 @@ def build_nearest_ma(records, gate, p, lang: str) -> tuple[str, dict]:
     for family, values in (("sma", sma), ("ema", ema)):
         for key in sorted(values):
             v = values[key]
-            side = v["price_vs"] if en else {"above": "üstünde", "below": "altında"}.get(
-                v["price_vs"], v["price_vs"])  # fmt: skip
+            side = v["price_vs"] if en else TR_SIDE.get(v["price_vs"], v["price_vs"])
             parts.append(f"{key.upper()} {n(v['value'], lang)} ({'price ' if en else 'fiyat '}"
                          f"{side})")  # fmt: skip
             req.append(_ev("calculate_indicators", f"result.indicators.{family}.{key}.value"))
