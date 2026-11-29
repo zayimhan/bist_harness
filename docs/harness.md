@@ -712,3 +712,13 @@ desteklenmeyen listesinden çıktı; `macd_condition` yalnız histogram dışın
 denetimi bu noktadan sonra SHA değil **şema dışı içerik**: araç şeması eğitim örneklerine gömülü
 olduğundan (`tools`, `prompt_tokens`, `tokens`) bunlar hariç her örnek eski FT verisiyle aynı.
 Ölçülen: train/val/test'te 84 örnek farklı, hepsinde fark yalnız öğretmenin bilinçli hatalı koşul çağrısına dönen INVALID_PARAMS mesajındaki geçerli koşul listesi (iki yeni MACD koşulu); başka fark yok.
+
+### bist-ft2 kalıp denetiminde bulunan iki genel açık (2026-11-29; kod öncesi)
+
+- **"EUR/TRY" ve "USD/TRY" yazımı:** router kur sinyali (`MACRO`) ve `fx_of` "eur/tl", "eurtry"
+  ve "euro"yu tanıyor, İngilizce "EUR/TRY"yi tanımıyordu (soru genel soru sayılıyordu). Kur kalıbına
+  `eur/?try` ve `usd/?try` eklenir.
+- **Ufuk ifadesinin konumu:** `params` seri sonrası gün sayısını (`m`, "next N days") ve büyük
+  düşüş ufuklarını yalnız olay ifadesinden **sonra** arıyordu; İngilizcede doğal sıra "over the next
+  2 days after 3 consecutive up days" (önce ufuk). Sonrasında bulunmazsa sorunun tamamında aranır
+  (pencere ve tutma ifadeleri hariç kuralı aynı).
