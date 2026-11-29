@@ -113,3 +113,21 @@ def test_core_and_bist_ask_work_without_ui_extra():
     out = subprocess.run([sys.executable, "-c", BLOCK_UI], capture_output=True, text=True,
                          cwd=REPO, check=False)  # fmt: skip
     assert out.returncode == 0 and out.stdout.strip().endswith("ok"), out.stderr[-2000:]
+
+
+def test_ui_uses_only_harness():
+    """bist.ui yalnız harness'i (ve config'i) çağırır; araç/veri katmanına doğrudan erişmez,
+    zarflar karar günlüğünden okunur."""
+    allowed = ("bist.harness", "bist.config", "bist.ui")
+    violations = [
+        f"{path.relative_to(SRC)}: {module}"
+        for path in (SRC / "ui").rglob("*.py")
+        for module in _imported_modules(path)
+        if (
+            module.startswith("bist.")
+            and not module.startswith(tuple(f"{a}." for a in allowed))
+            and module not in allowed
+        )
+        or module.startswith(FORBIDDEN_PREFIXES)
+    ]
+    assert not violations, f"bist.ui izin verilmeyen import: {violations}"
