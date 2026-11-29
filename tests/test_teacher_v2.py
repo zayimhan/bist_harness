@@ -81,16 +81,29 @@ def _grams(text: str, n: int = 8) -> set[tuple[str, ...]]:
     return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
 
 
+# Yuvaların veri üretiminde aldığı değerler (örtüşme yuva değeriyle de oluşabilir: pencere, ufuk).
+WINDOWS = (10, 20, 40, 60)
+HORIZON_SETS = ((5,), (10,), (20,), (5, 10), (5, 20), (10, 20), (1, 5), (1, 5, 20), (3, 10))
+
+
 def _v2_questions() -> list[str]:
-    """Her kalıp, alt türün örnek parametreleriyle üretilir (TR ve EN)."""
+    """Her kalıp, alt türün örnek parametreleri ve yuvaların üretim değerleriyle (TR ve EN)."""
     out = []
     for p in g2.EXAMPLES.values():
         key = g2.template_key(p)
         if key is None:
             continue
+        variants = [p]
+        if p.subtype in ("sector", "comparison"):
+            variants = [replace(p, window=w, horizons=h) for w in WINDOWS
+                        for h in (HORIZON_SETS if p.subtype == "sector" else ((),))]  # fmt: skip
+        elif p.subtype == "backtest_event":
+            variants = [replace(p, hold=h) for h in (5, 10, 15)]
+        elif p.horizons:
+            variants = [replace(p, horizons=h) for h in HORIZON_SETS]
         for lang in ("tr", "en"):
             for i in range(len(tv2.TEMPLATES_V2[lang][key])):
-                out.append(g2.question(replace(p, lang=lang, variant=i)))
+                out += [g2.question(replace(v, lang=lang, variant=i)) for v in variants]
     return out
 
 
