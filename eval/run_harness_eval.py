@@ -53,6 +53,11 @@ SUITES = {
         {"tr": HERE / "questions/test_v1.jsonl", "en": HERE / "questions/test_v1_en.jsonl"},
         HERE / "golden/golden_test_v1.json",
     ),
+    # bist-ft2 kabulü (docs/finetune_v2_design.md §7): finetune/data_v2 test bölümü (iki model de görmedi)
+    "test_v2": (
+        {"tr": HERE / "questions/test_v2.jsonl", "en": HERE / "questions/test_v2_en.jsonl"},
+        HERE / "golden/golden_test_v2.json",
+    ),
 }
 
 

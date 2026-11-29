@@ -1,6 +1,7 @@
 """Faz 7.4 ayrılmış test soru seti ve beklenenleri (öğretmen konuşmalarından, TR ve EN).
 
-    python eval/golden/make_golden_test.py
+    python eval/golden/make_golden_test.py              # test_v1 (finetune/data, bist-ft)
+    python eval/golden/make_golden_test.py --split v2   # test_v2 (finetune/data_v2, bist-ft2)
 
 Test bölümünün 18 senaryosu (`finetune/build_data.build_split`, deterministik; satırlar
 `finetune/data/test.jsonl` ile aynı olmalı) yeniden kurulur. Her senaryo için:
@@ -29,10 +30,20 @@ from run_step_eval import rebuild_conversations  # noqa: E402
 from bist.harness import policy as po  # noqa: E402
 from bist.harness.plans import PLANS  # noqa: E402
 
-VERSION = "test_v1"
-QUESTIONS = {"tr": ROOT / f"eval/questions/{VERSION}.jsonl",
-             "en": ROOT / f"eval/questions/{VERSION}_en.jsonl"}  # fmt: skip
-OUT = ROOT / f"eval/golden/golden_{VERSION}.json"
+SPLITS = {  # bölüm -> (sürüm, öğretmen konuşmalarının biçimi, veri klasörü)
+    "v1": ("test_v1", "harness_fmt_v2", "finetune/data"),
+    "v2": ("test_v2", "harness_fmt_v3", "finetune/data_v2"),
+}
+VERSION, FORMAT, DATA_DIR = SPLITS["v1"]
+
+
+def paths(version: str) -> tuple[dict[str, Path], Path]:
+    questions = {"tr": ROOT / f"eval/questions/{version}.jsonl",
+                 "en": ROOT / f"eval/questions/{version}_en.jsonl"}  # fmt: skip
+    return questions, ROOT / f"eval/golden/golden_{version}.json"
+
+
+QUESTIONS, OUT = paths(VERSION)
 
 
 def expected_calls(conv: dict) -> dict[str, list[dict]]:
@@ -91,15 +102,21 @@ def golden_entry(sid: str, conv: dict, as_of: str) -> dict:
             lang: [s[lang] for s in spec["statements"]] for lang in ("tr", "en")
         },
         "must_not": MUST_NOT,
-        "teacher_conversation": f"finetune/data/test.jsonl#{sid}",
+        "teacher_conversation": f"{DATA_DIR}/test.jsonl#{sid}",
     }
 
 
 def main() -> None:
-    rows, convs = rebuild_conversations()
+    global VERSION, FORMAT, DATA_DIR, QUESTIONS, OUT
+    split = (
+        "v2" if "--split" in sys.argv and sys.argv[sys.argv.index("--split") + 1] == "v2" else "v1"
+    )
+    VERSION, FORMAT, DATA_DIR = SPLITS[split]
+    QUESTIONS, OUT = paths(VERSION)
+    rows, convs = rebuild_conversations(split)
     as_of = {r["id"].split("#")[0]: r["as_of"] for r in rows}
     sids = sorted({cid.rsplit("-", 1)[0] for cid in convs})
-    golden = {"version": VERSION, "format": "harness_fmt_v2", "split": "test",
+    golden = {"version": VERSION, "format": FORMAT, "split": "test",
               "languages": ["tr", "en"], "questions": []}  # fmt: skip
     questions = {"tr": [], "en": []}
     for sid in sids:

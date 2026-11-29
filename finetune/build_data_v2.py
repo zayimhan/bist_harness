@@ -166,8 +166,8 @@ def check(conv: dict, p: g2.ParamsV2, split: sp.Split, tokens: bd.Tokens) -> str
     return None
 
 
-def conversation_rows(p: g2.ParamsV2, sid: str, name: str, split: sp.Split,
-                      tokens: bd.Tokens) -> tuple[list[dict], dict | None]:  # fmt: skip
+def conversation_rows(p: g2.ParamsV2, sid: str, name: str, split: sp.Split, tokens: bd.Tokens,
+                      keep: dict | None = None) -> tuple[list[dict], dict | None]:  # fmt: skip
     try:
         conv = g2.run(p, sid)
         reason = check(conv, p, split, tokens)
@@ -186,6 +186,8 @@ def conversation_rows(p: g2.ParamsV2, sid: str, name: str, split: sp.Split,
                     "prompt_tokens": ctx, "tokens": total}  # fmt: skip
             rows.append({**ex, **meta})
     if reason is None:
+        if keep is not None:  # kabul edilen konuşma (değerlendirme: senaryo ve parametreleri)
+            keep[sid] = {**conv, "_params": p}
         return rows, None
     return [], {"id": sid, "split": name, "subtype": p.subtype, "lang": p.lang,
                 "variant": variant_name(p), "entity": p.group or p.ticker, "as_of": p.end,
@@ -193,7 +195,10 @@ def conversation_rows(p: g2.ParamsV2, sid: str, name: str, split: sp.Split,
 
 
 def build_split(name: str, split: sp.Split, total: int, tokens: bd.Tokens,
-                limit: int | None = None) -> tuple[list[dict], list[dict], dict]:  # fmt: skip
+                limit: int | None = None,
+                keep: dict | None = None) -> tuple[list[dict], list[dict], dict]:  # fmt: skip
+    """`keep` verilirse kabul edilen senaryoların iki dil konuşması da oraya konur (yalnız eş dil
+    kabul edildiyse; satırlarla aynı küme)."""
     rows, rejected, shortfall, index = [], [], {}, 0
     plan = {k: limit for k in SUBTYPE_QUOTAS} if limit else quotas(total)
     for subtype, quota in plan.items():
@@ -214,13 +219,16 @@ def build_split(name: str, split: sp.Split, total: int, tokens: bd.Tokens,
             sid = f"{name}-{index:03d}"
             index += 1
             en_variant = rng.randrange(8)
+            kept: dict = {}
             results = {
-                "tr": conversation_rows(base, f"{sid}-tr", name, split, tokens),
+                "tr": conversation_rows(base, f"{sid}-tr", name, split, tokens, kept),
                 "en": conversation_rows(replace(base, lang="en", variant=en_variant),
-                                        f"{sid}-en", name, split, tokens),
+                                        f"{sid}-en", name, split, tokens, kept),
             }  # fmt: skip
             failed = [r for _, r in results.values() if r is not None]
             if not failed:
+                if keep is not None:
+                    keep.update(kept)
                 rows += results["tr"][0] + results["en"][0]
                 accepted += 1
                 continue

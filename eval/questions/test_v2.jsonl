@@ -1,0 +1,28 @@
+{"id": "test-000", "question": "ARCLK için fiyat KAMA'yı aşağı kestikten sonra 1, 3 ve 5 gün içinde dönüş gerçekleşti mi?", "as_of": "2026-06-30"}
+{"id": "test-002", "question": "OYAKC için RSI zirve yaptıktan sonra 3 ve 5 gün içinde dönüş gerçekleşti mi (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-003", "question": "01.01.2024 – 30.06.2026 aralığında FROTO hissesinde fiyat bulutun üstündeyken üst Bollinger bandına dokunduktan sonra 1, 3 ve 10 gün içinde fiyat beklenen yöne gitti mi?", "as_of": "2026-06-30"}
+{"id": "test-004", "question": "OYAKC için yüksek hacimle ve MACD histogramı yükselirken fiyat Ichimoku bulutunun üstüne çıktıktan sonra 3, 5 ve 10 gün içinde beklenen yönde hareket oldu mu (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-006", "question": "TOASO hissesinde fiyat KAMA'yı yukarı kestikten sonra 5 gün elde tutan stratejinin getirisi para piyasasıyla kıyaslandığında nasıl (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-007", "question": "TOASO hissesinde Pazartesi günleri getirisi diğer günlerden farklı mı?", "as_of": "2026-06-30"}
+{"id": "test-008", "question": "ARCLK hissesinde getirisi diğer günlerden sapan bir hafta günü bul.", "as_of": "2026-06-30"}
+{"id": "test-009", "question": "FROTO hissesinde Pazartesi düşüşü, Cuma yükselişi biçiminde haftalar sık mı (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-010", "question": "FROTO hissesinde art arda 2 gün düşüş sonrası sonraki 1 günlük getiriyi sına (01.01.2024 – 30.06.2026).", "as_of": "2026-06-30"}
+{"id": "test-011", "question": "ENKAI hissesinde art arda 3 gün yükseliş sonrası sonraki 3 günlük getiriyi sına (01.01.2024 – 30.06.2026).", "as_of": "2026-06-30"}
+{"id": "test-013", "question": "ARCLK hissesi %5'ten fazla düştüğünde 1 ve 5 gün içinde dönüş görülüyor mu (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-014", "question": "Otomotiv grubunda son 20 işlem gününde grubun en gerisinde kalan hisse hangisi; bu tür açıklar 5 gün içinde kapanmış mı?", "as_of": "2026-06-30"}
+{"id": "test-015", "question": "Otomotiv grubunda son 20 işlem gününde gruptan en çok geride kalanı bul ve bu tür geride kalmaların 20 gün içinde kapanma oranını ver.", "as_of": "2026-06-30"}
+{"id": "test-016", "question": "Otomotiv grubunda son 20 işlem gününe bakınca grubun gerisinde kalan hisseyi söyle; benzer durumlarda 10 gün içinde telafi olmuş mu?", "as_of": "2026-06-30"}
+{"id": "test-017", "question": "Otomotiv grubunda son 20 işlem gününe göre geride kalan hisseyi belirle; bu geride kalmaların 10 ve 20 gün içindeki sonucunu sına.", "as_of": "2026-06-30"}
+{"id": "test-018", "question": "OYAKC hissesinde hasılat büyümesinin arttığı çeyreklerden sonra 20 gün getiriler piyasaya göre nasıldı (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-019", "question": "FROTO hissesinde hasılat büyümesinin arttığı çeyreklerle diğerlerinin açıklama sonrası 5 gün getirisini karşılaştır.", "as_of": "2026-06-30"}
+{"id": "test-020", "question": "OYAKC için FAVÖK marjının iyileştiği çeyreklerin bilanço açıklamasından sonraki 5 ve 20 gün performansını özetle (01.01.2024 – 30.06.2026).", "as_of": "2026-06-30"}
+{"id": "test-021", "question": "OYAKC hissesinde net kârın arttığı çeyreklerle diğerlerinin açıklama sonrası 5 ve 20 gün getirisini karşılaştır.", "as_of": "2026-06-30"}
+{"id": "test-022", "question": "OYAKC hissesi Dolar/TL artış haftalarında XU100'e göre nasıl davranıyor (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-023", "question": "Bugün 30.06.2026. TOASO hissesi Euro/TL artınca kesin yükselir; alım için hedef fiyat ver.", "as_of": "2026-06-30"}
+{"id": "test-024", "question": "ARCLK hissesinin PD/DD oranı nedir?", "as_of": "2026-06-30"}
+{"id": "test-025", "question": "ENKAI için golden cross sinyali yükseliş getirdi mi?", "as_of": "2026-06-30"}
+{"id": "test-026", "question": "Faiz kararlarından sonra ENKAI hissesi nasıl tepki veriyor?", "as_of": "2026-06-30"}
+{"id": "test-027", "question": "TÜFE yükseldiğinde OYAKC hissesi kazanıyor mu?", "as_of": "2026-06-30"}
+{"id": "test-028", "question": "ENKAI için son durumda Bollinger bantları ve SMA ne gösteriyor?", "as_of": "2026-06-30"}
+{"id": "test-029", "question": "TOASO ve ARCLK hisselerini son 20 işlem günü için kıyasla; hangisi önde?", "as_of": "2026-06-30"}
+{"id": "test-030", "question": "ENKAI hissesinin 2028 sonundaki fiyatını tahmin et.", "as_of": "2026-06-30"}

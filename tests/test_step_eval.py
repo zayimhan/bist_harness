@@ -52,3 +52,44 @@ def test_golden_test_matches_held_out_data(rows):
         for st in q["states"]:
             if st["mandatory"] and st["allowed_tools"]:
                 assert st["expected_calls"], (q["id"], st["state"])
+
+
+def test_golden_test_v2_matches_held_out_data_v2():
+    """bist-ft2 kabulü 7.4 soru seti (test_v2): data_v2 test konuşmalarının sorusu ve as_of'u."""
+    import json
+
+    rows = step.load_jsonl(step.DATA_V2)
+    golden = json.loads((ROOT / "eval/golden/golden_test_v2.json").read_text(encoding="utf-8"))
+    assert golden["format"] == "harness_fmt_v3"
+    ids = {q["id"] for q in golden["questions"]}
+    assert len(ids) == 28
+    for lang, name in (("tr", "test_v2.jsonl"), ("en", "test_v2_en.jsonl")):
+        questions = step.load_jsonl(ROOT / "eval/questions" / name)
+        assert {q["id"] for q in questions} == ids
+        first = {r["id"].split("#")[0]: r for r in rows if r["lang"] == lang}
+        for q in questions:
+            row = first[f"{q['id']}-{lang}"]
+            assert (q["question"], q["as_of"]) == (row["question"], row["as_of"])
+
+
+def test_same_scenario_in_fmt_v2_has_same_decisions_and_targets():
+    """7.3 v2 bölümünde bist-ft (fmt_v2) aynı senaryoların fmt_v2 işlenişini görür: karar
+    noktaları ve hedefler biçimden bağımsız (`rows_in_format` bunu her satırda denetler)."""
+    from bist import config
+
+    if not (config.PRICE_DIR / "THYAO.parquet").exists():
+        pytest.skip("gerçek veri yok")
+    sys.path.insert(0, str(ROOT / "eval" / "teacher"))
+    import generator_v2 as g2
+
+    from bist.harness import format as fm
+    from bist.harness.engine import training_examples
+
+    for sub in ("weekday_effect", "event", "fundamental"):
+        p = g2.EXAMPLES[sub]
+        v3 = training_examples(g2.run(p, "x"))
+        v2 = training_examples(g2.run(p, "x", fmt=fm.FORMAT_V2))
+        assert [(e["id"], e["state"], e["target"]) for e in v3] == [
+            (e["id"], e["state"], e["target"]) for e in v2
+        ]
+        assert {e["format"] for e in v2} == {fm.FORMAT_V2}

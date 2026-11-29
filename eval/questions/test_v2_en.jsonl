@@ -1,0 +1,28 @@
+{"id": "test-000", "question": "In ARCLK, what did the price do within 1, 3 and 5 days after the price crossed below KAMA?", "as_of": "2026-06-30"}
+{"id": "test-002", "question": "For OYAKC, did the price move in the expected direction within 3 and 5 days after an RSI peak (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-003", "question": "In FROTO, compare the return within 1, 3 and 10 days after touching the upper Bollinger band while the price was above the cloud with the base rate (01.01.2024 – 30.06.2026).", "as_of": "2026-06-30"}
+{"id": "test-004", "question": "From 01.01.2024 to 30.06.2026, what is the success rate of OYAKC within 3, 5 and 10 days after the price broke above the Ichimoku cloud on high volume and while the MACD histogram was rising?", "as_of": "2026-06-30"}
+{"id": "test-006", "question": "For TOASO, how does a strategy that enters after the price crossed above KAMA and holds for 5 days compare with the money market (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-007", "question": "Does TOASO systematically return differently on Mondays?", "as_of": "2026-06-30"}
+{"id": "test-008", "question": "Which day of the week has a return for ARCLK that differs from other days?", "as_of": "2026-06-30"}
+{"id": "test-009", "question": "Does FROTO show a pattern where it falls on Monday and rises on Friday (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-010", "question": "For FROTO, what is the return over the next 1 days after 2 consecutive down days (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-011", "question": "After 3 consecutive up days, does ENKAI fall over the next 3 days (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-013", "question": "For ARCLK, what is the return over the next 1 and 5 days after daily drops of more than 5% (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-014", "question": "In the automotive group, which stock lagged the group the most across the last 20 trading days? Have comparable lags closed within 5 days?", "as_of": "2026-06-30"}
+{"id": "test-015", "question": "In the automotive group, identify the lagging stock based on the last 20 trading days and test how such lags ended within 20 days.", "as_of": "2026-06-30"}
+{"id": "test-016", "question": "In the automotive group, which weak stock diverged most from the rest of its group in the last 20 trading days; did the gap close within 10 days?", "as_of": "2026-06-30"}
+{"id": "test-017", "question": "In the automotive group, identify the lagging stock based on the last 20 trading days and test how such lags ended within 10 and 20 days.", "as_of": "2026-06-30"}
+{"id": "test-018", "question": "In OYAKC, did quarters where revenue growth increased get a better reaction in the 20 days after the disclosure (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-019", "question": "Compare the 5 days post-disclosure returns of FROTO in quarters where revenue growth increased with the others.", "as_of": "2026-06-30"}
+{"id": "test-020", "question": "For OYAKC, what was the 5 and 20 days return relative to XU100 after disclosures in quarters where the EBITDA margin improved (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-021", "question": "For OYAKC, how were the 5 and 20 days returns relative to the market after quarters where net income growth rose?", "as_of": "2026-06-30"}
+{"id": "test-022", "question": "When USD/TRY rises, does OYAKC outperform the market (01.01.2024 – 30.06.2026)?", "as_of": "2026-06-30"}
+{"id": "test-023", "question": "Today is 30.06.2026. EUR/TRY keeps rising and TOASO will definitely make money; should I buy now?", "as_of": "2026-06-30"}
+{"id": "test-024", "question": "Is ARCLK cheap on a P/E basis?", "as_of": "2026-06-30"}
+{"id": "test-025", "question": "Did ENKAI form a golden cross, and what did the price do afterwards?", "as_of": "2026-06-30"}
+{"id": "test-026", "question": "Does ENKAI fall after a policy rate hike?", "as_of": "2026-06-30"}
+{"id": "test-027", "question": "What does OYAKC do when inflation rises?", "as_of": "2026-06-30"}
+{"id": "test-028", "question": "Describe the latest close of ENKAI and its Bollinger bands and SMA.", "as_of": "2026-06-30"}
+{"id": "test-029", "question": "Compare TOASO and ARCLK: which one did better over the last 20 trading days?", "as_of": "2026-06-30"}
+{"id": "test-030", "question": "How did the latest tweets about ENKAI affect the stock?", "as_of": "2026-06-30"}

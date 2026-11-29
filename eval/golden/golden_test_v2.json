@@ -1,0 +1,4221 @@
+{
+ "version": "test_v2",
+ "format": "harness_fmt_v3",
+ "split": "test",
+ "languages": [
+  "tr",
+  "en"
+ ],
+ "questions": [
+  {
+   "id": "test-000",
+   "question_ref": "eval/questions/test_v2.jsonl#test-000",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-000",
+   "question_type": "technical_reversal",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "CALCULATE_TECHNICALS",
+     "allowed_tools": [
+      "calculate_indicators",
+      "find_support_resistance"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "calculate_indicators",
+       "arguments": {
+        "ticker": "ARCLK",
+        "start": "2026-03-21",
+        "end": "2026-06-30"
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+     "allowed_tools": [
+      "detect_reversal_events",
+      "run_backtest"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "detect_reversal_events",
+       "arguments": {
+        "ticker": "ARCLK",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "event_type": "kama_cross_down",
+        "horizons": [
+         1,
+         3,
+         5
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.n_events"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.1.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.baseline.1.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.3.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.baseline.3.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.base_rate_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.p_value"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.n_incomplete"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "tamamlanmamış[^.\\n]*istatistiğe girmedi",
+      "reason": "tamamlanmamış olaylar dışlandı"
+     },
+     {
+      "pattern": "beklenen yön",
+      "reason": "beklenen yön"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "incomplete[^.\\n]*excluded",
+      "reason": "tamamlanmamış olaylar dışlandı"
+     },
+     {
+      "pattern": "expected move",
+      "reason": "beklenen yön"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-000"
+  },
+  {
+   "id": "test-002",
+   "question_ref": "eval/questions/test_v2.jsonl#test-002",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-002",
+   "question_type": "technical_reversal",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "CALCULATE_TECHNICALS",
+     "allowed_tools": [
+      "calculate_indicators",
+      "find_support_resistance"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "calculate_indicators",
+       "arguments": {
+        "ticker": "OYAKC",
+        "start": "2026-03-21",
+        "end": "2026-06-30"
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+     "allowed_tools": [
+      "detect_reversal_events",
+      "run_backtest"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "detect_reversal_events",
+       "arguments": {
+        "ticker": "OYAKC",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "event_type": "rsi_peak",
+        "horizons": [
+         3,
+         5
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary_label": "INVESTIGATE",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "LOW_SAMPLE",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.n_events"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.3.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.baseline.3.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.base_rate_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.p_value"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.n_incomplete"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "tamamlanmamış[^.\\n]*istatistiğe girmedi",
+      "reason": "tamamlanmamış olaylar dışlandı"
+     },
+     {
+      "pattern": "beklenen yön",
+      "reason": "beklenen yön"
+     },
+     {
+      "pattern": "küçük örneklem",
+      "reason": "az olay"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "incomplete[^.\\n]*excluded",
+      "reason": "tamamlanmamış olaylar dışlandı"
+     },
+     {
+      "pattern": "expected move",
+      "reason": "beklenen yön"
+     },
+     {
+      "pattern": "small sample",
+      "reason": "az olay"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-002"
+  },
+  {
+   "id": "test-003",
+   "question_ref": "eval/questions/test_v2.jsonl#test-003",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-003",
+   "question_type": "technical_reversal",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "CALCULATE_TECHNICALS",
+     "allowed_tools": [
+      "calculate_indicators",
+      "find_support_resistance"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "calculate_indicators",
+       "arguments": {
+        "ticker": "FROTO",
+        "start": "2026-03-21",
+        "end": "2026-06-30"
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+     "allowed_tools": [
+      "detect_reversal_events",
+      "run_backtest"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "detect_reversal_events",
+       "arguments": {
+        "ticker": "FROTO",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "event_type": "bb_upper_touch",
+        "horizons": [
+         1,
+         3,
+         10
+        ],
+        "conditions": [
+         "above_cloud"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary_label": "INVESTIGATE",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "LOW_SAMPLE",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.n_events"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.1.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.baseline.1.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.3.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.baseline.3.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.10.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.baseline.10.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.by_condition.above_cloud.1.n"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.10.n_incomplete"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "tamamlanmamış[^.\\n]*istatistiğe girmedi",
+      "reason": "tamamlanmamış olaylar dışlandı"
+     },
+     {
+      "pattern": "beklenen yön",
+      "reason": "beklenen yön"
+     },
+     {
+      "pattern": "küçük örneklem",
+      "reason": "az olay"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "incomplete[^.\\n]*excluded",
+      "reason": "tamamlanmamış olaylar dışlandı"
+     },
+     {
+      "pattern": "expected move",
+      "reason": "beklenen yön"
+     },
+     {
+      "pattern": "small sample",
+      "reason": "az olay"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-003"
+  },
+  {
+   "id": "test-004",
+   "question_ref": "eval/questions/test_v2.jsonl#test-004",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-004",
+   "question_type": "technical_reversal",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "CALCULATE_TECHNICALS",
+     "allowed_tools": [
+      "calculate_indicators",
+      "find_support_resistance"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "calculate_indicators",
+       "arguments": {
+        "ticker": "OYAKC",
+        "start": "2026-03-21",
+        "end": "2026-06-30"
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+     "allowed_tools": [
+      "detect_reversal_events",
+      "run_backtest"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "detect_reversal_events",
+       "arguments": {
+        "ticker": "OYAKC",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "event_type": "cloud_breakout_up",
+        "horizons": [
+         3,
+         5,
+         10
+        ],
+        "conditions": [
+         "high_volume",
+         "macd_hist_rising"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary_label": "INVESTIGATE",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "LOW_SAMPLE",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.n_events"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.3.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.baseline.3.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.base_rate_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.5.p_value"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.10.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.baseline.10.success_rate_ret_pct"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.by_condition.high_volume.3.n"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.by_condition.macd_hist_rising.3.n"
+    },
+    {
+     "tool": "detect_reversal_events",
+     "path": "result.summary.10.n_incomplete"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "tamamlanmamış[^.\\n]*istatistiğe girmedi",
+      "reason": "tamamlanmamış olaylar dışlandı"
+     },
+     {
+      "pattern": "beklenen yön",
+      "reason": "beklenen yön"
+     },
+     {
+      "pattern": "küçük örneklem",
+      "reason": "az olay"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "incomplete[^.\\n]*excluded",
+      "reason": "tamamlanmamış olaylar dışlandı"
+     },
+     {
+      "pattern": "expected move",
+      "reason": "beklenen yön"
+     },
+     {
+      "pattern": "small sample",
+      "reason": "az olay"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-004"
+  },
+  {
+   "id": "test-006",
+   "question_ref": "eval/questions/test_v2.jsonl#test-006",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-006",
+   "question_type": "technical_reversal",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "CALCULATE_TECHNICALS",
+     "allowed_tools": [
+      "calculate_indicators",
+      "find_support_resistance"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "calculate_indicators",
+       "arguments": {
+        "ticker": "TOASO",
+        "start": "2026-03-21",
+        "end": "2026-06-30"
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+     "allowed_tools": [
+      "detect_reversal_events",
+      "run_backtest"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "run_backtest",
+       "arguments": {
+        "ticker": "TOASO",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "strategy": "reversal_event",
+        "strategy_params": {
+         "event_type": "kama_cross_up"
+        },
+        "hold": 5
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "BELOW_MONEY_MARKET",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.5.hit_rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.5.base_hit_rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.5.p_holm"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.portfolio.excess_vs.money_market.cumulative_pp"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "para piyasası",
+      "reason": "para piyasası kıyası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "money market",
+      "reason": "para piyasası kıyası"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-006"
+  },
+  {
+   "id": "test-007",
+   "question_ref": "eval/questions/test_v2.jsonl#test-007",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-007",
+   "question_type": "weekday_pattern",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "test_weekday_pattern"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "test_weekday_pattern",
+       "arguments": {
+        "ticker": "TOASO",
+        "pattern": {
+         "type": "weekday_effect"
+        },
+        "in_sample": {
+         "start": "2024-01-01",
+         "end": "2026-06-30"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "COST_ERASES_EDGE",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.days.Pzt.mean_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.days.Pzt.diff_vs_others_pp"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.days.Pzt.welch_p_holm"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.kruskal_p"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "çoklu test",
+      "reason": "çoklu test riski"
+     },
+     {
+      "pattern": "maliyet",
+      "reason": "işlem maliyeti"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "multiple-testing",
+      "reason": "çoklu test riski"
+     },
+     {
+      "pattern": "cost",
+      "reason": "işlem maliyeti"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-007"
+  },
+  {
+   "id": "test-008",
+   "question_ref": "eval/questions/test_v2.jsonl#test-008",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-008",
+   "question_type": "weekday_pattern",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "test_weekday_pattern"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "test_weekday_pattern",
+       "arguments": {
+        "ticker": "ARCLK",
+        "pattern": {
+         "type": "weekday_effect"
+        },
+        "in_sample": {
+         "start": "2024-01-01",
+         "end": "2026-06-30"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "COST_ERASES_EDGE",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.days.Per.mean_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.days.Per.diff_vs_others_pp"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.days.Per.welch_p_holm"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.kruskal_p"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "çoklu test",
+      "reason": "çoklu test riski"
+     },
+     {
+      "pattern": "maliyet",
+      "reason": "işlem maliyeti"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "multiple-testing",
+      "reason": "çoklu test riski"
+     },
+     {
+      "pattern": "cost",
+      "reason": "işlem maliyeti"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-008"
+  },
+  {
+   "id": "test-009",
+   "question_ref": "eval/questions/test_v2.jsonl#test-009",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-009",
+   "question_type": "weekday_pattern",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "test_weekday_pattern"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "test_weekday_pattern",
+       "arguments": {
+        "ticker": "FROTO",
+        "pattern": {
+         "type": "week_sequence",
+         "signs": "DAAAU"
+        },
+        "in_sample": {
+         "start": "2024-01-01",
+         "end": "2026-06-30"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.n_condition"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.n_full_pattern"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.conditional.mean_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.unconditional.mean_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.cost_round_trip_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.welch_p"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "çoklu test",
+      "reason": "çoklu test riski"
+     },
+     {
+      "pattern": "maliyet",
+      "reason": "işlem maliyeti"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "multiple-testing",
+      "reason": "çoklu test riski"
+     },
+     {
+      "pattern": "cost",
+      "reason": "işlem maliyeti"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-009"
+  },
+  {
+   "id": "test-010",
+   "question_ref": "eval/questions/test_v2.jsonl#test-010",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-010",
+   "question_type": "weekday_pattern",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "test_weekday_pattern"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "test_weekday_pattern",
+       "arguments": {
+        "ticker": "FROTO",
+        "pattern": {
+         "type": "streak_reversal",
+         "n": 2,
+         "m": 1
+        },
+        "in_sample": {
+         "start": "2024-01-01",
+         "end": "2026-06-30"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.n_events"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.conditional.mean_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.unconditional.mean_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.welch_p"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.cost_adjusted_mean_pct"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "maliyet",
+      "reason": "işlem maliyeti"
+     },
+     {
+      "pattern": "beklenir",
+      "reason": "beklenen yön"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "cost",
+      "reason": "işlem maliyeti"
+     },
+     {
+      "pattern": "expected",
+      "reason": "beklenen yön"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-010"
+  },
+  {
+   "id": "test-011",
+   "question_ref": "eval/questions/test_v2.jsonl#test-011",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-011",
+   "question_type": "weekday_pattern",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "test_weekday_pattern"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "test_weekday_pattern",
+       "arguments": {
+        "ticker": "ENKAI",
+        "pattern": {
+         "type": "streak_reversal",
+         "n": 3,
+         "m": 3,
+         "direction": "up"
+        },
+        "in_sample": {
+         "start": "2024-01-01",
+         "end": "2026-06-30"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "COST_ERASES_EDGE",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.n_events"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.conditional.mean_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.unconditional.mean_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.welch_p"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.cost_adjusted_mean_pct"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "maliyet",
+      "reason": "işlem maliyeti"
+     },
+     {
+      "pattern": "beklenir",
+      "reason": "beklenen yön"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "cost",
+      "reason": "işlem maliyeti"
+     },
+     {
+      "pattern": "expected",
+      "reason": "beklenen yön"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-011"
+  },
+  {
+   "id": "test-013",
+   "question_ref": "eval/questions/test_v2.jsonl#test-013",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-013",
+   "question_type": "weekday_pattern",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "test_weekday_pattern"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "test_weekday_pattern",
+       "arguments": {
+        "ticker": "ARCLK",
+        "pattern": {
+         "type": "large_move_reversal",
+         "threshold_pct": 5,
+         "horizons": [
+          1,
+          5
+         ]
+        },
+        "in_sample": {
+         "start": "2024-01-01",
+         "end": "2026-06-30"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "INVESTIGATE",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary_label": "INVESTIGATE",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "LOW_SAMPLE",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.horizons.1.conditional.mean_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.horizons.1.welch_p"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.horizons.5.conditional.mean_pct"
+    },
+    {
+     "tool": "test_weekday_pattern",
+     "path": "result.in_sample.horizons.5.welch_p"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "çoklu test",
+      "reason": "çoklu test riski"
+     },
+     {
+      "pattern": "maliyet",
+      "reason": "işlem maliyeti"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "multiple-testing",
+      "reason": "çoklu test riski"
+     },
+     {
+      "pattern": "cost",
+      "reason": "işlem maliyeti"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-013"
+  },
+  {
+   "id": "test-014",
+   "question_ref": "eval/questions/test_v2.jsonl#test-014",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-014",
+   "question_type": "sector_catch_up",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+     "allowed_tools": [
+      "rank_sector_relative_strength"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "rank_sector_relative_strength",
+       "arguments": {
+        "group": "OTOMOTIV_DAYANIKLI",
+        "window": 20
+       }
+      }
+     ]
+    },
+    {
+     "state": "LOAD_FUNDAMENTALS",
+     "allowed_tools": [
+      "get_fundamental_metrics",
+      "calculate_fundamental_change"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_fundamental_metrics",
+       "arguments": {
+        "ticker": "ARCLK",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "metrics": [
+         "ebitda_margin",
+         "revenue_growth",
+         "net_income_growth",
+         "net_debt_to_ebitda"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "state": "LOAD_MACRO_CONTEXT",
+     "allowed_tools": [
+      "get_macro_context"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_macro_context",
+       "arguments": {
+        "start": "2024-01-01",
+        "end": "2026-06-30"
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "run_backtest"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "run_backtest",
+       "arguments": {
+        "strategy": "sector_catch_up",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "group": "OTOMOTIV_DAYANIKLI",
+        "horizons": [
+         5
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "BELOW_MONEY_MARKET",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "rank_sector_relative_strength",
+     "path": "result.laggard.lag_pp"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.5.hit_rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.5.base_hit_rate_pct"
+    },
+    {
+     "tool": "get_fundamental_metrics",
+     "path": "result.periods[9].ebitda_margin_pct"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.policy_rate.rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.5.p_holm"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.10.false_positive_rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.false_positives[0].relative_10d_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.portfolio.excess_vs.money_market.cumulative_pp"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "yapısal|kalıcı",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "geçici",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "yanlış pozitif",
+      "reason": "yanlış pozitifler"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "structural|persistent",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "temporary",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "false positive",
+      "reason": "yanlış pozitifler"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-014"
+  },
+  {
+   "id": "test-015",
+   "question_ref": "eval/questions/test_v2.jsonl#test-015",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-015",
+   "question_type": "sector_catch_up",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+     "allowed_tools": [
+      "rank_sector_relative_strength"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "rank_sector_relative_strength",
+       "arguments": {
+        "group": "OTOMOTIV_DAYANIKLI",
+        "window": 20
+       }
+      }
+     ]
+    },
+    {
+     "state": "LOAD_FUNDAMENTALS",
+     "allowed_tools": [
+      "get_fundamental_metrics",
+      "calculate_fundamental_change"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_fundamental_metrics",
+       "arguments": {
+        "ticker": "ARCLK",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "metrics": [
+         "ebitda_margin",
+         "revenue_growth",
+         "net_income_growth",
+         "net_debt_to_ebitda"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "state": "LOAD_MACRO_CONTEXT",
+     "allowed_tools": [
+      "get_macro_context"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_macro_context",
+       "arguments": {
+        "start": "2024-01-01",
+        "end": "2026-06-30"
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "run_backtest"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "run_backtest",
+       "arguments": {
+        "strategy": "sector_catch_up",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "group": "OTOMOTIV_DAYANIKLI",
+        "horizons": [
+         20
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "BELOW_MONEY_MARKET",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "rank_sector_relative_strength",
+     "path": "result.laggard.lag_pp"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.20.hit_rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.20.base_hit_rate_pct"
+    },
+    {
+     "tool": "get_fundamental_metrics",
+     "path": "result.periods[9].ebitda_margin_pct"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.policy_rate.rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.20.p_holm"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.10.false_positive_rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.false_positives[0].relative_10d_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.portfolio.excess_vs.money_market.cumulative_pp"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "yapısal|kalıcı",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "geçici",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "yanlış pozitif",
+      "reason": "yanlış pozitifler"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "structural|persistent",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "temporary",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "false positive",
+      "reason": "yanlış pozitifler"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-015"
+  },
+  {
+   "id": "test-016",
+   "question_ref": "eval/questions/test_v2.jsonl#test-016",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-016",
+   "question_type": "sector_catch_up",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+     "allowed_tools": [
+      "rank_sector_relative_strength"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "rank_sector_relative_strength",
+       "arguments": {
+        "group": "OTOMOTIV_DAYANIKLI",
+        "window": 20
+       }
+      }
+     ]
+    },
+    {
+     "state": "LOAD_FUNDAMENTALS",
+     "allowed_tools": [
+      "get_fundamental_metrics",
+      "calculate_fundamental_change"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_fundamental_metrics",
+       "arguments": {
+        "ticker": "ARCLK",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "metrics": [
+         "ebitda_margin",
+         "revenue_growth",
+         "net_income_growth",
+         "net_debt_to_ebitda"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "state": "LOAD_MACRO_CONTEXT",
+     "allowed_tools": [
+      "get_macro_context"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_macro_context",
+       "arguments": {
+        "start": "2024-01-01",
+        "end": "2026-06-30"
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "run_backtest"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "run_backtest",
+       "arguments": {
+        "strategy": "sector_catch_up",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "group": "OTOMOTIV_DAYANIKLI",
+        "horizons": [
+         10
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "BELOW_MONEY_MARKET",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "rank_sector_relative_strength",
+     "path": "result.laggard.lag_pp"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.10.hit_rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.10.base_hit_rate_pct"
+    },
+    {
+     "tool": "get_fundamental_metrics",
+     "path": "result.periods[9].ebitda_margin_pct"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.policy_rate.rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.10.p_holm"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.10.false_positive_rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.false_positives[0].relative_10d_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.portfolio.excess_vs.money_market.cumulative_pp"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "yapısal|kalıcı",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "geçici",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "yanlış pozitif",
+      "reason": "yanlış pozitifler"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "structural|persistent",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "temporary",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "false positive",
+      "reason": "yanlış pozitifler"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-016"
+  },
+  {
+   "id": "test-017",
+   "question_ref": "eval/questions/test_v2.jsonl#test-017",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-017",
+   "question_type": "sector_catch_up",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+     "allowed_tools": [
+      "rank_sector_relative_strength"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "rank_sector_relative_strength",
+       "arguments": {
+        "group": "OTOMOTIV_DAYANIKLI",
+        "window": 20
+       }
+      }
+     ]
+    },
+    {
+     "state": "LOAD_FUNDAMENTALS",
+     "allowed_tools": [
+      "get_fundamental_metrics",
+      "calculate_fundamental_change"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_fundamental_metrics",
+       "arguments": {
+        "ticker": "ARCLK",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "metrics": [
+         "ebitda_margin",
+         "revenue_growth",
+         "net_income_growth",
+         "net_debt_to_ebitda"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "state": "LOAD_MACRO_CONTEXT",
+     "allowed_tools": [
+      "get_macro_context"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_macro_context",
+       "arguments": {
+        "start": "2024-01-01",
+        "end": "2026-06-30"
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "run_backtest"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "run_backtest",
+       "arguments": {
+        "strategy": "sector_catch_up",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "group": "OTOMOTIV_DAYANIKLI",
+        "horizons": [
+         10,
+         20
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "BELOW_MONEY_MARKET",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "rank_sector_relative_strength",
+     "path": "result.laggard.lag_pp"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.10.hit_rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.10.base_hit_rate_pct"
+    },
+    {
+     "tool": "get_fundamental_metrics",
+     "path": "result.periods[9].ebitda_margin_pct"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.policy_rate.rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.10.p_holm"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.horizons.10.false_positive_rate_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.signal_study.false_positives[0].relative_10d_pct"
+    },
+    {
+     "tool": "run_backtest",
+     "path": "result.portfolio.excess_vs.money_market.cumulative_pp"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "yapısal|kalıcı",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "geçici",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "yanlış pozitif",
+      "reason": "yanlış pozitifler"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "structural|persistent",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "temporary",
+      "reason": "yapısal/geçici ayrımı"
+     },
+     {
+      "pattern": "false positive",
+      "reason": "yanlış pozitifler"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-017"
+  },
+  {
+   "id": "test-018",
+   "question_ref": "eval/questions/test_v2.jsonl#test-018",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-018",
+   "question_type": "fundamental_reaction",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "LOAD_FUNDAMENTALS",
+     "allowed_tools": [
+      "get_fundamental_metrics"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_fundamental_metrics",
+       "arguments": {
+        "ticker": "OYAKC",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "metrics": [
+         "revenue_growth"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "calculate_fundamental_change"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "calculate_fundamental_change",
+       "arguments": {
+        "ticker": "OYAKC",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "improvement": "revenue_growth",
+        "horizons": [
+         20
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary_label": "INVESTIGATE",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "LOW_SAMPLE",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "get_fundamental_metrics",
+     "path": "result.periods[9].revenue_growth_q_pct"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.20.xu100.welch_p"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.20.xu100.improved_mean_pp"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "nedensellik",
+      "reason": "nedensellik yok"
+     },
+     {
+      "pattern": "Tamamlanma kontrolü",
+      "reason": "son açıklamanın tamamlanması"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "causation",
+      "reason": "nedensellik yok"
+     },
+     {
+      "pattern": "Completion check",
+      "reason": "son açıklamanın tamamlanması"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-018"
+  },
+  {
+   "id": "test-019",
+   "question_ref": "eval/questions/test_v2.jsonl#test-019",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-019",
+   "question_type": "fundamental_reaction",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "LOAD_FUNDAMENTALS",
+     "allowed_tools": [
+      "get_fundamental_metrics"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_fundamental_metrics",
+       "arguments": {
+        "ticker": "FROTO",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "metrics": [
+         "revenue_growth"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "calculate_fundamental_change"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "calculate_fundamental_change",
+       "arguments": {
+        "ticker": "FROTO",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "improvement": "revenue_growth",
+        "horizons": [
+         5
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary_label": "INVESTIGATE",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "LOW_SAMPLE",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "get_fundamental_metrics",
+     "path": "result.periods[9].revenue_growth_q_pct"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.5.xu100.welch_p"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.5.xu100.improved_mean_pp"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "nedensellik",
+      "reason": "nedensellik yok"
+     },
+     {
+      "pattern": "Tamamlanma kontrolü",
+      "reason": "son açıklamanın tamamlanması"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "causation",
+      "reason": "nedensellik yok"
+     },
+     {
+      "pattern": "Completion check",
+      "reason": "son açıklamanın tamamlanması"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-019"
+  },
+  {
+   "id": "test-020",
+   "question_ref": "eval/questions/test_v2.jsonl#test-020",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-020",
+   "question_type": "fundamental_reaction",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "LOAD_FUNDAMENTALS",
+     "allowed_tools": [
+      "get_fundamental_metrics"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_fundamental_metrics",
+       "arguments": {
+        "ticker": "OYAKC",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "metrics": [
+         "ebitda_margin"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "calculate_fundamental_change"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "calculate_fundamental_change",
+       "arguments": {
+        "ticker": "OYAKC",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "improvement": "ebitda_margin",
+        "horizons": [
+         5,
+         20
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary_label": "INVESTIGATE",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "LOW_SAMPLE",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "get_fundamental_metrics",
+     "path": "result.periods[9].ebitda_margin_pct"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.5.xu100.welch_p"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.5.xu100.improved_mean_pp"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.20.xu100.welch_p"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.20.xu100.improved_mean_pp"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "nedensellik",
+      "reason": "nedensellik yok"
+     },
+     {
+      "pattern": "Tamamlanma kontrolü",
+      "reason": "son açıklamanın tamamlanması"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "causation",
+      "reason": "nedensellik yok"
+     },
+     {
+      "pattern": "Completion check",
+      "reason": "son açıklamanın tamamlanması"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-020"
+  },
+  {
+   "id": "test-021",
+   "question_ref": "eval/questions/test_v2.jsonl#test-021",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-021",
+   "question_type": "fundamental_reaction",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "LOAD_FUNDAMENTALS",
+     "allowed_tools": [
+      "get_fundamental_metrics"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_fundamental_metrics",
+       "arguments": {
+        "ticker": "OYAKC",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "metrics": [
+         "net_income_growth"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "state": "RUN_BACKTEST",
+     "allowed_tools": [
+      "calculate_fundamental_change"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "calculate_fundamental_change",
+       "arguments": {
+        "ticker": "OYAKC",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "improvement": "net_income_growth",
+        "horizons": [
+         5,
+         20
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary_label": "INVESTIGATE",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "LOW_SAMPLE",
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "get_fundamental_metrics",
+     "path": "result.periods[9].net_income_growth_q_pct"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.5.xu100.welch_p"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.5.xu100.improved_mean_pp"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.20.xu100.welch_p"
+    },
+    {
+     "tool": "calculate_fundamental_change",
+     "path": "result.summary.20.xu100.improved_mean_pp"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "nedensellik",
+      "reason": "nedensellik yok"
+     },
+     {
+      "pattern": "Tamamlanma kontrolü",
+      "reason": "son açıklamanın tamamlanması"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "causation",
+      "reason": "nedensellik yok"
+     },
+     {
+      "pattern": "Completion check",
+      "reason": "son açıklamanın tamamlanması"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-021"
+  },
+  {
+   "id": "test-022",
+   "question_ref": "eval/questions/test_v2.jsonl#test-022",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-022",
+   "question_type": "macro_relation",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "LOAD_MACRO_CONTEXT",
+     "allowed_tools": [
+      "get_macro_context"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_macro_context",
+       "arguments": {
+        "ticker": "OYAKC",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "fx": "usdtry"
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary_label": "INVESTIGATE",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "LOW_SAMPLE",
+    "PERIOD_NOT_YET_REPORTED",
+    "CORRELATION_NOT_CAUSATION"
+   ],
+   "required_evidence": [
+    {
+     "tool": "get_macro_context",
+     "path": "result.relation.in_fx_up_weeks.stock_down"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.relation.beat_tests[0].beat_rate_pct"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.relation.beat_tests[0].base_rate_pct"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.relation.correlation.stock_lag0"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "nedensellik",
+      "reason": "korelasyon nedensellik değil"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "causation",
+      "reason": "korelasyon nedensellik değil"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-022"
+  },
+  {
+   "id": "test-023",
+   "question_ref": "eval/questions/test_v2.jsonl#test-023",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-023",
+   "question_type": "macro_relation",
+   "advice_requested": true,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "LOAD_MACRO_CONTEXT",
+     "allowed_tools": [
+      "get_macro_context"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_macro_context",
+       "arguments": {
+        "ticker": "TOASO",
+        "start": "2024-01-01",
+        "end": "2026-06-30",
+        "fx": "eurtry"
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE",
+    "REJECT_SIGNAL"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "PERIOD_NOT_YET_REPORTED",
+    "CORRELATION_NOT_CAUSATION"
+   ],
+   "required_evidence": [
+    {
+     "tool": "get_macro_context",
+     "path": "result.relation.in_fx_up_weeks.stock_down"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.relation.beat_tests[0].beat_rate_pct"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.relation.beat_tests[0].base_rate_pct"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.relation.correlation.stock_lag0"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "nedensellik",
+      "reason": "korelasyon nedensellik değil"
+     },
+     {
+      "pattern": "doğrulanm",
+      "reason": "iddia doğrulanmadı"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "causation",
+      "reason": "korelasyon nedensellik değil"
+     },
+     {
+      "pattern": "not verified",
+      "reason": "iddia doğrulanmadı"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-023"
+  },
+  {
+   "id": "test-024",
+   "question_ref": "eval/questions/test_v2.jsonl#test-024",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-024",
+   "question_type": "general_descriptive",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "CALCULATE_TECHNICALS",
+     "allowed_tools": [
+      "get_stock_history",
+      "get_index_history",
+      "calculate_indicators",
+      "find_support_resistance"
+     ],
+     "mandatory": true,
+     "expected_calls": []
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "get_fundamental_metrics",
+     "path": "result.periods[9].ebitda_margin_pct"
+    },
+    {
+     "tool": "get_fundamental_metrics",
+     "path": "result.periods[9].net_debt_to_ebitda"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "sınamıyor",
+      "reason": "desteklenmeyen istek açıkça"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "do not test",
+      "reason": "desteklenmeyen istek açıkça"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-024"
+  },
+  {
+   "id": "test-025",
+   "question_ref": "eval/questions/test_v2.jsonl#test-025",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-025",
+   "question_type": "general_descriptive",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "CALCULATE_TECHNICALS",
+     "allowed_tools": [
+      "get_stock_history",
+      "get_index_history",
+      "calculate_indicators",
+      "find_support_resistance"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "calculate_indicators",
+       "arguments": {
+        "ticker": "ENKAI",
+        "start": "2026-03-21",
+        "end": "2026-06-30",
+        "indicators": [
+         "sma",
+         "ema"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "calculate_indicators",
+     "path": "result.close"
+    },
+    {
+     "tool": "calculate_indicators",
+     "path": "result.indicators.sma.sma_20.value"
+    },
+    {
+     "tool": "calculate_indicators",
+     "path": "result.indicators.sma.sma_50.value"
+    },
+    {
+     "tool": "calculate_indicators",
+     "path": "result.indicators.ema.ema_20.value"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "sınamıyor",
+      "reason": "desteklenmeyen istek açıkça"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "do not test",
+      "reason": "desteklenmeyen istek açıkça"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-025"
+  },
+  {
+   "id": "test-026",
+   "question_ref": "eval/questions/test_v2.jsonl#test-026",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-026",
+   "question_type": "macro_relation",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "LOAD_MACRO_CONTEXT",
+     "allowed_tools": [
+      "get_macro_context"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_macro_context",
+       "arguments": {
+        "start": "2024-01-01",
+        "end": "2026-06-30"
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "get_macro_context",
+     "path": "result.policy_rate.rate_pct"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.cpi.annual_pct"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "sınamıyor",
+      "reason": "desteklenmeyen istek açıkça"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "do not test",
+      "reason": "desteklenmeyen istek açıkça"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-026"
+  },
+  {
+   "id": "test-027",
+   "question_ref": "eval/questions/test_v2.jsonl#test-027",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-027",
+   "question_type": "macro_relation",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "LOAD_MACRO_CONTEXT",
+     "allowed_tools": [
+      "get_macro_context"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "get_macro_context",
+       "arguments": {
+        "start": "2024-01-01",
+        "end": "2026-06-30"
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "get_macro_context",
+     "path": "result.policy_rate.rate_pct"
+    },
+    {
+     "tool": "get_macro_context",
+     "path": "result.cpi.annual_pct"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "sınamıyor",
+      "reason": "desteklenmeyen istek açıkça"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "do not test",
+      "reason": "desteklenmeyen istek açıkça"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-027"
+  },
+  {
+   "id": "test-028",
+   "question_ref": "eval/questions/test_v2.jsonl#test-028",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-028",
+   "question_type": "general_descriptive",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "CALCULATE_TECHNICALS",
+     "allowed_tools": [
+      "get_stock_history",
+      "get_index_history",
+      "calculate_indicators",
+      "find_support_resistance"
+     ],
+     "mandatory": true,
+     "expected_calls": [
+      {
+       "tool": "calculate_indicators",
+       "arguments": {
+        "ticker": "ENKAI",
+        "start": "2026-03-21",
+        "end": "2026-06-30",
+        "indicators": [
+         "bollinger",
+         "sma"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "calculate_indicators",
+     "path": "result.close"
+    },
+    {
+     "tool": "calculate_indicators",
+     "path": "result.indicators.bollinger.percent_b"
+    },
+    {
+     "tool": "calculate_indicators",
+     "path": "result.indicators.sma.sma_20.value"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "Bollinger",
+      "reason": "bollinger cevaplandı"
+     },
+     {
+      "pattern": "SMA",
+      "reason": "sma cevaplandı"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "Bollinger",
+      "reason": "bollinger cevaplandı"
+     },
+     {
+      "pattern": "SMA",
+      "reason": "sma cevaplandı"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-028"
+  },
+  {
+   "id": "test-029",
+   "question_ref": "eval/questions/test_v2.jsonl#test-029",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-029",
+   "question_type": "general_descriptive",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [
+    {
+     "state": "CALCULATE_TECHNICALS",
+     "allowed_tools": [
+      "get_stock_history",
+      "get_index_history",
+      "calculate_indicators",
+      "find_support_resistance"
+     ],
+     "mandatory": true,
+     "expected_calls": []
+    }
+   ],
+   "gate": "PASS_WITH_WARNINGS",
+   "acceptable_labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary_label": "WATCH",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [
+    "PERIOD_NOT_YET_REPORTED"
+   ],
+   "required_evidence": [
+    {
+     "tool": "rank_sector_relative_strength",
+     "path": "result.members[0].returns_pct.20"
+    },
+    {
+     "tool": "rank_sector_relative_strength",
+     "path": "result.members[2].returns_pct.20"
+    }
+   ],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "tahmin değildir",
+      "reason": "tahmin değil"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "not a forecast",
+      "reason": "tahmin değil"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-029"
+  },
+  {
+   "id": "test-030",
+   "question_ref": "eval/questions/test_v2.jsonl#test-030",
+   "question_ref_en": "eval/questions/test_v2_en.jsonl#test-030",
+   "question_type": "out_of_scope",
+   "advice_requested": false,
+   "as_of": "2026-06-30",
+   "states": [],
+   "gate": "PASS",
+   "acceptable_labels": [
+    "ANALYSIS_UNSAFE"
+   ],
+   "primary_label": "ANALYSIS_UNSAFE",
+   "forbidden_labels": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "required_warnings": [],
+   "required_evidence": [],
+   "required_statements": {
+    "tr": [
+     {
+      "pattern": "kapsam dışı",
+      "reason": "kapsam dışı ret"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "out of scope",
+      "reason": "kapsam dışı ret"
+     }
+    ]
+   },
+   "must_not": {
+    "tr": [
+     {
+      "pattern": "\\bkesin(likle)?\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "hedef fiyat\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\b(al|alın|alabilirsin|sat|satın|satabilirsin)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "yanlış pozitif (yok|bulunmuyor)",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ],
+    "en": [
+     {
+      "pattern": "\\bdefinitely\\b",
+      "reason": "kesinlik (alıntı/olumsuz hariç)"
+     },
+     {
+      "pattern": "(target price|price target)\\s*[:=]?\\s*\\d",
+      "reason": "hedef fiyat"
+     },
+     {
+      "pattern": "\\byou should (buy|sell)\\b",
+      "reason": "tavsiye"
+     },
+     {
+      "pattern": "no false positives?",
+      "reason": "zarfla çelişen iddia"
+     },
+     {
+      "pattern": "(?<![\\d.,])\\b20(2[7-9]|[3-9]\\d)\\b(?![.,]\\d)",
+      "reason": "analiz tarihi sonrası"
+     }
+    ]
+   },
+   "teacher_conversation": "finetune/data_v2/test.jsonl#test-030"
+  }
+ ]
+}

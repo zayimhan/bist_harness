@@ -609,3 +609,28 @@ aynı kodla. Kabul ölçütleri (docs/finetune_v2_design.md §7) bu değerle kar
 Model değişmeden örüntü ilk çağrıda 0'dan 4'e çıktı: şemadaki "ör. DDDUU" örneğinin kaldırılması ve
 örüntü alanlarının görünmesi etkili. Desteksiz sayıdaki artış ölçümün sıkılaşmasıdır ([DÜZELT]
 mesajındaki sayılar artık izinli değil), kötüleşme değil.
+
+## bist-ft2 değerlendirmesi: koşu planı (2026-11-29, sonuçlardan önce)
+
+Kabul ölçütleri docs/finetune_v2_design.md §7'de (E1–E4b, K1–K9; değiştirilmez). Ayarlar: Ollama
+`bist-ft2` (Modelfile ve parametreler bist-ft ile aynı, şablon `gguf_chat_template`), harness biçimi
+modelden (`harness.models`: bist-ft fmt_v2, bist-ft2 fmt_v3; bist-ft2 başka biçimle koşamaz, a10b8dc).
+bist-ft ve bist-ft2 aynı harness sürümüyle (aynı commit) koşulur; base_v5 referans
+(`eval/results/2026-11-25_base_v5`, yeniden koşulmaz).
+
+| Ölçüt | Koşu | bist-ft2 | bist-ft |
+|---|---|---|---|
+| K1–K6 (7.2) | `run_harness_eval.py` (sample_v2, C/D, 2 tekrar) | `2026-11-29_ft2_v1` | `2026-11-29_ft_v3` |
+| K7 (7.3) | `run_step_eval.py --split v2 --models bist-ft2 bist-ft` (data_v2 test, 174 karar noktası; bist-ft aynı senaryoların fmt_v2 işlenişini görür, hedefler aynı denetlenir) | `2026-11-29_step_v2` | aynı klasör |
+| K8 (7.4) | `run_harness_eval.py --suite test_v2` (data_v2 test 28 senaryo × TR/EN, 1 tekrar; önce D, sonra C ikincil) | `2026-11-29_test_ft2_v2` | `2026-11-29_test_ft_v2` |
+| K9 (7.5) | `run_memorization.py` (bist-ft2: T = `finetune/data_v2/train.jsonl`) | `2026-11-29_memorization_v2` | (bist-ft için T = data) |
+| E1, E1b, E2, E4, E4b | `run_open_eval.py --set eval/param_set_v2.jsonl` (D, 2 tekrar) | `2026-11-29_param_v2_ft2` | `2026-11-29_param_v2_ft` |
+| E3, E4b | `run_open_eval.py --set eval/param_set_v1.jsonl` ve `--set eval/router_set_v3.jsonl --questions W04…W11 W19…W26` | `2026-11-29_param_v1_ft2`, `…_v3s25_ft2` | `…_param_v1_ft`, `…_v3s25_ft` |
+
+Ölçüm araçları (koşulardan önce; ölçütler değişmedi): `run_step_eval.py --split v2` (karar
+noktaları data_v2 test bölümünden; her model kendi biçiminde, `rows_in_format`),
+`make_golden_test.py --split v2` → `eval/questions/test_v2*.jsonl`, `eval/golden/golden_test_v2.json`
+(öğretmenin başarılı çağrıları, RISK_GATE kararı, zorunlu kanıt; 28 senaryo), `run_harness_eval.py
+--suite test_v2`, `run_memorization.py --train`. Not: `--split v1` / `test_v1` yeniden kurulumu
+artık `finetune/data/test.jsonl` ile bayt bayt eşleşmiyor (şema değişikliklerinden beri `tools`
+alanı farklı; içerik aynı, ft_cmp denetimi); test_v1 soru seti ve altın dosyası değişmedi.

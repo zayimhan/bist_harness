@@ -84,12 +84,15 @@ def main() -> int:
     parser.add_argument("--runs", nargs="+", type=Path, required=True)
     parser.add_argument("--models", nargs="*", default=[],
                         help="koşu başına model adı (raw'da yoksa)")  # fmt: skip
+    parser.add_argument("--train", type=Path, default=TRAIN,
+                        help="T'nin eğitim bölümü (bist-ft2: data_v2/train.jsonl)")  # fmt: skip
     args = parser.parse_args()
-    t = train_numbers()
+    t = train_numbers(args.train)
     lines = [
         f"# {args.out.name}: ezber ölçüsü (K9)",
         "",
-        f"T: `finetune/data/train.jsonl` hedef turlarındaki sayılar, {len(t)} farklı değer "
+        f"T: `{args.train.relative_to(ROOT).as_posix()}` hedef turlarındaki sayılar, "
+        f"{len(t)} farklı değer "
         "(4 anlamlı basamak, işaretsiz). Ezber oranı = desteksiz sayılardan T'de olanlar. Tanım: "
         '`eval/run_memorization.py`, docs/evaluation.md "Faz 7".',
         "",

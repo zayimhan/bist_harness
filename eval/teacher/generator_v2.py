@@ -462,9 +462,11 @@ def answer_fn(p: ParamsV2, sink: dict | None = None):
     return make
 
 
-def run(p: ParamsV2, sid: str = "gen2") -> dict:
+def run(p: ParamsV2, sid: str = "gen2", fmt: str = FMT) -> dict:
+    """Konuşma (varsayılan fmt_v3). `fmt`: aynı senaryonun başka biçimde işlenmesi (ör. bist-ft'nin
+    fmt_v2'siyle ayrılmış test ölçümü); karar noktaları ve hedefler biçimden bağımsızdır."""
     sink: dict = {}
-    conv = teacher.run(build(p, sid), answer_fn(p, sink), fmt=FMT)
+    conv = teacher.run(build(p, sid), answer_fn(p, sink), fmt=fmt)
     return {**conv, "_spec": sink.get("spec")}
 
 

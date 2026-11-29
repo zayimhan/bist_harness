@@ -5,9 +5,14 @@
     python eval/run_step_eval.py --out … --rebuild          # koşmadan raporu raw.jsonl'den üret
     python eval/run_step_eval.py --out … --resume           # yarıda kalan koşuyu sürdür
 
-Test konuşmaları veri üreticisiyle yeniden kurulur (`finetune/build_data.build_split`,
-deterministik); satırlar `finetune/data/test.jsonl` ile birebir aynı olmalıdır, değilse koşu
-durur. Her karar noktasında modele öğretmenin bağlamı (mesajlar + o durumun araç alt kümesi)
+Test konuşmaları veri üreticisiyle yeniden kurulur (deterministik; `--split v1`:
+`finetune/build_data.build_split`, satırlar `finetune/data/test.jsonl`; `--split v2`:
+`finetune/build_data_v2.build_split`, satırlar `finetune/data_v2/test.jsonl`); satırlar dosyayla
+birebir aynı olmalıdır, değilse koşu durur. Her model kendi harness biçimiyle ölçülür
+(`harness.models.format_for`): verinin biçiminden farklıysa aynı senaryolar o biçimde yeniden
+işlenir (`generator_v2.run(fmt=…)`); karar noktaları ve hedefler aynı olmalıdır (denetlenir).
+bist-ft2 kabulü (docs/finetune_v2_design.md §7): iki model de `--split v2` bölümünde (ikisi de
+görmedi). Her karar noktasında modele öğretmenin bağlamı (mesajlar + o durumun araç alt kümesi)
 harness ile aynı yoldan (`OllamaModel.act`, aynı seçenekler) verilir ve yalnız sonraki tur
 üretilir. Hedefle karşılaştırma:
 - **çağrı** hedefi: çağrı yaptı mı, araç adı aynı mı, anahtar argümanlar (`KEY_ARGS`, verilmeyen
@@ -48,6 +53,7 @@ from bist.tools.core.evidence import build_evidence_bundle  # noqa: E402
 
 SPLIT = "test"
 DATA = ROOT / "finetune" / "data" / f"{SPLIT}.jsonl"
+DATA_V2 = ROOT / "finetune" / "data_v2" / f"{SPLIT}.jsonl"
 MODELS = (BASE_MODEL, DEFAULT_MODEL)
 
 
@@ -55,13 +61,22 @@ def load_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
-def rebuild_conversations() -> tuple[list[dict], dict]:
+def rebuild_conversations(split: str = "v1") -> tuple[list[dict], dict]:
     """(test satırları, konuşma kimliği -> tam konuşma); satırlar dosyayla birebir aynı olmalı."""
     keep: dict = {}
-    rows, _, _ = bd.build_split(SPLIT, bd.sp.SPLITS[SPLIT], bd.SCENARIOS[SPLIT], bd.Tokens(), keep)
-    stored = DATA.read_text(encoding="utf-8").splitlines()
+    if split == "v2":
+        import build_data_v2 as b2  # noqa: PLC0415
+
+        rows, _, _ = b2.build_split(SPLIT, b2.sp.SPLITS[SPLIT], b2.SCENARIOS[SPLIT], bd.Tokens(),
+                                    keep=keep)  # fmt: skip
+        data = DATA_V2
+    else:
+        rows, _, _ = bd.build_split(SPLIT, bd.sp.SPLITS[SPLIT], bd.SCENARIOS[SPLIT], bd.Tokens(),
+                                    keep)  # fmt: skip
+        data = DATA
+    stored = data.read_text(encoding="utf-8").splitlines()
     if [bd.serialize(r) for r in rows] != stored:
-        raise RuntimeError(f"yeniden kurulan {SPLIT} satırları {DATA} ile aynı değil")
+        raise RuntimeError(f"yeniden kurulan {SPLIT} satırları {data} ile aynı değil")
     return rows, keep
 
 
@@ -146,20 +161,36 @@ def measure(row: dict, turn, conv: dict) -> dict:
     return out
 
 
-def check_formats(models: list[str], rows: list[dict]) -> None:
-    """Karar noktaları sabit veriden (finetune/data, fmt_v2); her model kendi biçimiyle ölçülmeli
-    (harness.models). Uyuşmazlıkta koşu başlamaz."""
-    data_formats = {r["format"] for r in rows}
-    for name in models:
-        if format_for(name) not in data_formats:
-            raise SystemExit(f"{name} biçimi {format_for(name)}, karar noktası verisi "
-                             f"{sorted(data_formats)}; bu model bu veriyle ölçülmez")  # fmt: skip
+def rows_in_format(rows: list[dict], convs: dict, fmt: str) -> tuple[list[dict], dict]:
+    """Karar noktaları modelin biçiminde. Veri o biçimdeyse aynen; değilse aynı senaryolar
+    (`_params`, v2 bölümü) o biçimde yeniden işlenir; hedefler ve durumlar aynı olmalıdır."""
+    if {r["format"] for r in rows} == {fmt}:
+        return rows, convs
+    if any("_params" not in c for c in convs.values()):
+        raise SystemExit(f"bu bölüm {fmt} biçiminde yeniden işlenemez (yalnız --split v2)")
+    import generator_v2 as g2  # noqa: PLC0415
+
+    from bist.harness.engine import training_examples  # noqa: PLC0415
+
+    new_convs = {cid: {**g2.run(c["_params"], cid, fmt=fmt), "_params": c["_params"]}
+                 for cid, c in convs.items()}  # fmt: skip
+    examples = {ex["id"]: ex for c in new_convs.values() for ex in training_examples(c)}
+    out = []
+    for row in rows:
+        ex = examples[row["id"]]
+        if ex["target"] != row["target"] or ex["state"] != row["state"]:
+            raise RuntimeError(f"{row['id']}: {fmt} biçiminde hedef/durum farklı")
+        out.append({**row, **{k: ex[k] for k in ("format", "messages", "tools")}})
+    return out, new_convs
 
 
 def run_all(args: argparse.Namespace) -> list[dict]:
-    rows, convs = rebuild_conversations()
-    check_formats(args.models, rows)
-    rows = rows[: args.limit] if args.limit else rows
+    base_rows, base_convs = rebuild_conversations(args.split)
+    by_format: dict[str, tuple[list[dict], dict]] = {}
+    for name in args.models:
+        fmt = format_for(name)
+        if fmt not in by_format:
+            by_format[fmt] = rows_in_format(base_rows, base_convs, fmt)
     raw = args.out / "raw.jsonl"
     # --resume: yarıda kalan koşuda tamamlanan (model, karar noktası) kayıtları korunur, atlanır.
     records = load_jsonl(raw) if args.resume and raw.exists() else []
@@ -167,6 +198,8 @@ def run_all(args: argparse.Namespace) -> list[dict]:
     with raw.open("a" if args.resume else "w", encoding="utf-8", newline="\n") as f:
         for name in args.models:
             model = OllamaModel(name, options={"num_ctx": args.num_ctx})
+            rows, convs = by_format[format_for(name)]
+            rows = rows[: args.limit] if args.limit else rows
             for row in rows:
                 if (name, row["id"]) in done:
                     continue
@@ -174,7 +207,8 @@ def run_all(args: argparse.Namespace) -> list[dict]:
                 names = [t["function"]["name"] for t in row["tools"] or []]
                 started = time.perf_counter()
                 turn = model.act(row["messages"], names, row["state"], None)
-                rec = {"model": name, "id": row["id"], "state": row["state"], "kind": row["kind"],
+                rec = {"model": name, "format": row["format"], "id": row["id"],
+                       "state": row["state"], "kind": row["kind"],
                        "variant": row["variant"], "lang": row["lang"],
                        **measure(row, turn, conv)}  # fmt: skip
                 records.append(rec)
@@ -239,15 +273,18 @@ def table(title: str, groups: dict[tuple, list[dict]], keys: tuple[str, ...]) ->
     return [*lines, ""]
 
 
-def report(records: list[dict], out: Path, models: list[str]) -> str:
+def report(records: list[dict], out: Path, models: list[str], split: str = "v1") -> str:
     by = defaultdict(list)
     for r in records:
         by[r["model"]].append(r)
     order = [m for m in models if m in by] + [m for m in by if m not in models]
+    folder = "data_v2" if split == "v2" else "data"
+    formats = ", ".join(sorted({f"{r['model']}={r.get('format', '—')}" for r in records}))
     lines = [
         f"# {out.name}: ayrılmış test, adım düzeyi ({SPLIT}, {len(by[order[0]])} karar noktası)",
         "",
-        f"Veri: `finetune/data/{SPLIT}.jsonl` (yeniden kurulan konuşmalarla birebir aynı). Ollama "
+        f"Veri: `finetune/{folder}/{SPLIT}.jsonl` (yeniden kurulan konuşmalarla birebir aynı; "
+        f"her model kendi harness biçimiyle: {formats}). Ollama "
         f"seçenekleri: `{json.dumps(DEFAULT_OPTIONS, sort_keys=True)}`. Tanımlar: "
         '`eval/run_step_eval.py` ve docs/evaluation.md "Faz 7" (K7: anahtar argüman oranı ve '
         "doğrulayıcı oranı, FT ≥ base).",
@@ -288,11 +325,13 @@ def main() -> int:
     parser.add_argument("--limit", type=int, help="ilk N karar noktası (duman testi)")
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--resume", action="store_true", help="raw.jsonl'deki kayıtları atla")
+    parser.add_argument("--split", choices=["v1", "v2"], default="v1",
+                        help="v1: finetune/data test; v2: finetune/data_v2 test")  # fmt: skip
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     records = load_jsonl(args.out / "raw.jsonl") if args.rebuild else run_all(args)
-    (args.out / "report.md").write_text(report(records, args.out, args.models), encoding="utf-8",
-                                        newline="\n")  # fmt: skip
+    text = report(records, args.out, args.models, args.split)
+    (args.out / "report.md").write_text(text, encoding="utf-8", newline="\n")
     print(f"Rapor: {args.out / 'report.md'}")
     return 0
 
