@@ -116,12 +116,18 @@ class LargeMoveReversal(_Strict):
     type: Literal["large_move_reversal"]
     threshold_pct: float = Field(default=3.0, ge=0.5, le=20, description="Günlük düşüş eşiği (%).")
     horizons: list[int] = Field(default=[1, 3, 5], min_length=1, max_length=5)
-    primary_horizon: int = Field(default=3, description="stability için ufuk (horizons içinde).")
+    # 2026-11-29: verilmezse 3 ufuklardaysa 3, değilse en küçük ufuk (docs/patterns.md); alan
+    # kompakt şemada gizli, sabit 3 varsayılanı "1 ve 5 gün" sorularında INVALID_PARAMS veriyordu.
+    primary_horizon: int | None = Field(
+        default=None, description="stability için ufuk (horizons içinde)."
+    )
 
     @model_validator(mode="after")
     def _horizons(self) -> LargeMoveReversal:
         if not all(1 <= h <= 20 for h in self.horizons):
             raise ParamError("ufuklar 1-20 işlem günü olmalı", "horizons must be 1-20 trading days")
+        if self.primary_horizon is None:
+            self.primary_horizon = 3 if 3 in self.horizons else min(self.horizons)
         if self.primary_horizon not in self.horizons:
             raise ParamError(
                 "primary_horizon, horizons içinde olmalı", "primary_horizon must be in horizons"

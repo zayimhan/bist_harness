@@ -160,3 +160,21 @@ def test_up_streak_direction_and_default_envelope_unchanged(prices):
     assert inside["direction"] == "up" and inside["expected_direction"] == "down"
     assert inside["binomial_alternative"] == "less"
     assert inside["n_events"] != down["result"]["in_sample"]["n_events"]
+
+
+def test_large_move_primary_horizon_defaults_to_given_horizons(prices):
+    """2026-11-29: primary_horizon verilmezse 3 ufuklardaysa 3, değilse en küçük ufuk."""
+    default = test_weekday_pattern("THYAO", {"type": "large_move_reversal"}, IN)
+    explicit = test_weekday_pattern(
+        "THYAO", {"type": "large_move_reversal", "primary_horizon": 3}, IN
+    )
+    assert to_json(default) == to_json(explicit)  # önceden geçerli çağrı aynı
+    short = test_weekday_pattern(
+        "THYAO", {"type": "large_move_reversal", "threshold_pct": 2, "horizons": [5, 1]}, IN
+    )
+    assert short["gate"] != "ANALYSIS_UNSAFE"
+    assert short["params"]["pattern"]["primary_horizon"] == 1
+    with pytest.raises(Exception, match="primary_horizon"):  # açık ve ufuk dışı: yine geçersiz
+        test_weekday_pattern(
+            "THYAO", {"type": "large_move_reversal", "horizons": [1, 5], "primary_horizon": 3}, IN
+        )
