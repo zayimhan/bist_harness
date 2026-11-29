@@ -141,7 +141,10 @@ def measure(row: dict, turn, conv: dict) -> dict:
         )
         out["exact_args"] = out["same_tool"] and got == dict(want["arguments"])
         # Harness'in çalıştıracağı argümanlar (bağlam çağrısı normalizasyonu, docs/harness.md).
-        spec = next(st for st in PLANS[row["kind"]].states if st.name == row["state"])
+        # Durum önce türün planında, yoksa onu içeren planda (ör. karşılaştırma alt türü:
+        # tür general_descriptive, plan relative_comparison).
+        plans = [PLANS[row["kind"]], *PLANS.values()] if row["kind"] in PLANS else PLANS.values()
+        spec = next(st for plan in plans for st in plan.states if st.name == row["state"])
         run_args, normalized = (
             po.normalize_context(spec, turn.tool, got, row["as_of"]) if turn.tool else (got, None)
         )
