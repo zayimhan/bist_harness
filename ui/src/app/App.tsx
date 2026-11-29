@@ -1,19 +1,20 @@
-// Ana ekran (adım c): soru paneli, canlı akış, sonuç ve kanıt; zarf paneli (CodeBlock).
-import { useCallback, useEffect, useRef, useState } from "react";
+// Uygulama: Soru (canlı akış, sonuç, inceleme), Geçmiş (günlük, replay), Yan yana (iki model).
+import { useCallback, useEffect, useState } from "react";
 
 import { SegmentedControl } from "@/components/atoms/SegmentedControl";
 import CodeBlock from "@/components/primitives/CodeBlock";
 
 import { AppLayout, ErrorNotice } from "../components/custom";
-import { getEnvelope, getHealth, startRun, streamRun } from "../data/api";
-import { applyEvent, emptyLive, type LiveState } from "../data/live";
+import { getEnvelope, getHealth } from "../data/api";
 import type { Health } from "../data/types";
+import ComparePage from "./ComparePage";
 import { HistoryList, SavedAnalysis } from "./HistoryPage";
 import { T } from "./i18n";
 import LiveStream from "./LiveStream";
 import QuestionPanel, { type Options } from "./QuestionPanel";
 import ResultView from "./ResultView";
 import ReviewPanel from "./ReviewPanel";
+import { useRun } from "./useRun";
 
 type Drawer = { eid: string; text: string } | null;
 
@@ -21,11 +22,13 @@ export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [options, setOptions] = useState<Options>({ model: "", setup: "D", asOf: "" });
-  const [live, setLive] = useState<LiveState | null>(null);
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [page, setPage] = useState<string>(T.pageAsk);
   const [opened, setOpened] = useState<string | null>(null);
-  const liveEnvelopes = useRef<Map<string, unknown>>(new Map());
+  const [modelB, setModelB] = useState("");
+  const main = useRun();
+  const runA = useRun();
+  const runB = useRun();
 
   useEffect(() => {
     getHealth()
@@ -34,67 +37,74 @@ export default function App() {
         const usable = h.models.filter((m) => m.format).map((m) => m.name);
         const model = usable.find((n) => n.replace(/:latest$/, "") === h.default_model) ?? usable[0] ?? "";
         setOptions({ model, setup: h.setups.includes("D") ? "D" : h.setups[0], asOf: h.analysis_date });
+        setModelB(usable.find((n) => n !== model) ?? model);
       })
       .catch((e) => setError(String(e)));
   }, []);
 
   const ask = useCallback(
-    async (question: string) => {
+    (question: string) => {
       setError(null);
       setDrawer(null);
-      setPage(T.pageAsk);
-      liveEnvelopes.current = new Map();
-      setLive(emptyLive());
-      try {
-        const { run_id } = await startRun({ question, model: options.model, setup: options.setup, as_of: options.asOf || null });
-        await streamRun(run_id, (event) => {
-          if (event.type === "envelope") liveEnvelopes.current.set(String(event.eid), event.envelope);
-          setLive((s) => (s ? applyEvent(s, event) : s));
-        });
-      } catch (e) {
-        setError(String(e));
-        setLive((s) => (s ? { ...s, running: false } : s));
+      if (page === T.pageCompare) {
+        // İki koşu da hemen gönderilir; sunucu tek GPU için sırayla koşar.
+        runA.run(question, options);
+        runB.run(question, { ...options, model: modelB });
+        return;
       }
+      setPage(T.pageAsk);
+      main.run(question, options);
     },
-    [options],
+    [page, options, modelB, main, runA, runB],
   );
 
-  const openEnvelope = useCallback(
-    async (eid: string) => {
-      const local = page === T.pageAsk ? liveEnvelopes.current.get(eid) : undefined;
-      const aid = page === T.pageAsk ? live?.result?.analysis_id : opened;
-      const envelope = local ?? (aid ? await getEnvelope(aid, eid) : null);
+  const showEnvelope = useCallback(async (load: () => Promise<unknown>, eid: string) => {
+    try {
+      const envelope = await load();
       if (envelope) setDrawer({ eid, text: JSON.stringify(envelope, null, 1) });
-    },
-    [live, page, opened],
-  );
+    } catch (e) {
+      setError(String(e));
+    }
+  }, []);
 
+  const running = !!(main.live?.running || runA.live?.running || runB.live?.running);
+  const pages = [T.pageAsk, T.pageHistory, T.pageCompare];
   return (
     <AppLayout
       header={
         <div className="flex items-baseline gap-3">
           <span className="text-[14px] font-semibold">{T.title}</span>
           <span className="text-[12px] text-ink-3">{T.subtitle}</span>
-          <SegmentedControl className="ml-auto" options={[T.pageAsk, T.pageHistory]} value={page} onChange={(p) => { setPage(p); setDrawer(null); }} />
+          <SegmentedControl className="ml-auto" options={pages} value={page} onChange={(p) => { setPage(p); setDrawer(null); }} />
         </div>
       }
-      left={<QuestionPanel health={health} options={options} onOptions={setOptions} onAsk={ask} running={!!live?.running} />}
+      left={<QuestionPanel health={health} options={options} onOptions={setOptions} onAsk={ask} running={running} />}
       main={
         <>
           {error && <ErrorNotice title={T.error}>{error}</ErrorNotice>}
-          {live?.error && <ErrorNotice title={live.error.error}>{live.error.message}</ErrorNotice>}
+          {page === T.pageAsk && main.live?.error && <ErrorNotice title={main.live.error.error}>{main.live.error.message}</ErrorNotice>}
           {page === T.pageHistory && !opened && <HistoryList onOpen={setOpened} />}
           {page === T.pageHistory && opened && (
-            <SavedAnalysis aid={opened} decisions={health?.review_decisions ?? []} onBack={() => setOpened(null)} onOpenEnvelope={openEnvelope} />
-          )}
-          {page === T.pageAsk && live && <LiveStream live={live} onOpenEnvelope={openEnvelope} />}
-          {page === T.pageAsk && live?.result && <ResultView view={live.result.view} onOpenEnvelope={openEnvelope} />}
-          {page === T.pageAsk && live?.result && (
-            <ReviewPanel
-              aid={live.result.analysis_id}
-              view={live.result.view}
+            <SavedAnalysis
+              aid={opened}
               decisions={health?.review_decisions ?? []}
-              onUpdated={(view) => setLive((s) => (s?.result ? { ...s, result: { ...s.result, view } } : s))}
+              onBack={() => setOpened(null)}
+              onOpenEnvelope={(eid) => showEnvelope(() => getEnvelope(opened, eid), eid)}
+            />
+          )}
+          {page === T.pageCompare && (
+            <ComparePage health={health} modelA={options.model} modelB={modelB} onModelB={setModelB} runA={runA} runB={runB} onOpenEnvelope={showEnvelope} />
+          )}
+          {page === T.pageAsk && main.live && <LiveStream live={main.live} onOpenEnvelope={(eid) => showEnvelope(() => main.envelope(eid), eid)} />}
+          {page === T.pageAsk && main.live?.result && (
+            <ResultView view={main.live.result.view} onOpenEnvelope={(eid) => showEnvelope(() => main.envelope(eid), eid)} />
+          )}
+          {page === T.pageAsk && main.live?.result && (
+            <ReviewPanel
+              aid={main.live.result.analysis_id}
+              view={main.live.result.view}
+              decisions={health?.review_decisions ?? []}
+              onUpdated={(view) => main.setLive((s) => (s?.result ? { ...s, result: { ...s.result, view } } : s))}
             />
           )}
           {drawer && (

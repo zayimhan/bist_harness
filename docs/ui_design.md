@@ -341,3 +341,8 @@ Toplam yaklaşık 12 saat çalışma; her commit öncesi `ruff format . ; ruff c
   veri katmanı (`view.analysis_view`) veri düşürmeden geçer; görünüm şeması fmt_v2 = fmt_v3;
   bilinmeyen alan/mesaj/teslim türü genel görünüme düşer; ön yüz veri katmanı (`ui/src/data/live.ts`,
   `node --experimental-strip-types ui/scripts/contract.mjs`) tüm görünümleri işler (node yoksa atlanır).
+- **(g)** Yan yana (`ui/src/app/ComparePage.tsx`, `useRun.ts`): soldaki panelden sorulan soru soldaki
+  modelle ve seçilen ikinci modelle (SegmentedControl; liste Ollama + `harness.models`'tan) koşar;
+  iki koşu da `/api/runs`'a hemen gönderilir, sunucu kilidi tek GPU için sırayla çalıştırır; her
+  koşu ayrı karar günlüğü. Sütunlar ana ekranın bileşenleri (yeni bileşen yok). Elle: bist-ft ve
+  temel model aynı soruda (temel model RUN_BACKTEST'i tamamlayamadı, şablon cevabı göründü).
