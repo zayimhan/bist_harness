@@ -134,12 +134,19 @@ def _matches(values: np.ndarray, signs: str) -> np.ndarray:
     return ok
 
 
+def outcome_columns(signs: str, condition_days: int) -> list[int]:
+    """Sonuca giren günler: koşuldan sonraki U/D işaretli günler (A sonuca dahil değil)."""
+    return [i for i in range(condition_days, len(signs)) if signs[i] != "A"]
+
+
 def week_sequence(weeks: pd.DataFrame, signs: str, condition_days: int) -> dict:
-    """Koşul (ilk k gün) gerçekleşen haftalarda kalan günlerin bileşik getirisi."""
+    """Koşul (ilk k gün) gerçekleşen haftalarda sonuç günlerinin (k'dan sonraki U/D günleri)
+    bileşik getirisi; A günleri sonuca girmez (docs/patterns.md)."""
     values = weeks.to_numpy(dtype=float).reshape(len(weeks), len(WEEKDAYS))
     outcome_signs = signs[condition_days:]
     condition = _matches(values[:, :condition_days], signs[:condition_days])
-    outcome = pd.Series(np.prod(1 + values[:, condition_days:], axis=1) - 1, index=weeks.index)
+    cols = outcome_columns(signs, condition_days)
+    outcome = pd.Series(np.prod(1 + values[:, cols], axis=1) - 1, index=weeks.index)
     full = condition & _matches(values[:, condition_days:], outcome_signs)
     ups, downs = outcome_signs.count("U"), outcome_signs.count("D")
     direction = 1 if ups and not downs else -1 if downs and not ups else 0

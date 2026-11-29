@@ -98,3 +98,16 @@ def test_up_streak_events_and_expected_fall():
     assert study["conditional"]["mean"] == pytest.approx(1.01 * 0.98 - 1)
     with pytest.raises(ValueError):
         cp.streak_events(returns, 3, "sideways")
+
+
+def test_week_sequence_outcome_excludes_a_days():
+    weeks = pd.DataFrame(
+        [[0.01, -0.02, 0.05, 0.05, 0.05]] * 4 + [[-0.01, 0.01, -0.03, 0.0, 0.0]] * 4,
+        columns=cp.WEEKDAYS,
+    )
+    assert cp.outcome_columns("UDAAA", 1) == [1] and cp.outcome_columns("DDDUU", 3) == [3, 4]
+    result = cp.week_sequence(weeks, "UDAAA", 1)
+    assert result["n_condition"] == 4 and result["n_full_pattern"] == 4
+    assert result["conditional"]["mean"] == pytest.approx(-0.02)  # yalnız Salı, A günleri yok
+    assert result["unconditional"]["mean"] == pytest.approx((4 * -0.02 + 4 * 0.01) / 8)
+    assert result["expected_direction"] == -1

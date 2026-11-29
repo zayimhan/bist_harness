@@ -127,7 +127,7 @@
     "test_weekday_pattern"
    ],
    "context_tokens": 657,
-   "schema_tokens": 537
+   "schema_tokens": 543
   },
   {
    "index": 7,
@@ -137,7 +137,7 @@
     "test_weekday_pattern"
    ],
    "context_tokens": 991,
-   "schema_tokens": 537
+   "schema_tokens": 543
   },
   {
    "index": 10,

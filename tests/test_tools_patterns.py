@@ -130,6 +130,7 @@ def test_parameter_validation(prices):
     bad = [
         {"pattern": {"type": "week_sequence", "signs": "DDXUU"}},
         {"pattern": {"type": "week_sequence", "signs": "DDDDD"}},  # koşul tüm hafta
+        {"pattern": {"type": "week_sequence", "signs": "UAAAA"}},  # U/D sonuç günü yok
         {"pattern": {"type": "fibonacci"}},
         {"pattern": "weekday_effect", "in_sample": {"start": "2025-01-01", "end": "2024-01-01"}},
         {
@@ -178,3 +179,13 @@ def test_large_move_primary_horizon_defaults_to_given_horizons(prices):
         test_weekday_pattern(
             "THYAO", {"type": "large_move_reversal", "horizons": [1, 5], "primary_horizon": 3}, IN
         )
+
+
+def test_week_sequence_a_days_not_in_outcome(prices):
+    """A (fark etmez) günleri sonuca girmez: UDAAA sonucu yalnız Salı (docs/patterns.md)."""
+    env = test_weekday_pattern("THYAO", {"type": "week_sequence", "signs": "UDAAA"}, IN)
+    ins = env["result"]["in_sample"]
+    assert ins["condition_days"] == ["Pzt"] and ins["outcome_days"] == ["Sal"]
+    assert ins["outcome_signs"] == "DAAA" and ins["binomial_alternative"] == "less"
+    env = test_weekday_pattern("THYAO", {"type": "week_sequence", "signs": "DAAAU"}, IN)
+    assert env["result"]["in_sample"]["outcome_days"] == ["Cum"]

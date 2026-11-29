@@ -68,7 +68,10 @@ class WeekdayEffect(_Strict):
 
 class WeekSequence(_Strict):
     type: Literal["week_sequence"]
-    signs: str = Field(description="Pzt..Cum işaretleri: U (yükseliş), D (düşüş), A (fark etmez).")
+    signs: str = Field(
+        description="Pzt..Cum işaretleri: U (yükseliş), D (düşüş), "
+        "A (fark etmez, sonuca dahil değil)."
+    )
     condition_days: int | None = Field(
         default=None, ge=1, le=4, description="Koşul gün sayısı; verilmezse baştaki aynı blok."
     )
@@ -90,6 +93,11 @@ class WeekSequence(_Strict):
             raise ParamError(
                 "koşul tüm haftayı kapsıyor; condition_days 1-4 verilmeli",
                 "the condition covers the whole week; give condition_days 1-4",
+            )
+        if not cp.outcome_columns(self.signs, k):
+            raise ParamError(
+                "koşuldan sonra U/D işaretli sonuç günü yok (A sonuca dahil değil)",
+                "no U/D outcome day after the condition (A is not part of the outcome)",
             )
         return k
 
@@ -255,7 +263,7 @@ def _evaluate(pattern, returns, calendar, start, end, cost) -> tuple[dict, Any, 
             "condition_signs": pattern.signs[:k],
             "outcome_signs": pattern.signs[k:],
             "condition_days": list(cp.WEEKDAYS[:k]),
-            "outcome_days": list(cp.WEEKDAYS[k:]),
+            "outcome_days": [cp.WEEKDAYS[i] for i in cp.outcome_columns(pattern.signs, k)],
             "n_condition": result["n_condition"],
             "n_full_pattern": result["n_full_pattern"],
         } | comparison
