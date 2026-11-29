@@ -267,6 +267,11 @@ kesişimi): beklenen gerekçeli INVESTIGATE/ANALYSIS_UNSAFE.
   `gguf_chat_template`; parametreler bist-ft ile birebir (temperature 0, top_k 1, seed 42, num_ctx
   16384, repeat_penalty 1, stop `<|im_start|>` / `<|im_end|>`); Modelfile bist-ft'ninkinden yalnız
   `FROM` satırında farklı.
+- **FT şablon testi (2026-11-30, `finetune/template_check_ft2/report.json`, ok):** altın S1 (TR, EN; 10
+  karar noktası) + `finetune/data_v2/test.jsonl`'den her alt tür × durum × dil için bir satır (92
+  karar noktası, fmt_v3). Hepsinde HF render = Jinja (GGUF) render, HF token = Ollama chat = Ollama
+  raw `prompt_eval_count` = verideki `prompt_tokens`, eğitim öneki = çıkarım öneki. Açgözlü çıktı
+  eşitliği (bilgi; araç çağrısında llama.cpp kısıtlı çözümleme): 67/92 satır, 10/10 altın.
 
 ## 7. bist-ft2 kabul ölçütleri (kullanıcı onayı 2026-11-28; sonuçlardan önce commit'lendi)
 
