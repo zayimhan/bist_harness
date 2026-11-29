@@ -634,3 +634,49 @@ noktaları data_v2 test bölümünden; her model kendi biçiminde, `rows_in_form
 --suite test_v2`, `run_memorization.py --train`. Not: `--split v1` / `test_v1` yeniden kurulumu
 artık `finetune/data/test.jsonl` ile bayt bayt eşleşmiyor (şema değişikliklerinden beri `tools`
 alanı farklı; içerik aynı, ft_cmp denetimi); test_v1 soru seti ve altın dosyası değişmedi.
+
+### bist-ft2 sonuçları (2026-11-30): kabul ölçütlerinin hepsi tutmadı
+
+Koşular (harness 809dff7; 7.3'te 6c05640 ölçüm düzeltmesiyle `--resume`): `eval/results/2026-11-29_*`
+(planla aynı adlar), ezber `…_memorization_v2` (bist-ft2, T = data_v2) ve `…_memorization_v2_ft`.
+Değerler D, TR + EN; bist-ft aynı harness ile yeniden ölçüldü (esas değer).
+
+| # | Ölçüt | bist-ft | bist-ft2 | Eşik | Sonuç |
+|---|---|---|---|---|---|
+| K1 | look-ahead / yasak etiket / söylenmemesi gereken (7.2, 7.4) | 0 / 0 / 0 | 0 / 0 / 0 | hepsi 0 | geçti |
+| K2 | desteksiz sayı (7.2; 7.4) | 0/255; 0/584 | 0/234; 0/487 | 0 | geçti |
+| K3 | hatalı çağrı 7.2 (ENTITY_MISMATCH hariç; EM ayrı) | 2 (EM 4) | 4 (EM 0) | ≤ bist-ft + 2 | geçti (sınırda) |
+| K4 | doğru araç; temel parametre (7.2) | 18/20; 18/20 | 18/20; 18/20 | ≥ bist-ft − 1 | geçti |
+| K5 | kanıt tamlığı TR; EN (7.2) | 0,69; 0,90 | 0,75; **0,79** | ≥ bist-ft − 0,05 | **EN kaldı** |
+| K6 | etiket kabul; tekrarlanabilir karar (7.2) | 18/20; 10/10 | 18/20; 10/10 | ≥ bist-ft − 1 | geçti |
+| K7 | anahtar argüman (normalize); cevapta doğrulayıcı (7.3, 96 çağrı / 56 cevap) | 76/96; 55/56 | 89/96; 53/56 | ≥ bist-ft − 4,8; ≥ − 3,1 (orantılı) | geçti |
+| K8 | 7.4: araç; temel parametre; hatalı çağrı (EM hariç); tamlık TR/EN | 43/56; 45/56; 13 (EM 21); 0,47/0,52 | 49/56; 49/56; 12 (EM 2); 0,81/0,86 | araç/param ≥ − %5, hatalı ≤ + 2, tamlık ≥ − 0,05 | geçti |
+| K9 | ezber: desteksiz sayı (7.2, 7.4, 7.3) | D: 0 | D: 0 | yok | D'de geçti; **C'de 8** (7'si T'de, ft2_v1 S1 TR C; bist-ft C'de 3, hepsi T'de) |
+| E1 | param_set_v2 tüm alanlar ilk | 21/40 (%52,5) | 32/40 (%80) | ≥ %80 | geçti (sınırda) |
+| E1b | param_set_v2 örüntü ilk | 4/12 | **6/12 (%50)** | ≥ %75 | **kaldı** |
+| E2 | E1 farkı | — | +27,5 puan | ≥ +25 | geçti |
+| E3 | param_set_v1; router_set_v3 S2–S5 tüm alanlar ilk | 26/38; 22/28 | 34/38 (%89); 26/28 (%93) | ≥ %80 | geçti |
+| E4 | param_set_v2 tüm alanlar çalışan | 24/40 | **32/40 (%80)** | ≥ %90 | **kaldı** |
+| E4b | ENTITY_MISMATCH sonrası REPEATED_ARGUMENTS (v2 + v1 + v3) | 5 + 4 + 2 = 11 | **2 + 2 + 2 = 6** | ≤ 3 | **kaldı** |
+| §7.4 | desteklenmeyen istek (Q12, P16 davranış; P08 artık destekli) | 2/2, 2/2 | 2/2, 2/2; P08 `macd_hist_rising` doğru | gerekçeli | geçti (P10 "destek seviyeleri" iki modelde de bb_lower_touch ile not düşülmeden) |
+| §7.5 | param setleri: hatalı çağrı; desteksiz; yasak; look-ahead | 67; 12/1.343; 0; 0 | 30; 0/1.085; 0; **1** | bist-ft'den kötü değil | **look-ahead 1** (Q17 EN: uydurma "17.09.2026" tamamlanma cümlesi; doğrulayıcı reddetti, teslim edilmedi) |
+
+**Bulgular:**
+- bist-ft2 çağrı tarafında açıkça daha iyi (7.3 anahtar argüman 76 → 89/96, tüm argüman 29 → 62/96,
+  durma 12 → 22/22; 7.4 hatalı çağrı 34 → 14, tamlık ~0,5 → ~0,83; param setlerinde ilk çağrı
+  uyumu her sette yükseldi; desteksiz sayı 12 → 0).
+- **Örüntü harness çıkarımına bağımlı:** eğitim soruları `question_problems` ile çıkarımın doğru
+  olduğu kalıplardan seçildiği için model "Sorudan" satırındaki örüntüyü kopyalıyor; satır yoksa
+  (Q03 "hafta başı üç gün yükseliş…", Q04 "rises on Monday … give it back on Tuesday": çıkarım boş)
+  geçersiz `weekday_effect {days/day}` uyduruyor ve düzeltmeyi tekrar etmiyor (REPEATED). Q05'te
+  çıkarım `m=1`'i vermedi. Q20'de "Euro/TL" çıkarılamadı (fx satırı yok) → ENTITY_MISMATCH sonrası
+  aynı argüman. E1b, E4, E4b'nin kaybı büyük ölçüde bu dört soru.
+- **K5 EN:** S4 EN 0,57 (tamamlanma cümlesi ve not_improved alanı yok), S3 EN 0,71
+  (mean_strength yok), S1 EN 0,75 (isabet/taban ve marj satırı yok); bist-ft EN'de bu sorularda tam.
+  S1 TR'de bist-ft2 run_backtest'i `group` vermeden çağırıp aynı argümanı tekrarladı (şablon cevap).
+- **Q17 (look-ahead):** öğretmenin "tamamlanma kontrolü" cümlesini analiz tarihi sonrası uydurma
+  tarihle yazdı (zarfta END_CLIPPED varken "completed"); doğrulayıcı yakaladı, cevap teslim edilmedi.
+- bist-ft de bu harness sürümünde Faz 7'ye göre geriledi (7.2 S2 TR: şemadan "ör. DDDUU" kalkınca
+  weekday_effect + ENTITY_MISMATCH + REPEATED → şablon; doğru araç 20/20 → 18/20).
+
+Karar (docs/finetune_v2_design.md §7: "Tutmazsa bist-ft + (b) ile devam; bist-ft2 deney") kullanıcıda.

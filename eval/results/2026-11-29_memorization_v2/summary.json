@@ -1,0 +1,17 @@
+{
+ "train_values": 695,
+ "runs": {
+  "2026-11-29_ft2_v1/bist-ft2": {
+   "unsupported": 7,
+   "in_train": 7
+  },
+  "2026-11-29_test_ft2_v2/bist-ft2": {
+   "unsupported": 0,
+   "in_train": 0
+  },
+  "2026-11-29_test_ft2_v2_c/bist-ft2": {
+   "unsupported": 1,
+   "in_train": 0
+  }
+ }
+}

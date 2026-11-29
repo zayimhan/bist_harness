@@ -91,7 +91,7 @@ def main() -> int:
     lines = [
         f"# {args.out.name}: ezber ölçüsü (K9)",
         "",
-        f"T: `{args.train.relative_to(ROOT).as_posix()}` hedef turlarındaki sayılar, "
+        f"T: `{args.train.resolve().relative_to(ROOT).as_posix()}` hedef turlarındaki sayılar, "
         f"{len(t)} farklı değer "
         "(4 anlamlı basamak, işaretsiz). Ezber oranı = desteksiz sayılardan T'de olanlar. Tanım: "
         '`eval/run_memorization.py`, docs/evaluation.md "Faz 7".',
