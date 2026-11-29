@@ -1,0 +1,167 @@
+{
+ "seed": 42,
+ "limit": null,
+ "format": "harness_fmt_v3",
+ "commit": "890090db8bbf2d61d70097b7dc52e62a1331d975",
+ "max_tokens": 8192,
+ "examples": {
+  "train": 1200,
+  "val": 178,
+  "test": 178
+ },
+ "files": {
+  "rejected.jsonl": {
+   "sha256": "e0a14ce7cdf72bdfeac5524a1aebc921fe232644c64af034a4554de9c26b595e",
+   "bytes": 18114
+  },
+  "test.jsonl": {
+   "sha256": "635592db76fd28968e8042c296350cb4c096d2d22bb1763676bb62868c7a0b52",
+   "bytes": 1440308
+  },
+  "train.jsonl": {
+   "sha256": "255a55d30f0a7f1b5cbe02b4e61121b29e20d1eb241d0e7c9ea37ccf578bf106",
+   "bytes": 9613829
+  },
+  "val.jsonl": {
+   "sha256": "9cc66413dbf937396d1bcd9e4a956c5f3f1f5452ef87ef1be04dec01b4c57d11",
+   "bytes": 1405323
+  }
+ },
+ "quotas": {
+  "train": {
+   "event": 16,
+   "event_cond": 16,
+   "backtest_event": 8,
+   "weekday_effect": 8,
+   "weekday_effect_all": 6,
+   "week_sequence": 8,
+   "streak_down": 5,
+   "streak_up": 5,
+   "large_move": 4,
+   "sector": 30,
+   "fundamental": 30,
+   "macro": 12,
+   "macro_advice": 6,
+   "nearest_valuation": 2,
+   "nearest_ma_cross": 2,
+   "nearest_rate": 2,
+   "nearest_inflation": 2,
+   "general": 5,
+   "comparison": 8,
+   "out_of_scope": 5
+  },
+  "val": {
+   "event": 2,
+   "event_cond": 2,
+   "backtest_event": 1,
+   "weekday_effect": 1,
+   "weekday_effect_all": 1,
+   "week_sequence": 1,
+   "streak_down": 1,
+   "streak_up": 1,
+   "large_move": 1,
+   "sector": 5,
+   "fundamental": 5,
+   "macro": 2,
+   "macro_advice": 1,
+   "nearest_valuation": 0,
+   "nearest_ma_cross": 0,
+   "nearest_rate": 0,
+   "nearest_inflation": 0,
+   "general": 1,
+   "comparison": 1,
+   "out_of_scope": 1
+  },
+  "test": {
+   "event": 2,
+   "event_cond": 2,
+   "backtest_event": 1,
+   "weekday_effect": 1,
+   "weekday_effect_all": 1,
+   "week_sequence": 1,
+   "streak_down": 1,
+   "streak_up": 1,
+   "large_move": 1,
+   "sector": 5,
+   "fundamental": 5,
+   "macro": 2,
+   "macro_advice": 1,
+   "nearest_valuation": 0,
+   "nearest_ma_cross": 0,
+   "nearest_rate": 0,
+   "nearest_inflation": 0,
+   "general": 1,
+   "comparison": 1,
+   "out_of_scope": 1
+  }
+ },
+ "shortfall": {},
+ "splits": {
+  "train": {
+   "sector_groups": [
+    "BANKA",
+    "HOLDING",
+    "TELEKOM",
+    "ELEKTRIK"
+   ],
+   "tickers": [
+    "AKBNK",
+    "KCHOL",
+    "TCELL",
+    "TTKOM",
+    "ENJSA",
+    "AKSEN",
+    "EKGYO",
+    "ISMEN",
+    "TRALT",
+    "TURSG",
+    "PGSUS",
+    "PETKM",
+    "SASA",
+    "GUBRF",
+    "KRDMD"
+   ],
+   "dates": [
+    "2025-06-30",
+    "2025-12-31",
+    "2026-03-31"
+   ]
+  },
+  "val": {
+   "sector_groups": [
+    "SAGLIK"
+   ],
+   "tickers": [
+    "MPARK",
+    "ECILC",
+    "CCOLA"
+   ],
+   "dates": [
+    "2025-09-30"
+   ]
+  },
+  "test": {
+   "sector_groups": [
+    "OTOMOTIV_DAYANIKLI"
+   ],
+   "tickers": [
+    "FROTO",
+    "TOASO",
+    "ARCLK",
+    "ENKAI",
+    "OYAKC"
+   ],
+   "dates": [
+    "2026-06-30"
+   ]
+  }
+ },
+ "generator": "generator_v2",
+ "variants": {
+  "entity_mismatch": 0.1,
+  "a4": 0.08,
+  "call": 0.1,
+  "answer": 0.1
+ },
+ "max_answer_tokens": 600
+}

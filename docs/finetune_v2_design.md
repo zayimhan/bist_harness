@@ -133,6 +133,21 @@ v1 öğretmeni (`eval/teacher/generator.py`, `answers.py`, `templates.py`) bist-
   varsayılanı (docs/patterns.md), olay çalışmasında p yalnız 5 günde ve taban oran diğer ufuklarda
   `baseline`'da (cevap "p yalnız 5 günlük ufukta hesaplanır" der).
 
+**Üretim (2026-11-29, 890090d; `python finetune/build_data_v2.py`, `finetune/report_data_v2.py`):**
+`finetune/data_v2/` eğitim 1.200 / doğrulama 178 / test 178 örnek (180 / 27 / 27 senaryo, TR = EN),
+dolmayan kota yok; elenen 94 konuşma (uygun değil 47: sinyal/iyileşen çeyrek/p yok; sızıntı 43:
+araç çıktısında yalnız değerlendirme hissesi TUPRS/EREGL/THYAO grup üyesi olarak). Öğretilen cevap
+en çok 505 token (B8 tavanı 600), örnek en çok 6.543 token. Rapor `finetune/data_v2/report.md`,
+alt tür başına örnek konuşma `finetune/data_v2/samples.md`. Plandan sapmalar:
+- Grup kotaları §2'deki sayılardan farklı (teknik 40, takvim 36, sektör 30, temel 30, makro 18, en
+  yakın analiz 8, karşılaştırma 8, gösterge 5, kapsam dışı 5); doğrulama/test oransal olduğu için
+  en yakın analiz alt türleri (2'şer) bu bölümlerde 0'a yuvarlandı (karşılaştırmada test bölümünde
+  bu alt türler yok).
+- backtest_event yalnız yükseliş yönlü olaylarla (strateji alım yapar); seri ve büyük düşüş soruları
+  tek dönemli ya da dönemsiz (kalıplarda örneklem dışı cümlesi yok).
+- Hata varyantı olasılıkları: ENTITY_MISMATCH %10, A4 karşıt örnek %8, v1 çağrı hatası %10, v1 cevap
+  hatası %10 (uygulanamayan alt türde ideal).
+
 ## 2. Kotalar ve veri boyutu
 
 - Senaryo: eğitim 120 → **180**, doğrulama/test 18 → **27** (her senaryo TR + EN). Tahmini örnek:
