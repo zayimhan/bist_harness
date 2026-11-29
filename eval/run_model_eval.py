@@ -29,6 +29,7 @@ from pathlib import Path
 import ollama
 
 from bist import config
+from bist.harness.models import require_harness
 from bist.tools import call_tool, to_json, to_ollama_tools
 from bist.tools.core import get_tool
 from bist.tools.core.evidence import build_evidence_bundle
@@ -820,6 +821,7 @@ def main() -> None:
         help="model çalıştırmadan bu sonuç klasörünü yeniden puanla ve raporu yeniden üret",
     )
     args = parser.parse_args()
+    require_harness(args.model)  # fmt_v3 modeli harness'siz koşmaz (harness.models)
     golden = load_golden()
     if args.rebuild:
         print(f"Rapor: {rebuild(args.rebuild, args, golden)}")

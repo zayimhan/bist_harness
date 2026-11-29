@@ -43,9 +43,20 @@ def format_for(model: str) -> str:
 
 
 def resolve_format(model: str, override: str | None = None) -> str:
-    """Elle verilen biçim (geçerliyse) ya da modelin tanımlı biçimi."""
+    """Modelin tanımlı biçimi; elle biçim yalnız eşlemede olmayan model için. Tanımlı modelde
+    farklı biçim hata verir (ör. bist-ft2 fmt_v3 dışında hiçbir koşuya girmez)."""
     if override is None:
         return format_for(model)
     if override not in fm.FORMATS:
         raise ValueError(f"biçim {override}; geçerli: {', '.join(fm.FORMATS)}")
+    mapped = MODEL_FORMATS.get(canonical(model))
+    if mapped is not None and mapped != override:
+        raise ValueError(f"'{model}' yalnız {mapped} ile koşar (elle verilen: {override})")
     return override
+
+
+def require_harness(model: str) -> None:
+    """Harness'siz koşu (ör. eval/run_model_eval.py) harness biçimi veremez: fmt_v3 ile eğitilen
+    model orada koşmaz."""
+    if MODEL_FORMATS.get(canonical(model)) == fm.FORMAT_V3:
+        raise ValueError(f"'{model}' yalnız harness ({fm.FORMAT_V3}) ile koşar")

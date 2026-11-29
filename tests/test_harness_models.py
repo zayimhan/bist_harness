@@ -18,6 +18,7 @@ from bist.harness.models import (
     UnknownModelError,
     canonical,
     format_for,
+    require_harness,
     resolve_format,
 )
 
@@ -41,6 +42,12 @@ def test_unknown_model_is_an_error_not_a_default():
     assert resolve_format("qwen2.5:7b", fm.FORMAT_V2) == fm.FORMAT_V2  # elle verilen biçim
     with pytest.raises(ValueError):
         resolve_format("bist-ft", "harness_fmt_v9")
+    with pytest.raises(ValueError, match="yalnız"):
+        resolve_format("bist-ft2", fm.FORMAT_V2)  # bist-ft2 fmt_v3 dışında koşmaz
+    assert resolve_format("bist-ft2:latest", fm.FORMAT_V3) == fm.FORMAT_V3
+    with pytest.raises(ValueError):
+        require_harness("bist-ft2")
+    require_harness("bist-ft")
 
 
 def _scenario(sid: str = "S2", lang: str = "tr") -> dict:
