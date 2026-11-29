@@ -14,7 +14,7 @@ olur; sahte gün eklenmez.
 | `weekday_effect` | — | Her hafta günü için n, ortalama, medyan, yükseliş oranı. Her gün için "o gün vs diğer günler" Welch t-testi (Holm düzeltmeli). 5 gün için Kruskal–Wallis |
 | `week_sequence` | `signs` (5 karakter, Pzt..Cum: `U` yükseliş, `D` düşüş, `A` fark etmez), `condition_days` (opsiyonel) | Koşul = ilk k gün; sonuç = kalan günlerin bileşik getirisi (ör. DDDUU: Çar kapanışı → Cum kapanışı) |
 | `streak_reversal` | `n` = 3, `m` = 2, `direction` = `down` (bist-ft2, 2026-11-29: `up`) | `down`: n. ardışık düşüş günü (her seride bir olay) sonrası m günlük bileşik getiri, beklenen yön yükseliş. `up`: n. ardışık yükseliş günü (getiri > 0) sonrası m günlük bileşik getiri, beklenen yön **düşüş** (karşılaştırma işareti −1: binom alternatifi "less", maliyet sonrası ortalama işarete göre). `direction` verilmezse çıktı ve parametre yankısı önceki sürümle bayt bayt aynı (`down` zarfa yazılmaz) |
-| `large_move_reversal` | `threshold_pct` = 3, `horizons` = [1, 3, 5], `primary_horizon` = 3 | Günlük getiri ≤ −x% olan günden sonra h günlük bileşik getiri |
+| `large_move_reversal` | `threshold_pct` = 3, `horizons` = [1, 3, 5], `primary_horizon` = 3 (2026-11-29: verilmezse 3 ufuklardaysa 3, değilse en küçük ufuk) | Günlük getiri ≤ −x% olan günden sonra h günlük bileşik getiri |
 
 **`week_sequence` koşulu.** k, varsayılan olarak baştaki aynı işaretli bloğun uzunluğudur:
 DDDUU → k = 3 (DDD koşul, UU sonuç). Farklı bir bölünme için `condition_days` verilir. İki ayrı
@@ -103,3 +103,9 @@ Birincil etki ve p-değeri her dönem için ayrı hesaplanır:
   yüzden karşılaştırma koşulsuz değere göre yapılır.
 - **Takvim örüntüleri kalıcı değildir** (PDF §12). Bulunan bir örüntü piyasa yapısı, tatil düzeni veya
   likidite değişince kaybolabilir. Bu yüzden örneklem dışı test zorunludur.
+
+**`primary_horizon` varsayılanı (2026-11-29, bist-ft2 hazırlığı):** alan kompakt şemada gizlidir
+(gelişmiş). Önceden varsayılan sabit 3'tü; ufuk listesinde 3 yoksa (ör. "1 ve 5 gün") çağrı
+INVALID_PARAMS alıyor, model nedenini şemada göremiyordu. Yeni kural: verilmezse 3 ufuklardaysa 3,
+değilse en küçük ufuk. Açıkça verilen ve ufuklarda olmayan değer yine INVALID_PARAMS. Önceden geçerli
+olan her çağrının zarfı aynı kalır (test).
