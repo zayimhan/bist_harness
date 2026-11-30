@@ -68,6 +68,8 @@ class EventModel:
         self.emit = emit
         # engine `getattr(model, "model", type(model).__name__)` yazar: sarmalanmamış hali gibi.
         self.model = getattr(inner, "model", type(inner).__name__)
+        # iz kaydı: engine günlüğe `model.run_options` yazar (temperature, seed…); CLI gibi.
+        self.run_options = getattr(inner, "run_options", None)
         self._messages = 0
         self._envelopes = 0
         self._route = False

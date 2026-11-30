@@ -75,3 +75,14 @@ def test_classify_unknown_is_generic():
         {"role": "tool", "tool_name": "t", "content": '{"eid": null, "harness": "C"}'}, 4
     )
     assert out["kind"] == "harness_tool_message" and out["code"] == "C"
+
+
+def test_wrapper_passes_run_options():
+    """Arayüzden başlatılan koşunun günlüğünde Ollama seçenekleri (temperature, seed…) olmalı."""
+
+    class Inner:
+        model = "m"
+        run_options = {"tool_turns": {"temperature": 0, "seed": 42}}
+
+    assert EventModel(Inner(), lambda e: None).run_options == Inner.run_options
+    assert EventModel(object(), lambda e: None).run_options is None
