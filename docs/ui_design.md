@@ -373,3 +373,17 @@ demo listesine düşüp "Sprinkles 5" gösteriyordu.
   arayüzden uçtan uca bir soru çalıştı (sonuç, zarflar, doğrulayıcı, inceleme görünür).
 - Bilinen: kütüphanenin bazı iç bileşenleri (TaskRows, ApprovalCard, ToolChips) kendi sabit
   genişliğinde kalır; içerik etkilenmez.
+
+### 15.1 Soru kutusu, kurulum açıklaması, TR/EN ve tema (2026-11-30, kullanıcı isteği)
+
+- Soru kutusu (PromptBar) sol panelden ana alanın üstüne, tam genişlikte ve yüksek (metin alanı
+  en az 120 px, 15 px yazı); sol panel "Ayarlar": analiz tarihi, kurulum, model durumu.
+- Kurulum seçicisinin altında anlamı: D = tam harness (RISK_GATE + doğrulayıcı düzeltme turu;
+  önerilen, sunum ayarı), C = deney kurulumu (risk kapısı ve düzeltme turu yok).
+- Arayüz dili TR/EN (`i18n.ts`: iki sözlük, `setLang`), tema Açık/Koyu (kütüphanenin `.dark`
+  belirteçleri; varsayılan işletim sistemi tercihi). İkisi de başlıkta SegmentedControl; seçim
+  tarayıcıda (localStorage `bist-ui-lang`, `bist-ui-theme`; erişilemezse varsayılan) hatırlanır.
+  Veri (soru, cevap, kodlar) çevrilmez.
+- Sayfa durumu metinden bağımsız kimliklerle (`ask`/`history`/`compare`): dil değişince sekme kaybolmaz.
+- Soru sayfasındaki karar günlüğü son 12 analizi gösterir; tam liste Geçmiş sekmesinde (300).
+- Doğrulama: başsız Edge + CDP, 1920×1080, TR/açık ve EN/koyu: yatay taşma yok, konsol hatası yok.

@@ -1,4 +1,5 @@
-// 1. Soru paneli: PromptBar (soru + model), DateField (analiz tarihi), SegmentedControl (kurulum).
+// 1. Soru: ana alanın üstünde tam genişlikte PromptBar (soru + model); sol panelde ayarlar:
+// DateField (analiz tarihi), SegmentedControl (kurulum + açıklaması), model durumu.
 import { SegmentedControl } from "@/components/atoms/SegmentedControl";
 import { StatusPill } from "@/components/atoms/StatusPill";
 import PromptBar from "@/components/primitives/PromptBar";
@@ -9,7 +10,12 @@ import { T } from "./i18n";
 
 export type Options = { model: string; setup: string; asOf: string };
 
-export default function QuestionPanel({
+function usableModels(health: Health | null) {
+  return (health?.models ?? []).filter((m) => m.format);
+}
+
+/** Soru kutusu: geniş ve yüksek; model seçimi kutunun içinde. */
+export function QuestionComposer({
   health,
   options,
   onOptions,
@@ -22,13 +28,11 @@ export default function QuestionPanel({
   onAsk: (question: string) => void;
   running: boolean;
 }) {
-  const usable = (health?.models ?? []).filter((m) => m.format);
-  const unknown = (health?.models ?? []).filter((m) => !m.format);
+  const usable = usableModels(health);
   const selected = usable.find((m) => m.name === options.model);
   return (
-    <>
-      {health?.ollama_error && <ErrorNotice title={T.ollamaDown}>{health.ollama_error}</ErrorNotice>}
-      <Section title={T.title} aside={selected?.format ?? undefined}>
+    <Section title={T.ask} aside={selected?.format ?? undefined}>
+      <div className="[&_textarea]:min-h-[120px] [&_textarea]:text-[15px] [&_textarea]:leading-6">
         <PromptBar
           demo={false}
           tools={false}
@@ -41,11 +45,36 @@ export default function QuestionPanel({
           onModelChange={(model) => onOptions({ ...options, model })}
           onSend={onAsk}
         />
-        <div className="mt-3 flex flex-col gap-2.5">
+      </div>
+    </Section>
+  );
+}
+
+/** Sol panel: analiz tarihi, kurulum (ne anlama geldiğiyle), model durumu. */
+export default function SettingsPanel({
+  health,
+  options,
+  onOptions,
+}: {
+  health: Health | null;
+  options: Options;
+  onOptions: (o: Options) => void;
+}) {
+  const usable = usableModels(health);
+  const unknown = (health?.models ?? []).filter((m) => !m.format);
+  const selected = usable.find((m) => m.name === options.model);
+  return (
+    <>
+      {health?.ollama_error && <ErrorNotice title={T.ollamaDown}>{health.ollama_error}</ErrorNotice>}
+      <Section title={T.settings}>
+        <div className="flex flex-col gap-3">
           <DateField label={T.asOf} value={options.asOf} max={health?.analysis_date} onChange={(asOf) => onOptions({ ...options, asOf })} />
-          <div className="flex items-center justify-between gap-3 text-[12.5px] text-ink-2">
-            <span className="font-medium">{T.setup}</span>
-            <SegmentedControl options={health?.setups ?? [options.setup]} value={options.setup} onChange={(setup) => onOptions({ ...options, setup })} />
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-3 text-[12.5px] text-ink-2">
+              <span className="font-medium">{T.setup}</span>
+              <SegmentedControl options={health?.setups ?? [options.setup]} value={options.setup} onChange={(setup) => onOptions({ ...options, setup })} />
+            </div>
+            {T.setupHelp[options.setup] && <p className="text-[11.5px] leading-relaxed text-ink-3">{T.setupHelp[options.setup]}</p>}
           </div>
           <div className="flex items-center justify-between gap-3 text-[12.5px] text-ink-2">
             <span className="font-medium">{T.model}</span>

@@ -22,18 +22,19 @@ function stamp(seconds: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export function HistoryList({ onOpen }: { onOpen: (aid: string) => void }) {
+/** limit: soru sayfasında son birkaç analiz, Geçmiş sekmesinde 300. */
+export function HistoryList({ onOpen, limit = 300 }: { onOpen: (aid: string) => void; limit?: number }) {
   const [rows, setRows] = useState<Summary[] | null>(null);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    getAnalyses(300)
+    getAnalyses(limit)
       .then((r) => {
         setRows(r.rows);
         setTotal(r.total);
       })
       .catch((e) => setError(String(e)));
-  }, []);
+  }, [limit]);
   if (error) return <ErrorNotice title={T.error}>{error}</ErrorNotice>;
   return (
     <Section title={T.history} aside={rows ? T.historyCount(rows.length, total) : undefined}>
