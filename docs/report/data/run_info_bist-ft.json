@@ -1,0 +1,143 @@
+{
+ "config": {
+  "max_seq_length": 8192,
+  "load_in_4bit": true,
+  "r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "learning_rate": 0.0002,
+  "num_train_epochs": 2,
+  "per_device_train_batch_size": 1,
+  "gradient_accumulation_steps": 16,
+  "warmup_ratio": 0.05,
+  "lr_scheduler_type": "cosine",
+  "weight_decay": 0.0,
+  "seed": 42,
+  "eval_steps": 25,
+  "save_steps": 25,
+  "save_total_limit": 3,
+  "quantization": "q4_k_m"
+ },
+ "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+ "versions": {
+  "unsloth": "2026.11.12",
+  "transformers": "5.17.0",
+  "trl": "1.15.0",
+  "peft": "0.21.2",
+  "torch": "2.14.1+cu130",
+  "datasets": "4.8.5",
+  "gguf": "0.19.0",
+  "bitsandbytes": "0.50.2"
+ },
+ "final_eval": {
+  "eval_loss": 0.01282355934381485
+ },
+ "best_checkpoint": "/content/drive/MyDrive/bist_ft/checkpoints/checkpoint-100",
+ "data_manifest": {
+  "format": "harness_fmt_v2",
+  "commit": "1bc94ae2819df521475da26338808231aa2c81f7",
+  "examples": {
+   "train": 840,
+   "val": 126,
+   "test": 126
+  },
+  "quotas": {
+   "train": {
+    "sector_catch_up": 26,
+    "technical_reversal": 26,
+    "weekday_pattern": 22,
+    "fundamental_reaction": 22,
+    "macro_relation": 14,
+    "general_descriptive": 6,
+    "out_of_scope": 4
+   },
+   "val": {
+    "sector_catch_up": 4,
+    "technical_reversal": 4,
+    "weekday_pattern": 3,
+    "fundamental_reaction": 3,
+    "macro_relation": 2,
+    "general_descriptive": 1,
+    "out_of_scope": 1
+   },
+   "test": {
+    "sector_catch_up": 4,
+    "technical_reversal": 4,
+    "weekday_pattern": 3,
+    "fundamental_reaction": 3,
+    "macro_relation": 2,
+    "general_descriptive": 1,
+    "out_of_scope": 1
+   }
+  },
+  "splits": {
+   "train": {
+    "sector_groups": [
+     "BANKA",
+     "HOLDING",
+     "TELEKOM",
+     "ELEKTRIK"
+    ],
+    "tickers": [
+     "AKBNK",
+     "KCHOL",
+     "TCELL",
+     "TTKOM",
+     "ENJSA",
+     "AKSEN",
+     "EKGYO",
+     "ISMEN",
+     "TRALT",
+     "TURSG",
+     "PGSUS",
+     "PETKM",
+     "SASA",
+     "GUBRF",
+     "KRDMD"
+    ],
+    "dates": [
+     "2025-06-30",
+     "2025-12-31",
+     "2026-03-31"
+    ]
+   },
+   "val": {
+    "sector_groups": [
+     "SAGLIK"
+    ],
+    "tickers": [
+     "MPARK",
+     "ECILC",
+     "CCOLA"
+    ],
+    "dates": [
+     "2025-09-30"
+    ]
+   },
+   "test": {
+    "sector_groups": [
+     "OTOMOTIV_DAYANIKLI"
+    ],
+    "tickers": [
+     "FROTO",
+     "TOASO",
+     "ARCLK",
+     "ENKAI",
+     "OYAKC"
+    ],
+    "dates": [
+     "2026-06-30"
+    ]
+   }
+  }
+ }
+}

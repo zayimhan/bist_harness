@@ -1,0 +1,17 @@
+{
+ "_source": "docs/evaluation.md, section 'Faz 7 sonuçları (2026-11-28): K1–K9 geçti, FT kabul' (D setup, TR + EN); runs eval/results/2026-11-25_base_v5, 2026-11-27_ft_v1 (7.2), 2026-11-28_test_base_v1, 2026-11-28_test_ft_v1 (7.4). Values copied, not recomputed.",
+ "7.2 instructor questions (n=20)": {
+  "Correct tool": {"base": [18, 20], "ft": [20, 20]},
+  "Core parameters": {"base": [18, 20], "ft": [20, 20]},
+  "Label accepted": {"base": [18, 20], "ft": [20, 20]},
+  "Evidence completeness TR": {"base": 0.43, "ft": 0.89},
+  "Evidence completeness EN": {"base": 0.30, "ft": 0.90}
+ },
+ "7.4 held-out test (n=36)": {
+  "Correct tool": {"base": [32, 36], "ft": [36, 36]},
+  "Core parameters": {"base": [27, 36], "ft": [36, 36]},
+  "Evidence completeness TR": {"base": 0.28, "ft": 0.92},
+  "Evidence completeness EN": {"base": 0.33, "ft": 0.94}
+ },
+ "invalid_calls": {"7.2": {"base": 10, "ft": 0}, "7.4": {"base": 30, "ft": 0}}
+}

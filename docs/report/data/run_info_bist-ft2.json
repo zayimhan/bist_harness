@@ -1,0 +1,183 @@
+{
+ "config": {
+  "max_seq_length": 8192,
+  "load_in_4bit": true,
+  "r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "learning_rate": 0.0002,
+  "num_train_epochs": 2,
+  "per_device_train_batch_size": 1,
+  "gradient_accumulation_steps": 16,
+  "warmup_ratio": 0.05,
+  "lr_scheduler_type": "cosine",
+  "weight_decay": 0.0,
+  "seed": 42,
+  "eval_steps": 20,
+  "save_steps": 20,
+  "save_total_limit": 3,
+  "quantization": "q4_k_m"
+ },
+ "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+ "versions": {
+  "unsloth": "2026.11.12",
+  "transformers": "5.17.0",
+  "trl": "1.15.0",
+  "peft": "0.21.2",
+  "datasets": "4.8.5",
+  "gguf": "0.19.0",
+  "bitsandbytes": "0.50.2",
+  "unsloth_zoo": "2026.11.12",
+  "torch": "2.14.1+cu130"
+ },
+ "final_eval": {
+  "eval_loss": 0.007851324044167995
+ },
+ "best_checkpoint": "/content/drive/MyDrive/bist_ft2/checkpoints/checkpoint-154",
+ "data_manifest": {
+  "format": "harness_fmt_v3",
+  "commit": "c09a7fe3bb464e9e34a4d783386390ef74c3ad41",
+  "examples": {
+   "train": 1228,
+   "val": 174,
+   "test": 174
+  },
+  "quotas": {
+   "train": {
+    "event": 15,
+    "event_cond": 15,
+    "backtest_event": 8,
+    "weekday_effect": 8,
+    "weekday_effect_all": 6,
+    "week_sequence": 8,
+    "streak_down": 5,
+    "streak_up": 5,
+    "large_move": 4,
+    "sector": 29,
+    "fundamental": 29,
+    "macro": 12,
+    "macro_advice": 6,
+    "nearest_valuation": 6,
+    "nearest_ma_cross": 6,
+    "nearest_rate": 6,
+    "nearest_inflation": 6,
+    "general": 5,
+    "comparison": 8,
+    "out_of_scope": 5
+   },
+   "val": {
+    "event": 2,
+    "event_cond": 2,
+    "backtest_event": 1,
+    "weekday_effect": 1,
+    "weekday_effect_all": 1,
+    "week_sequence": 1,
+    "streak_down": 1,
+    "streak_up": 1,
+    "large_move": 1,
+    "sector": 4,
+    "fundamental": 4,
+    "macro": 1,
+    "macro_advice": 1,
+    "nearest_valuation": 1,
+    "nearest_ma_cross": 1,
+    "nearest_rate": 1,
+    "nearest_inflation": 1,
+    "general": 1,
+    "comparison": 1,
+    "out_of_scope": 1
+   },
+   "test": {
+    "event": 2,
+    "event_cond": 2,
+    "backtest_event": 1,
+    "weekday_effect": 1,
+    "weekday_effect_all": 1,
+    "week_sequence": 1,
+    "streak_down": 1,
+    "streak_up": 1,
+    "large_move": 1,
+    "sector": 4,
+    "fundamental": 4,
+    "macro": 1,
+    "macro_advice": 1,
+    "nearest_valuation": 1,
+    "nearest_ma_cross": 1,
+    "nearest_rate": 1,
+    "nearest_inflation": 1,
+    "general": 1,
+    "comparison": 1,
+    "out_of_scope": 1
+   }
+  },
+  "splits": {
+   "train": {
+    "sector_groups": [
+     "BANKA",
+     "HOLDING",
+     "TELEKOM",
+     "ELEKTRIK"
+    ],
+    "tickers": [
+     "AKBNK",
+     "KCHOL",
+     "TCELL",
+     "TTKOM",
+     "ENJSA",
+     "AKSEN",
+     "EKGYO",
+     "ISMEN",
+     "TRALT",
+     "TURSG",
+     "PGSUS",
+     "PETKM",
+     "SASA",
+     "GUBRF",
+     "KRDMD"
+    ],
+    "dates": [
+     "2025-06-30",
+     "2025-12-31",
+     "2026-03-31"
+    ]
+   },
+   "val": {
+    "sector_groups": [
+     "SAGLIK"
+    ],
+    "tickers": [
+     "MPARK",
+     "ECILC",
+     "CCOLA"
+    ],
+    "dates": [
+     "2025-09-30"
+    ]
+   },
+   "test": {
+    "sector_groups": [
+     "OTOMOTIV_DAYANIKLI"
+    ],
+    "tickers": [
+     "FROTO",
+     "TOASO",
+     "ARCLK",
+     "ENKAI",
+     "OYAKC"
+    ],
+    "dates": [
+     "2026-06-30"
+    ]
+   }
+  }
+ }
+}
