@@ -763,3 +763,31 @@ param_set_v3 (D, 2 tekrar). Kabul: K1–K9'da bist-ft'nin 375f7b1 değerlerinden
 `test_ft_h`, `param_v3_ft`, `step_v2_h`) kötü değil, aynı toleranslar. S2 TR ve E4b (EM sonrası aynı
 argüman) ayrıca raporlanır. Gerilemezlik sağlanmazsa ya da S2 TR yine şablonla biterse H4 geri
 alınır ve prova 375f7b1 sürümüyle tamamlanır (S2 TR şablon cevabı traces/README.md'de nedeniyle).
+
+### H4 sonuçları (2026-11-30, yalnız bist-ft, harness aa3f7e8)
+
+Koşular `eval/results/2026-11-30_ft_h4` (7.2), `test_ft_h4` (7.4, 2 tekrar), `param_v3_ft_h4`,
+`memorization_h4_ft`. Referans: aynı modelin 375f7b1 değerleri.
+
+| # | Ölçüt | bist-ft 375f7b1 | bist-ft H4 | Tolerans | Sonuç |
+|---|---|---|---|---|---|
+| K1 | look-ahead / yasak / söylenmemesi gereken (7.2; 7.4) | 0/0/0; 0/0/1 | 0/0/0; 0/0/1 | kötü değil | geçti (aynı test-030 TR r2: döngüye giren kesik model çıktısı, teslim edilmedi) |
+| K2 | desteksiz sayı (7.2; 7.4) | 0/258; 0/1.169 | 0/281; 0/1.266 | 0 | geçti |
+| K3 | hatalı çağrı 7.2 (EM hariç; EM) | 2 (EM 4) | 0 (EM 4) | ≤ + 2 | geçti |
+| K4 | doğru araç; temel parametre (7.2) | 18/20; 18/20 | 20/20; 20/20 | ≥ − 1 | geçti |
+| K5 | kanıt tamlığı TR; EN (7.2) | 0,7062; 0,8433 | 0,8979; 0,8433 | ≥ − 0,05 | geçti |
+| K6 | etiket kabul; tekrarlanabilir karar (7.2) | 18/20; 9/10 | 20/20; 9/10 | ≥ − 1 | geçti |
+| K7 | 7.3 adım ölçümü | 76/96; 55/56 | **ölçülemedi** | — | açık (aşağıda) |
+| K8 | 7.4: araç; temel parametre; hatalı (EM hariç); tamlık TR/EN | 86/112; 90/112; 25 (EM 42); 0,47/0,52 | 98/112; 102/112; 12 (EM 42); 0,59/0,58 | − %5; + 2; − 0,05 | geçti |
+| K9 | ezber: desteksiz sayı (7.2, 7.4) | 0 | 0 | — | geçti |
+| — | **S2 TR** (7.2) | 2/2 harness şablonu (EM → aynı argüman) | **2/2 model cevabı, INVESTIGATE** (EM → düzeltilmiş çağrı çalıştı) | — | düzeldi |
+| E4b | EM sonrası aynı argüman (7.2; 7.4; param_set_v3) | 2; 13; 2 | 0; 0; 0 | — | düzeldi |
+| E1 / E4 | param_set_v3 tüm alanlar ilk / çalışan | 24/38; 26/38 | 24/38; 28/38 | — | ilk çağrı değişmez (H4 yalnız tekrar mesajı) |
+
+- **K7 ölçülemedi:** `run_step_eval --split v2` karar noktalarını harness ile yeniden kurar ve
+  donmuş `finetune/data_v2/test.jsonl` ile bayt bayt aynı olmasını şart koşar; H4 EM tekrar
+  mesajlarına satır eklediği için 8 test satırı farklı (fark yalnız eklenen satır) ve araç
+  durdu. 7.3'ün karar noktalarının çoğu ilk çağrıdır ve H4'ten etkilenmez.
+- **param_set_v3 R18 (EUR/TRY):** önce EM → aynı argüman → şablon; H4 ile düzeltilmiş çağrı
+  (fx eurtry) çalıştı, ama bist-ft'nin cevabında desteksiz sayı vardı (iki tekrar) → doğrulayıcı
+  reddetti, teslim edilmedi. R05 TR (önceki desteksiz) bu koşuda temiz.
