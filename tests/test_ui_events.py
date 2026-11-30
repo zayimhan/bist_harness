@@ -45,6 +45,8 @@ def _run(sc: dict, wrap: bool):
 
 
 def _plain(result: dict) -> str:
+    """Saat damgaları (`_timing`) dışında sonuç."""
+    result = {k: v for k, v in result.items() if k != "_timing"}
     return json.dumps(result, ensure_ascii=False, sort_keys=True, default=str)
 
 

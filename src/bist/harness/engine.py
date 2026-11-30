@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from functools import lru_cache
 
 from bist.datastore import check_as_of
@@ -31,6 +32,11 @@ from bist.tools import call_tool, to_json, to_ollama_tools
 from bist.tools.compare import compare_strategies
 from bist.tools.core.registry import to_model_view
 from bist.tools.core.view import estimate_tokens
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="milliseconds")
+
 
 SETUPS = ("C", "D")
 # Tanımlayıcı planlar: çalışan araç sorudaki desteklenmeyen isteği karşılamaz (A3 şablonu).
@@ -105,6 +111,8 @@ def run(
         raise ValueError(f"kurulum {setup}; geçerli: {SETUPS}")
     if fmt not in fm.FORMATS:
         raise ValueError(f"biçim {fmt}; geçerli: {fm.FORMATS}")
+    started_at = _now()  # iz kaydı: koşu ve araç çağrısı zamanları (`_timing`, altın dışı)
+    tool_times: list[dict] = []
     r = route(question, as_of)
     lang = r.lang
     # ENTITY_MISMATCH beklentileri (docs/harness.md): tek hisse, kur, sorudaki parametreler.
@@ -134,9 +142,10 @@ def run(
     calls: list[dict] = []  # günlük/eval: her model çağrısı (çalıştırılmayanlar dahil)
     harness_calls: list[dict] = []  # harness'in kendi çağrıları (replay için)
 
-    def store(envelope: dict) -> str:
+    def store(envelope: dict, called_at: str | None = None) -> str:
         eid = f"E{len(records) + 1}"
         records.append((eid, envelope))
+        tool_times.append({"eid": eid, "started_at": called_at, "finished_at": _now()})
         return eid
 
     ctx = Context(r, records)
@@ -148,8 +157,9 @@ def run(
     quality = _quality_args(r) if effective != "out_of_scope" else None
     if quality:
         quality = {**quality, "as_of": as_of}
+        called_at = _now()
         envelope = call_tool("check_data_quality", quality)
-        eid = store(envelope)
+        eid = store(envelope, called_at)
         harness_calls.append({"eid": eid, "tool": "check_data_quality", "arguments": quality})
         lines.append(fm.data_quality_line(eid, envelope, lang))
     lines.append(fm.NEWS_SKIPPED[lang])
@@ -163,6 +173,7 @@ def run(
     preview_done = not plan.preview_strategies
 
     def preview() -> None:
+        called_at = _now()
         comparison = _comparison(as_of)
         envelope = {
             "tool": "compare_strategies",
@@ -171,7 +182,7 @@ def run(
             "warnings": [],
             "gate": "PASS",
         }
-        eid = store(envelope)
+        eid = store(envelope, called_at)
         harness_calls.append(
             {"eid": eid, "tool": "compare_strategies", "arguments": {"as_of": as_of}}
         )
@@ -233,8 +244,9 @@ def run(
                         run_args, normalized = po.normalize_context(spec, tool, args, as_of)
                         # Analiz tarihi harness'indir: modelin as_of'u yerine koşununki yazılır.
                         effective_args = {**run_args, "as_of": as_of}
+                        called_at = _now()
                         envelope = call_tool(tool, effective_args)
-                        eid = store(envelope)
+                        eid = store(envelope, called_at)
                         view = to_model_view(tool, envelope, lang)
                         messages.append(fm.tool_result(eid, tool, view))
                         outcome = attempts.result(tool, args, envelope)
@@ -370,6 +382,7 @@ def run(
         "interrupted": interrupted,
         "human_review": review,
         "_store": records,
+        "_timing": {"started_at": started_at, "finished_at": _now(), "tool_calls": tool_times},
     }
 
 

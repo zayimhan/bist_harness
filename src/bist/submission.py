@@ -49,6 +49,11 @@ def _zip(path: Path, files: list[tuple[Path, str]]) -> None:
             z.write(src, arc)
 
 
+def _write_json(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8",
+                    newline="\n")  # fmt: skip
+
+
 def knowledge_base(spec: dict) -> dict:
     """Araçların dayandığı bilgi tabanının envanteri (vektör RAG değil)."""
     kb = spec["knowledge_base"]
@@ -166,6 +171,9 @@ def build(model: str, lora: Path | None, out: Path = OUT, allow_dirty: bool = Fa
         )
         lora_info = {"provided": True, "adapter_model_sha256": sha256(weights),
                      "files": [{"name": p.name, "sha256": sha256(p)} for p in files]}  # fmt: skip
+        adapter_config = lora / "adapter_config.json"
+        if adapter_config.exists():
+            lora_info["adapter_config"] = json.loads(adapter_config.read_text(encoding="utf-8"))
 
     # 4. Model kökeni (GGUF çıkarım dosyası eklenmez; SHA ve dönüşüm zinciri)
     provenance = json.loads((ROOT / "data/reference/model_provenance.json").read_text("utf-8"))
@@ -177,13 +185,41 @@ def build(model: str, lora: Path | None, out: Path = OUT, allow_dirty: bool = Fa
         except Exception as error:  # noqa: BLE001
             live = {"error": f"{type(error).__name__}: {error}"}
 
-    # 5. Bilgi tabanı envanteri (RAG yok)
-    kb_path = att / "knowledge_base.json"
-    kb_path.write_text(json.dumps(knowledge_base(spec), ensure_ascii=False, indent=1) + "\n",
-                       encoding="utf-8", newline="\n")  # fmt: skip
-    add(kb_path, "knowledge_base", "araç tabanlı bilgi tabanı envanteri (vektör RAG değil)")
+    # 5. İnce ayar yapılandırması ve hiperparametreler (ayrı JSON; zip'teki run_info.json'dan)
+    ft_config = {
+        "schema": "bist_fine_tuning_config_v1",
+        "model": model,
+        "method": "QLoRA (Unsloth, 4-bit), yalnız son assistant mesajı kayıpta",
+        "base_model": provenance["base"],
+        "hyperparameters": run_info.get("config"),
+        "versions": run_info.get("versions"),
+        "best_checkpoint": run_info.get("best_checkpoint"),
+        "final_eval": run_info.get("final_eval"),
+        "data_manifest": run_info.get("data_manifest"),
+        "lora_adapter_config": lora_info.get("adapter_config"),
+        "training_notebook": ft["notebook"],
+        "conversion_chain": ft["conversion"],
+    }
+    ft_config_path = att / f"fine_tuning_config_{model}.json"
+    _write_json(ft_config_path, ft_config)
+    add(ft_config_path, "fine_tuning_config", "ince ayar yapılandırması ve hiperparametreler")
 
-    # 6. İz kayıtları
+    # 6. Bilgi tabanı: envanter (JSON) ve belgeler (referans tablolar, sözlükler, docs)
+    kb = knowledge_base(spec)
+    documents = [*kb["reference_tables"], *kb["dictionaries"], *kb["docs"]]
+    kb_zip = att / "knowledge_base_documents.zip"
+    _zip(kb_zip, [(ROOT / d["path"], d["path"]) for d in documents])
+    kb["documents_archive"] = kb_zip.relative_to(out).as_posix()
+    kb_path = att / "knowledge_base.json"
+    _write_json(kb_path, kb)
+    add(kb_path, "knowledge_base", "araç tabanlı bilgi tabanı envanteri (vektör RAG değil)")
+    add(
+        kb_zip,
+        "knowledge_base_documents",
+        "bilgi tabanı belgeleri: referans tablolar, sözlükler, docs (SHA-256'lar envanterde)",
+    )
+
+    # 7. İz kayıtları
     traces = sorted((ROOT / spec["traces_dir"]).glob("*.json"))
     for t in traces:
         dst = att / "traces" / t.name
@@ -215,6 +251,7 @@ def build(model: str, lora: Path | None, out: Path = OUT, allow_dirty: bool = Fa
             "lora_adapter": lora_info,
         },
         "fine_tuning": {
+            "config_file": ft_config_path.relative_to(out).as_posix(),
             "hyperparameters": run_info.get("config"),
             "versions": run_info.get("versions"),
             "best_checkpoint": run_info.get("best_checkpoint"),

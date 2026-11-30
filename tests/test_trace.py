@@ -65,6 +65,10 @@ def test_trace_has_schema_and_matches_log(tmp_path):
     assert sources == ["harness", "model"]  # veri kalitesi (harness) + test (model)
     model_call = t["tool_calls"][1]
     assert model_call["envelope"]["tool"] == "test_weekday_pattern"
+    timing = t["timing"]  # koşu ve araç çağrısı zamanları (UTC)
+    assert timing["started_at"] <= model_call["started_at"] <= model_call["finished_at"]
+    assert model_call["finished_at"] <= timing["finished_at"]
+    assert all(c["started_at"] for c in t["tool_calls"])
     assert model_call["date_range"]["in_sample"] == PERIOD and model_call["date_range"]["as_of"]
     assert t["final_answer"]["delivered_by"] == result["delivered_by"]
     assert t["final_answer"]["model_output"] == result["model_output"]
@@ -89,6 +93,7 @@ def test_legacy_log_and_ollama_down(tmp_path):
     assert trace.validate_trace(t) == []
     assert t["final_answer"]["delivered_by"] == "harness"
     assert t["final_answer"]["delivered_reason"] == "template"
+    assert t["timing"] == {"started_at": None, "finished_at": None}  # eski günlükte yok
     assert t["model"]["ollama_digest"] is None and "Ollama kapalı" in t["model"]["ollama_error"]
     assert t["ollama_options"]["source"].startswith("llm.DEFAULT_OPTIONS")
 

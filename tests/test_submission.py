@@ -35,7 +35,8 @@ def test_build_submission(tmp_path):
         assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], item["path"]
         assert path.stat().st_size == item["bytes"]
     roles = {a["role"] for a in sub["attachments"]}
-    assert {"source_code", "fine_tuning", "lora_adapter", "knowledge_base"} <= roles
+    assert {"source_code", "fine_tuning", "fine_tuning_config", "lora_adapter", "knowledge_base",
+            "knowledge_base_documents"} <= roles  # fmt: skip
     model = sub["model"]
     assert model["gguf_sha256"] == model["gguf_sha256_ollama"] == GGUF
     assert model["harness_format"] == "harness_fmt_v3" and "q4_K_M" in model["inference"]
@@ -49,7 +50,12 @@ def test_build_submission(tmp_path):
     with zipfile.ZipFile(out / "attachments/fine_tuning_bist-ft2.zip") as z:
         names = set(z.namelist())
     assert {"finetune/data_v2/train.jsonl", "model_dir/run_info.json"} <= names
+    config = json.loads((out / "attachments/fine_tuning_config_bist-ft2.json").read_text("utf-8"))
+    assert config["hyperparameters"]["r"] == 16 and config["lora_adapter_config"] == {}
     kb = json.loads((out / "attachments/knowledge_base.json").read_text("utf-8"))
+    with zipfile.ZipFile(out / kb["documents_archive"]) as z:
+        archived = set(z.namelist())
+    assert "data/reference/policy_rate_decisions.csv" in archived and "docs/tools.md" in archived
     assert kb["type"].startswith("araç tabanlı")
     assert set(kb["datasets"]) == {"prices", "actions", "macro", "kap"}
     assert all(d["manifest_sha256"] for d in kb["datasets"].values())

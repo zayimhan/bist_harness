@@ -93,7 +93,8 @@ def write(result: dict, meta: dict, root: Path = LOGS) -> str:
         "analysis_date": result["as_of"],
         "meta": meta,
         "data_fingerprint": data_fingerprint(result["_store"]),
-        **{k: v for k, v in result.items() if k not in ("messages", "_store")},
+        **{k: v for k, v in result.items() if not k.startswith("_") and k != "messages"},
+        "timing": result.get("_timing"),  # koşu ve araç çağrısı zamanları (iz kaydı)
         "news_and_speech": "kapsam dışı (§16, veri yok)",
     }
     (folder / "log.json").write_text(

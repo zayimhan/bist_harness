@@ -14,8 +14,10 @@ Girdi `submission/spec.json`, kod `src/bist/submission.py`, test `tests/test_sub
 | `submission.json` | Şema `bist_submission_v1`: proje, oluşturma zamanı, analiz tarihi, git commit (ve kirli ağaç bayrağı), model, ince ayar, RAG açıklaması, iz kayıtları, **her ekin yolu, rolü, boyutu ve SHA-256'sı** |
 | `attachments/source_<commit>.zip` | Kaynak kod: `git archive HEAD` (commit'teki ağaç) |
 | `attachments/fine_tuning_<model>.zip` | Eğitim/doğrulama/test jsonl, veri manifesti ve raporu, eğitim notebook'u (Colab + Kaggle), notebook üreticisi, veri üreticisi, paketleyici, FT şablon testi raporu, tasarım belgesi; model klasöründen `run_info.json` (hiperparametreler, sürümler, en iyi checkpoint, GGUF SHA-256), `loss_history.json`, `Modelfile` |
+| `attachments/fine_tuning_config_<model>.json` | İnce ayar yapılandırması ayrı JSON olarak: yöntem, temel model (ad, revizyon, kaynak), hiperparametreler, sürümler, en iyi checkpoint, son doğrulama, veri manifesti, LoRA `adapter_config.json`, notebook, dönüşüm zinciri |
 | `attachments/lora_adapter_<model>.zip` | PEFT LoRA adaptörü; `submission.json` → `model.lora_adapter.adapter_model_sha256` |
 | `attachments/knowledge_base.json` | Bilgi tabanı envanteri (aşağıda) |
+| `attachments/knowledge_base_documents.zip` | Bilgi tabanı belgeleri: envanterdeki referans tablolar, sözlükler ve docs (her birinin SHA-256'sı `knowledge_base.json`'da; `documents_archive` bu zip'i gösterir) |
 | `attachments/traces/*.json` | `traces/` altındaki iz kayıtları (`bist-export-trace`, docs/trace_schema.md) |
 
 **Model alanı:** ad, harness biçimi, çıkarım (Ollama, **GGUF q4_K_M**), GGUF SHA-256 (köken

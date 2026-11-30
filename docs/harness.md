@@ -758,5 +758,5 @@ verisi aynı kalır; sınıflama değil teslim kuralı değişti). Test `tests/t
 desteklenmeyen istek notu) ayrıca; `delivered` bunların birleşimidir. CLI teslim edilen metnin
 başına `[Harness şablonu: model çıktısı değildir]`, not satırlarına `[Harness notu, model çıktısı
 değildir]` yazar. İz kaydı için ayrıca: `model_options` (Ollama seçenekleri: araç turları ve cevap
-turu, `OllamaModel.run_options`) ve her turun `started_at` zaman damgası (`turns`). Eski günlükler
+turu, `OllamaModel.run_options`) ve her turun `started_at` zaman damgası (`turns`). Koşu ve araç çağrısı zamanları (2026-11-30, duyuru: zaman damgaları): sonuçta `_timing` (altın konuşmaların dışında, saat değeri deterministik değil), günlükte `timing`: koşunun `started_at`/`finished_at`'i ve her zarfın (eid) çalıştırma başlangıç/bitişi; iz kaydında `timing` ve `tool_calls[].started_at/finished_at`. Eski günlükler
 (`delivered_by` = harness_template / validator_fallback / cancelled, alan yok) okunurken korunur.

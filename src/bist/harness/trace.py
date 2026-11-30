@@ -54,6 +54,7 @@ SCHEMA: dict = {
         "as_of": "str",
         "lang": "str",
     },
+    "timing": {"started_at": "str?", "finished_at": "str?"},
     "ollama_options": {"tool_turns": "dict?", "answer_turn": "dict?", "source": "str"},
     "system_prompt": "str",
     "question": "str",
@@ -169,6 +170,8 @@ def export_trace(aid: str, root: Path = hlog.LOGS, info_fn=ollama_info,
             "output": messages[d["index"]] if d["index"] < len(messages) else None,
             "metrics": metrics,
         })  # fmt: skip
+    timing = log.get("timing") or {}
+    call_times = {t["eid"]: t for t in timing.get("tool_calls") or []}
     calls = []
     for source, items in (
         ("harness", log.get("harness_calls") or []),
@@ -186,6 +189,9 @@ def export_trace(aid: str, root: Path = hlog.LOGS, info_fn=ollama_info,
                 "eid": c.get("eid"),
                 "code": c.get("code"),
                 "harness_normalized": c.get("harness_normalized"),
+                # Çalıştırılmayan çağrının (eid yok) zamanı modelin turundadır (turns.started_at).
+                "started_at": call_times.get(c.get("eid"), {}).get("started_at"),
+                "finished_at": call_times.get(c.get("eid"), {}).get("finished_at"),
                 "envelope": envelopes.get(c.get("eid")) if c.get("eid") else None,
             })  # fmt: skip
     manifests = sorted({(s.get("dataset"), s.get("key"), s.get("manifest_sha256"))
@@ -218,6 +224,11 @@ def export_trace(aid: str, root: Path = hlog.LOGS, info_fn=ollama_info,
             "setup": log.get("setup") or "",
             "as_of": log.get("as_of") or log.get("analysis_date") or "",
             "lang": log.get("lang") or "tr",
+        },
+        # 2026-11-30 öncesi günlüklerde koşu zamanı yok (null); tur zamanları turns'te.
+        "timing": {
+            "started_at": timing.get("started_at"),
+            "finished_at": timing.get("finished_at"),
         },
         "ollama_options": _options(log),
         "system_prompt": system,
