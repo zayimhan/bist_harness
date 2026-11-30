@@ -42,6 +42,9 @@ ui = ["fastapi>=0.110", "uvicorn>=0.29", "ollama>=0.4", "httpx>=0.27"]
 # İnce ayar hazırlığı: sohbet şablonu eşleşme testi (finetune/check_template.py); çalışma
 # zamanı bağımlılığı değildir. Tokenizer dosyaları HF önbelleğinde kalır, repoya girmez.
 finetune = ["jinja2>=3.1", "transformers>=4.51"]
+# Final rapor üretimi (docs/report/build_report.py): Markdown → HTML, şekiller; PDF başsız
+# Edge/Chrome ile. Çekirdek ve harness buna bağlı değildir.
+report = ["markdown-it-py>=3", "matplotlib>=3.8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
