@@ -22,13 +22,31 @@ ORDINAL_NEXT = r"(ikinci|üçüncü|dördüncü|beşinci|altıncı)\s+gün"  # "
 DAYS = {"pazartesi": 0, "sali": 1, "çarşamba": 2, "perşembe": 3, "cuma": 4,
         "monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 4}  # fmt: skip
 DAY = re.compile(r"\b(" + "|".join(DAYS) + r")\w*")
-FIRST_DAYS = _re(r"haftanın ilk (iki|üç|dört) günü|first (two|three|four) days of the week")
+# H1 (2026-11-30): hafta başı/sonu N gün blokları -> (desen, son mu). N 1-4; sayısız "hafta sonu"
+# (hafta sonu tatili) blok değildir.
+BLOCK_NUM = r"(\d|bir|iki|üç|dört|one|two|three|four)"
+BLOCKS = [
+    (_re(r"haftanın ilk " + BLOCK_NUM + r" gün"), False),
+    (_re(r"hafta başı(?:nda|nın)?\s+" + BLOCK_NUM + r" gün"), False),
+    (_re(r"first " + BLOCK_NUM + r" (?:trading )?days? of the week"), False),
+    (_re(r"haftanın son " + BLOCK_NUM + r" gün"), True),
+    (_re(r"hafta sonu(?:nda|nun)?\s+" + BLOCK_NUM + r" gün"), True),
+    (_re(r"last " + BLOCK_NUM + r" (?:trading )?days? of the week"), True),
+]
 JOINER = re.compile(
     r"^\s*(?:–|—|-|,|ve|and|ile|or|veya|to|through|until|'?[dt][ae]n|günleri?)?\s*$"
 )
 RANGE = re.compile(r"^\s*(?:–|—|-|to|through|until|'?[dt][ae]n)\s*$")
-DOWN = _re(r"düş|fall|fell|declin|drop|\bdown\b|los[es]")
-UP = _re(r"yüksel|artış|toparlan|kazan|\brise|\brose\b|recover|rebound|gain|\bup\b")
+# H1: kazancı geri verme / geri çekilme düşüştür ("kazanc… geri ver", "give gains back" UP
+# sayılmaz).
+DOWN = _re(
+    r"düş|fall|fell|declin|drop|\bdown\b|los[es]|geri ver|geri çekil"
+    r"|give[^\s]*\s+(?:[^\s]+\s+)?back|pull[^\s]*\s+back"
+)
+UP = _re(
+    r"yüksel|artış|toparlan|kazan(?![^\s]*\s+geri\s)|\brise|\brose\b|recover|rebound"
+    r"|gain(?![^\s]*\s+back)|\bup\b"
+)
 EFFECT = _re(
     r"haftanın (hangi )?gün|hangi gün|hafta günü|day[- ]of[- ](the[- ])?week|weekday effect|"
     r"which (week)?day|other (week)?days|diğer gün|differ|farklı|ortalamadan"
@@ -40,9 +58,10 @@ STREAK = [
     _re(NUM + r"\s+(?:down |losing )?days in a row"),
 ]
 STREAK_NEXT = [
-    _re(r"sonraki\s+" + NUM + r"\s+gün"),
-    _re(r"(?:next|following)\s+" + NUM + r"\s+(?:trading )?days?"),
+    _re(r"(?:sonraki|izleyen|takip eden)\s+" + NUM + r"\s+(?:işlem\s+)?gün"),
+    _re(r"(?:next|following|subsequent)\s+" + NUM + r"\s+(?:trading )?(?:days?|sessions?)"),
 ]
+NEXT_DAY = _re(r"ertesi gün|bir sonraki gün|next day|following day|the day after")  # m = 1
 LARGE = [
     _re(r"%\s?(\d+(?:[.,]\d+)?)\s*'?[^\s]*\s+(?:fazla|çok|üzeri|daha fazla)"),
     _re(r"(\d+(?:[.,]\d+)?)\s?%\s*'?[^\s]*\s+(?:fazla|çok|üzeri)"),
@@ -138,14 +157,17 @@ def _number(token: str) -> int:
 
 def _day_groups(text: str) -> list[tuple[int, int, list[int]]]:
     """(başlangıç, bitiş, günler): ardışık gün adları birleşir; aralık tireyle genişler."""
-    marks = [(m.start(), m.end(), DAYS[m.group(1)]) for m in DAY.finditer(text)]
-    for m in FIRST_DAYS.finditer(text):
-        count = _number(m.group(1) or m.group(2))
-        marks.append((m.start(), m.end(), -count))  # -count: ilk N gün
+    marks = [(m.start(), m.end(), [DAYS[m.group(1)]]) for m in DAY.finditer(text)]
+    for rx, last in BLOCKS:
+        for m in rx.finditer(text):
+            count = _number(m.group(1))
+            if 1 <= count <= 4:  # ilk N gün (Pzt'den) ya da son N gün (Cum'a kadar)
+                marks.append(
+                    (m.start(), m.end(), list(range(5 - count, 5) if last else range(count)))
+                )
     marks.sort()
     groups: list[tuple[int, int, list[int]]] = []
-    for start, end, day in marks:
-        days = list(range(-day)) if day < 0 else [day]
+    for start, end, days in marks:
         if groups and JOINER.match(text[groups[-1][1] : start]):
             g_start, _, g_days = groups[-1]
             if RANGE.match(text[groups[-1][1] : start]) and g_days and days:
@@ -154,6 +176,14 @@ def _day_groups(text: str) -> list[tuple[int, int, list[int]]]:
         else:
             groups.append((start, end, days))
     return groups
+
+
+# H1: bağlaç/noktalama ile ayrılmış atama ancak başka aday yoksa geçerli (uzaklığa ceza).
+BOUNDARY = _re(r"\b(?:and|but|then|while|ve|ama|sonra|ardından)\b|[,;]")
+
+
+def _gap(gap: str) -> int:
+    return len(gap) + (100 if BOUNDARY.search(gap) else 0)
 
 
 def _directions(text: str, groups: list, prefer_after: bool) -> list[str | None]:
@@ -165,9 +195,11 @@ def _directions(text: str, groups: list, prefer_after: bool) -> list[str | None]
             options = []
             for i, (start, end, _) in enumerate(groups):
                 if m.start() >= end and m.start() - end <= 25:  # sözcük grubu izliyor
-                    options.append((m.start() - end, 0 if prefer_after else 1, i))
+                    gap = text[end : m.start()]
+                    options.append((_gap(gap), 0 if prefer_after else 1, i))
                 elif m.end() <= start and start - m.end() <= 25:  # sözcük grubu önceliyor
-                    options.append((start - m.end(), 1 if prefer_after else 0, i))
+                    gap = text[m.end() : start]
+                    options.append((_gap(gap), 1 if prefer_after else 0, i))
             if not options:
                 continue
             dist, tie, i = min(options)
@@ -257,27 +289,31 @@ def up_streak(text: str) -> bool:
     return bool(word and UP.search(word.group(1)) and not DOWN.search(word.group(1)))
 
 
+def _following_days(text: str, start: int) -> int | None:
+    """Seri sonrası gün sayısı m (H1): önce seri ifadesinden sonra, yoksa sorunun tamamında
+    (EN: "over the next 2 days after 3 down days"); "ertesi gün / next day" ve sıra sözcüğü -> 1."""
+    for part in (text[start:], text):
+        nxt = _first(STREAK_NEXT, part)
+        if nxt:
+            return _number(nxt.group(1))
+        if re.search(_fold(ORDINAL_NEXT), part) or NEXT_DAY.search(part):
+            return 1
+    return None
+
+
 def _pattern(text: str, lang: str) -> dict | None:
     if up_streak(text):  # araç eklentisi (2026-11-29): yükseliş serisi sonrası düşüş
         pattern = {"type": "streak_reversal", "direction": "up", "n": _streak_count(text)}
-        start = (_first(STREAK_UP, text) or _first(STREAK, text)).end()
-        nxt = _first(STREAK_NEXT, text[start:]) or _first(STREAK_NEXT, text)
-        if nxt:
-            pattern["m"] = _number(nxt.group(1))
-        elif re.search(_fold(ORDINAL_NEXT), text[start:]) or re.search(
-            _fold(r"ertesi gün|next day|following day"), text[start:]
-        ):
-            pattern["m"] = 1
+        m = _following_days(text, (_first(STREAK_UP, text) or _first(STREAK, text)).end())
+        if m:
+            pattern["m"] = m
         return pattern
-    m = _first(STREAK, text)
-    if m:
-        pattern = {"type": "streak_reversal", "n": _number(m.group(1))}
-        # ufuk sonra yoksa sorunun tamamında (EN: "over the next 2 days after 3 down days")
-        nxt = _first(STREAK_NEXT, text[m.end() :]) or _first(STREAK_NEXT, text)
-        if nxt:
-            pattern["m"] = _number(nxt.group(1))
-        elif re.search(_fold(ORDINAL_NEXT), text[m.end() :]):
-            pattern["m"] = 1
+    streak = _first(STREAK, text)
+    if streak:
+        pattern = {"type": "streak_reversal", "n": _number(streak.group(1))}
+        m = _following_days(text, streak.end())
+        if m:
+            pattern["m"] = m
         return pattern
     m = _first(LARGE, text)
     if m and DOWN.search(text):

@@ -156,6 +156,11 @@ SECTOR = _re(
     r"|\blag(?:ged|ging|s)?\b|\bbehind\b|catch up|sector median|\bleader|\bpeers?\b"
     r"|relative performance|\bgap\b"
 )
+# H2 (2026-11-30): kur yazımları; router MACRO sinyali ve `fx_of` aynı deseni kullanır. Avronun
+# Türkçe ekleri (avronun, avroya); "Europe/European" EUR değildir; "$" tutar olabileceği
+# için eklenmez.
+FX_EUR_PATTERN = r"\beuro(?!pe)|\bavro|\beur\b|\beur\s?[/-]?\s?(?:tl|try)\b|\beurtry\b|€"
+FX_USD_PATTERN = r"\bdolar|\bdollar|\busd\b|\busd\s?[/-]?\s?(?:tl|try)\b|\busdtry\b"
 MACRO = _re(
     r"\bdolar|\bkur\b|usd|döviz|\btcmb|\bfaiz|enflasyon|tüfe|ihracatçı|\bfed\b"
     r"|\bdollar|exchange rate|\bcurrency|\bfx\b|\bcbrt\b|central bank|rate decision"
@@ -164,6 +169,7 @@ MACRO = _re(
     r"|\blira|\beuro\b|eur/?tl|eurtry|usd/?tl|usdtry|devalü|depreciat|devalu"
     # 2026-11-29: İngilizce "EUR/TRY" ve "USD/TRY" yazımı
     r"|\beur/?try\b|\busd/?try\b"
+    r"|" + FX_EUR_PATTERN + r"|" + FX_USD_PATTERN
 )
 # Pencere desenleri katlanmış metinde aranır (`fold`: ı -> i); desenler de katlanır (_re).
 WINDOW = _re(
@@ -482,8 +488,8 @@ def future_mentions(text: str, as_of: str) -> list[str]:
 
 
 # Sorudaki kur (ENTITY_MISMATCH denetimi; Route alanı değildir, altın konuşmalar değişmesin diye).
-FX_EUR = _re(r"\beuro\b|\beur/?tl\b|\beurtry\b|\beur/?try\b|\bavro\b")
-FX_USD = _re(r"\bdolar|\bdollar|\busd/?tl\b|\busdtry\b|\busd\b")
+FX_EUR = _re(FX_EUR_PATTERN)
+FX_USD = _re(FX_USD_PATTERN)
 
 
 def fx_of(question: str) -> str | None:

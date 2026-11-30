@@ -94,6 +94,18 @@ def _decision(messages: list[dict], tools: tuple[str, ...], name: str, train: bo
     }
 
 
+def _pattern_fix(tool: str, envelope: dict, expected: dict, lang: str) -> list[str] | None:
+    """H3: sorudan örüntü çıkarılmamışken (ENTITY_MISMATCH denetlenemez) araç örüntüyü geçersiz
+    bulduysa açık düzeltme satırları; aksi hâlde None (genel tekrar satırı)."""
+    if tool != "test_weekday_pattern" or expected.get("pattern"):
+        return None
+    for warning in envelope.get("warnings", []):
+        message = warning.get(f"message_{lang}") or warning.get("message_en") or ""
+        if warning.get("code") == po.INVALID_PARAMS and "pattern" in message:
+            return fm.pattern_fix(message, lang)
+    return None
+
+
 def run(
     question: str,
     model,
@@ -202,6 +214,7 @@ def run(
                 context = [*context, *fm.question_lines(expected, spec.tools, lang)]
             messages.append(fm.state(k, n, spec, lang=lang, context=context))
             while attempts.status == "open":
+                fix = None  # H3: yalnız bu turun geçersiz örüntü çağrısında dolar
                 turn = model.act(messages, spec.tools, spec.name, ctx)
                 if turn is None:  # betik bitti
                     break
@@ -253,6 +266,7 @@ def run(
                         failed_code = po.retry_code(envelope)
                         retry_of, code = eid, failed_code or po.INVALID_PARAMS
                         error = failed_code if outcome != po.OK else None
+                        fix = _pattern_fix(tool, envelope, expected, lang)
                         calls.append(
                             {
                                 "state": spec.name,
@@ -269,8 +283,15 @@ def run(
                 if outcome == po.RETRY:
                     messages.append(
                         fm.state(
-                            k, n, spec, retry_of=retry_of, code=code, lang=lang, context=context
-                        )
+                            k,
+                            n,
+                            spec,
+                            retry_of=retry_of,
+                            code=code,
+                            lang=lang,
+                            context=context,
+                            fix=fix,
+                        )  # fmt: skip
                     )
                 elif outcome == po.FAILED:
                     messages.append(fm.harness([fm.state_failed(spec.name, lang)]))

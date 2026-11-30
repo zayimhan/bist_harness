@@ -319,6 +319,7 @@ def state(
     code: str = "INVALID_PARAMS",
     lang: str = "tr",
     context: list[str] | None = None,
+    fix: list[str] | None = None,
 ) -> dict:
     """[DURUM k/n] mesajı. retry_of: geçersiz çağrının eid'i veya önceki çağrı (tek hak).
 
@@ -333,7 +334,10 @@ def state(
     if retry_of:
         head += " — retries left: 1" if en else " — tekrar hakkı: 1"
     lines = [head, f"{'Tools' if en else 'Araçlar'}: {', '.join(spec.tools)}", *(context or [])]
-    if retry_of:
+    if retry_of and fix:  # H3: açık düzeltme turu (genel satırın yerine)
+        lines.append(f"{retry_of} invalid ({code})." if en else f"{retry_of} geçersiz ({code}).")
+        lines += fix
+    elif retry_of:
         if en:
             lines.append(
                 f"{retry_of} invalid ({code}). Call the same tool once more with the fix in the "
@@ -353,6 +357,45 @@ def state(
     else:
         lines.append(f"{'Goal' if en else 'Amaç'}: {say(spec.goal, lang)}")
     return user("\n".join(lines))
+
+
+# H3 (2026-11-30): sorudan örüntü çıkarılmamışken geçersiz örüntü -> şemadaki geçerli biçimler
+# (yer tutucularla; somut değer yok, şemadan örnek kaldırma kararı korunur).
+PATTERN_FORMS = {
+    "tr": [
+        "Geçerli pattern biçimleri (yalnız birini seç, alan adlarını aynen kullan):",
+        '- {"type": "weekday_effect"}: başka alan yok; tüm günler raporlanır '
+        "(soru tek gün sorsa da).",
+        '- {"type": "week_sequence", "signs": <Pzt..Cum 5 harf: U yükseliş, D düşüş, '
+        "A fark etmez>, "
+        '"condition_days": <1-4, isteğe bağlı>}',
+        '- {"type": "streak_reversal", "n": <ardışık gün>, "m": <sonraki gün>, '
+        '"direction": <down|up>}',
+        '- {"type": "large_move_reversal", "threshold_pct": <günlük düşüş eşiği %>, '
+        '"horizons": <ufuk listesi>}',
+        "Sorudaki örüntüye uyan biçimle aynı aracı bir kez tekrar çağır; aynı argüman "
+        "çalıştırılmaz.",
+    ],
+    "en": [
+        "Valid pattern forms (choose one, use the field names exactly):",
+        '- {"type": "weekday_effect"}: no other field; all days are reported (even if the question '
+        "asks about one day).",
+        '- {"type": "week_sequence", "signs": <Mon..Fri 5 letters: U up, D down, A any>, '
+        '"condition_days": <1-4, optional>}',
+        '- {"type": "streak_reversal", "n": <consecutive days>, "m": <following days>, '
+        '"direction": <down|up>}',
+        '- {"type": "large_move_reversal", "threshold_pct": <daily drop threshold %>, '
+        '"horizons": <list of horizons>}',
+        "Call the same tool once more with the form that fits the question's pattern; the same "
+        "arguments are not executed.",
+    ],
+}
+
+
+def pattern_fix(error: str, lang: str = "tr") -> list[str]:
+    """H3 düzeltme satırları: zarftaki hata metni + geçerli örüntü biçimleri."""
+    head = f"Error: {error}" if lang == "en" else f"Hata: {error}"
+    return [head, *PATTERN_FORMS[lang]]
 
 
 def previous_call(lang: str = "tr") -> str:

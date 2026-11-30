@@ -30,7 +30,7 @@ WP, TR, SC, FR = "weekday_pattern", "technical_reversal", "sector_catch_up", "fu
         ("THYAO üst üste dört gün düştükten sonraki üç günde toparlanıyor mu?",
          {"type": "streak_reversal", "n": 4, "m": 3}),
         ("After two consecutive down days in BIMAS, does the next day bounce?",
-         {"type": "streak_reversal", "n": 2}),
+         {"type": "streak_reversal", "n": 2, "m": 1}),  # H1: next day -> m = 1
         ("TUPRS'ın %4'ten fazla düştüğü günlerden sonra 3 ve 10 günde ne oldu?",
          {"type": "large_move_reversal", "threshold_pct": 4.0, "horizons": [3, 10]}),
         ("What happened after ASELS dropped more than 7% in a day?",
