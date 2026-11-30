@@ -320,6 +320,7 @@ def state(
     lang: str = "tr",
     context: list[str] | None = None,
     fix: list[str] | None = None,
+    corrected: tuple[str, dict] | None = None,
 ) -> dict:
     """[DURUM k/n] mesajı. retry_of: geçersiz çağrının eid'i veya önceki çağrı (tek hak).
 
@@ -356,6 +357,10 @@ def state(
         )
     else:
         lines.append(f"{'Goal' if en else 'Amaç'}: {say(spec.goal, lang)}")
+    if retry_of and corrected:  # H4: ENTITY_MISMATCH sonrası tam düzeltilmiş çağrı (ek satır)
+        tool, call = corrected
+        label = "Corrected call (use as is)" if en else "Düzeltilmiş çağrı (aynen kullan)"
+        lines.append(f"{label}: {tool} {json.dumps(call, ensure_ascii=False)}")
     return user("\n".join(lines))
 
 

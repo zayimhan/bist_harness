@@ -215,6 +215,7 @@ def run(
             messages.append(fm.state(k, n, spec, lang=lang, context=context))
             while attempts.status == "open":
                 fix = None  # H3: yalnız bu turun geçersiz örüntü çağrısında dolar
+                fix_call = None  # H4: yalnız bu turun ENTITY_MISMATCH çağrısında dolar
                 turn = model.act(messages, spec.tools, spec.name, ctx)
                 if turn is None:  # betik bitti
                     break
@@ -240,6 +241,8 @@ def run(
                     )
                     if mismatch:  # sınama çağrısı router varlığıyla çelişiyor: çalıştırılmaz
                         code = po.ENTITY_MISMATCH
+                        corrected = po.corrected_call(spec, tool, args, expected)
+                        fix_call = (tool, corrected) if corrected else None
                     if code:
                         text = mismatch or (
                             fm.REPEATED_ARGUMENTS[lang]
@@ -291,6 +294,7 @@ def run(
                             lang=lang,
                             context=context,
                             fix=fix,
+                            corrected=fix_call,
                         )  # fmt: skip
                     )
                 elif outcome == po.FAILED:

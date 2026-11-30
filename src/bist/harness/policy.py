@@ -149,6 +149,25 @@ def entity_mismatch(
     return f"{head} {tool}: {'; '.join(fixes)}."
 
 
+def corrected_call(spec: ModelState, tool: str, arguments: dict, expected: dict) -> dict | None:
+    """H4: ENTITY_MISMATCH'te düzeltilmiş çağrının tamamı (modelin argümanları + sorudaki değerler).
+
+    Çelişen alan sorudaki değerle değişir (örüntüde tüm nesne); verilmemesi gereken alan çıkarılır;
+    `as_of` harness'indir, yazılmaz. Çelişki yoksa None."""
+    fields = mismatched_fields(dict(spec.entity_check).get(tool, ()), arguments, expected)
+    if not fields:
+        return None
+    call = {k: v for k, v in arguments.items() if k != "as_of"}
+    for name, value in fields:
+        if value == NO_PERIOD:
+            call.pop(name, None)
+        elif name == "tickers":
+            call[name] = sorted(expected[name])
+        else:
+            call[name] = expected[name]
+    return call
+
+
 def canonical(arguments: dict) -> str:
     """Argüman karşılaştırması: anahtar sıralı, None değerler atılmış JSON."""
     clean = {k: v for k, v in (arguments or {}).items() if v is not None}
