@@ -1,0 +1,41 @@
+{
+ "_doc": "Model kökeni (iz kaydı ve teslim manifesti; docs/trace_schema.md). Elle tutulur; GGUF SHA-256 ve Ollama digest'i çalışma anında Ollama'dan da okunur ve bununla karşılaştırılır. null = bilinmiyor/henüz verilmedi (nedeni not alanında).",
+ "base": {
+  "name": "Qwen/Qwen3-4B-Instruct-2507",
+  "source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+  "hf_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "hf_revision_note": "HF API (2026-11-30): depo son değişikliği 2025-09-17; eğitimler (2026-11-27, 2026-11-29) bu tarihten sonra 'main' ile yapıldığı için eğitimdeki revizyon budur. Eğitim notebook'u revizyonu ayrıca kaydetmedi. Unsloth load_in_4bit=True ile önceden nicemlenmiş aynası unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit (7744afa8566e264af1a92a806d8d9aae00cc7c78) ya da -bnb-4bit (f12db89cd5156e090618dded9b4367f23f8f3b33) inmiş olabilir; hangisinin indiği kaydedilmedi. Tokenizer ve sohbet şablonu Qwen deposundan (şablon SHA-256 64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326, notebook denetler).",
+  "license": "Apache-2.0"
+ },
+ "models": {
+  "bist-ft": {
+   "kind": "fine-tuned (QLoRA, Unsloth) + GGUF q4_K_M",
+   "harness_format": "harness_fmt_v2",
+   "gguf_sha256": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+   "gguf_note": "C:\\models\\bist-ft\\run_info.json files ile aynı; Ollama blob'u da aynı (2026-11-30)",
+   "lora_adapter_sha256": null,
+   "lora_adapter_note": "Drive bist_ft/export/lora_adapter; yerelde yok",
+   "training": "docs/finetune_design.md, finetune/colab_train.ipynb, veri finetune/data (73d057d)",
+   "conversion": "colab_train.ipynb hücre 10: Unsloth save_pretrained_gguf q4_k_m, GGUF içindeki sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; hücre 11 Modelfile"
+  },
+  "bist-ft2": {
+   "kind": "fine-tuned (QLoRA, Unsloth) + GGUF q4_K_M",
+   "harness_format": "harness_fmt_v3",
+   "gguf_sha256": "b24b15ccc23cb454e0ce7cbb3e157a1bb2dbd3618b66fef9483a72b97d024ecb",
+   "gguf_note": "C:\\models\\bist_ft2\\run_info.json ile aynı (kullanıcı ve Ollama blob'u doğruladı)",
+   "lora_adapter_sha256": null,
+   "lora_adapter_note": "Drive bist_ft2/export/lora_adapter; kullanıcı indirecek (adapter_model.safetensors)",
+   "training": "docs/finetune_v2_design.md, finetune/colab_train_v2.ipynb, veri finetune/data_v2 (97b8405)",
+   "conversion": "colab_train_v2.ipynb bölüm 11: Unsloth save_pretrained_gguf q4_k_m, GGUF sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; bölüm 12 Modelfile"
+  },
+  "qwen3:4b-instruct-2507-q4_K_M": {
+   "kind": "temel model, Ollama kütüphanesi GGUF q4_K_M (ince ayar yok)",
+   "harness_format": "harness_fmt_v2",
+   "gguf_sha256": "85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+   "gguf_note": "Ollama blob'u (modelfile FROM), 2026-11-30",
+   "lora_adapter_sha256": null,
+   "lora_adapter_note": "yok (ince ayar yok)",
+   "source": "https://ollama.com/library/qwen3:4b-instruct-2507-q4_K_M"
+  }
+ }
+}
