@@ -1,4 +1,4 @@
-# Final raporu iskeleti (İngilizce rapor; 2026-11-30, onay bekliyor)
+# Final raporu iskeleti (İngilizce rapor; 2026-11-30, onaylandı; tam taslak docs/report/final_report.md)
 
 Rapor İngilizce yazılır; bu iskelet Türkçe çalışma belgesidir. Kaynak `docs/report/final_report.md`,
 çıktılar `report/final_report.html` ve `report/final_report.pdf`; teslim paketine eklenir.
