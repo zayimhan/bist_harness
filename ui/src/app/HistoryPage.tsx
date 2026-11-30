@@ -7,8 +7,13 @@ import RecordsTable from "@/components/primitives/RecordsTable";
 import TaskRows from "@/components/primitives/TaskRows";
 
 import { ErrorNotice, Section } from "../components/custom";
-import { getAnalyses, getAnalysis, postReplay, type ReplayResult, type Summary } from "../data/api";
+import { StatusPill } from "@/components/atoms/StatusPill";
+import { SegmentedControl } from "@/components/atoms/SegmentedControl";
+import { ValuePill } from "@/components/atoms/ValuePill";
+
+import { getAnalyses, getAnalysis, getPrepared, postReplay, type PreparedRow, type ReplayResult, type Summary, traceUrl } from "../data/api";
 import { liveFromView, type LiveState } from "../data/live";
+import AnswerCard from "./AnswerCard";
 import { T } from "./i18n";
 import LiveStream from "./LiveStream";
 import ResultView from "./ResultView";
@@ -139,12 +144,96 @@ export function SavedAnalysis({
           <Section title={T.question} aside={live.result.view.header.model}>
             <p className="text-[13px] text-ink">{live.result.view.header.question}</p>
           </Section>
+          <AnswerCard live={live} />
           <LiveStream live={live} onOpenEnvelope={onOpenEnvelope} />
           <ResultView view={live.result.view} onOpenEnvelope={onOpenEnvelope} />
           <ReviewPanel aid={aid} view={live.result.view} decisions={decisions} onUpdated={(view) => setLive((s) => (s?.result ? { ...s, result: { ...s.result, view } } : s))} />
           <ReplayPanel aid={aid} />
         </>
       )}
+    </div>
+  );
+}
+
+function duration(a: string | null, b: string | null): string {
+  if (!a || !b) return "";
+  const d = (Date.parse(b) - Date.parse(a)) / 1000;
+  return Number.isFinite(d) ? `${d.toFixed(1)} s` : "";
+}
+
+/** Sunum için hazır soru-cevap örnekleri: senaryo başına kart; her koşu açılır, iz kaydı indirilir. */
+export function PreparedList({ onOpen }: { onOpen: (aid: string) => void }) {
+  const [rows, setRows] = useState<PreparedRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    getPrepared()
+      .then((r) => setRows(r.rows))
+      .catch((e) => setError(String(e)));
+  }, []);
+  if (error) return <ErrorNotice title={T.error}>{error}</ErrorNotice>;
+  if (!rows) return null;
+  if (!rows.length) return <Section title={T.prepared}><p className="text-[12.5px] text-ink-3">{T.preparedEmpty}</p></Section>;
+  const scenarios = [...new Set(rows.map((r) => r.scenario))];
+  const first = rows[0];
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-[12.5px] leading-relaxed text-ink-2">
+        {T.preparedHelp(rows.length, first.model ?? "—", String(first.temperature ?? "—"), String(first.seed ?? "—"))}
+      </p>
+      {scenarios.map((sc, i) => {
+        const group = rows.filter((r) => r.scenario === sc);
+        const tr = group.find((r) => r.lang === "tr") ?? group[0];
+        const en = group.find((r) => r.lang === "en");
+        return (
+          <section key={sc} className="rounded-[18px] bg-surface p-4 shadow-card">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <StatusPill tone="accent">{sc}</StatusPill>
+              <span className="text-[14px] font-semibold text-ink">{T.capabilities[i]?.title ?? sc}</span>
+            </div>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-ink-2">{tr.question}</p>
+            {en && en !== tr && <p className="mt-1 text-[12px] italic leading-relaxed text-ink-3">{en.question}</p>}
+            <div className="mt-3 flex flex-col divide-y divide-line">
+              {group.map((r) => (
+                <div key={r.analysis_id} className="flex flex-wrap items-center gap-2 py-1.5 text-[12px]">
+                  <span className="w-16 font-mono text-ink-3">
+                    {r.lang.toUpperCase()} · r{r.repeat}
+                  </span>
+                  <ValuePill tone="accent">{r.label ?? "—"}</ValuePill>
+                  <ValuePill tone={r.delivered_by === "model" ? "neutral" : "orange"}>{r.delivered_by ?? "—"}</ValuePill>
+                  <span className="font-mono text-ink-3">{duration(r.started_at, r.finished_at)}</span>
+                  <span className="ml-auto flex items-center gap-3">
+                    {r.in_logs && (
+                      <button type="button" onClick={() => onOpen(r.analysis_id)} className="font-mono text-accent-ink underline">
+                        {r.analysis_id}
+                      </button>
+                    )}
+                    <a href={traceUrl(r.analysis_id)} download className="text-ink-2 underline hover:text-ink">
+                      {T.traceJson}
+                    </a>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Geçmiş sekmesi: hazır örnekler (5 senaryo) ve tüm analizler. */
+export function HistoryTabs({ onOpen }: { onOpen: (aid: string) => void }) {
+  const [tab, setTab] = useState<"prepared" | "all">("prepared");
+  const labels = { prepared: T.prepared, all: T.allAnalyses };
+  return (
+    <div className="flex flex-col gap-4">
+      <SegmentedControl
+        className="self-start"
+        options={[labels.prepared, labels.all]}
+        value={labels[tab]}
+        onChange={(v) => setTab(v === labels.all ? "all" : "prepared")}
+      />
+      {tab === "prepared" ? <PreparedList onOpen={onOpen} /> : <HistoryList onOpen={onOpen} />}
     </div>
   );
 }

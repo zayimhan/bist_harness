@@ -435,3 +435,16 @@ kartıyla üstte kalır, sonuçlar altında.
 - TaskRows: ayrıntısı olmayan satır (ör. araç çağrısı olmayan açıklama turu) açılmaz, ok gizli.
 - Çalıştırılmayan çağrının chip'i yalnız kod (ENTITY_MISMATCH vb.); "çalıştırılmadı" açıklaması
   ayrıntıda (chip kesiliyordu).
+
+### 15.6 Hazır örnekler ve iz bilgisi (2026-11-30, sunum duyurusu)
+
+- Geçmiş sekmesinde iki alt sekme: **Hazır örnekler (5 senaryo)** ve **Tüm analizler**. Hazır
+  örnekler `traces/index.json`'dan (senaryo, dil, tekrar; `eval/make_traces_readme.py` iz
+  kayıtlarıyla birlikte üretir) ve iz kayıtlarından: senaryo başına kart (TR/EN soru), her koşuda
+  etiket, cevabı veren, süre, analizi açma ve **iz kaydı JSON indirme** (`GET /api/traces/<aid>`;
+  kimlik yalnız harf-rakam-tire). `GET /api/prepared`.
+- Her analizde (canlı ve kayıtlı) **İz bilgisi** bölümü: model, biçim, kurulum, analiz tarihi,
+  temperature, top_k, seed, num_ctx, num_predict, başlangıç/bitiş (UTC), süre, harness commit'i,
+  açılır sistem istemi (`analysis_view.run`; `model_options` ve `timing` artık `extra`'da değil).
+- Kayıtlı analizde de üstte cevap kartı.
+- Teslim paketi: `traces/index.json` iz kaydı sayılmaz, README ile birlikte `trace_index` rolüyle.

@@ -108,3 +108,29 @@ def test_history_list_and_replay(tmp_path):
     assert replay["replay_ok"] and replay["mismatches"] == []
     executed = [c["eid"] for c in [*result["harness_calls"], *result["calls"]] if c.get("eid")]
     assert [r["key"] for r in replay["rows"]] == executed and all(r["ok"] for r in replay["rows"])
+
+
+def test_prepared_examples_and_trace_download(tmp_path):
+    """Hazır örnekler: traces/index.json + iz kaydı özetleri; iz kaydı indirme ve hatalı kimlik."""
+    traces = tmp_path / "traces"
+    traces.mkdir()
+    aid = "20261130-abcdef12"
+    trace = {"question": "q", "label": "WATCH", "model": {"name": "m"},
+             "final_answer": {"delivered_by": "model"},
+             "timing": {"started_at": "2026-11-30T10:00:00+00:00",
+                        "finished_at": "2026-11-30T10:00:09+00:00"},
+             "ollama_options": {"tool_turns": {"temperature": 0, "seed": 42}}}  # fmt: skip
+    (traces / f"{aid}.json").write_text(json.dumps(trace), encoding="utf-8")
+    index = [{"analysis_id": aid, "scenario": "S1", "lang": "tr", "repeat": 1},
+             {"analysis_id": "20261130-missing0", "scenario": "S1", "lang": "en",
+              "repeat": 1}]  # fmt: skip
+    (traces / "index.json").write_text(json.dumps(index), encoding="utf-8")
+    client = TestClient(create_app(logs=tmp_path / "logs", list_models=lambda: [], traces=traces))
+    rows = client.get("/api/prepared").json()["rows"]
+    assert len(rows) == 1 and rows[0]["scenario"] == "S1" and rows[0]["temperature"] == 0
+    assert rows[0]["seed"] == 42 and rows[0]["label"] == "WATCH" and rows[0]["in_logs"] is False
+    assert client.get(f"/api/traces/{aid}").json()["label"] == "WATCH"
+    assert client.get("/api/traces/..%2Fsecret").status_code in (400, 404)
+    assert client.get("/api/traces/20261130-nothere0").status_code == 404
+    empty = TestClient(create_app(logs=tmp_path, list_models=lambda: [], traces=tmp_path / "none"))
+    assert empty.get("/api/prepared").json() == {"rows": []}

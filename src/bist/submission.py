@@ -222,21 +222,24 @@ def build(model: str, lora: Path | None, out: Path = OUT, allow_dirty: bool = Fa
     )
 
     # 7. İz kayıtları
-    traces = sorted((ROOT / spec["traces_dir"]).glob("*.json"))
+    # index.json iz kaydı değil, dizindir (aşağıda trace_index olarak eklenir)
+    traces = sorted(p for p in (ROOT / spec["traces_dir"]).glob("*.json") if p.name != "index.json")
     for t in traces:
         dst = att / "traces" / t.name
         dst.parent.mkdir(exist_ok=True)
         shutil.copy2(t, dst)
         add(dst, "trace", "bist-export-trace (bist_trace_v1)")
-    readme = ROOT / spec["traces_dir"] / "README.md"
-    if readme.exists():  # iz kayıtlarının özeti: hoca traces/ klasöründen okur
-        dst = att / "traces" / "README.md"
+    for name in ("README.md", "index.json"):  # özet ve dizin (senaryo, dil, tekrar)
+        readme = ROOT / spec["traces_dir"] / name
+        if not readme.exists():
+            continue
+        dst = att / "traces" / name
         dst.parent.mkdir(exist_ok=True)
         shutil.copy2(readme, dst)
         add(
             dst,
             "trace_index",
-            "iz kayıtları özeti: senaryolar, etiket, teslim kaynağı, tekrar farkları",
+            "iz kayıtları özeti (README) ya da dizini (index.json: senaryo, dil, tekrar)",
         )
 
     # 8. Final teknik rapor (docs/report/build_report.py çıktıları ve Markdown kaynağı)

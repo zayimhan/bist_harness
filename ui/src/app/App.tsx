@@ -11,7 +11,7 @@ import AnswerCard from "./AnswerCard";
 import ComparePage from "./ComparePage";
 import { LiveFlow } from "./Flow";
 import Home from "./Home";
-import { HistoryList, SavedAnalysis } from "./HistoryPage";
+import { HistoryTabs, SavedAnalysis } from "./HistoryPage";
 import { type Lang, setLang, T } from "./i18n";
 import LiveStream from "./LiveStream";
 import SettingsPanel, { type Options, QuestionComposer } from "./QuestionPanel";
@@ -145,7 +145,7 @@ export default function App() {
           {(page === "compare" || (page === "ask" && main.live)) && <QuestionComposer health={health} options={options} onOptions={setOptions} onAsk={ask} running={running} />}
           {error && <ErrorNotice title={T.error}>{error}</ErrorNotice>}
           {page === "ask" && main.live?.error && <ErrorNotice title={main.live.error.error}>{main.live.error.message}</ErrorNotice>}
-          {page === "history" && !opened && <HistoryList onOpen={setOpened} />}
+          {page === "history" && !opened && <HistoryTabs onOpen={setOpened} />}
           {page === "history" && opened && (
             <SavedAnalysis
               aid={opened}

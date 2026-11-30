@@ -18,7 +18,7 @@ CONTRACT = {
     "setup", "as_of", "lang", "question", "route", "decisions", "turns", "calls", "harness_calls",
     "envelopes", "gate", "failed_states", "invalid_calls", "validations", "answers", "final",
     "delivered", "delivered_by", "rejected", "truncated", "interrupted", "human_review",
-    "news_and_speech",
+    "news_and_speech", "model_options", "timing",
 }  # fmt: skip
 DEFAULTS = {"delivered_by": "model", "rejected": False, "truncated": False, "interrupted": False}
 
@@ -186,5 +186,24 @@ def analysis_view(log: dict, messages: list[dict], records: list[tuple[str, dict
         "review": review_state(data, history),
         "charts": charts(records),
         "meta": meta,
+        "run": run_info(data, meta, messages),
         "extra": {k: v for k, v in log.items() if k not in CONTRACT},
+    }
+
+
+def run_info(data: dict, meta: dict, messages: list[dict]) -> dict:
+    """İz bilgisi (sunum duyurusu): Ollama seçenekleri (temperature, seed…), zaman damgaları, sistem
+    istemi, harness sürümü. Eski günlükte olmayan alan None."""
+    timing = data.get("timing") or {}
+    turns = data.get("turns") or []
+    return {
+        "options": data.get("model_options"),
+        "started_at": timing.get("started_at") or (turns[0].get("started_at") if turns else None),
+        "finished_at": timing.get("finished_at"),
+        "tool_timing": timing.get("tool_calls") or [],
+        "system_prompt": next(
+            (m.get("content") for m in messages if m.get("role") == "system"), None
+        ),
+        "commit": meta.get("commit"),
+        "procedural_version": meta.get("procedural_version"),
     }

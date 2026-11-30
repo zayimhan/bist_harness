@@ -28,6 +28,7 @@ from bist.harness import engine
 from bist.harness import log as hlog
 from bist.harness.llm import DEFAULT_MODEL
 from bist.harness.models import UnknownModelError, format_for
+from bist.harness.trace import TRACES
 from bist.ui import reviews
 from bist.ui.runs import ModelFactory, RunManager, ollama_model
 from bist.ui.view import analysis_view, replay_rows, summary
@@ -68,7 +69,7 @@ def model_rows(names: list[str]) -> list[dict]:
 
 
 def create_app(model_factory: ModelFactory = ollama_model, logs: Path = hlog.LOGS,
-               list_models=installed_models) -> FastAPI:  # fmt: skip
+               list_models=installed_models, traces: Path = TRACES) -> FastAPI:  # fmt: skip
     app = FastAPI(title="bist-ui", docs_url=None, redoc_url=None, openapi_url=None)
     runs = RunManager(model_factory, logs)
 
@@ -150,6 +151,41 @@ def create_app(model_factory: ModelFactory = ollama_model, logs: Path = hlog.LOG
         if q:
             rows = [r for r in rows if q.lower() in json.dumps(r, ensure_ascii=False).lower()]
         return {"total": len(rows), "rows": rows[offset : offset + limit]}
+
+    @app.get("/api/prepared")
+    def prepared() -> dict:
+        """Sunum için hazır soru-cevap örnekleri: traces/index.json (senaryo, dil, tekrar) ve iz
+        kayıtlarından özet. Dizin yoksa boş liste."""
+        index = traces / "index.json"
+        if not index.exists():
+            return {"rows": []}
+        rows = []
+        for row in json.loads(index.read_text(encoding="utf-8")):
+            path = traces / f"{row['analysis_id']}.json"
+            if not path.exists():
+                continue
+            t = json.loads(path.read_text(encoding="utf-8"))
+            fa, opts = (
+                t.get("final_answer") or {},
+                (t.get("ollama_options") or {}).get("tool_turns") or {},
+            )
+            rows.append({**row, "question": t.get("question"), "label": t.get("label"),
+                         "delivered_by": fa.get("delivered_by"),
+                         "model": (t.get("model") or {}).get("name"),
+                         "started_at": (t.get("timing") or {}).get("started_at"),
+                         "finished_at": (t.get("timing") or {}).get("finished_at"),
+                         "temperature": opts.get("temperature"), "seed": opts.get("seed"),
+                         "in_logs": (logs / row["analysis_id"]).exists()})  # fmt: skip
+        return {"rows": rows}
+
+    @app.get("/api/traces/{aid}")
+    def trace_file(aid: str) -> FileResponse:
+        if not aid.replace("-", "").isalnum():
+            raise HTTPException(400, "geçersiz analysis_id")
+        path = traces / f"{aid}.json"
+        if not path.exists():
+            raise HTTPException(404, aid)
+        return FileResponse(path, media_type="application/json", filename=f"{aid}.json")
 
     @app.post("/api/analyses/{aid}/replay")
     def replay(aid: str) -> dict:

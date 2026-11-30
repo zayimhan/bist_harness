@@ -28,6 +28,54 @@ function monogram(text: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
+function seconds(a: string | null, b: string | null): string {
+  if (!a || !b) return "—";
+  const d = (Date.parse(b) - Date.parse(a)) / 1000;
+  return Number.isFinite(d) ? `${d.toFixed(1)} s` : "—";
+}
+
+/** İz bilgisi: sunum duyurusunun istediği alanlar (model ve sürümü, temperature, seed, zaman
+ *  damgaları, sistem istemi). Değerler günlükten; yoksa "—". */
+function RunInfo({ view }: { view: AnalysisView }) {
+  const run = view.run!;
+  const opt = (run.options?.tool_turns ?? {}) as Dict;
+  const ans = (run.options?.answer_turn ?? {}) as Dict;
+  const v = (x: unknown) => (x === null || x === undefined || x === "" ? "—" : String(x));
+  const items: [string, string][] = [
+    [T.model, v(view.header.model)],
+    [T.format, v(view.header.format)],
+    [T.setup, v(view.header.setup)],
+    [T.asOf, v(view.header.as_of)],
+    ["temperature", v(opt.temperature)],
+    ["top_k", v(opt.top_k)],
+    ["seed", v(opt.seed)],
+    ["num_ctx", v(opt.num_ctx)],
+    ["num_predict", v(ans.num_predict)],
+    [T.startedAt, v(run.started_at)],
+    [T.finishedAt, v(run.finished_at)],
+    [T.duration, seconds(run.started_at, run.finished_at)],
+    ["harness commit", v(run.commit ? String(run.commit).slice(0, 12) : null)],
+  ];
+  return (
+    <Section title={T.runInfo} aside={view.header.analysis_id ?? undefined}>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-2 md:grid-cols-4">
+        {items.map(([k, val]) => (
+          <div key={k} className="flex flex-col">
+            <span className="text-[11px] font-medium text-ink-3">{k}</span>
+            <span className="break-all font-mono text-[12px] text-ink">{val}</span>
+          </div>
+        ))}
+      </div>
+      {run.system_prompt && (
+        <details className="mt-3 rounded-[10px] bg-inset px-3 py-2">
+          <summary className="cursor-pointer text-[12px] font-medium text-ink-2">{T.systemPrompt}</summary>
+          <pre className="mt-2 whitespace-pre-wrap font-mono text-[11.5px] leading-relaxed text-ink-2">{run.system_prompt}</pre>
+        </details>
+      )}
+    </Section>
+  );
+}
+
 /** Kanıt satırının başı: "[E2 araç_adı] …" (araç adı veriden, sabit değil). */
 const EVIDENCE_HEAD = /^\[(E\d+)\s+([^\]]+)\]\s*/;
 
@@ -136,6 +184,7 @@ export default function ResultView({ view, onOpenEnvelope }: { view: AnalysisVie
           </div>
         </Section>
       )}
+      {view.run && <RunInfo view={view} />}
       {Object.keys(view.extra).length > 0 && (
         <Section title={T.extra}>
           <KeyValue data={view.extra as Record<string, Json>} />

@@ -41,6 +41,28 @@ export const getAnalyses = (limit = 200, offset = 0, q = "") =>
     json<{ total: number; rows: Summary[] }>(r),
   );
 
+export type PreparedRow = {
+  analysis_id: string;
+  scenario: string;
+  lang: string;
+  repeat: number;
+  question: string | null;
+  label: string | null;
+  delivered_by: string | null;
+  model: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  temperature: number | null;
+  seed: number | null;
+  in_logs: boolean;
+};
+
+/** Sunum için hazır soru-cevap örnekleri (traces/index.json + iz kayıtları). */
+export const getPrepared = () => fetch("/api/prepared").then((r) => json<{ rows: PreparedRow[] }>(r));
+
+/** İz kaydı JSON dosyası (indirme bağlantısı). */
+export const traceUrl = (aid: string) => `/api/traces/${encodeURIComponent(aid)}`;
+
 export type ReplayResult = {
   analysis_id: string;
   replay_ok: boolean;

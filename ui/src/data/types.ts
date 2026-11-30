@@ -77,6 +77,16 @@ export type AnalysisView = {
   review: { status: string; current: Json; history: Dict[] };
   charts: ChartView[];
   meta: Dict;
+  /** İz bilgisi: Ollama seçenekleri, zaman damgaları, sistem istemi, harness sürümü (eski günlükte null). */
+  run?: {
+    options: { tool_turns?: Dict | null; answer_turn?: Dict | null } | null;
+    started_at: string | null;
+    finished_at: string | null;
+    tool_timing: { eid: string; started_at: string | null; finished_at: string | null }[];
+    system_prompt: string | null;
+    commit: string | null;
+    procedural_version: string | null;
+  };
   extra: Dict;
 };
 

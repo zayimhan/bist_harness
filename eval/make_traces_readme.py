@@ -175,6 +175,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--prev", type=Path)
     args = parser.parse_args(argv)
     (TRACES / "README.md").write_text(build(args.run, args.prev), encoding="utf-8", newline="\n")
+    # Arayüzün "Hazır örnekler" grubu için dizin: senaryo, dil, tekrar (iz kaydı dosyalarıyla eşleşir).
+    rows = sorted(
+        load_rows(args.run), key=lambda r: (r["question_id"], r["lang"] != "tr", r["repeat"])
+    )
+    index = [
+        {
+            "analysis_id": r["analysis_id"],
+            "scenario": r["question_id"],
+            "lang": r["lang"],
+            "repeat": r["repeat"],
+        }
+        for r in rows
+    ]
+    (TRACES / "index.json").write_text(
+        json.dumps(index, indent=1) + "\n", encoding="utf-8", newline="\n"
+    )
     print(f"README: {TRACES / 'README.md'}")
     return 0
 

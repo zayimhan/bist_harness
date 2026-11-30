@@ -1,0 +1,122 @@
+[
+ {
+  "analysis_id": "20261130-db97f0da",
+  "scenario": "S1",
+  "lang": "tr",
+  "repeat": 1
+ },
+ {
+  "analysis_id": "20261130-83096f6c",
+  "scenario": "S1",
+  "lang": "tr",
+  "repeat": 2
+ },
+ {
+  "analysis_id": "20261130-7d9aecba",
+  "scenario": "S1",
+  "lang": "en",
+  "repeat": 1
+ },
+ {
+  "analysis_id": "20261130-9481ca0d",
+  "scenario": "S1",
+  "lang": "en",
+  "repeat": 2
+ },
+ {
+  "analysis_id": "20261130-9d190769",
+  "scenario": "S2",
+  "lang": "tr",
+  "repeat": 1
+ },
+ {
+  "analysis_id": "20261130-f4ce2f63",
+  "scenario": "S2",
+  "lang": "tr",
+  "repeat": 2
+ },
+ {
+  "analysis_id": "20261130-17bae0fb",
+  "scenario": "S2",
+  "lang": "en",
+  "repeat": 1
+ },
+ {
+  "analysis_id": "20261130-912d998e",
+  "scenario": "S2",
+  "lang": "en",
+  "repeat": 2
+ },
+ {
+  "analysis_id": "20261130-e0cab6d0",
+  "scenario": "S3",
+  "lang": "tr",
+  "repeat": 1
+ },
+ {
+  "analysis_id": "20261130-10c66fc8",
+  "scenario": "S3",
+  "lang": "tr",
+  "repeat": 2
+ },
+ {
+  "analysis_id": "20261130-ac0e77f1",
+  "scenario": "S3",
+  "lang": "en",
+  "repeat": 1
+ },
+ {
+  "analysis_id": "20261130-1ec9b80d",
+  "scenario": "S3",
+  "lang": "en",
+  "repeat": 2
+ },
+ {
+  "analysis_id": "20261130-5ce81ce5",
+  "scenario": "S4",
+  "lang": "tr",
+  "repeat": 1
+ },
+ {
+  "analysis_id": "20261130-232405ee",
+  "scenario": "S4",
+  "lang": "tr",
+  "repeat": 2
+ },
+ {
+  "analysis_id": "20261130-55b341ca",
+  "scenario": "S4",
+  "lang": "en",
+  "repeat": 1
+ },
+ {
+  "analysis_id": "20261130-58ce991b",
+  "scenario": "S4",
+  "lang": "en",
+  "repeat": 2
+ },
+ {
+  "analysis_id": "20261130-17bad39e",
+  "scenario": "S5",
+  "lang": "tr",
+  "repeat": 1
+ },
+ {
+  "analysis_id": "20261130-9055a358",
+  "scenario": "S5",
+  "lang": "tr",
+  "repeat": 2
+ },
+ {
+  "analysis_id": "20261130-b46fcef4",
+  "scenario": "S5",
+  "lang": "en",
+  "repeat": 1
+ },
+ {
+  "analysis_id": "20261130-23660d84",
+  "scenario": "S5",
+  "lang": "en",
+  "repeat": 2
+ }
+]
