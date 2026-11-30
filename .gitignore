@@ -42,3 +42,6 @@ finetune/dist/
 
 # bist-ui ön yüz bağımlılıkları (package-lock.json Git'te)
 ui/node_modules/
+
+# Teslim paketi çıktısı (bist-build-submission; ekler büyük, yeniden üretilebilir)
+submission/out/

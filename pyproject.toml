@@ -24,6 +24,8 @@ dependencies = [
 bist-ask = "bist.harness.cli:main"
 # Karar günlüğünden iz kaydı JSON'u (docs/trace_schema.md).
 bist-export-trace = "bist.harness.trace:main"
+# Teslim paketi: submission.json ve ekleri (docs/submission.md).
+bist-build-submission = "bist.submission:main"
 # Yerel web arayüzü (docs/ui_design.md); `[ui]` ekstrası gerekir.
 bist-ui = "bist.ui.cli:main"
 

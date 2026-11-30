@@ -1,0 +1,43 @@
+{
+ "_doc": "bist-build-submission girdisi (docs/submission.md). Yollar repo köküne göre; model_dirs repo dışı (GGUF ve eğitim çıktıları). Çıktı submission/out/ (Git dışı).",
+ "project": "CSE-481 Mühendislik Ekonomisi — BIST Harness: araç tabanlı, yerel, ince ayarlı finansal analiz asistanı",
+ "analysis_date": "2026-09-10",
+ "model_dirs": {
+  "bist-ft": "C:/models/bist-ft",
+  "bist-ft2": "C:/models/bist_ft2"
+ },
+ "fine_tuning": {
+  "bist-ft2": {
+   "data": ["finetune/data_v2/train.jsonl", "finetune/data_v2/val.jsonl", "finetune/data_v2/test.jsonl",
+            "finetune/data_v2/manifest.json", "finetune/data_v2/report.md"],
+   "code": ["finetune/colab_train_v2.ipynb", "finetune/kaggle_train_v2.ipynb", "finetune/notebooks_v2.py",
+            "finetune/build_data_v2.py", "finetune/pack_colab.py", "finetune/check_template.py",
+            "finetune/template_check_ft2/report.json", "docs/finetune_v2_design.md"],
+   "model_files": ["run_info.json", "loss_history.json", "Modelfile"],
+   "notebook": "finetune/colab_train_v2.ipynb",
+   "conversion": "Bölüm 11 (GGUF q4_K_M dışa aktarma): Unsloth save_pretrained_gguf(quantization_method='q4_k_m'); dışa aktarmadan hemen önce tokenizer şablonu base GGUF Jinja şablonuyla (finetune/templates/qwen3-4b-instruct-2507.gguf_chat_template.jinja) değiştirilir ve GGUF içindeki tokenizer.chat_template bayt bayt doğrulanır; bölüm 12 Modelfile (base Go şablonu, temperature 0, top_k 1, seed 42, num_ctx 16384). Çıkarım Ollama'da bu GGUF q4_K_M ile yapılır; LoRA adaptörü (bf16/fp16 safetensors) yalnız kaynak ve yeniden üretim içindir."
+  },
+  "bist-ft": {
+   "data": ["finetune/data/train.jsonl", "finetune/data/val.jsonl", "finetune/data/test.jsonl",
+            "finetune/data/manifest.json", "finetune/data/report.md"],
+   "code": ["finetune/colab_train.ipynb", "finetune/build_data.py", "finetune/pack_colab.py",
+            "finetune/check_template.py", "finetune/template_check_ft/report.json", "docs/finetune_design.md"],
+   "model_files": ["run_info.json", "loss_history.json", "Modelfile"],
+   "notebook": "finetune/colab_train.ipynb",
+   "conversion": "Hücre 10 (GGUF q4_K_M dışa aktarma): Unsloth save_pretrained_gguf(quantization_method='q4_k_m'); GGUF sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; hücre 11 Modelfile. Çıkarım Ollama'da bu GGUF q4_K_M ile."
+  }
+ },
+ "knowledge_base": {
+  "note": "Sistem vektör tabanlı RAG (gömme + benzerlik araması) kullanmaz. Model bilgiye yalnız deterministik Python araçlarıyla (tools/) erişir; araçlar dondurulmuş yerel veriyi (data/raw, SHA-256 manifestli) analiz tarihine (as_of) göre okur ve sonuç zarfı döndürür; cevaptaki her sayı bir zarftan gelmek zorundadır (doğrulayıcı). Bu dosya RAG dizini değil, araçların dayandığı bilgi tabanının (veri kaynakları, manifestler, sözlük, referans tablolar, belgeler) envanteridir.",
+  "datasets": {
+   "prices": {"method": "python -m bist.pipeline.prices (yfinance)", "url": "https://finance.yahoo.com/quote/{key}.IS"},
+   "actions": {"method": "python -m bist.pipeline.actions (yfinance temettü/bölünme)", "url": "https://finance.yahoo.com/quote/{key}.IS"},
+   "macro": {"method": "python -m bist.pipeline.macro (TCMB EVDS3 API; FRED CSV)", "url_evds": "https://evds3.tcmb.gov.tr", "url_fred": "https://fred.stlouisfed.org/series/{code}"},
+   "kap": {"method": "KAP 'Finansal Tablolar' dosyaları elle indirildi (otomatik istek yok), python -m bist.pipeline.kap_import", "url": "https://www.kap.org.tr/tr/Bildirim/{notification_id}"}
+  },
+  "reference_tables": ["data/reference/corporate_actions.csv", "data/reference/policy_rate_decisions.csv",
+                       "data/reference/ias29.csv", "data/reference/kap_items.csv", "data/reference/model_provenance.json"],
+  "dictionaries": ["docs/data_dictionary.md", "docs/fundamentals.md", "docs/macro.md", "docs/data_quality.md"]
+ },
+ "traces_dir": "traces"
+}
