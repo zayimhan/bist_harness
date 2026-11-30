@@ -35,6 +35,8 @@ def test_build_submission(tmp_path):
         assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], item["path"]
         assert path.stat().st_size == item["bytes"]
     roles = {a["role"] for a in sub["attachments"]}
+    if (ROOT / "traces" / "README.md").exists():  # özet paketin traces/ klasöründe
+        assert (out / "attachments/traces/README.md").exists() and "trace_index" in roles
     assert {"source_code", "fine_tuning", "fine_tuning_config", "lora_adapter", "knowledge_base",
             "knowledge_base_documents"} <= roles  # fmt: skip
     model = sub["model"]

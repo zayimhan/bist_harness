@@ -228,6 +228,16 @@ def build(model: str, lora: Path | None, out: Path = OUT, allow_dirty: bool = Fa
         dst.parent.mkdir(exist_ok=True)
         shutil.copy2(t, dst)
         add(dst, "trace", "bist-export-trace (bist_trace_v1)")
+    readme = ROOT / spec["traces_dir"] / "README.md"
+    if readme.exists():  # iz kayıtlarının özeti: hoca traces/ klasöründen okur
+        dst = att / "traces" / "README.md"
+        dst.parent.mkdir(exist_ok=True)
+        shutil.copy2(readme, dst)
+        add(
+            dst,
+            "trace_index",
+            "iz kayıtları özeti: senaryolar, etiket, teslim kaynağı, tekrar farkları",
+        )
 
     submission = {
         "schema": SCHEMA_VERSION,
