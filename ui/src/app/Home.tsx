@@ -35,7 +35,7 @@ export default function Home({
         <p className="max-w-[760px] text-[13.5px] leading-relaxed text-ink-2">{T.homeSubtitle}</p>
       </div>
       <QuestionComposer health={health} options={options} onOptions={onOptions} onAsk={onAsk} running={running} hero />
-      <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section className="flex flex-col gap-2.5">
           <div className="flex items-baseline justify-between">
             <h2 className="text-[14px] font-semibold text-ink">{T.introTitle}</h2>

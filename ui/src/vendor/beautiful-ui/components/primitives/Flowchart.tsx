@@ -23,6 +23,8 @@ const mix = (hue: string, pct: number, base = "var(--surface)") =>
 const PAD_Y = 24;
 const ROW_GAP = 64;
 const PILL_OFFSET = 30; // kind pill + gap above a card
+/* bist-ui: `compact` (küçük şema): satır aralığı, kenar boşluğu ve hap yüksekliği */
+const COMPACT = { PAD_Y: 14, ROW_GAP: 34, PILL_OFFSET: 24 };
 
 export type StepNode = {
   id: string;
@@ -310,11 +312,11 @@ function ConditionBody() {
   );
 }
 
-function StepBody({ node }: { node: StepNode }) {
+function StepBody({ node, compact = false }: { node: StepNode; compact?: boolean }) {
   return (
-    <div className="flex items-center gap-2.5 p-2.5">
+    <div className={`flex items-center ${compact ? "gap-2 px-2 py-1.5" : "gap-2.5 p-2.5"}`}>
       <span
-        className="flex size-9 shrink-0 items-center justify-center rounded-[8px]"
+        className={`flex shrink-0 items-center justify-center rounded-[8px] ${compact ? "size-7" : "size-9"}`}
         style={{
           background: mix(node.hue!, 12),
           color: node.hue,
@@ -324,8 +326,8 @@ function StepBody({ node }: { node: StepNode }) {
         {node.icon ?? <ConeIcon />}
       </span>
       <span className="min-w-0 text-left">
-        <span className="block truncate text-[13px] font-semibold leading-tight text-ink">{node.title}</span>
-        <span className="mt-0.5 block text-[12px] leading-snug text-ink-2">{node.caption}</span>
+        <span className={`block truncate font-semibold leading-tight text-ink ${compact ? "text-[12px]" : "text-[13px]"}`}>{node.title}</span>
+        <span className={`mt-0.5 block leading-snug text-ink-2 ${compact ? "text-[11px]" : "text-[12px]"}`}>{node.caption}</span>
       </span>
     </div>
   );
@@ -336,13 +338,19 @@ export default function Flowchart({
   steps = NODES,
   edges = EDGES,
   status,
+  compact = false,
 }: {
   steps?: StepNode[];
   edges?: { from: string; to: string }[];
   /** bist-ui: düğüm durumu; idle soluk, active vurgulu, failed kırmızı halka */
   status?: Record<string, StepStatus>;
+  /** bist-ui: küçük şema (daha az satır aralığı, küçük kart ve yazı) */
+  compact?: boolean;
   variant?: string;
 } = {}) {
+  const PAD = compact ? COMPACT.PAD_Y : PAD_Y;
+  const GAP = compact ? COMPACT.ROW_GAP : ROW_GAP;
+  const PILL = compact ? COMPACT.PILL_OFFSET : PILL_OFFSET;
   // bist-ui: `edges` dışarıdan (verilmezse demo bağlantısı)
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef(new Map<string, HTMLElement>());
@@ -393,9 +401,9 @@ export default function Flowchart({
   );
   const rowY: number[] = [];
   rows.forEach((_, i) => {
-    rowY[i] = i === 0 ? PAD_Y : rowY[i - 1] + rowH[i - 1] + ROW_GAP;
+    rowY[i] = i === 0 ? PAD : rowY[i - 1] + rowH[i - 1] + GAP;
   });
-  const canvasH = rowY[rows.length - 1] + rowH[rows.length - 1] + PAD_Y;
+  const canvasH = rowY[rows.length - 1] + rowH[rows.length - 1] + PAD;
 
   const cw = width || 480;
   const place = (n: StepNode) => {
@@ -412,7 +420,7 @@ export default function Flowchart({
   const anchors = (n: StepNode) => {
     const { cx, top } = place(n);
     return {
-      top: { x: cx, y: top + (n.kind ? PILL_OFFSET : 0) },
+      top: { x: cx, y: top + (n.kind ? PILL : 0) },
       bottom: { x: cx, y: top + (heights[n.id] ?? 90) },
     };
   };
@@ -513,7 +521,7 @@ export default function Flowchart({
             onPointerDown={onPointerDown(node)}
             onPointerMove={onPointerMove(node)}
             onPointerUp={onPointerUp(node)}
-            className="absolute flex -translate-x-1/2 touch-none flex-col items-start gap-1.5 transition-opacity duration-300"
+            className={`absolute flex -translate-x-1/2 touch-none flex-col items-start transition-opacity duration-300 ${compact ? "gap-1" : "gap-1.5"}`}
             style={{
               left: cx,
               top,
@@ -524,7 +532,7 @@ export default function Flowchart({
           >
             {node.kind && (
               <span
-                className="inline-flex h-6 items-center rounded-[6px] px-2 text-[11.5px] font-medium"
+                className={`inline-flex items-center rounded-[6px] px-2 font-medium ${compact ? "h-5 text-[10.5px]" : "h-6 text-[11.5px]"}`}
                 style={{
                   background: mix(node.kind.hue, 14, "var(--page)"),
                   color: mix(node.kind.hue, 80, "var(--ink)"),
@@ -555,7 +563,7 @@ export default function Flowchart({
                         : "shadow-card hover:shadow-raised"
                   } ${st(node.id) === "active" ? "animate-pulse" : ""}`}
               >
-                <StepBody node={node} />
+                <StepBody node={node} compact={compact} />
               </button>
             )}
           </div>

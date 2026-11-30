@@ -10,18 +10,18 @@ import type { Dict } from "../data/types";
 import { T } from "./i18n";
 
 const HUE = { input: "#9a5cff", harness: "#3b82f6", tools: "#16a34a", gate: "#f09a2f", output: "#64748b" };
-const ICON = { width: 18, height: 18, strokeWidth: 1.8 };
+const ICON = { width: 15, height: 15, strokeWidth: 1.8 };
 
 type FlowId = keyof typeof T.flow;
 
 const LAYOUT: { id: FlowId; row: number; x: number; hue: string; icon: React.ReactNode; w?: number }[] = [
-  { id: "question", row: 0, x: 0.5, hue: HUE.input, icon: <ChatBubbleQuestion {...ICON} />, w: 280 },
+  { id: "question", row: 0, x: 0.5, hue: HUE.input, icon: <ChatBubbleQuestion {...ICON} />, w: 240 },
   { id: "router", row: 1, x: 0.26, hue: HUE.harness, icon: <GitFork {...ICON} /> },
   { id: "quality", row: 1, x: 0.74, hue: HUE.harness, icon: <DatabaseCheck {...ICON} /> },
-  { id: "tools", row: 2, x: 0.5, hue: HUE.tools, icon: <Tools {...ICON} />, w: 300 },
+  { id: "tools", row: 2, x: 0.5, hue: HUE.tools, icon: <Tools {...ICON} />, w: 250 },
   { id: "gate", row: 3, x: 0.26, hue: HUE.gate, icon: <ShieldCheck {...ICON} /> },
   { id: "validator", row: 3, x: 0.74, hue: HUE.gate, icon: <CheckCircle {...ICON} /> },
-  { id: "answer", row: 4, x: 0.5, hue: HUE.output, icon: <Journal {...ICON} />, w: 300 },
+  { id: "answer", row: 4, x: 0.5, hue: HUE.output, icon: <Journal {...ICON} />, w: 250 },
 ];
 
 export const FLOW_EDGES = [
@@ -40,7 +40,7 @@ export function flowSteps(captions: Partial<Record<FlowId, string>> = {}): StepN
     id,
     row,
     x,
-    w: w ?? 250,
+    w: w ?? 210,
     hue,
     icon,
     kind: { label: T.flow[id].kind, hue },
@@ -51,7 +51,7 @@ export function flowSteps(captions: Partial<Record<FlowId, string>> = {}): StepN
 
 /** Durağan akış (ana ekran). */
 export function StaticFlow() {
-  return <Flowchart steps={flowSteps()} edges={FLOW_EDGES} />;
+  return <Flowchart compact steps={flowSteps()} edges={FLOW_EDGES} />;
 }
 
 const str = (v: unknown) => (v === null || v === undefined ? "" : Array.isArray(v) ? v.join(", ") : String(v));
@@ -96,5 +96,5 @@ export function liveFlow(live: LiveState): { status: Record<FlowId, StepStatus>;
 
 export function LiveFlow({ live }: { live: LiveState }) {
   const { status, captions } = liveFlow(live);
-  return <Flowchart steps={flowSteps(captions)} edges={FLOW_EDGES} status={status} />;
+  return <Flowchart compact steps={flowSteps(captions)} edges={FLOW_EDGES} status={status} />;
 }

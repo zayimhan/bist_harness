@@ -183,7 +183,7 @@ export default function App() {
           )}
           {page === "ask" && main.live && <AnswerCard live={main.live} />}
           {page === "ask" && main.live && (
-            <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <section className="flex flex-col gap-2.5">
                 <h2 className="text-[13px] font-semibold text-ink">{T.liveFlowTitle}</h2>
                 <LiveFlow live={main.live} />
