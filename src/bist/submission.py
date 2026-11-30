@@ -206,7 +206,9 @@ def build(model: str, lora: Path | None, out: Path = OUT, allow_dirty: bool = Fa
 
     # 6. Bilgi tabanı: envanter (JSON) ve belgeler (referans tablolar, sözlükler, docs)
     kb = knowledge_base(spec)
-    documents = [*kb["reference_tables"], *kb["dictionaries"], *kb["docs"]]
+    # Bir belge birden çok listede olabilir (docs/macro.md sözlük ve docs): arşive bir kez girer.
+    documents = list({d["path"]: d for d in (*kb["reference_tables"], *kb["dictionaries"],
+                                              *kb["docs"])}.values())  # fmt: skip
     kb_zip = att / "knowledge_base_documents.zip"
     _zip(kb_zip, [(ROOT / d["path"], d["path"]) for d in documents])
     kb["documents_archive"] = kb_zip.relative_to(out).as_posix()
