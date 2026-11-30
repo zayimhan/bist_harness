@@ -1,4 +1,6 @@
 "use client";
+/* Beautiful UI (MIT, Copyright (c) 2026 Shane Levine) — slev12397/beautiful-ui@44a274e,
+ * components/primitives/Flowchart.tsx. bist-ui uyarlaması: `bist-ui:` yorumları; ADAPTED.md. */
 
 import { useEffect, useRef, useState } from "react";
 import { useLayoutEffect } from "react";
@@ -32,6 +34,7 @@ export type StepNode = {
   title?: string;
   caption?: string;
   condition?: boolean; // renders the if/else chip rows instead
+  icon?: React.ReactNode; // bist-ui: düğüm ikonu (verilmezse demo ikonu)
 };
 
 const NODES: StepNode[] = [
@@ -315,7 +318,7 @@ function StepBody({ node }: { node: StepNode }) {
           boxShadow: `0 0 0 1px ${mix(node.hue!, 20)}`,
         }}
       >
-        <ConeIcon />
+        {node.icon ?? <ConeIcon />}
       </span>
       <span className="min-w-0 text-left">
         <span className="block truncate text-[13px] font-semibold leading-tight text-ink">{node.title}</span>
@@ -326,7 +329,11 @@ function StepBody({ node }: { node: StepNode }) {
 }
 
 /* ── the canvas ── */
-export default function Flowchart({ steps = NODES }: { steps?: StepNode[]; variant?: string } = {}) {
+export default function Flowchart({
+  steps = NODES,
+  edges = EDGES,
+}: { steps?: StepNode[]; edges?: { from: string; to: string }[]; variant?: string } = {}) {
+  // bist-ui: `edges` dışarıdan (verilmezse demo bağlantısı)
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef(new Map<string, HTMLElement>());
   const [width, setWidth] = useState(0);
@@ -467,7 +474,7 @@ export default function Flowchart({ steps = NODES }: { steps?: StepNode[]; varia
     >
       {/* connectors */}
       <svg width={cw} height={canvasH} className="pointer-events-none absolute inset-0">
-        {EDGES.map((edge) => (
+        {edges.map((edge) => (
           <path
             key={`${edge.from}-${edge.to}`}
             d={bezier(edge)}

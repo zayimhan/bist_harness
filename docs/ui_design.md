@@ -397,3 +397,14 @@ Düzeltme: tarih alanı varsayılan olarak boş; boşken `as_of` gönderilmez (r
 analiz tarihi). Alanın altında hangi tarihin kullanılacağı yazar; doldurulursa sorudakinin yerine
 geçtiği belirtilir ve "Temizle" ile boşaltılır. Doğrulama: aynı soru arayüzden `20261130-d75ac146`,
 as_of 2026-06-30. Harness değişmedi.
+
+### 15.3 Ana ekran yeniden (2026-11-30, kullanıcı isteği)
+
+Karar günlüğü ana ekrandan kaldırıldı (Geçmiş sekmesinde). Ana ekran (`app/Home.tsx`, yalnız soru
+sorulmadan önce): rozetler (StatusPill: yerel model, analiz tarihi), başlık ve açıklama, geniş
+PromptBar (hero: kart başlığı yok, 150 px metin alanı); altta iki sütun: harness akışı
+(Beautiful UI **Flowchart**: soru → router + veri kalitesi → durumlar ve izinli araçlar → RISK_GATE +
+doğrulayıcı → cevap ve karar günlüğü; kartlar sürüklenir, tıklanan kartın bağlantıları vurgulanır;
+iconoir ikonları) ve sorulabilecek analiz türleri (araç adları Chip ile). Örnek soru metni yok.
+Flowchart uyarlaması: `edges` ve düğüm `icon` (ADAPTED.md). Soru sorulunca soru kutusu normal
+kartıyla üstte kalır, sonuçlar altında.

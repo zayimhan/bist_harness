@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { SegmentedControl } from "@/components/atoms/SegmentedControl";
 import CodeBlock from "@/components/primitives/CodeBlock";
 
-import { AppLayout, ErrorNotice, Section } from "../components/custom";
+import { AppLayout, ErrorNotice } from "../components/custom";
 import { getEnvelope, getHealth } from "../data/api";
 import type { Health } from "../data/types";
 import ComparePage from "./ComparePage";
+import Home from "./Home";
 import { HistoryList, SavedAnalysis } from "./HistoryPage";
 import { type Lang, setLang, T } from "./i18n";
 import LiveStream from "./LiveStream";
@@ -139,7 +140,7 @@ export default function App() {
       left={<SettingsPanel health={health} options={options} onOptions={setOptions} />}
       main={
         <>
-          {page !== "history" && <QuestionComposer health={health} options={options} onOptions={setOptions} onAsk={ask} running={running} />}
+          {(page === "compare" || (page === "ask" && main.live)) && <QuestionComposer health={health} options={options} onOptions={setOptions} onAsk={ask} running={running} />}
           {error && <ErrorNotice title={T.error}>{error}</ErrorNotice>}
           {page === "ask" && main.live?.error && <ErrorNotice title={main.live.error.error}>{main.live.error.message}</ErrorNotice>}
           {page === "history" && !opened && <HistoryList onOpen={setOpened} />}
@@ -155,23 +156,7 @@ export default function App() {
             <ComparePage health={health} modelA={options.model} modelB={modelB} onModelB={setModelB} runA={runA} runB={runB} onOpenEnvelope={showEnvelope} />
           )}
           {page === "ask" && !main.live && (
-            <>
-              <Section title={T.introTitle}>
-                <ol className="list-decimal space-y-1.5 pl-5 text-[12.5px] leading-relaxed text-ink-2">
-                  {T.introSteps.map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ol>
-                <p className="mt-3 text-[12px] text-ink-3">{T.introHint}</p>
-              </Section>
-              <HistoryList
-                limit={12}
-                onOpen={(aid) => {
-                  setOpened(aid);
-                  setPage("history");
-                }}
-              />
-            </>
+            <Home health={health} options={options} onOptions={setOptions} onAsk={ask} running={running} />
           )}
           {page === "ask" && main.live && <LiveStream live={main.live} onOpenEnvelope={(eid) => showEnvelope(() => main.envelope(eid), eid)} />}
           {page === "ask" && main.live?.result && (

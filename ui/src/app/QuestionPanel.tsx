@@ -21,18 +21,26 @@ export function QuestionComposer({
   onOptions,
   onAsk,
   running,
+  hero = false,
 }: {
   health: Health | null;
   options: Options;
   onOptions: (o: Options) => void;
   onAsk: (question: string) => void;
   running: boolean;
+  /** ana ekran: kart başlığı yok, daha yüksek metin alanı */
+  hero?: boolean;
 }) {
   const usable = usableModels(health);
   const selected = usable.find((m) => m.name === options.model);
-  return (
-    <Section title={T.ask} aside={selected?.format ?? undefined}>
-      <div className="[&_textarea]:min-h-[120px] [&_textarea]:text-[15px] [&_textarea]:leading-6">
+  const box = (
+    <div
+      className={
+        hero
+          ? "[&_textarea]:min-h-[150px] [&_textarea]:text-[16px] [&_textarea]:leading-7"
+          : "[&_textarea]:min-h-[96px] [&_textarea]:text-[15px] [&_textarea]:leading-6"
+      }
+    >
         <PromptBar
           demo={false}
           tools={false}
@@ -45,7 +53,12 @@ export function QuestionComposer({
           onModelChange={(model) => onOptions({ ...options, model })}
           onSend={onAsk}
         />
-      </div>
+    </div>
+  );
+  if (hero) return box;
+  return (
+    <Section title={T.ask} aside={selected?.format ?? undefined}>
+      {box}
     </Section>
   );
 }
