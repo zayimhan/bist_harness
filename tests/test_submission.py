@@ -46,6 +46,11 @@ def test_build_submission(tmp_path):
     lora_info = model["lora_adapter"]
     assert lora_info["adapter_model_sha256"] == hashlib.sha256(b"weights").hexdigest()
     assert sub["fine_tuning"]["hyperparameters"]["r"] == 16
+    selection = sub["model_selection"]  # paket bist-ft2 ile (deney) üretildi: seçilen model değil
+    assert (
+        selection["selected_model"] == "bist-ft" and selection["package_model_is_selected"] is False
+    )
+    assert "K1–K9" in selection["rule"] and "docs/evaluation.md" in selection["evidence"][0]
     assert sub["rag"]["used"] is False and "vektör" in sub["rag"]["reason"]
     with zipfile.ZipFile(out / "attachments/fine_tuning_bist-ft2.zip") as z:
         names = set(z.namelist())

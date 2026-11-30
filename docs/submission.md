@@ -1,7 +1,7 @@
 # Teslim paketi: `bist-build-submission` (2026-11-30)
 
 ```powershell
-bist-build-submission --model bist-ft2 --lora C:\yol\lora_adapter
+bist-build-submission --model bist-ft --lora C:\yol\lora_adapter
 ```
 
 `C:\yol\lora_adapter` yer tutucudur; Drive'dan indirdiğin `export/lora_adapter` klasörünün yoluyla
@@ -11,7 +11,7 @@ Girdi `submission/spec.json`, kod `src/bist/submission.py`, test `tests/test_sub
 
 | Dosya | İçerik |
 |---|---|
-| `submission.json` | Şema `bist_submission_v1`: proje, oluşturma zamanı, analiz tarihi, git commit (ve kirli ağaç bayrağı), model, ince ayar, RAG açıklaması, iz kayıtları, **her ekin yolu, rolü, boyutu ve SHA-256'sı** |
+| `submission.json` | Şema `bist_submission_v1`: proje, oluşturma zamanı, analiz tarihi, **model seçim kuralı ve sonucu** (`model_selection`: seçilen model bist-ft, kural, sonuç, docs/evaluation.md bağlantıları; paket başka modelden üretilirse `package_model_is_selected: false`), git commit (ve kirli ağaç bayrağı), model, ince ayar, RAG açıklaması, iz kayıtları, **her ekin yolu, rolü, boyutu ve SHA-256'sı** |
 | `attachments/source_<commit>.zip` | Kaynak kod: `git archive HEAD` (commit'teki ağaç) |
 | `attachments/fine_tuning_<model>.zip` | Eğitim/doğrulama/test jsonl, veri manifesti ve raporu, eğitim notebook'u (Colab + Kaggle), notebook üreticisi, veri üreticisi, paketleyici, FT şablon testi raporu, tasarım belgesi; model klasöründen `run_info.json` (hiperparametreler, sürümler, en iyi checkpoint, GGUF SHA-256), `loss_history.json`, `Modelfile` |
 | `attachments/fine_tuning_config_<model>.json` | İnce ayar yapılandırması ayrı JSON olarak: yöntem, temel model (ad, revizyon, kaynak), hiperparametreler, sürümler, en iyi checkpoint, son doğrulama, veri manifesti, LoRA `adapter_config.json`, notebook, dönüşüm zinciri |
@@ -34,3 +34,6 @@ tarih aralığı, indirme zamanı, manifest ve dosya SHA-256'ları), as_of kural
 hisseleri, peer grupları ve benchmark'lar, makro seri kodları, referans tablolar
 (corporate_actions, policy_rate_decisions, ias29, kap_items, model_provenance) ve sözlükler/belgeler
 (SHA-256'larıyla). Bu yorumun ders kapsamında kabulü hocaya teyit ettirilecek.
+
+**Teslim modeli (2026-11-30):** bist-ft (`submission/spec.json` → `model_selection`; `--model`
+verilmezse bu). bist-ft2 deneydir, adaptörü pakete girmez (SHA-256 docs/finetune_v2_design.md §9).

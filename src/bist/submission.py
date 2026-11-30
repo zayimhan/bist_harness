@@ -1,7 +1,7 @@
 """Teslim paketi: submission.json ve ekleri (docs/submission.md).
 
-    bist-build-submission --model bist-ft2 --lora <lora_adapter klasörü>
-    bist-build-submission --model bist-ft2 --allow-dirty          # deneme (commit'siz değişiklik)
+    bist-build-submission --model bist-ft --lora <lora_adapter klasörü>
+    bist-build-submission --model bist-ft --allow-dirty           # deneme (commit'siz değişiklik)
 
 Girdi `submission/spec.json` (hangi dosyalar, model klasörleri, bilgi tabanı açıklaması); çıktı
 `submission/out/` (Git dışı): `submission.json`, `attachments/` (kaynak kod arşivi, ince ayar
@@ -232,6 +232,11 @@ def build(model: str, lora: Path | None, out: Path = OUT, allow_dirty: bool = Fa
         "project": spec["project"],
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "analysis_date": spec["analysis_date"],
+        # Model seçim kuralı ve sonucu (docs/evaluation.md); başka modelin paketi işaretli.
+        "model_selection": {
+            **spec["model_selection"],
+            "package_model_is_selected": model == spec["model_selection"]["selected_model"],
+        },
         "source_code": {
             "git_commit": commit,
             "dirty_worktree": dirty,
@@ -275,13 +280,17 @@ def build(model: str, lora: Path | None, out: Path = OUT, allow_dirty: bool = Fa
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bist-build-submission", description="Teslim paketi")
-    parser.add_argument("--model", default="bist-ft2")
+    parser.add_argument("--model", default=None, help="varsayılan: spec model_selection")
     parser.add_argument(
         "--lora", type=Path, help="lora_adapter klasörü (adapter_model.safetensors)"
     )
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--allow-dirty", action="store_true")
     args = parser.parse_args(argv)
+    if args.model is None:
+        args.model = json.loads(SPEC.read_text(encoding="utf-8"))["model_selection"][
+            "selected_model"
+        ]
     from bist.harness.trace import ollama_info  # noqa: PLC0415
 
     sub = build(args.model, args.lora, args.out, args.allow_dirty, ollama_info)
