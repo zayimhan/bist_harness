@@ -387,3 +387,13 @@ demo listesine düşüp "Sprinkles 5" gösteriyordu.
 - Sayfa durumu metinden bağımsız kimliklerle (`ask`/`history`/`compare`): dil değişince sekme kaybolmaz.
 - Soru sayfasındaki karar günlüğü son 12 analizi gösterir; tam liste Geçmiş sekmesinde (300).
 - Doğrulama: başsız Edge + CDP, 1920×1080, TR/açık ve EN/koyu: yatay taşma yok, konsol hatası yok.
+
+### 15.2 Analiz tarihi hatası (2026-11-30)
+
+Bulgu (`20261130-0d2ea040`): "As of 30.06.2026 …" sorusu 2026-09-10 ile koştu. Arayüz tarih alanının
+varsayılanını (analiz tarihi) her istekte `as_of` olarak gönderiyordu; açık verilen tarih router'ın
+sorudan okuduğu tarihin önüne geçer (CLI'da `--as-of` verilmezse sorudaki tarih kullanılır).
+Düzeltme: tarih alanı varsayılan olarak boş; boşken `as_of` gönderilmez (router: sorudaki tarih, yoksa
+analiz tarihi). Alanın altında hangi tarihin kullanılacağı yazar; doldurulursa sorudakinin yerine
+geçtiği belirtilir ve "Temizle" ile boşaltılır. Doğrulama: aynı soru arayüzden `20261130-d75ac146`,
+as_of 2026-06-30. Harness değişmedi.

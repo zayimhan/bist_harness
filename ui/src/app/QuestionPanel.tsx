@@ -68,7 +68,17 @@ export default function SettingsPanel({
       {health?.ollama_error && <ErrorNotice title={T.ollamaDown}>{health.ollama_error}</ErrorNotice>}
       <Section title={T.settings}>
         <div className="flex flex-col gap-3">
-          <DateField label={T.asOf} value={options.asOf} max={health?.analysis_date} onChange={(asOf) => onOptions({ ...options, asOf })} />
+          <div className="flex flex-col gap-1">
+            <DateField label={T.asOf} value={options.asOf} max={health?.analysis_date} onChange={(asOf) => onOptions({ ...options, asOf })} />
+            <p className="text-[11.5px] leading-relaxed text-ink-3">
+              {options.asOf ? T.asOfSet : T.asOfAuto(health?.analysis_date ?? "")}
+              {options.asOf && (
+                <button type="button" onClick={() => onOptions({ ...options, asOf: "" })} className="ml-1.5 underline hover:text-ink-2">
+                  {T.asOfClear}
+                </button>
+              )}
+            </p>
+          </div>
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-3 text-[12.5px] text-ink-2">
               <span className="font-medium">{T.setup}</span>

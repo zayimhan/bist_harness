@@ -8,6 +8,9 @@ const TR = {
   ask: "Soru",
   settings: "Ayarlar",
   asOf: "Analiz tarihi",
+  asOfAuto: (d: string) => `Boş: sorudaki tarih ("… itibarıyla", "As of …"), yoksa ${d}.`,
+  asOfSet: "Bu tarih sorudaki tarihin yerine geçer.",
+  asOfClear: "Temizle",
   setup: "Kurulum",
   setupHelp: {
     D: "D: tam harness — RISK_GATE izinli etiketleri belirler, doğrulayıcı bir düzeltme turu verir (önerilen, sunum ayarı).",
@@ -116,6 +119,9 @@ const EN: Texts = {
   ask: "Question",
   settings: "Settings",
   asOf: "Analysis date",
+  asOfAuto: (d: string) => `Empty: the date in the question ("as of …"), otherwise ${d}.`,
+  asOfSet: "This date overrides the date in the question.",
+  asOfClear: "Clear",
   setup: "Setup",
   setupHelp: {
     D: "D: full harness — RISK_GATE sets the allowed labels and the validator gives one correction turn (recommended; presentation setting).",

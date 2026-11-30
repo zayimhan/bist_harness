@@ -74,7 +74,7 @@ export default function App() {
         setHealth(h);
         const usable = h.models.filter((m) => m.format).map((m) => m.name);
         const model = usable.find((n) => n.replace(/:latest$/, "") === h.default_model) ?? usable[0] ?? "";
-        setOptions({ model, setup: h.setups.includes("D") ? "D" : h.setups[0], asOf: h.analysis_date });
+        setOptions({ model, setup: h.setups.includes("D") ? "D" : h.setups[0], asOf: "" }); // boş: tarih sorudan, yoksa analiz tarihi (router)
         setModelB(usable.find((n) => n !== model) ?? model);
       })
       .catch((e) => setError(String(e)));
