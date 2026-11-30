@@ -1,52 +1,12 @@
 // Ana ekran (soru sorulmadan önce): üstte başlık + geniş PromptBar, altta harness akışı (Flowchart,
 // sürüklenebilir kartlar) ve sorulabilecek analiz türleri (araç adları veriden gelir, burada yok). Örnek soru metni yok:
 // değerlendirme sorularıyla karışmasın (dürüstlük testi), yalnız tür açıklamaları.
-import { ChatBubbleQuestion, CheckCircle, DatabaseCheck, GitFork, Journal, ShieldCheck, Tools } from "iconoir-react";
-
 import { StatusPill } from "@/components/atoms/StatusPill";
-import Flowchart, { type StepNode } from "@/components/primitives/Flowchart";
 
 import type { Health } from "../data/types";
+import { StaticFlow } from "./Flow";
 import { T } from "./i18n";
 import { type Options, QuestionComposer } from "./QuestionPanel";
-
-const HUE = { input: "#9a5cff", harness: "#3b82f6", tools: "#16a34a", gate: "#f09a2f", output: "#64748b" };
-const ICON = { width: 18, height: 18, strokeWidth: 1.8 };
-
-function steps(): StepNode[] {
-  const f = T.flow;
-  const node = (id: keyof typeof f, row: number, x: number, hue: string, icon: React.ReactNode, w = 250): StepNode => ({
-    id,
-    row,
-    x,
-    w,
-    hue,
-    icon,
-    kind: { label: f[id].kind, hue },
-    title: f[id].title,
-    caption: f[id].caption,
-  });
-  return [
-    node("question", 0, 0.5, HUE.input, <ChatBubbleQuestion {...ICON} />, 280),
-    node("router", 1, 0.26, HUE.harness, <GitFork {...ICON} />),
-    node("quality", 1, 0.74, HUE.harness, <DatabaseCheck {...ICON} />),
-    node("tools", 2, 0.5, HUE.tools, <Tools {...ICON} />, 300),
-    node("gate", 3, 0.26, HUE.gate, <ShieldCheck {...ICON} />),
-    node("validator", 3, 0.74, HUE.gate, <CheckCircle {...ICON} />),
-    node("answer", 4, 0.5, HUE.output, <Journal {...ICON} />, 300),
-  ];
-}
-
-const EDGES = [
-  { from: "question", to: "router" },
-  { from: "question", to: "quality" },
-  { from: "router", to: "tools" },
-  { from: "quality", to: "tools" },
-  { from: "tools", to: "gate" },
-  { from: "tools", to: "validator" },
-  { from: "gate", to: "answer" },
-  { from: "validator", to: "answer" },
-];
 
 export default function Home({
   health,
@@ -78,7 +38,7 @@ export default function Home({
             <h2 className="text-[14px] font-semibold text-ink">{T.introTitle}</h2>
             <span className="text-[11.5px] text-ink-3">{T.flowHint}</span>
           </div>
-          <Flowchart steps={steps()} edges={EDGES} />
+          <StaticFlow />
         </section>
         <section className="flex flex-col gap-2.5">
           <h2 className="text-[14px] font-semibold text-ink">{T.capTitle}</h2>

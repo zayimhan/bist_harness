@@ -7,7 +7,9 @@ import CodeBlock from "@/components/primitives/CodeBlock";
 import { AppLayout, ErrorNotice } from "../components/custom";
 import { getEnvelope, getHealth } from "../data/api";
 import type { Health } from "../data/types";
+import AnswerCard from "./AnswerCard";
 import ComparePage from "./ComparePage";
+import { LiveFlow } from "./Flow";
 import Home from "./Home";
 import { HistoryList, SavedAnalysis } from "./HistoryPage";
 import { type Lang, setLang, T } from "./i18n";
@@ -158,7 +160,18 @@ export default function App() {
           {page === "ask" && !main.live && (
             <Home health={health} options={options} onOptions={setOptions} onAsk={ask} running={running} />
           )}
-          {page === "ask" && main.live && <LiveStream live={main.live} onOpenEnvelope={(eid) => showEnvelope(() => main.envelope(eid), eid)} />}
+          {page === "ask" && main.live && <AnswerCard live={main.live} />}
+          {page === "ask" && main.live && (
+            <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <section className="flex flex-col gap-2.5">
+                <h2 className="text-[13px] font-semibold text-ink">{T.liveFlowTitle}</h2>
+                <LiveFlow live={main.live} />
+              </section>
+              <div className="flex min-w-0 flex-col gap-5">
+                <LiveStream live={main.live} onOpenEnvelope={(eid) => showEnvelope(() => main.envelope(eid), eid)} />
+              </div>
+            </div>
+          )}
           {page === "ask" && main.live?.result && (
             <ResultView view={main.live.result.view} onOpenEnvelope={(eid) => showEnvelope(() => main.envelope(eid), eid)} />
           )}

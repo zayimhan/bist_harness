@@ -408,3 +408,17 @@ doğrulayıcı → cevap ve karar günlüğü; kartlar sürüklenir, tıklanan k
 iconoir ikonları) ve sorulabilecek analiz türleri (yalnız açıklama: araç adları arayüz kodunda sabit yazılmaz, test). Örnek soru metni yok.
 Flowchart uyarlaması: `edges` ve düğüm `icon` (ADAPTED.md). Soru sorulunca soru kutusu normal
 kartıyla üstte kalır, sonuçlar altında.
+
+### 15.4 Canlı akış ve cevap kartı (2026-11-30, kullanıcı isteği)
+
+- **Cevap kartı** (`app/AnswerCard.tsx`): soru kutusunun hemen altında. Koşu sürerken Shimmer ile
+  "Analiz çalışıyor…" ve şu anki adım; bitince büyük kısa cevap, etiket ve risk kapısı (StatusPill),
+  cevabı veren (ValuePill); harness şablonuysa turuncu çerçeve ve açık not. Ayrıntılar altta.
+- **Canlı akış** (`app/Flow.tsx`): ana ekrandaki Flowchart koşu sırasında canlı. Düğüm durumu
+  olaylardan: router sonucu geldi → Router bitti; ilk durum → veri kalitesi bitti, araçlar aktif;
+  son durum (durum mesajının k/n adımı k = n) → RISK_GATE aktif; açıklama turu → doğrulayıcı aktif;
+  sonuç → cevap (model ise bitti, harness ise kırmızı halka). Kart açıklamaları canlı: soru türü ·
+  hisse/grup, şu anki durum · çağrı · zarf sayısı, gate → etiket, doğrulayıcı sonucu, cevabı veren.
+  Durum/araç/model adı kodda yok (test_ui_static). Flowchart uyarlaması: `status` (ADAPTED.md).
+- Doğrulama: başsız Edge + CDP, EN/koyu, gerçek bir soru (`20261130-74a278bb`): koşu sırasında ve
+  sonunda ekran görüntüsü.

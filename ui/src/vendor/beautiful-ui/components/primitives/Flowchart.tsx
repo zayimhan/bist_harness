@@ -37,6 +37,9 @@ export type StepNode = {
   icon?: React.ReactNode; // bist-ui: düğüm ikonu (verilmezse demo ikonu)
 };
 
+/** bist-ui: canlı akış durumu (verilmezse tüm düğümler normal görünür) */
+export type StepStatus = "idle" | "active" | "done" | "failed";
+
 const NODES: StepNode[] = [
   {
     id: "trigger",
@@ -332,7 +335,14 @@ function StepBody({ node }: { node: StepNode }) {
 export default function Flowchart({
   steps = NODES,
   edges = EDGES,
-}: { steps?: StepNode[]; edges?: { from: string; to: string }[]; variant?: string } = {}) {
+  status,
+}: {
+  steps?: StepNode[];
+  edges?: { from: string; to: string }[];
+  /** bist-ui: düğüm durumu; idle soluk, active vurgulu, failed kırmızı halka */
+  status?: Record<string, StepStatus>;
+  variant?: string;
+} = {}) {
   // bist-ui: `edges` dışarıdan (verilmezse demo bağlantısı)
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef(new Map<string, HTMLElement>());
@@ -458,8 +468,11 @@ export default function Flowchart({
 
   const wasDragged = () => drag.current?.moved === true;
 
+  const st = (id: string): StepStatus | undefined => status?.[id];
   const isLit = (edge: { from: string; to: string }) =>
-    selected === edge.from || selected === edge.to;
+    selected === edge.from ||
+    selected === edge.to ||
+    (!!status && st(edge.from) !== "idle" && st(edge.to) !== "idle" && st(edge.to) !== undefined); // bist-ui
 
   return (
     <div
@@ -500,8 +513,14 @@ export default function Flowchart({
             onPointerDown={onPointerDown(node)}
             onPointerMove={onPointerMove(node)}
             onPointerUp={onPointerUp(node)}
-            className="absolute flex -translate-x-1/2 touch-none flex-col items-start gap-1.5"
-            style={{ left: cx, top, width: w, zIndex: drag.current?.id === node.id ? 2 : 1 }}
+            className="absolute flex -translate-x-1/2 touch-none flex-col items-start gap-1.5 transition-opacity duration-300"
+            style={{
+              left: cx,
+              top,
+              width: w,
+              zIndex: drag.current?.id === node.id ? 2 : 1,
+              opacity: st(node.id) === "idle" ? 0.45 : 1, // bist-ui: canlı akış
+            }}
           >
             {node.kind && (
               <span
@@ -529,10 +548,12 @@ export default function Flowchart({
                 className={`w-full cursor-pointer rounded-[18px] bg-surface text-left outline-none
                   transition-shadow duration-150 focus-visible:shadow-[0_0_0_1.5px_var(--accent)]
                   ${
-                    active
-                      ? "shadow-[0_0_0_1.5px_var(--accent),0_2px_10px_rgba(0,0,0,0.045)]"
-                      : "shadow-card hover:shadow-raised"
-                  }`}
+                    st(node.id) === "failed"
+                      ? "shadow-[0_0_0_1.5px_var(--red),0_2px_10px_rgba(0,0,0,0.045)]"
+                      : active || st(node.id) === "active"
+                        ? "shadow-[0_0_0_1.5px_var(--accent),0_2px_10px_rgba(0,0,0,0.045)]"
+                        : "shadow-card hover:shadow-raised"
+                  } ${st(node.id) === "active" ? "animate-pulse" : ""}`}
               >
                 <StepBody node={node} />
               </button>

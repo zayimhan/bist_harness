@@ -41,6 +41,10 @@ const TR = {
     answer: { kind: "Çıktı", title: "Cevap ve karar günlüğü", caption: "Kanıt zarfları, etiket, iz kaydı, replay" },
   },
   capTitle: "Sorabileceğin analizler",
+  answerTitle: "Cevap",
+  running: "Analiz çalışıyor…",
+  harnessDelivered: "Bu metin harness şablonudur, model çıktısı değildir (zorunlu bir adım tamamlanamadı ya da doğrulayıcı cevabı reddetti).",
+  liveFlowTitle: "Canlı akış",
   capabilities: [
     { title: "Sektörün gerisinde kalanlar", text: "Bir grupta peer medyanının en çok gerisinde kalan hisse ve benzer açıkların geçmişte kapanıp kapanmadığı." },
     { title: "Haftanın günü ve çok günlü örüntüler", text: "Gün etkisi, hafta dizileri, art arda düşüş/yükseliş ve büyük düşüş sonrası dönüş; örneklem içi ve dışı." },
@@ -168,6 +172,10 @@ const EN: Texts = {
     answer: { kind: "Output", title: "Answer and decision log", caption: "Evidence envelopes, label, trace, replay" },
   },
   capTitle: "What you can ask",
+  answerTitle: "Answer",
+  running: "Analysis running…",
+  harnessDelivered: "This text is a harness template, not model output (a mandatory step failed or the validator rejected the answer).",
+  liveFlowTitle: "Live flow",
   capabilities: [
     { title: "Sector laggards", text: "The stock lagging its peer median most in a group, and whether similar gaps closed in the past." },
     { title: "Weekday and multi-day patterns", text: "Day effects, week sequences, streaks and reversals after large drops; in and out of sample." },
