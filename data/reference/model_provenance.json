@@ -4,7 +4,10 @@
   "name": "Qwen/Qwen3-4B-Instruct-2507",
   "source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
   "hf_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
-  "hf_revision_note": "HF API (2026-11-30): depo son değişikliği 2025-09-17; eğitimler (2026-11-27, 2026-11-29) bu tarihten sonra 'main' ile yapıldığı için eğitimdeki revizyon budur. Eğitim notebook'u revizyonu ayrıca kaydetmedi. Unsloth load_in_4bit=True ile önceden nicemlenmiş aynası unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit (7744afa8566e264af1a92a806d8d9aae00cc7c78) ya da -bnb-4bit (f12db89cd5156e090618dded9b4367f23f8f3b33) inmiş olabilir; hangisinin indiği kaydedilmedi. Tokenizer ve sohbet şablonu Qwen deposundan (şablon SHA-256 64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326, notebook denetler).",
+  "training_checkpoint": "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+  "training_checkpoint_source": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+  "training_checkpoint_revision": "7744afa8566e264af1a92a806d8d9aae00cc7c78",
+  "hf_revision_note": "LoRA adaptörlerinin adapter_config.json'u base_model_name_or_path = unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit (Unsloth'un Qwen/Qwen3-4B-Instruct-2507 için 4-bit bitsandbytes aynası; notebook model_name Qwen/... ve load_in_4bit=True verdi, Unsloth bu aynaya yönlendirdi). Revizyonlar HF API'den (2026-11-30): ayna son değişikliği 2025-08-06, Qwen deposu 2025-09-17; ikisi de eğitimlerden (2026-11-27, 2026-11-29) önce, dolayısıyla eğitimdeki revizyonlar bunlardır (notebook revizyonu ayrıca kaydetmedi). Tokenizer ve sohbet şablonu Qwen deposundan (şablon SHA-256 64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326; adaptör klasöründeki chat_template.jinja ile aynı).",
   "license": "Apache-2.0"
  },
  "models": {
@@ -13,8 +16,8 @@
    "harness_format": "harness_fmt_v2",
    "gguf_sha256": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
    "gguf_note": "C:\\models\\bist-ft\\run_info.json files ile aynı; Ollama blob'u da aynı (2026-11-30)",
-   "lora_adapter_sha256": null,
-   "lora_adapter_note": "Drive bist_ft/export/lora_adapter; yerelde yok",
+   "lora_adapter_sha256": "6453cef3dfb68ba79177449b80aa6791524fc66e8df4222e9d574598908706d2",
+   "lora_adapter_note": "adapter_model.safetensors (C:\\models\\bist-ft\\lora_adapter; Drive bist_ft/export/lora_adapter), r 16, alpha 32",
    "training": "docs/finetune_design.md, finetune/colab_train.ipynb, veri finetune/data (73d057d)",
    "conversion": "colab_train.ipynb hücre 10: Unsloth save_pretrained_gguf q4_k_m, GGUF içindeki sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; hücre 11 Modelfile"
   },
@@ -23,8 +26,8 @@
    "harness_format": "harness_fmt_v3",
    "gguf_sha256": "b24b15ccc23cb454e0ce7cbb3e157a1bb2dbd3618b66fef9483a72b97d024ecb",
    "gguf_note": "C:\\models\\bist_ft2\\run_info.json ile aynı (kullanıcı ve Ollama blob'u doğruladı)",
-   "lora_adapter_sha256": null,
-   "lora_adapter_note": "Drive bist_ft2/export/lora_adapter; kullanıcı indirecek (adapter_model.safetensors)",
+   "lora_adapter_sha256": "6ea6dceb4e13b6496d0c3e3e74693dfeb3dd151be9ed44c316923e4b645b9659",
+   "lora_adapter_note": "adapter_model.safetensors (C:\\models\\bist_ft2\\lora_adapter; Drive bist_ft2/export/lora_adapter), r 16, alpha 32",
    "training": "docs/finetune_v2_design.md, finetune/colab_train_v2.ipynb, veri finetune/data_v2 (97b8405)",
    "conversion": "colab_train_v2.ipynb bölüm 11: Unsloth save_pretrained_gguf q4_k_m, GGUF sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; bölüm 12 Modelfile"
   },
