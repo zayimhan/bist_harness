@@ -156,10 +156,13 @@ export default function PromptBar({
   onModelChange,
   tools = true,
   disabled = false,
+  emptyModelLabel,
 }: {
   variant?: string;
   /** bist-ui: model menüsü veriden (verilmezse demo listesi) */
   models?: { key: string; name: string; tag: string }[];
+  /** bist-ui: models boşken model düğmesinde görünen metin */
+  emptyModelLabel?: string;
   modelKey?: string;
   onModelChange?: (key: string) => void;
   /** bist-ui: false -> +, @ kaynak, / komut ve dikte kapalı (yalnız metin ve model) */
@@ -178,7 +181,8 @@ export default function PromptBar({
   const [dismissed, setDismissed] = useState(false);
   const [plusOpen, setPlusOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
-  const MODEL_LIST = models && models.length ? models : MODELS; // bist-ui
+  // bist-ui: models verildiyse (boş olsa da) demo listesine düşülmez; boşsa tek yer tutucu satır
+  const MODEL_LIST = models ? (models.length ? models : [{ key: "", name: emptyModelLabel ?? "—", tag: "" }]) : MODELS;
   const [pickedModel, setModel] = useState(MODEL_LIST[1] ?? MODEL_LIST[0]);
   const model = MODEL_LIST.find((m) => m.key === (modelKey ?? pickedModel.key)) ?? MODEL_LIST[0];
   const [attachments, setAttachments] = useState<string[]>([]);

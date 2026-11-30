@@ -36,6 +36,7 @@ export default function QuestionPanel({
           disabled={running || !selected}
           placeholder={T.placeholder}
           models={usable.map((m) => ({ key: m.name, name: m.name, tag: m.format ?? "" }))}
+          emptyModelLabel={T.noModelShort}
           modelKey={options.model}
           onModelChange={(model) => onOptions({ ...options, model })}
           onSend={onAsk}

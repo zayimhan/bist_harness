@@ -8,10 +8,11 @@ import type { Json } from "../data/types";
 /** Uygulama kabuğu: kütüphanede sayfa ızgarası yok. */
 export function AppLayout({ header, left, main }: { header: ReactNode; left: ReactNode; main: ReactNode }) {
   return (
+    // Tam genişlik (geniş ekranda ortada dar bir kutu kalmasın); soru paneli kaydırırken sabit kalır.
     <div className="min-h-screen bg-canvas text-ink">
-      <header className="border-b border-line px-6 py-3">{header}</header>
-      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-6 px-6 py-6 lg:grid-cols-[minmax(320px,420px)_1fr]">
-        <aside className="flex min-w-0 flex-col gap-4">{left}</aside>
+      <header className="sticky top-0 z-30 border-b border-line bg-canvas px-6 py-3">{header}</header>
+      <div className="mx-auto grid w-full max-w-[2200px] grid-cols-1 gap-6 px-6 py-6 lg:grid-cols-[minmax(360px,460px)_1fr]">
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px] lg:self-start">{left}</aside>
         <main className="flex min-w-0 flex-col gap-5">{main}</main>
       </div>
     </div>

@@ -355,3 +355,21 @@ yok. Kaldığı yer: plandaki işler tamam; açık kalanlar (sonra): README'de b
 ortam etkinleştirme notu (`.venv\Scripts\Activate.ps1` ya da `.venv\Scripts\bist-ui.exe`),
 bist-ft2 yüklendikten sonra arayüzde elle deneme (model listesinde kod değişmeden görünmeli),
 SidebarNav uyarlandı ama kullanılmıyor (sayfa geçişi SegmentedControl).
+
+## 15. Devam: yerleşim düzeltmesi (2026-11-30)
+
+Kullanıcı bulgusu: arayüz ekranın küçük bir kısmında açılıyordu. Neden: kabuk ortada 1400 px'lik
+kutu, soru paneli 420 px'lik sol sütun ve soru sorulana kadar ana alan tamamen boştu (1920×1080'de
+ekranın büyük kısmı boş). Ayrıca Ollama kapalıyken model listesi boş gelince PromptBar kütüphanenin
+demo listesine düşüp "Sprinkles 5" gösteriyordu.
+
+- `AppLayout`: tam genişlik (en çok 2200 px), sol panel 360–460 px ve kaydırırken sabit (sticky),
+  başlık sabit.
+- Soru sayfası boşken: "Nasıl çalışır" (harness adımları, i18n metni; değerlendirme sorusu yok:
+  dürüstlük testi) ve karar günlüğü listesi (satır tıklanınca Geçmiş sayfasında açılır).
+- PromptBar: `models` verildiyse boş liste demo listesine düşmez; `emptyModelLabel` ("Model yok").
+- Favicon (satır içi SVG; önceden 404).
+- Doğrulama: başsız Edge + CDP ile 1920×1080: ana alan 1.373 px, panel 460 px, yatay taşma yok;
+  arayüzden uçtan uca bir soru çalıştı (sonuç, zarflar, doğrulayıcı, inceleme görünür).
+- Bilinen: kütüphanenin bazı iç bileşenleri (TaskRows, ApprovalCard, ToolChips) kendi sabit
+  genişliğinde kalır; içerik etkilenmez.

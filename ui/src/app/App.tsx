@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { SegmentedControl } from "@/components/atoms/SegmentedControl";
 import CodeBlock from "@/components/primitives/CodeBlock";
 
-import { AppLayout, ErrorNotice } from "../components/custom";
+import { AppLayout, ErrorNotice, Section } from "../components/custom";
 import { getEnvelope, getHealth } from "../data/api";
 import type { Health } from "../data/types";
 import ComparePage from "./ComparePage";
@@ -94,6 +94,24 @@ export default function App() {
           )}
           {page === T.pageCompare && (
             <ComparePage health={health} modelA={options.model} modelB={modelB} onModelB={setModelB} runA={runA} runB={runB} onOpenEnvelope={showEnvelope} />
+          )}
+          {page === T.pageAsk && !main.live && (
+            <>
+              <Section title={T.introTitle}>
+                <ol className="list-decimal space-y-1.5 pl-5 text-[12.5px] leading-relaxed text-ink-2">
+                  {T.introSteps.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ol>
+                <p className="mt-3 text-[12px] text-ink-3">{T.introHint}</p>
+              </Section>
+              <HistoryList
+                onOpen={(aid) => {
+                  setOpened(aid);
+                  setPage(T.pageHistory);
+                }}
+              />
+            </>
           )}
           {page === T.pageAsk && main.live && <LiveStream live={main.live} onOpenEnvelope={(eid) => showEnvelope(() => main.envelope(eid), eid)} />}
           {page === T.pageAsk && main.live?.result && (
