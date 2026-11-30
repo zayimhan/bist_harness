@@ -754,3 +754,12 @@ açıkça yüksek (%84,2'ye %63,2), ama E1 yalnız (1)'i sağlayanlar arasında 
   ve bist-ft2 Q17 EN look-ahead (uydurma "17.09.2026", ilk ölçümdeki gibi) doğrulayıcıda reddedildi,
   teslim edilmedi.
 - Seçim kullanıcıda; varsayılan model bist-ft (değiştirilmedi).
+
+## Seçim sonrası harness iyileştirmesi H4 (2026-11-30)
+
+Seçimden sonra yapılan harness iyileştirmesi; model seçimini etkilemez, yalnız seçilen modelle
+gerilemezlik ölçülür. Kural docs/harness.md "H4". Ölçüm yalnız bist-ft: 7.2, 7.4 (2 tekrar) ve
+param_set_v3 (D, 2 tekrar). Kabul: K1–K9'da bist-ft'nin 375f7b1 değerlerinden (`2026-11-30_ft_h`,
+`test_ft_h`, `param_v3_ft`, `step_v2_h`) kötü değil, aynı toleranslar. S2 TR ve E4b (EM sonrası aynı
+argüman) ayrıca raporlanır. Gerilemezlik sağlanmazsa ya da S2 TR yine şablonla biterse H4 geri
+alınır ve prova 375f7b1 sürümüyle tamamlanır (S2 TR şablon cevabı traces/README.md'de nedeniyle).

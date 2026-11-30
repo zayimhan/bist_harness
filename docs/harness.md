@@ -822,3 +822,24 @@ ya da aynıysa durum başarısız olur ve A2 deterministik şablonu gider (mevcu
 cümlelerle (v3 cümlesi kullanılmaz); FT verisi SHA'ları (bist-ft `ft_cmp`, data_v2 `cmp`) ve altın
 konuşmalar aynı kalmalı, değişirse durulur ve kullanıcıya sorulur. Önceki router/param setlerinde
 çıkarım ham raporlanır (`run_params_eval`); gerileme varsa bildirilir.
+
+## H4: ENTITY_MISMATCH sonrası tam düzeltilmiş çağrı (2026-11-30, seçim sonrası; kod öncesi)
+
+Seçimden sonra yapılan harness iyileştirmesi; model seçimini etkilemez (bist-ft), yalnız seçilen
+modelle gerilemezlik ölçülür (docs/evaluation.md). Kaynak: sunum provası (e935f16) 7.2 S2 TR'de
+bist-ft `weekday_effect {days: [...]}` önerdi; ENTITY_MISMATCH mesajı yalnız hatalı alanı verdi
+(`pattern={"type": "week_sequence", "signs": "DDDUU"} ver`), model aynı argümanı tekrarladı → A2.
+
+**Kural:** ENTITY_MISMATCH sonrası tekrar [DURUM] mesajı, genel tekrar satırına ek olarak düzeltilmiş
+çağrının **tamamını** kopyalanabilir tek satır JSON olarak verir: modelin önerdiği argümanlar,
+çelişen alanlar sorudaki değerle değiştirilmiş (örüntüde tüm `pattern` nesnesi; verilmemesi gereken
+alan — soruda olmayan örneklem dışı dönem, B3'te ticker/fx — çıkarılmış), diğer argümanlar modelin
+verdiği gibi (`as_of` harness'indir, satıra yazılmaz). Biçim: `Düzeltilmiş çağrı (aynen kullan):
+<araç> <JSON>` / `Corrected call (use as is): <tool> <JSON>`. ENTITY_MISMATCH araç mesajı (hatalı
+alanın düzeltme metni) değişmez; satır yalnız eklenir. Genel kural: tüm planlar ve denetlenen
+alanlar, soruya özel değil. Tekrar hakkı 1 değişmez; aynı argüman yine REPEATED_ARGUMENTS → A2.
+
+**Değişmezlik:** bist-ft'nin FT verisinde (fmt_v2, finetune/data) ve altın konuşmalarda
+ENTITY_MISMATCH geçmiyor (denetlendi); bunlar aynı kalmalı. bist-ft2 verisi (data_v2) EM turları
+içerir: yeniden üretimde bu satırlar fark eder; donmuş data_v2 dosyaları ve bist-ft2 ölçümleri
+değişmez (bist-ft2 deneydir, yeniden eğitim yok).
