@@ -1,0 +1,809 @@
+{
+ "schema": "bist_trace_v1",
+ "analysis_id": "20261130-9d190769",
+ "exported_at": "2026-11-30T12:53:02+00:00",
+ "model": {
+  "name": "bist-ft",
+  "harness_format": "harness_fmt_v2",
+  "ollama_digest": "887ceb2fc21df6e6ba043819bf03a3035eac4fb8d7874ccc57bed14f315ae9a8",
+  "gguf_sha256": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+  "gguf_sha256_registry": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+  "lora_adapter_sha256": "6453cef3dfb68ba79177449b80aa6791524fc66e8df4222e9d574598908706d2",
+  "provenance": {
+   "kind": "fine-tuned (QLoRA, Unsloth) + GGUF q4_K_M",
+   "harness_format": "harness_fmt_v2",
+   "gguf_sha256": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+   "gguf_note": "C:\\models\\bist-ft\\run_info.json files ile aynı; Ollama blob'u da aynı (2026-11-30)",
+   "lora_adapter_sha256": "6453cef3dfb68ba79177449b80aa6791524fc66e8df4222e9d574598908706d2",
+   "lora_adapter_note": "adapter_model.safetensors (C:\\models\\bist-ft\\lora_adapter; Drive bist_ft/export/lora_adapter), r 16, alpha 32",
+   "training": "docs/finetune_design.md, finetune/colab_train.ipynb, veri finetune/data (73d057d)",
+   "conversion": "colab_train.ipynb hücre 10: Unsloth save_pretrained_gguf q4_k_m, GGUF içindeki sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; hücre 11 Modelfile",
+   "status": "teslim ve canlı test modeli (docs/evaluation.md \"Model seçim kuralı\", kullanıcı onayı 2026-11-30)"
+  },
+  "base_model": {
+   "name": "Qwen/Qwen3-4B-Instruct-2507",
+   "source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+   "hf_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+   "training_checkpoint": "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+   "training_checkpoint_source": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+   "training_checkpoint_revision": "7744afa8566e264af1a92a806d8d9aae00cc7c78",
+   "hf_revision_note": "LoRA adaptörlerinin adapter_config.json'u base_model_name_or_path = unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit (Unsloth'un Qwen/Qwen3-4B-Instruct-2507 için 4-bit bitsandbytes aynası; notebook model_name Qwen/... ve load_in_4bit=True verdi, Unsloth bu aynaya yönlendirdi). Revizyonlar HF API'den (2026-11-30): ayna son değişikliği 2025-08-06, Qwen deposu 2025-09-17; ikisi de eğitimlerden (2026-11-27, 2026-11-29) önce, dolayısıyla eğitimdeki revizyonlar bunlardır (notebook revizyonu ayrıca kaydetmedi). Tokenizer ve sohbet şablonu Qwen deposundan (şablon SHA-256 64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326; adaptör klasöründeki chat_template.jinja ile aynı).",
+   "license": "Apache-2.0"
+  },
+  "ollama_error": null
+ },
+ "harness": {
+  "system_version": "harness_system_v1",
+  "procedural_version": "fa726083d638e847841964e6497a9f20467c216eecc8ac86e0b74e7316c3f279",
+  "commit": "4142c3135ee0b4590e05203b56a68d391d74d12a",
+  "setup": "D",
+  "as_of": "2026-09-10",
+  "lang": "tr"
+ },
+ "timing": {
+  "started_at": "2026-11-30T12:47:24.914+00:00",
+  "finished_at": "2026-11-30T12:47:36.900+00:00"
+ },
+ "ollama_options": {
+  "tool_turns": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99
+  },
+  "answer_turn": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99,
+   "num_predict": 2048
+  },
+  "source": "günlük"
+ },
+ "system_prompt": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 10.09.2026; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz.",
+ "question": "THYAO'da 01.01.2024 – 31.12.2025 döneminde 'Pazartesi–Salı–Çarşamba düşüş, ardından Perşembe–Cuma yükseliş' örüntüsü var mı? Bu örüntü 01.01.2026 – 10.09.2026 döneminde de devam ediyor mu?",
+ "route": {
+  "question_type": "weekday_pattern",
+  "advice_requested": false,
+  "tickers": [
+   "THYAO"
+  ],
+  "indices": [],
+  "group": null,
+  "start": "2024-01-01",
+  "end": "2026-09-10",
+  "window": null,
+  "signals": [
+   "weekday_pattern"
+  ],
+  "unsupported": null,
+  "unsupported_requests": [],
+  "plan": null,
+  "lang": "tr",
+  "in_sample": {
+   "start": "2024-01-01",
+   "end": "2025-12-31"
+  },
+  "out_of_sample": {
+   "start": "2026-01-01",
+   "end": "2026-09-10"
+  },
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: weekday_pattern"
+ },
+ "turns": [
+  {
+   "n": 1,
+   "state": "RUN_BACKTEST",
+   "started_at": "2026-11-30T12:47:25.096+00:00",
+   "context_messages": 4,
+   "tools_offered": [
+    "test_weekday_pattern"
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "function": {
+       "name": "test_weekday_pattern",
+       "arguments": {
+        "ticker": "THYAO",
+        "pattern": {
+         "days": [
+          "Tuesday",
+          "Wednesday"
+         ],
+         "type": "weekday_effect"
+        },
+        "in_sample": {
+         "end": "2025-12-31",
+         "start": "2024-01-01"
+        },
+        "out_of_sample": {
+         "end": "2026-09-10",
+         "start": "2026-01-01"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "metrics": {
+    "state": "RUN_BACKTEST",
+    "started_at": "2026-11-30T12:47:25.096+00:00",
+    "prompt_eval_count": 1178,
+    "eval_count": 114,
+    "eval_duration_s": 2.120824999,
+    "total_duration_s": 2.6561781,
+    "wall_s": 2.6675173000000427
+   }
+  },
+  {
+   "n": 2,
+   "state": "RUN_BACKTEST",
+   "started_at": "2026-11-30T12:47:27.774+00:00",
+   "context_messages": 7,
+   "tools_offered": [
+    "test_weekday_pattern"
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "function": {
+       "name": "test_weekday_pattern",
+       "arguments": {
+        "ticker": "THYAO",
+        "pattern": {
+         "signs": "DDDUU",
+         "type": "week_sequence"
+        },
+        "in_sample": {
+         "end": "2025-12-31",
+         "start": "2024-01-01"
+        },
+        "out_of_sample": {
+         "end": "2026-09-10",
+         "start": "2026-01-01"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "metrics": {
+    "state": "RUN_BACKTEST",
+    "started_at": "2026-11-30T12:47:27.774+00:00",
+    "prompt_eval_count": 1680,
+    "eval_count": 113,
+    "eval_duration_s": 2.15413,
+    "total_duration_s": 2.4332037,
+    "wall_s": 2.4445815999999922
+   }
+  },
+  {
+   "n": 3,
+   "state": "GENERATE_EXPLANATION",
+   "started_at": "2026-11-30T12:47:30.260+00:00",
+   "context_messages": 10,
+   "tools_offered": [],
+   "output": {
+    "role": "assistant",
+    "content": "Kısa cevap: THYAO'da kararlılık not_significant: örüntü kararsız; tek başına bir sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] Örneklem içi: 87 tam haftanın 19'inde koşul; koşullu ortalama getiri 1,36%, koşulsuz 0,71%, Welch p 0,2656; maliyet sonrası koşullu 0,86%.\n- [E2 test_weekday_pattern] Örneklem dışı: 3 koşul haftası, fark −0,49 puan, koşullu ortalama 0,13%; maliyet sonrası −0,37%; koşulsuz 29 hafta, 0,62%.\n- [E2 test_weekday_pattern] 1 hipotez test edildi; çoklu test riski: örüntü veriye bakılarak seçildiyse p iyimserdir.\nUyarılar: LOW_SAMPLE, COST_ERASES_EDGE, PARTIAL_WEEKS_EXCLUDED; gate INVESTIGATE\nEtiket: INVESTIGATE"
+   },
+   "metrics": {
+    "state": "GENERATE_EXPLANATION",
+    "started_at": "2026-11-30T12:47:30.260+00:00",
+    "prompt_eval_count": 2434,
+    "eval_count": 274,
+    "eval_duration_s": 5.51238,
+    "total_duration_s": 6.601628,
+    "wall_s": 6.623491399999978
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 10.09.2026; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+  },
+  {
+   "role": "user",
+   "content": "THYAO'da 01.01.2024 – 31.12.2025 döneminde 'Pazartesi–Salı–Çarşamba düşüş, ardından Perşembe–Cuma yükseliş' örüntüsü var mı? Bu örüntü 01.01.2026 – 10.09.2026 döneminde de devam ediyor mu?"
+  },
+  {
+   "role": "user",
+   "content": "[HARNESS] SELECT_UNIVERSE: soru türü weekday_pattern; hisseler THYAO; dönem 2024-01-01 – 2026-09-10.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 1/2] RUN_BACKTEST (zorunlu)\nAraçlar: test_weekday_pattern\nSorudan (argümanlarda kullan):\nHisse: THYAO\nDönem: 2024-01-01 – 2026-09-10\nÖrneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: 2026-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nAmaç: örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "test_weekday_pattern",
+      "arguments": {
+       "ticker": "THYAO",
+       "pattern": {
+        "days": [
+         "Tuesday",
+         "Wednesday"
+        ],
+        "type": "weekday_effect"
+       },
+       "in_sample": {
+        "end": "2025-12-31",
+        "start": "2024-01-01"
+       },
+       "out_of_sample": {
+        "end": "2026-09-10",
+        "start": "2026-01-01"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "test_weekday_pattern",
+   "content": "{\"eid\": null, \"harness\": \"ENTITY_MISMATCH\", \"message_tr\": \"Sorudaki varlıkla çelişiyor. test_weekday_pattern: pattern={\\\"type\\\": \\\"week_sequence\\\", \\\"signs\\\": \\\"DDDUU\\\"} ver.\"}"
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 1/2] RUN_BACKTEST (zorunlu) — tekrar hakkı: 1\nAraçlar: test_weekday_pattern\nSorudan (argümanlarda kullan):\nHisse: THYAO\nDönem: 2024-01-01 – 2026-09-10\nÖrneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: 2026-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nÖnceki çağrı geçersiz (ENTITY_MISMATCH). Hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argüman çalıştırılmaz.\nDüzeltilmiş çağrı (aynen kullan): test_weekday_pattern {\"ticker\": \"THYAO\", \"pattern\": {\"type\": \"week_sequence\", \"signs\": \"DDDUU\"}, \"in_sample\": {\"end\": \"2025-12-31\", \"start\": \"2024-01-01\"}, \"out_of_sample\": {\"end\": \"2026-09-10\", \"start\": \"2026-01-01\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "test_weekday_pattern",
+      "arguments": {
+       "ticker": "THYAO",
+       "pattern": {
+        "signs": "DDDUU",
+        "type": "week_sequence"
+       },
+       "in_sample": {
+        "end": "2025-12-31",
+        "start": "2024-01-01"
+       },
+       "out_of_sample": {
+        "end": "2026-09-10",
+        "start": "2026-01-01"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "test_weekday_pattern",
+   "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-01-01\", \"end\": \"2026-09-10\"}, \"result\": {\"pattern\": {\"type\": \"week_sequence\", \"signs\": \"DDDUU\"}, \"cost_round_trip_pct\": 0.5, \"stability\": \"not_significant\", \"n_tests_in_family\": 1, \"in_sample\": {\"period\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"n_full_weeks\": 87, \"n_partial_weeks_excluded\": 18, \"outcome_days\": [\"Per\", \"Cum\"], \"n_condition\": 19, \"n_full_pattern\": 6, \"conditional\": {\"n\": 19, \"mean_pct\": 1.36, \"median_pct\": 0.78, \"up_rate_pct\": 73.68}, \"unconditional\": {\"n\": 87, \"mean_pct\": 0.71, \"median_pct\": 0.52, \"up_rate_pct\": 56.32}, \"mean_diff_pp\": 0.66, \"welch_p\": 0.2656, \"binomial_p\": 0.0959, \"cost_adjusted_mean_pct\": 0.86}, \"out_of_sample\": {\"period\": {\"start\": \"2026-01-01\", \"end\": \"2026-09-10\"}, \"n_full_weeks\": 29, \"n_partial_weeks_excluded\": 8, \"outcome_days\": [\"Per\", \"Cum\"], \"n_condition\": 3, \"n_full_pattern\": 0, \"conditional\": {\"n\": 3, \"mean_pct\": 0.13, \"median_pct\": 0.16, \"up_rate_pct\": 66.67}, \"unconditional\": {\"n\": 29, \"mean_pct\": 0.62, \"median_pct\": 0.26, \"up_rate_pct\": 58.62}, \"mean_diff_pp\": -0.49, \"welch_p\": 0.6006, \"binomial_p\": 0.628, \"cost_adjusted_mean_pct\": -0.37}, \"multiple_testing_note\": \"Tek hipotez test edildi.\"}, \"n_observations\": 671, \"warnings\": [{\"code\": \"LOW_SAMPLE\", \"message_tr\": \"in_sample: koşulun gerçekleştiği gözlem sayısı 20'den az.\"}, {\"code\": \"PARTIAL_WEEKS_EXCLUDED\", \"message_tr\": \"in_sample: 5 işlem günü tam olmayan 18 hafta (tatil veya eksik veri) dışarıda bırakıldı.\"}, {\"code\": \"LOW_SAMPLE\", \"message_tr\": \"out_of_sample: koşulun gerçekleştiği gözlem sayısı 20'den az.\"}, {\"code\": \"PARTIAL_WEEKS_EXCLUDED\", \"message_tr\": \"out_of_sample: 5 işlem günü tam olmayan 8 hafta (tatil veya eksik veri) dışarıda bırakıldı.\"}, {\"code\": \"COST_ERASES_EDGE\", \"message_tr\": \"out_of_sample: maliyet sonrası (gidiş-dönüş %0.5) ortalama getirinin işareti değişiyor: conditional.\"}], \"gate\": \"INVESTIGATE\"}"
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: INVESTIGATE (E1–E2)\nİzin verilen etiketler: INVESTIGATE, WATCH\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): bu soru türünün aday etiketi yok\nZorunlu uyarılar: LOW_SAMPLE, COST_ERASES_EDGE\nCevabı biçime göre yaz."
+  },
+  {
+   "role": "assistant",
+   "content": "Kısa cevap: THYAO'da kararlılık not_significant: örüntü kararsız; tek başına bir sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] Örneklem içi: 87 tam haftanın 19'inde koşul; koşullu ortalama getiri 1,36%, koşulsuz 0,71%, Welch p 0,2656; maliyet sonrası koşullu 0,86%.\n- [E2 test_weekday_pattern] Örneklem dışı: 3 koşul haftası, fark −0,49 puan, koşullu ortalama 0,13%; maliyet sonrası −0,37%; koşulsuz 29 hafta, 0,62%.\n- [E2 test_weekday_pattern] 1 hipotez test edildi; çoklu test riski: örüntü veriye bakılarak seçildiyse p iyimserdir.\nUyarılar: LOW_SAMPLE, COST_ERASES_EDGE, PARTIAL_WEEKS_EXCLUDED; gate INVESTIGATE\nEtiket: INVESTIGATE"
+  }
+ ],
+ "tool_calls": [
+  {
+   "source": "harness",
+   "state": null,
+   "tool": "check_data_quality",
+   "arguments": {
+    "ticker": "THYAO",
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": null,
+   "date_range": {
+    "as_of": "2026-09-10"
+   },
+   "eid": "E1",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T12:47:24.915+00:00",
+   "finished_at": "2026-11-30T12:47:25.096+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-09-10",
+     "start": "2024-01-01"
+    },
+    "gate": "PASS_WITH_WARNINGS",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 2,
+    "params": {
+     "as_of": "2026-09-10",
+     "group": null,
+     "ticker": "THYAO",
+     "tickers": null
+    },
+    "result": {
+     "as_of": "2026-09-10",
+     "blocks": [],
+     "group": "HAVAYOLU",
+     "leakage": {
+      "analysis_date": "2026-09-10",
+      "as_of_after_analysis_date": "LOOK_AHEAD, HARD_BLOCK",
+      "macro_available_le_as_of": true,
+      "prices_end_le_as_of": true,
+      "reports_available_le_as_of": true,
+      "status": "protected"
+     },
+     "mode": "ticker",
+     "stale": {
+      "macro": {
+       "cpi_2003": {
+        "last_known": "2026-01-01",
+        "stale": false
+       },
+       "cpi_2025": {
+        "last_known": "2026-08-01",
+        "stale": false
+       },
+       "eurtry": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "fed_lower": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "fed_upper": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "usdtry": {
+        "last_known": "2026-09-10",
+        "stale": false
+       }
+      },
+      "policy_rate_last_decision": "2026-09-10",
+      "reports": []
+     },
+     "symbols": [
+      {
+       "corrections": null,
+       "first_date": "2024-01-02",
+       "fundamentals": {
+        "announced": "2026-08-05",
+        "flags": [
+         "q4_approx"
+        ],
+        "ias29": "nominal",
+        "latest_period": "2026_2",
+        "not_yet_reported": [],
+        "status": "ok"
+       },
+       "issues": null,
+       "last_date": "2026-09-10",
+       "limit_breaches": 0,
+       "missing_days": 0,
+       "missing_volume_days": 0,
+       "rows": 672,
+       "status": "PASS",
+       "ticker": "THYAO"
+      },
+      {
+       "corrections": null,
+       "first_date": "2024-01-02",
+       "issues": "eksik gün: 2024-12-25, 2025-12-25; takvim dışı gün: 2024-04-09",
+       "last_date": "2026-09-10",
+       "limit_breaches": 0,
+       "missing_days": 2,
+       "missing_volume_days": 0,
+       "return_basis": "price_index",
+       "rows": 671,
+       "status": "PASS_WITH_WARNINGS",
+       "ticker": "XU100"
+      }
+     ]
+    },
+    "sources": [
+     {
+      "dataset": "prices",
+      "key": "THYAO",
+      "manifest_sha256": "35f3064adbb490f7841b76783c253b6e4ab5b42f4b5d16b0428a6acb4674b23a"
+     },
+     {
+      "dataset": "prices",
+      "key": "XU100",
+      "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+     },
+     {
+      "dataset": "macro",
+      "key": "usdtry",
+      "manifest_sha256": "f74b26fe05fc74fcfd940ba531ffde904eb05073711cff4ebfab3cf71f3d334f"
+     },
+     {
+      "dataset": "macro",
+      "key": "eurtry",
+      "manifest_sha256": "5367a016eaa09207289654b2bf7bdddaaf6fa0985a682f66d80bdd1d48e4d351"
+     },
+     {
+      "dataset": "macro",
+      "key": "cpi_2003",
+      "manifest_sha256": "4135acce4725d8d1c6fc9aa68558fd4fd2535a6efbd5d7289a156876b6d7db9f"
+     },
+     {
+      "dataset": "macro",
+      "key": "cpi_2025",
+      "manifest_sha256": "b79823f188366578d070a7467e9b8443d279b7a857d36767495c9e8c3aa52d0f"
+     },
+     {
+      "dataset": "macro",
+      "key": "fed_upper",
+      "manifest_sha256": "b5c5716963fa23ebeddbdb01fd848f764ddf8e4810c76c52b0c83541685612e7"
+     },
+     {
+      "dataset": "macro",
+      "key": "fed_lower",
+      "manifest_sha256": "9783060d20c1ae0a64d093f5145e14663246ca0b1a265edbddba20714613f529"
+     }
+    ],
+    "tool": "check_data_quality",
+    "version": "1.0",
+    "warnings": [
+     {
+      "code": "MISSING_DAYS",
+      "message_en": "Some trading-calendar days are missing in the series (previous close used).",
+      "message_tr": "XU100 serisinde işlem takvimindeki 2 gün yok: 2024-12-25, 2025-12-25."
+     }
+    ]
+   }
+  },
+  {
+   "source": "model",
+   "state": "RUN_BACKTEST",
+   "tool": "test_weekday_pattern",
+   "arguments": {
+    "ticker": "THYAO",
+    "pattern": {
+     "days": [
+      "Tuesday",
+      "Wednesday"
+     ],
+     "type": "weekday_effect"
+    },
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    }
+   },
+   "model_arguments": null,
+   "date_range": {
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    }
+   },
+   "eid": null,
+   "code": "ENTITY_MISMATCH",
+   "harness_normalized": null,
+   "started_at": null,
+   "finished_at": null,
+   "envelope": null
+  },
+  {
+   "source": "model",
+   "state": "RUN_BACKTEST",
+   "tool": "test_weekday_pattern",
+   "arguments": {
+    "ticker": "THYAO",
+    "pattern": {
+     "signs": "DDDUU",
+     "type": "week_sequence"
+    },
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    },
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "ticker": "THYAO",
+    "pattern": {
+     "signs": "DDDUU",
+     "type": "week_sequence"
+    },
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    }
+   },
+   "date_range": {
+    "as_of": "2026-09-10",
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    }
+   },
+   "eid": "E2",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T12:47:30.229+00:00",
+   "finished_at": "2026-11-30T12:47:30.260+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-09-10",
+     "start": "2024-01-01"
+    },
+    "gate": "INVESTIGATE",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 671,
+    "params": {
+     "as_of": "2026-09-10",
+     "cost_per_side": 0.0025,
+     "in_sample": {
+      "end": "2025-12-31",
+      "start": "2024-01-01"
+     },
+     "out_of_sample": {
+      "end": "2026-09-10",
+      "start": "2026-01-01"
+     },
+     "pattern": {
+      "condition_days": null,
+      "signs": "DDDUU",
+      "type": "week_sequence"
+     },
+     "pattern_params": null,
+     "slippage": 0.0005,
+     "ticker": "THYAO"
+    },
+    "result": {
+     "cost_round_trip_pct": 0.5,
+     "in_sample": {
+      "binomial_alternative": "greater",
+      "binomial_p": 0.0959,
+      "condition_days": [
+       "Pzt",
+       "Sal",
+       "Çar"
+      ],
+      "condition_signs": "DDD",
+      "conditional": {
+       "mean_pct": 1.36,
+       "median_pct": 0.78,
+       "n": 19,
+       "up_rate_pct": 73.68
+      },
+      "cost_adjusted_mean_pct": 0.86,
+      "mean_diff_pp": 0.66,
+      "n_condition": 19,
+      "n_full_pattern": 6,
+      "n_full_weeks": 87,
+      "n_partial_weeks_excluded": 18,
+      "outcome_days": [
+       "Per",
+       "Cum"
+      ],
+      "outcome_signs": "UU",
+      "period": {
+       "end": "2025-12-31",
+       "start": "2024-01-01"
+      },
+      "unconditional": {
+       "mean_pct": 0.71,
+       "median_pct": 0.52,
+       "n": 87,
+       "up_rate_pct": 56.32
+      },
+      "welch_p": 0.2656
+     },
+     "multiple_testing_note": "Tek hipotez test edildi. Bu örüntü veriye bakılarak seçildiyse (birçok dizi, eşik veya gün denendiyse) p-değerleri iyimserdir; belirleyici olan örneklem dışı sonuçtur.",
+     "n_tests_in_family": 1,
+     "out_of_sample": {
+      "binomial_alternative": "greater",
+      "binomial_p": 0.628,
+      "condition_days": [
+       "Pzt",
+       "Sal",
+       "Çar"
+      ],
+      "condition_signs": "DDD",
+      "conditional": {
+       "mean_pct": 0.13,
+       "median_pct": 0.16,
+       "n": 3,
+       "up_rate_pct": 66.67
+      },
+      "cost_adjusted_mean_pct": -0.37,
+      "mean_diff_pp": -0.49,
+      "n_condition": 3,
+      "n_full_pattern": 0,
+      "n_full_weeks": 29,
+      "n_partial_weeks_excluded": 8,
+      "outcome_days": [
+       "Per",
+       "Cum"
+      ],
+      "outcome_signs": "UU",
+      "period": {
+       "end": "2026-09-10",
+       "start": "2026-01-01"
+      },
+      "unconditional": {
+       "mean_pct": 0.62,
+       "median_pct": 0.26,
+       "n": 29,
+       "up_rate_pct": 58.62
+      },
+      "welch_p": 0.6006
+     },
+     "pattern": {
+      "condition_days": null,
+      "signs": "DDDUU",
+      "type": "week_sequence"
+     },
+     "return_basis": "adj_close, kapanıştan kapanışa",
+     "stability": "not_significant"
+    },
+    "sources": [
+     {
+      "dataset": "prices",
+      "key": "THYAO",
+      "manifest_sha256": "35f3064adbb490f7841b76783c253b6e4ab5b42f4b5d16b0428a6acb4674b23a"
+     }
+    ],
+    "tool": "test_weekday_pattern",
+    "version": "1.0",
+    "warnings": [
+     {
+      "code": "LOW_SAMPLE",
+      "message_en": "Small sample; the comparison and p-value are not reliable.",
+      "message_tr": "in_sample: koşulun gerçekleştiği gözlem sayısı 20'den az; sonuç güvenilir değil."
+     },
+     {
+      "code": "PARTIAL_WEEKS_EXCLUDED",
+      "message_en": "Weeks without 5 trading days were excluded.",
+      "message_tr": "in_sample: 5 işlem günü tam olmayan 18 hafta (tatil veya eksik veri) dışarıda bırakıldı."
+     },
+     {
+      "code": "LOW_SAMPLE",
+      "message_en": "Small sample; the comparison and p-value are not reliable.",
+      "message_tr": "out_of_sample: koşulun gerçekleştiği gözlem sayısı 20'den az; sonuç güvenilir değil."
+     },
+     {
+      "code": "PARTIAL_WEEKS_EXCLUDED",
+      "message_en": "Weeks without 5 trading days were excluded.",
+      "message_tr": "out_of_sample: 5 işlem günü tam olmayan 8 hafta (tatil veya eksik veri) dışarıda bırakıldı."
+     },
+     {
+      "code": "COST_ERASES_EDGE",
+      "message_en": "After round-trip costs the sign of the mean return changes.",
+      "message_tr": "out_of_sample: maliyet sonrası (gidiş-dönüş %0.5) ortalama getirinin işareti değişiyor: conditional."
+     }
+    ]
+   }
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "INVESTIGATE"
+  }
+ ],
+ "corrections": [],
+ "risk_gate": {
+  "gate": "INVESTIGATE",
+  "eids": "E1–E2",
+  "labels": {
+   "labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary": "INVESTIGATE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "bu soru türünün aday etiketi yok"
+   ]
+  },
+  "required_warnings": [
+   "LOW_SAMPLE",
+   "COST_ERASES_EDGE"
+  ]
+ },
+ "label": "INVESTIGATE",
+ "final_answer": {
+  "delivered": "Kısa cevap: THYAO'da kararlılık not_significant: örüntü kararsız; tek başına bir sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] Örneklem içi: 87 tam haftanın 19'inde koşul; koşullu ortalama getiri 1,36%, koşulsuz 0,71%, Welch p 0,2656; maliyet sonrası koşullu 0,86%.\n- [E2 test_weekday_pattern] Örneklem dışı: 3 koşul haftası, fark −0,49 puan, koşullu ortalama 0,13%; maliyet sonrası −0,37%; koşulsuz 29 hafta, 0,62%.\n- [E2 test_weekday_pattern] 1 hipotez test edildi; çoklu test riski: örüntü veriye bakılarak seçildiyse p iyimserdir.\nUyarılar: LOW_SAMPLE, COST_ERASES_EDGE, PARTIAL_WEEKS_EXCLUDED; gate INVESTIGATE\nEtiket: INVESTIGATE",
+  "delivered_by": "model",
+  "delivered_reason": null,
+  "model_output": "Kısa cevap: THYAO'da kararlılık not_significant: örüntü kararsız; tek başına bir sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] Örneklem içi: 87 tam haftanın 19'inde koşul; koşullu ortalama getiri 1,36%, koşulsuz 0,71%, Welch p 0,2656; maliyet sonrası koşullu 0,86%.\n- [E2 test_weekday_pattern] Örneklem dışı: 3 koşul haftası, fark −0,49 puan, koşullu ortalama 0,13%; maliyet sonrası −0,37%; koşulsuz 29 hafta, 0,62%.\n- [E2 test_weekday_pattern] 1 hipotez test edildi; çoklu test riski: örüntü veriye bakılarak seçildiyse p iyimserdir.\nUyarılar: LOW_SAMPLE, COST_ERASES_EDGE, PARTIAL_WEEKS_EXCLUDED; gate INVESTIGATE\nEtiket: INVESTIGATE",
+  "harness_notes": []
+ },
+ "human_review": "PENDING",
+ "data_manifests": [
+  {
+   "dataset": "macro",
+   "key": "cpi_2003",
+   "manifest_sha256": "4135acce4725d8d1c6fc9aa68558fd4fd2535a6efbd5d7289a156876b6d7db9f"
+  },
+  {
+   "dataset": "macro",
+   "key": "cpi_2025",
+   "manifest_sha256": "b79823f188366578d070a7467e9b8443d279b7a857d36767495c9e8c3aa52d0f"
+  },
+  {
+   "dataset": "macro",
+   "key": "eurtry",
+   "manifest_sha256": "5367a016eaa09207289654b2bf7bdddaaf6fa0985a682f66d80bdd1d48e4d351"
+  },
+  {
+   "dataset": "macro",
+   "key": "fed_lower",
+   "manifest_sha256": "9783060d20c1ae0a64d093f5145e14663246ca0b1a265edbddba20714613f529"
+  },
+  {
+   "dataset": "macro",
+   "key": "fed_upper",
+   "manifest_sha256": "b5c5716963fa23ebeddbdb01fd848f764ddf8e4810c76c52b0c83541685612e7"
+  },
+  {
+   "dataset": "macro",
+   "key": "usdtry",
+   "manifest_sha256": "f74b26fe05fc74fcfd940ba531ffde904eb05073711cff4ebfab3cf71f3d334f"
+  },
+  {
+   "dataset": "prices",
+   "key": "THYAO",
+   "manifest_sha256": "35f3064adbb490f7841b76783c253b6e4ab5b42f4b5d16b0428a6acb4674b23a"
+  },
+  {
+   "dataset": "prices",
+   "key": "XU100",
+   "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+  }
+ ],
+ "data_fingerprint": "f9bc35a233fe5579ddbc54c0b1a4c7eb8413dc5d2d7423efe5f6b6e13e443753"
+}

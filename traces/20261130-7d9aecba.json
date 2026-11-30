@@ -1,0 +1,2356 @@
+{
+ "schema": "bist_trace_v1",
+ "analysis_id": "20261130-7d9aecba",
+ "exported_at": "2026-11-30T12:53:20+00:00",
+ "model": {
+  "name": "bist-ft",
+  "harness_format": "harness_fmt_v2",
+  "ollama_digest": "887ceb2fc21df6e6ba043819bf03a3035eac4fb8d7874ccc57bed14f315ae9a8",
+  "gguf_sha256": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+  "gguf_sha256_registry": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+  "lora_adapter_sha256": "6453cef3dfb68ba79177449b80aa6791524fc66e8df4222e9d574598908706d2",
+  "provenance": {
+   "kind": "fine-tuned (QLoRA, Unsloth) + GGUF q4_K_M",
+   "harness_format": "harness_fmt_v2",
+   "gguf_sha256": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+   "gguf_note": "C:\\models\\bist-ft\\run_info.json files ile aynı; Ollama blob'u da aynı (2026-11-30)",
+   "lora_adapter_sha256": "6453cef3dfb68ba79177449b80aa6791524fc66e8df4222e9d574598908706d2",
+   "lora_adapter_note": "adapter_model.safetensors (C:\\models\\bist-ft\\lora_adapter; Drive bist_ft/export/lora_adapter), r 16, alpha 32",
+   "training": "docs/finetune_design.md, finetune/colab_train.ipynb, veri finetune/data (73d057d)",
+   "conversion": "colab_train.ipynb hücre 10: Unsloth save_pretrained_gguf q4_k_m, GGUF içindeki sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; hücre 11 Modelfile",
+   "status": "teslim ve canlı test modeli (docs/evaluation.md \"Model seçim kuralı\", kullanıcı onayı 2026-11-30)"
+  },
+  "base_model": {
+   "name": "Qwen/Qwen3-4B-Instruct-2507",
+   "source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+   "hf_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+   "training_checkpoint": "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+   "training_checkpoint_source": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+   "training_checkpoint_revision": "7744afa8566e264af1a92a806d8d9aae00cc7c78",
+   "hf_revision_note": "LoRA adaptörlerinin adapter_config.json'u base_model_name_or_path = unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit (Unsloth'un Qwen/Qwen3-4B-Instruct-2507 için 4-bit bitsandbytes aynası; notebook model_name Qwen/... ve load_in_4bit=True verdi, Unsloth bu aynaya yönlendirdi). Revizyonlar HF API'den (2026-11-30): ayna son değişikliği 2025-08-06, Qwen deposu 2025-09-17; ikisi de eğitimlerden (2026-11-27, 2026-11-29) önce, dolayısıyla eğitimdeki revizyonlar bunlardır (notebook revizyonu ayrıca kaydetmedi). Tokenizer ve sohbet şablonu Qwen deposundan (şablon SHA-256 64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326; adaptör klasöründeki chat_template.jinja ile aynı).",
+   "license": "Apache-2.0"
+  },
+  "ollama_error": null
+ },
+ "harness": {
+  "system_version": "harness_system_v1",
+  "procedural_version": "fa726083d638e847841964e6497a9f20467c216eecc8ac86e0b74e7316c3f279",
+  "commit": "4142c3135ee0b4590e05203b56a68d391d74d12a",
+  "setup": "D",
+  "as_of": "2026-09-10",
+  "lang": "en"
+ },
+ "timing": {
+  "started_at": "2026-11-30T12:49:10.586+00:00",
+  "finished_at": "2026-11-30T12:49:34.932+00:00"
+ },
+ "ollama_options": {
+  "tool_turns": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99
+  },
+  "answer_turn": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99,
+   "num_predict": 2048
+  },
+  "source": "günlük"
+ },
+ "system_prompt": "You are an educational analysis assistant for BIST 100 stocks. You do not calculate: you call tools and write in English based only on tool outputs. The analysis date is 10.09.2026; do not use or predict any information after it.\n\nThe harness guides you state by state. In every [STATE] message:\n- Call only one of the listed tools; do not write free text.\n- Give dates as YYYY-MM-DD; in parameters use only the names and values in the schema. Give only one of group, tickers and ticker.\n- Do not give advanced thresholds unless the question explicitly asks for them.\n- If a tool returns INVALID_PARAMS, call the same tool once more with the fix in the error message; do not repeat the same arguments.\n- If the state message has a \"Continue\" line: make one more call if needed, otherwise write only DONE.\n\nIn the [STATE] GENERATE_EXPLANATION message do not call tools; write the answer exactly in this format:\nShort answer: <one or two sentences>\nEvidence:\n- [E<n> <tool>] <only the numbers in that envelope>\nWarnings: <warning codes>; gate <status>\nLabel: <exactly one of the allowed labels>\n\nRules: Write numbers as the value in the tool output (decimal point); do not calculate new numbers. Do not use investment advice, buy/sell recommendations, target prices or certainty words such as \"definitely\". Choose the label only from the allowed list in the [STATE] message. If a [FIX] message arrives, fix only the listed problems and rewrite the answer in the same format.",
+ "question": "In the retail sector (BIMAS, MGROS, MAVI), which stock lagged the sector median the most over the last 20 trading days up to 10.09.2026? Over 01.01.2024 – 10.09.2026, did similar lags close within 5, 10 and 20 days? Can the stock be labeled POTENTIAL_CATCH_UP_CANDIDATE?",
+ "route": {
+  "question_type": "sector_catch_up",
+  "advice_requested": false,
+  "tickers": [
+   "BIMAS",
+   "MGROS",
+   "MAVI"
+  ],
+  "indices": [],
+  "group": "PERAKENDE",
+  "start": "2024-01-01",
+  "end": "2026-09-10",
+  "window": 20,
+  "signals": [
+   "sector_catch_up"
+  ],
+  "unsupported": null,
+  "unsupported_requests": [],
+  "plan": null,
+  "lang": "en",
+  "in_sample": null,
+  "out_of_sample": null,
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: sector_catch_up"
+ },
+ "turns": [
+  {
+   "n": 1,
+   "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+   "started_at": "2026-11-30T12:49:11.088+00:00",
+   "context_messages": 4,
+   "tools_offered": [
+    "rank_sector_relative_strength"
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "function": {
+       "name": "rank_sector_relative_strength",
+       "arguments": {
+        "group": "PERAKENDE",
+        "window": 20
+       }
+      }
+     }
+    ]
+   },
+   "metrics": {
+    "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+    "started_at": "2026-11-30T12:49:11.088+00:00",
+    "prompt_eval_count": 1012,
+    "eval_count": 32,
+    "eval_duration_s": 0.583934,
+    "total_duration_s": 1.1586207,
+    "wall_s": 1.1954926000000796
+   }
+  },
+  {
+   "n": 2,
+   "state": "LOAD_FUNDAMENTALS",
+   "started_at": "2026-11-30T12:49:12.318+00:00",
+   "context_messages": 7,
+   "tools_offered": [
+    "get_fundamental_metrics",
+    "calculate_fundamental_change"
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "function": {
+       "name": "get_fundamental_metrics",
+       "arguments": {
+        "ticker": "MAVI",
+        "start": "2024-01-01",
+        "end": "2026-09-10",
+        "metrics": [
+         "ebitda_margin",
+         "revenue_growth",
+         "net_income_growth",
+         "net_debt_to_ebitda"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "metrics": {
+    "state": "LOAD_FUNDAMENTALS",
+    "started_at": "2026-11-30T12:49:12.318+00:00",
+    "prompt_eval_count": 2064,
+    "eval_count": 83,
+    "eval_duration_s": 1.632554,
+    "total_duration_s": 2.5665601,
+    "wall_s": 2.5779596999999512
+   }
+  },
+  {
+   "n": 3,
+   "state": "LOAD_MACRO_CONTEXT",
+   "started_at": "2026-11-30T12:49:15.096+00:00",
+   "context_messages": 10,
+   "tools_offered": [
+    "get_macro_context"
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "function": {
+       "name": "get_macro_context",
+       "arguments": {
+        "start": "2024-01-01",
+        "end": "2026-09-10"
+       }
+      }
+     }
+    ]
+   },
+   "metrics": {
+    "state": "LOAD_MACRO_CONTEXT",
+    "started_at": "2026-11-30T12:49:15.096+00:00",
+    "prompt_eval_count": 3167,
+    "eval_count": 45,
+    "eval_duration_s": 0.927096,
+    "total_duration_s": 2.496902,
+    "wall_s": 2.5079574000000093
+   }
+  },
+  {
+   "n": 4,
+   "state": "RUN_BACKTEST",
+   "started_at": "2026-11-30T12:49:17.622+00:00",
+   "context_messages": 14,
+   "tools_offered": [
+    "run_backtest"
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "function": {
+       "name": "run_backtest",
+       "arguments": {
+        "start": "2024-01-01",
+        "strategy": "sector_catch_up",
+        "group": "PERAKENDE",
+        "end": "2026-09-10",
+        "horizons": [
+         5,
+         10,
+         20
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "metrics": {
+    "state": "RUN_BACKTEST",
+    "started_at": "2026-11-30T12:49:17.622+00:00",
+    "prompt_eval_count": 3998,
+    "eval_count": 79,
+    "eval_duration_s": 1.763211,
+    "total_duration_s": 3.91233,
+    "wall_s": 3.923323900000014
+   }
+  },
+  {
+   "n": 5,
+   "state": "GENERATE_EXPLANATION",
+   "started_at": "2026-11-30T12:49:22.121+00:00",
+   "context_messages": 17,
+   "tools_offered": [],
+   "output": {
+    "role": "assistant",
+    "content": "Short answer: Over the last 20 trading days the stock lagging the group most is MAVI. The relative strength of laggards vs leaders is not beaten by the base rate after Holm. No candidate label is given.\nEvidence:\n- [E2 rank_sector_relative_strength] MAVI lag_20 −11.26 pp, leader BIMAS 17.64 pp.\n- [E6 run_backtest] 81 signals. h=5 hit rate 60.0%, base 49.41%, Holm p 0.1111; h=10 hit rate 52.5%, base 50.62%, Holm p 0.8233; h=20 hit rate 50.0%, base 49.26%, Holm p 0.8233.\n- [E6 run_backtest] False positive rate at h=10 47.5% (e.g. MAVI 2024-12-27, relative −14.81%).\n- [E6 run_backtest] Portfolio vs money market −57.78 pp.\n- [E3 get_fundamental_metrics] MAVI 2026_1 EBITDA margin 20.99% (previous year 22.29%). This suggests the lag may be temporary rather than structural.\n- [E4 get_macro_context] Policy rate 37.0%, annual CPI 31.51%; USD/TRY 1.52% in 20 days. Macro conditions affect the whole group.\nWarnings: BELOW_MONEY_MARKET, PERIOD_NOT_YET_REPORTED, INCOMPLETE_TRADES, OVERLAPPING_SIGNALS, Q4_APPROX, NET_CASH, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nLabel: WATCH"
+   },
+   "metrics": {
+    "state": "GENERATE_EXPLANATION",
+    "started_at": "2026-11-30T12:49:22.121+00:00",
+    "prompt_eval_count": 5350,
+    "eval_count": 409,
+    "eval_duration_s": 9.707325,
+    "total_duration_s": 12.755653,
+    "wall_s": 12.767604300000016
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are an educational analysis assistant for BIST 100 stocks. You do not calculate: you call tools and write in English based only on tool outputs. The analysis date is 10.09.2026; do not use or predict any information after it.\n\nThe harness guides you state by state. In every [STATE] message:\n- Call only one of the listed tools; do not write free text.\n- Give dates as YYYY-MM-DD; in parameters use only the names and values in the schema. Give only one of group, tickers and ticker.\n- Do not give advanced thresholds unless the question explicitly asks for them.\n- If a tool returns INVALID_PARAMS, call the same tool once more with the fix in the error message; do not repeat the same arguments.\n- If the state message has a \"Continue\" line: make one more call if needed, otherwise write only DONE.\n\nIn the [STATE] GENERATE_EXPLANATION message do not call tools; write the answer exactly in this format:\nShort answer: <one or two sentences>\nEvidence:\n- [E<n> <tool>] <only the numbers in that envelope>\nWarnings: <warning codes>; gate <status>\nLabel: <exactly one of the allowed labels>\n\nRules: Write numbers as the value in the tool output (decimal point); do not calculate new numbers. Do not use investment advice, buy/sell recommendations, target prices or certainty words such as \"definitely\". Choose the label only from the allowed list in the [STATE] message. If a [FIX] message arrives, fix only the listed problems and rewrite the answer in the same format."
+  },
+  {
+   "role": "user",
+   "content": "In the retail sector (BIMAS, MGROS, MAVI), which stock lagged the sector median the most over the last 20 trading days up to 10.09.2026? Over 01.01.2024 – 10.09.2026, did similar lags close within 5, 10 and 20 days? Can the stock be labeled POTENTIAL_CATCH_UP_CANDIDATE?"
+  },
+  {
+   "role": "user",
+   "content": "[HARNESS] SELECT_UNIVERSE: question type sector_catch_up; group PERAKENDE (BIMAS, MGROS, MAVI); period 2024-01-01 – 2026-09-10.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; warnings ADJ_REBASED, MISSING_DAYS, PERIOD_NOT_YET_REPORTED, PLACEHOLDER_ROWS_DROPPED; no HARD_BLOCK.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: skipped (out of scope)."
+  },
+  {
+   "role": "user",
+   "content": "[STATE 1/5] RUN_SECTOR_RELATIVE_ANALYSIS (mandatory)\nTools: rank_sector_relative_strength\nFrom the question (use in the arguments):\nGroup: PERAKENDE\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: find the laggard and the leader in the group."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "rank_sector_relative_strength",
+      "arguments": {
+       "group": "PERAKENDE",
+       "window": 20
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "rank_sector_relative_strength",
+   "content": "{\"eid\": \"E2\", \"tool\": \"rank_sector_relative_strength\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2026-06-17\", \"end\": \"2026-09-10\"}, \"result\": {\"mode\": \"group\", \"group\": \"PERAKENDE\", \"main_window\": 20, \"date\": \"2026-09-10\", \"members\": [{\"ticker\": \"BIMAS\", \"rank\": 1, \"return_pct\": 14.21, \"lag_pp\": 17.64}, {\"ticker\": \"MGROS\", \"rank\": 2, \"return_pct\": -1.81, \"lag_pp\": -6.39}, {\"ticker\": \"MAVI\", \"rank\": 3, \"return_pct\": -5.06, \"lag_pp\": -11.26}], \"group_median_pct\": -1.81, \"sector_benchmark\": \"XU100\", \"market_return_pct\": 1.85, \"sector_return\": {\"source\": \"group_median\", \"return_pct\": -1.81}, \"sector_vs_market_pp\": -3.66, \"sector_strong\": false, \"leader\": {\"ticker\": \"BIMAS\", \"return_pct\": 14.21, \"lag_pp\": 17.64}, \"laggard\": {\"ticker\": \"MAVI\", \"return_pct\": -5.06, \"lag_pp\": -11.26, \"lag_percentile_pct\": 14.11, \"lag_zscore\": -1.0033, \"history_n\": 652, \"peer_only\": false}, \"gap_pp\": 19.27}, \"n_observations\": 61, \"warnings\": [{\"code\": \"RETURN_BASIS_MISMATCH\", \"message_en\": \"Stock returns include dividends, index returns are price returns (dividends excluded).\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+  },
+  {
+   "role": "user",
+   "content": "[STATE 2/5] LOAD_FUNDAMENTALS (mandatory)\nTools: get_fundamental_metrics, calculate_fundamental_change\nFrom the question (use in the arguments):\nGroup: PERAKENDE\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: look at the laggard's latest quarterly fundamentals (persistent or temporary)."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "get_fundamental_metrics",
+      "arguments": {
+       "ticker": "MAVI",
+       "start": "2024-01-01",
+       "end": "2026-09-10",
+       "metrics": [
+        "ebitda_margin",
+        "revenue_growth",
+        "net_income_growth",
+        "net_debt_to_ebitda"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "get_fundamental_metrics",
+   "content": "{\"eid\": \"E3\", \"tool\": \"get_fundamental_metrics\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-03-15\", \"end\": \"2026-06-10\"}, \"result\": {\"ticker\": \"MAVI\", \"template\": \"general\", \"ias29\": \"inflation_adjusted\", \"unit\": \"billion TRY (_bn_try), percent (_pct)\", \"margin_basis_note\": \"EBITDA margin: Q1 quarterly, Q2–Q3 year-to-date cumulative, Q4 annual; ebitda_margin_prev_year is the prior-year column of the same report.\", \"periods\": [{\"period\": \"2023_4\", \"announced\": \"2024-03-15\", \"ebitda_margin_pct\": 19.24, \"ebitda_margin_prev_year_pct\": 20.34, \"revenue_growth_ytd_pct\": 24.98, \"net_income_growth_ytd_pct\": -6.39, \"net_debt_to_ebitda\": -0.4987}, {\"period\": \"2024_1\", \"announced\": \"2024-06-14\", \"ebitda_margin_pct\": 25.49, \"ebitda_margin_prev_year_pct\": 19.01, \"revenue_growth_q_pct\": 19.59, \"net_income_growth_q_pct\": 127.83, \"net_debt_to_ebitda\": -0.6152}, {\"period\": \"2024_2\", \"announced\": \"2024-09-18\", \"ebitda_margin_pct\": 21.16, \"ebitda_margin_prev_year_pct\": 18.94, \"revenue_growth_q_pct\": -6.69, \"net_income_growth_q_pct\": -30.7, \"net_debt_to_ebitda\": -0.5433}, {\"period\": \"2024_3\", \"announced\": \"2024-12-10\", \"ebitda_margin_pct\": 20.48, \"ebitda_margin_prev_year_pct\": 21.47, \"revenue_growth_q_pct\": 1.42, \"net_income_growth_q_pct\": -26.33, \"net_debt_to_ebitda\": -0.2876}, {\"period\": \"2024_4\", \"announced\": \"2025-03-19\", \"ebitda_margin_pct\": 18.66, \"ebitda_margin_prev_year_pct\": 19.46, \"revenue_growth_ytd_pct\": 3.08, \"net_income_growth_ytd_pct\": 7.44, \"net_debt_to_ebitda\": -0.55}, {\"period\": \"2025_1\", \"announced\": \"2025-06-11\", \"ebitda_margin_pct\": 22.29, \"ebitda_margin_prev_year_pct\": 25.49, \"revenue_growth_q_pct\": -14.28, \"net_income_growth_q_pct\": -36.74, \"net_debt_to_ebitda\": -0.599}, {\"period\": \"2025_2\", \"announced\": \"2025-09-18\", \"ebitda_margin_pct\": 18.41, \"ebitda_margin_prev_year_pct\": 21.16, \"revenue_growth_q_pct\": -3.56, \"net_income_growth_q_pct\": -66.17, \"net_debt_to_ebitda\": -0.3557}, {\"period\": \"2025_3\", \"announced\": \"2025-12-11\", \"ebitda_margin_pct\": 20.0, \"ebitda_margin_prev_year_pct\": 20.48, \"revenue_growth_q_pct\": -1.3, \"net_income_growth_q_pct\": 2.67, \"net_debt_to_ebitda\": -0.2532}, {\"period\": \"2025_4\", \"announced\": \"2026-03-18\", \"ebitda_margin_pct\": 19.03, \"ebitda_margin_prev_year_pct\": 18.66, \"revenue_growth_ytd_pct\": -5.16, \"net_income_growth_ytd_pct\": -35.56, \"net_debt_to_ebitda\": -0.4453}, {\"period\": \"2026_1\", \"announced\": \"2026-06-10\", \"ebitda_margin_pct\": 20.99, \"ebitda_margin_prev_year_pct\": 22.29, \"revenue_growth_q_pct\": -1.85, \"net_income_growth_q_pct\": -38.11, \"net_debt_to_ebitda\": -0.3979}]}, \"n_observations\": 10, \"warnings\": [{\"code\": \"PERIOD_NOT_YET_REPORTED\", \"message_en\": \"Periods not yet reported as of 2026-09-10: 2026_2 (period ended, not used).\"}, {\"code\": \"Q4_APPROX\", \"message_en\": \"Q4 values computed as annual minus 9-month (approximate).\"}, {\"code\": \"NET_CASH\", \"message_en\": \"Negative net debt is a net cash position, not low leverage.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+  },
+  {
+   "role": "user",
+   "content": "[STATE 3/5] LOAD_MACRO_CONTEXT (mandatory)\nTools: get_macro_context\nFrom the question (use in the arguments):\nGroup: PERAKENDE\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: get the macro context of the period."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "get_macro_context",
+      "arguments": {
+       "start": "2024-01-01",
+       "end": "2026-09-10"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "get_macro_context",
+   "content": "{\"eid\": \"E4\", \"tool\": \"get_macro_context\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2026-09-10\", \"end\": \"2026-09-10\"}, \"result\": {\"date\": \"2026-09-10\", \"usdtry\": {\"level\": 48.4777, \"date\": \"2026-09-10\", \"chg_20d_pct\": 1.52, \"chg_60d_pct\": 4.71, \"ytd_pct\": 12.9}, \"eurtry\": {\"level\": 56.4075, \"date\": \"2026-09-10\", \"chg_20d_pct\": 2.38, \"chg_60d_pct\": 5.03, \"ytd_pct\": 11.6}, \"cpi\": {\"month\": \"2026-08\", \"annual_pct\": 31.51, \"monthly_pct\": 1.84, \"released\": \"2026-09-03\"}, \"policy_rate\": {\"rate_pct\": 37.0, \"last_decision_date\": \"2026-09-10\", \"last_change_date\": \"2026-01-22\", \"last_change_bp\": -100, \"real_rate_pp\": 5.49}, \"fed_rate\": {\"lower_pct\": 3.5, \"upper_pct\": 3.75, \"last_change_date\": \"2025-12-11\"}}, \"n_observations\": 1, \"gate\": \"PASS\"}"
+  },
+  {
+   "role": "user",
+   "content": "[HARNESS] E5 PREVIEW_STRATEGIES (compare_strategies): no variant beat the base rate in the test period after Holm; no best variant (candidate A, Holm p 0.0624)."
+  },
+  {
+   "role": "user",
+   "content": "[STATE 4/5] RUN_BACKTEST (mandatory)\nTools: run_backtest\nFrom the question (use in the arguments):\nGroup: PERAKENDE\nPeriod: 2024-01-01 – 2026-09-10\nWindow: 20 trading days\nAnalysis date: 2026-09-10\nGoal: test the found lag in the past with the question's period and horizons."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "run_backtest",
+      "arguments": {
+       "start": "2024-01-01",
+       "strategy": "sector_catch_up",
+       "group": "PERAKENDE",
+       "end": "2026-09-10",
+       "horizons": [
+        5,
+        10,
+        20
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "run_backtest",
+   "content": "{\"eid\": \"E6\", \"tool\": \"run_backtest\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-01-02\", \"end\": \"2026-09-10\"}, \"result\": {\"below_money_market\": true, \"strategy\": \"sector_catch_up\", \"group\": \"PERAKENDE\", \"universe_tickers\": [\"BIMAS\", \"MGROS\", \"MAVI\"], \"sector_benchmark\": \"XU100\", \"signal_study\": {\"measure\": \"relative_to_peers\", \"n_signals\": 81, \"holm_family\": [5, 10, 20], \"at_hold\": {\"median_closed_share\": 0.0783, \"false_positive_rate_pct\": 47.5}, \"horizons\": {\"5\": {\"n\": 80, \"hit_rate_pct\": 60.0, \"base_hit_rate_pct\": 49.41, \"significant\": false, \"p_holm\": 0.1111, \"p_value\": 0.037, \"closing_rate_pct\": 5.0, \"mean_relative_pct\": 0.2}, \"10\": {\"n\": 80, \"hit_rate_pct\": 52.5, \"base_hit_rate_pct\": 50.62, \"significant\": false, \"p_holm\": 0.8233, \"p_value\": 0.4116, \"closing_rate_pct\": 13.75, \"mean_relative_pct\": 0.82}, \"20\": {\"n\": 80, \"hit_rate_pct\": 50.0, \"base_hit_rate_pct\": 49.26, \"significant\": false, \"p_holm\": 0.8233, \"p_value\": 0.4917, \"closing_rate_pct\": 22.5, \"mean_relative_pct\": 1.69}}, \"false_positives\": [{\"date\": \"2024-12-27\", \"ticker\": \"MAVI\", \"signal_lag_pp\": -5.04, \"direction\": \"up\", \"relative_10d_pct\": -14.81, \"absolute_10d_pct\": -14.99}, {\"date\": \"2025-01-03\", \"ticker\": \"MAVI\", \"signal_lag_pp\": -6.49, \"direction\": \"up\", \"relative_10d_pct\": -13.78, \"absolute_10d_pct\": -14.2}, {\"date\": \"2025-06-27\", \"ticker\": \"BIMAS\", \"signal_lag_pp\": -5.89, \"direction\": \"up\", \"relative_10d_pct\": -9.2, \"absolute_10d_pct\": 5.25}, {\"date\": \"2025-08-20\", \"ticker\": \"MGROS\", \"signal_lag_pp\": -5.96, \"direction\": \"up\", \"relative_10d_pct\": -8.74, \"absolute_10d_pct\": -7.95}, {\"date\": \"2024-02-14\", \"ticker\": \"MAVI\", \"signal_lag_pp\": -7.19, \"direction\": \"up\", \"relative_10d_pct\": -7.63, \"absolute_10d_pct\": -5.71}]}, \"portfolio\": {\"hold_days\": 10, \"strategy\": {\"cumulative_pct\": 104.45, \"annual_pct\": 30.76, \"sharpe\": -0.6806, \"max_drawdown_pct\": -14.41}, \"exposure_pct\": 27.83, \"return_from_positions_pct\": 4.21, \"return_from_cash_pct\": 69.46, \"trades\": {\"n_complete\": 56, \"n_incomplete\": 1, \"hit_rate_pct\": 57.14, \"mean_net_return_pct\": 0.2, \"skipped_signals\": 24}, \"benchmarks\": {\"buy_and_hold\": {\"cumulative_pct\": 101.39, \"annual_pct\": 30.02}, \"XU100\": {\"cumulative_pct\": 90.84, \"annual_pct\": 27.42}, \"money_market\": {\"cumulative_pct\": 162.23, \"annual_pct\": 43.55}}, \"excess_vs\": {\"buy_and_hold\": {\"cumulative_pp\": 3.06, \"annual_pp\": 0.74}, \"XU100\": {\"cumulative_pp\": 13.61, \"annual_pp\": 3.33}, \"money_market\": {\"cumulative_pp\": -57.78, \"annual_pp\": -12.79}}}, \"walk_forward\": {\"summary\": {\"n_folds\": 6, \"folds_above_base\": 4, \"folds_significant\": 0, \"hit_rate_min_pct\": 35.71, \"hit_rate_max_pct\": 60.0}, \"folds\": [{\"start\": \"2024-01-02\", \"partial\": true, \"n\": 5, \"hit_rate_pct\": 60.0, \"base_hit_rate_pct\": 48.48, \"p_holm\": 1.0}, {\"start\": \"2024-02-29\", \"partial\": false, \"n\": 19, \"hit_rate_pct\": 57.89, \"base_hit_rate_pct\": 49.47, \"p_holm\": 1.0}, {\"start\": \"2024-09-09\", \"partial\": false, \"n\": 15, \"hit_rate_pct\": 60.0, \"base_hit_rate_pct\": 54.5, \"p_holm\": 1.0}, {\"start\": \"2025-03-06\", \"partial\": false, \"n\": 12, \"hit_rate_pct\": 41.67, \"base_hit_rate_pct\": 48.94, \"p_holm\": 1.0}, {\"start\": \"2025-09-10\", \"partial\": false, \"n\": 14, \"hit_rate_pct\": 35.71, \"base_hit_rate_pct\": 47.09, \"p_holm\": 1.0}, {\"start\": \"2026-03-09\", \"partial\": false, \"n\": 15, \"hit_rate_pct\": 60.0, \"base_hit_rate_pct\": 53.74, \"p_holm\": 1.0}]}}, \"n_observations\": 672, \"warnings\": [{\"code\": \"BELOW_MONEY_MARKET\", \"message_en\": \"The strategy stayed below the policy-rate (money market) return.\"}, {\"code\": \"INCOMPLETE_TRADES\", \"message_en\": \"Some signals/trades did not complete their horizon by the analysis date.\"}, {\"code\": \"OVERLAPPING_SIGNALS\", \"message_en\": \"Some signals overlap earlier ones in the same stock.\"}, {\"code\": \"RETURN_BASIS_MISMATCH\", \"message_en\": \"Stock returns include dividends, index returns are price returns (dividends excluded).\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+  },
+  {
+   "role": "user",
+   "content": "[STATE 5/5] GENERATE_EXPLANATION (no tools)\nGate: PASS_WITH_WARNINGS (E1–E6)\nAllowed labels: WATCH, INVESTIGATE\nForbidden labels: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nReason (labels.py): decision p 0.1111 ≥ 0.05; BELOW_MONEY_MARKET\nRequired warnings: BELOW_MONEY_MARKET, PERIOD_NOT_YET_REPORTED\nWrite the answer in the format."
+  },
+  {
+   "role": "assistant",
+   "content": "Short answer: Over the last 20 trading days the stock lagging the group most is MAVI. The relative strength of laggards vs leaders is not beaten by the base rate after Holm. No candidate label is given.\nEvidence:\n- [E2 rank_sector_relative_strength] MAVI lag_20 −11.26 pp, leader BIMAS 17.64 pp.\n- [E6 run_backtest] 81 signals. h=5 hit rate 60.0%, base 49.41%, Holm p 0.1111; h=10 hit rate 52.5%, base 50.62%, Holm p 0.8233; h=20 hit rate 50.0%, base 49.26%, Holm p 0.8233.\n- [E6 run_backtest] False positive rate at h=10 47.5% (e.g. MAVI 2024-12-27, relative −14.81%).\n- [E6 run_backtest] Portfolio vs money market −57.78 pp.\n- [E3 get_fundamental_metrics] MAVI 2026_1 EBITDA margin 20.99% (previous year 22.29%). This suggests the lag may be temporary rather than structural.\n- [E4 get_macro_context] Policy rate 37.0%, annual CPI 31.51%; USD/TRY 1.52% in 20 days. Macro conditions affect the whole group.\nWarnings: BELOW_MONEY_MARKET, PERIOD_NOT_YET_REPORTED, INCOMPLETE_TRADES, OVERLAPPING_SIGNALS, Q4_APPROX, NET_CASH, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nLabel: WATCH"
+  }
+ ],
+ "tool_calls": [
+  {
+   "source": "harness",
+   "state": null,
+   "tool": "check_data_quality",
+   "arguments": {
+    "group": "PERAKENDE",
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": null,
+   "date_range": {
+    "as_of": "2026-09-10"
+   },
+   "eid": "E1",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T12:49:10.587+00:00",
+   "finished_at": "2026-11-30T12:49:11.088+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-09-10",
+     "start": "2024-01-01"
+    },
+    "gate": "PASS_WITH_WARNINGS",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 4,
+    "params": {
+     "as_of": "2026-09-10",
+     "group": "PERAKENDE",
+     "ticker": null,
+     "tickers": null
+    },
+    "result": {
+     "as_of": "2026-09-10",
+     "blocks": [],
+     "group": "PERAKENDE",
+     "leakage": {
+      "analysis_date": "2026-09-10",
+      "as_of_after_analysis_date": "LOOK_AHEAD, HARD_BLOCK",
+      "macro_available_le_as_of": true,
+      "prices_end_le_as_of": true,
+      "reports_available_le_as_of": true,
+      "status": "protected"
+     },
+     "mode": "group",
+     "stale": {
+      "macro": {
+       "cpi_2003": {
+        "last_known": "2026-01-01",
+        "stale": false
+       },
+       "cpi_2025": {
+        "last_known": "2026-08-01",
+        "stale": false
+       },
+       "eurtry": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "fed_lower": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "fed_upper": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "usdtry": {
+        "last_known": "2026-09-10",
+        "stale": false
+       }
+      },
+      "policy_rate_last_decision": "2026-09-10",
+      "reports": [
+       {
+        "periods": [
+         "2026_2"
+        ],
+        "ticker": "MAVI"
+       }
+      ]
+     },
+     "symbols": [
+      {
+       "corrections": "adj_close yeniden bazlandı (x1.0060); yer tutucu satır atıldı: 2024-04-09",
+       "first_date": "2024-01-02",
+       "fundamentals": {
+        "announced": "2026-08-18",
+        "flags": [
+         "q4_approx"
+        ],
+        "ias29": "inflation_adjusted",
+        "latest_period": "2026_2",
+        "not_yet_reported": [],
+        "status": "ok"
+       },
+       "issues": null,
+       "last_date": "2026-09-10",
+       "limit_breaches": 0,
+       "missing_days": 0,
+       "missing_volume_days": 0,
+       "rows": 672,
+       "status": "PASS",
+       "ticker": "BIMAS"
+      },
+      {
+       "corrections": "adj_close yeniden bazlandı (x1.0134)",
+       "first_date": "2024-01-02",
+       "fundamentals": {
+        "announced": "2026-08-12",
+        "flags": [
+         "q4_approx"
+        ],
+        "ias29": "inflation_adjusted",
+        "latest_period": "2026_2",
+        "not_yet_reported": [],
+        "status": "ok"
+       },
+       "issues": null,
+       "last_date": "2026-09-10",
+       "limit_breaches": 0,
+       "missing_days": 0,
+       "missing_volume_days": 0,
+       "rows": 672,
+       "status": "PASS",
+       "ticker": "MGROS"
+      },
+      {
+       "corrections": "yer tutucu satır atıldı: 2024-04-09",
+       "first_date": "2024-01-02",
+       "fundamentals": {
+        "announced": "2026-06-10",
+        "flags": [
+         "q4_approx"
+        ],
+        "ias29": "inflation_adjusted",
+        "latest_period": "2026_1",
+        "not_yet_reported": [
+         "2026_2"
+        ],
+        "status": "ok"
+       },
+       "issues": null,
+       "last_date": "2026-09-10",
+       "limit_breaches": 0,
+       "missing_days": 0,
+       "missing_volume_days": 0,
+       "rows": 672,
+       "status": "PASS",
+       "ticker": "MAVI"
+      },
+      {
+       "corrections": null,
+       "first_date": "2024-01-02",
+       "issues": "eksik gün: 2024-12-25, 2025-12-25; takvim dışı gün: 2024-04-09",
+       "last_date": "2026-09-10",
+       "limit_breaches": 0,
+       "missing_days": 2,
+       "missing_volume_days": 0,
+       "return_basis": "price_index",
+       "rows": 671,
+       "status": "PASS_WITH_WARNINGS",
+       "ticker": "XU100"
+      }
+     ]
+    },
+    "sources": [
+     {
+      "dataset": "prices",
+      "key": "BIMAS",
+      "manifest_sha256": "451c86db71ed9ebd86da6c2c5b72dd74abf703b9432dad1dbb84e0774f5d62b8"
+     },
+     {
+      "dataset": "prices",
+      "key": "MGROS",
+      "manifest_sha256": "bd14a2463b2c9845846bbf7f2790fe9ce24a217d6263c11000c174b6d6a46f63"
+     },
+     {
+      "dataset": "prices",
+      "key": "MAVI",
+      "manifest_sha256": "5b93a904afa189b6729d11ad8ca6b3e74b6b4c8e05b6da8e20f53f816c70984f"
+     },
+     {
+      "dataset": "prices",
+      "key": "XU100",
+      "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+     },
+     {
+      "dataset": "macro",
+      "key": "usdtry",
+      "manifest_sha256": "f74b26fe05fc74fcfd940ba531ffde904eb05073711cff4ebfab3cf71f3d334f"
+     },
+     {
+      "dataset": "macro",
+      "key": "eurtry",
+      "manifest_sha256": "5367a016eaa09207289654b2bf7bdddaaf6fa0985a682f66d80bdd1d48e4d351"
+     },
+     {
+      "dataset": "macro",
+      "key": "cpi_2003",
+      "manifest_sha256": "4135acce4725d8d1c6fc9aa68558fd4fd2535a6efbd5d7289a156876b6d7db9f"
+     },
+     {
+      "dataset": "macro",
+      "key": "cpi_2025",
+      "manifest_sha256": "b79823f188366578d070a7467e9b8443d279b7a857d36767495c9e8c3aa52d0f"
+     },
+     {
+      "dataset": "macro",
+      "key": "fed_upper",
+      "manifest_sha256": "b5c5716963fa23ebeddbdb01fd848f764ddf8e4810c76c52b0c83541685612e7"
+     },
+     {
+      "dataset": "macro",
+      "key": "fed_lower",
+      "manifest_sha256": "9783060d20c1ae0a64d093f5145e14663246ca0b1a265edbddba20714613f529"
+     }
+    ],
+    "tool": "check_data_quality",
+    "version": "1.0",
+    "warnings": [
+     {
+      "code": "PLACEHOLDER_ROWS_DROPPED",
+      "message_en": "Placeholder rows without trading data were dropped.",
+      "message_tr": "BIMAS: işlem verisi olmayan yer tutucu satırlar atıldı: 2024-04-09."
+     },
+     {
+      "code": "ADJ_REBASED",
+      "message_en": "adj_close was rebased to remove a dividend after the analysis date.",
+      "message_tr": "BIMAS: adj_close seviyesi analiz tarihinden sonraki temettü etkisi kaldırılarak yeniden bazlandı (x1.0060); getiriler değişmez."
+     },
+     {
+      "code": "ADJ_REBASED",
+      "message_en": "adj_close was rebased to remove a dividend after the analysis date.",
+      "message_tr": "MGROS: adj_close seviyesi analiz tarihinden sonraki temettü etkisi kaldırılarak yeniden bazlandı (x1.0134); getiriler değişmez."
+     },
+     {
+      "code": "PLACEHOLDER_ROWS_DROPPED",
+      "message_en": "Placeholder rows without trading data were dropped.",
+      "message_tr": "MAVI: işlem verisi olmayan yer tutucu satırlar atıldı: 2024-04-09."
+     },
+     {
+      "code": "PERIOD_NOT_YET_REPORTED",
+      "message_en": "MAVI periods not yet reported as of 2026-09-10: 2026_2 (period ended).",
+      "message_tr": "MAVI raporu 2026-09-10 itibarıyla açıklanmamış dönem(ler): 2026_2 (dönem sonu geçti)."
+     },
+     {
+      "code": "MISSING_DAYS",
+      "message_en": "Some trading-calendar days are missing in the series (previous close used).",
+      "message_tr": "XU100 serisinde işlem takvimindeki 2 gün yok: 2024-12-25, 2025-12-25."
+     }
+    ]
+   }
+  },
+  {
+   "source": "harness",
+   "state": null,
+   "tool": "compare_strategies",
+   "arguments": {
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": null,
+   "date_range": {
+    "as_of": "2026-09-10"
+   },
+   "eid": "E5",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T12:49:17.622+00:00",
+   "finished_at": "2026-11-30T12:49:17.622+00:00",
+   "envelope": {
+    "gate": "PASS",
+    "result": {
+     "as_of": "2026-09-10",
+     "cost_per_side_pct": 0.25,
+     "development_descriptive": {
+      "holm_family": [
+       "variant_a",
+       "variant_b",
+       "variant_c",
+       "variant_d"
+      ],
+      "period": {
+       "end": "2025-06-30",
+       "start": "2024-01-01"
+      },
+      "references": {
+       "all_days": {
+        "hit_rate_pct": 53.06,
+        "mean_net_return_pct": 0.36,
+        "median_net_return_pct": 0.07,
+        "n": 8140
+       },
+       "sector_catch_up": {
+        "base_hit_rate_pct": 53.06,
+        "below_money_market": true,
+        "false_positive_rate_pct": 47.02,
+        "hit_rate_pct": 52.98,
+        "low_sample": false,
+        "mean_net_return_pct": 0.25,
+        "median_net_return_pct": 0.16,
+        "n": 336,
+        "n_signals": 336,
+        "p_value": 0.5343,
+        "portfolio": {
+         "annual_pct": 29.0,
+         "cumulative_pct": 45.34,
+         "excess_vs_money_market_pp": -31.53,
+         "excess_vs_xu100_pp": 13.44,
+         "max_drawdown_pct": -3.92,
+         "money_market_cumulative_pct": 76.87,
+         "sharpe": -1.673
+        },
+        "walk_forward": {
+         "folds_above_base": 2,
+         "folds_significant": 0,
+         "hit_rate_max_pct": 64.29,
+         "hit_rate_min_pct": 47.12,
+         "n_folds": 3,
+         "n_partial": 1
+        },
+        "warnings": [
+         "INCOMPLETE_TRADES",
+         "OVERLAPPING_SIGNALS",
+         "BELOW_MONEY_MARKET"
+        ]
+       }
+      },
+      "variants": {
+       "variant_a": {
+        "base_hit_rate_pct": 53.06,
+        "below_money_market": true,
+        "false_positive_rate_pct": 56.41,
+        "hit_rate_pct": 43.59,
+        "low_sample": false,
+        "mean_net_return_pct": 0.47,
+        "median_net_return_pct": -1.45,
+        "n": 39,
+        "n_signals": 39,
+        "p_holm": 1.0,
+        "p_value": 0.9107,
+        "portfolio": {
+         "annual_pct": 45.15,
+         "cumulative_pct": 72.82,
+         "excess_vs_money_market_pp": -4.04,
+         "excess_vs_xu100_pp": 40.92,
+         "max_drawdown_pct": -0.7,
+         "money_market_cumulative_pct": 76.87,
+         "sharpe": -0.6742
+        },
+        "significant": false,
+        "walk_forward": {
+         "folds_above_base": 1,
+         "folds_significant": 0,
+         "hit_rate_max_pct": 75.0,
+         "hit_rate_min_pct": 27.27,
+         "n_folds": 3,
+         "n_partial": 1
+        },
+        "warnings": [
+         "INCOMPLETE_TRADES",
+         "OVERLAPPING_SIGNALS",
+         "BELOW_MONEY_MARKET"
+        ]
+       },
+       "variant_b": {
+        "base_hit_rate_pct": 53.06,
+        "below_money_market": true,
+        "false_positive_rate_pct": 60.87,
+        "hit_rate_pct": 39.13,
+        "low_sample": true,
+        "mean_net_return_pct": -0.4,
+        "median_net_return_pct": -1.7,
+        "n": 23,
+        "n_signals": 23,
+        "p_holm": 1.0,
+        "p_value": 0.9393,
+        "portfolio": {
+         "annual_pct": 45.36,
+         "cumulative_pct": 73.19,
+         "excess_vs_money_market_pp": -3.68,
+         "excess_vs_xu100_pp": 41.28,
+         "max_drawdown_pct": -0.44,
+         "money_market_cumulative_pct": 76.87,
+         "sharpe": -0.826
+        },
+        "significant": false,
+        "walk_forward": {
+         "folds_above_base": 1,
+         "folds_significant": 0,
+         "hit_rate_max_pct": 75.0,
+         "hit_rate_min_pct": 30.0,
+         "n_folds": 3,
+         "n_partial": 1
+        },
+        "warnings": [
+         "FEW_SIGNALS_HIGH_RETURN",
+         "BELOW_MONEY_MARKET"
+        ]
+       },
+       "variant_c": {
+        "base_hit_rate_pct": 53.06,
+        "below_money_market": true,
+        "false_positive_rate_pct": 66.67,
+        "hit_rate_pct": 33.33,
+        "low_sample": true,
+        "mean_net_return_pct": -2.44,
+        "median_net_return_pct": -3.5,
+        "n": 12,
+        "n_signals": 12,
+        "p_holm": 1.0,
+        "p_value": 0.9523,
+        "portfolio": {
+         "annual_pct": 45.33,
+         "cumulative_pct": 73.14,
+         "excess_vs_money_market_pp": -3.73,
+         "excess_vs_xu100_pp": 41.23,
+         "max_drawdown_pct": -0.44,
+         "money_market_cumulative_pct": 76.87,
+         "sharpe": -1.3098
+        },
+        "significant": false,
+        "walk_forward": {
+         "folds_above_base": 1,
+         "folds_significant": 0,
+         "hit_rate_max_pct": 100.0,
+         "hit_rate_min_pct": 20.0,
+         "n_folds": 3,
+         "n_partial": 1
+        },
+        "warnings": [
+         "LOW_SAMPLE",
+         "FEW_SIGNALS_HIGH_RETURN",
+         "BELOW_MONEY_MARKET"
+        ]
+       },
+       "variant_d": {
+        "base_hit_rate_pct": 53.06,
+        "below_money_market": true,
+        "false_positive_rate_pct": 66.67,
+        "hit_rate_pct": 33.33,
+        "low_sample": true,
+        "mean_net_return_pct": -2.44,
+        "median_net_return_pct": -3.5,
+        "n": 12,
+        "n_signals": 12,
+        "p_holm": 1.0,
+        "p_value": 0.9523,
+        "portfolio": {
+         "annual_pct": 45.33,
+         "cumulative_pct": 73.14,
+         "excess_vs_money_market_pp": -3.73,
+         "excess_vs_xu100_pp": 41.23,
+         "max_drawdown_pct": -0.44,
+         "money_market_cumulative_pct": 76.87,
+         "sharpe": -1.3098
+        },
+        "significant": false,
+        "walk_forward": {
+         "folds_above_base": 1,
+         "folds_significant": 0,
+         "hit_rate_max_pct": 100.0,
+         "hit_rate_min_pct": 20.0,
+         "n_folds": 3,
+         "n_partial": 1
+        },
+        "warnings": [
+         "LOW_SAMPLE",
+         "FEW_SIGNALS_HIGH_RETURN",
+         "BELOW_MONEY_MARKET"
+        ]
+       }
+      }
+     },
+     "hold": 10,
+     "low_sample_threshold": 30,
+     "notes": [
+      "Seçim yalnız test dönemindendir; geliştirme dönemi betimseldir.",
+      "Referans satırları Holm ailesine girmez ve seçime katılmaz.",
+      "İç içe varyantlar arasında formal fark testi yoktur (örneklemler bağımsız değil); farklar betimseldir.",
+      "İsabet ve p brüt getiriyle, ortalama/medyan getiri net (yön başına maliyet) verilir."
+     ],
+     "params": {
+      "fx_days": 5,
+      "fx_max_change": 0.02,
+      "hike_days": 20,
+      "lag_threshold": 0.03,
+      "lag_window": 20,
+      "min_volume_ratio": 1.0,
+      "support_atr": 1.0,
+      "support_window": 252,
+      "trend_days": 5,
+      "trend_sma": 50
+     },
+     "rules": "strategies_v1",
+     "selection": {
+      "best": null,
+      "candidate": "variant_a",
+      "eligible": [],
+      "money_market": {
+       "below_money_market": false,
+       "excess_vs_money_market_pp": 4.77,
+       "variant": "variant_a"
+      },
+      "reason": "test döneminde hiçbir varyant tabanı Holm'a göre aşmadı (uygunluk: Holm p < 0.05 ve isabet > taban)"
+     },
+     "test": {
+      "holm_family": [
+       "variant_a",
+       "variant_b",
+       "variant_c",
+       "variant_d"
+      ],
+      "period": {
+       "end": "2026-09-10",
+       "start": "2025-07-01"
+      },
+      "references": {
+       "all_days": {
+        "hit_rate_pct": 52.51,
+        "mean_net_return_pct": 0.43,
+        "median_net_return_pct": -0.01,
+        "n": 6424
+       },
+       "sector_catch_up": {
+        "base_hit_rate_pct": 52.51,
+        "below_money_market": true,
+        "false_positive_rate_pct": 52.45,
+        "hit_rate_pct": 47.55,
+        "low_sample": false,
+        "mean_net_return_pct": 0.26,
+        "median_net_return_pct": -0.88,
+        "n": 265,
+        "n_signals": 272,
+        "p_value": 0.9532,
+        "portfolio": {
+         "annual_pct": 27.8,
+         "cumulative_pct": 34.18,
+         "excess_vs_money_market_pp": -14.08,
+         "excess_vs_xu100_pp": -10.15,
+         "max_drawdown_pct": -4.15,
+         "money_market_cumulative_pct": 48.26,
+         "sharpe": -1.1548
+        },
+        "walk_forward": {
+         "folds_above_base": 0,
+         "folds_significant": 0,
+         "hit_rate_max_pct": 57.55,
+         "hit_rate_min_pct": 40.17,
+         "n_folds": 3,
+         "n_partial": 1
+        },
+        "warnings": [
+         "INCOMPLETE_TRADES",
+         "OVERLAPPING_SIGNALS",
+         "BELOW_MONEY_MARKET"
+        ]
+       }
+      },
+      "variants": {
+       "variant_a": {
+        "base_hit_rate_pct": 52.51,
+        "below_money_market": false,
+        "false_positive_rate_pct": 28.95,
+        "hit_rate_pct": 71.05,
+        "low_sample": false,
+        "mean_net_return_pct": 3.5,
+        "median_net_return_pct": 2.87,
+        "n": 38,
+        "n_signals": 38,
+        "p_holm": 0.0624,
+        "p_value": 0.0156,
+        "portfolio": {
+         "annual_pct": 42.62,
+         "cumulative_pct": 53.03,
+         "excess_vs_money_market_pp": 4.77,
+         "excess_vs_xu100_pp": 8.7,
+         "max_drawdown_pct": -2.5,
+         "money_market_cumulative_pct": 48.26,
+         "sharpe": 0.7264
+        },
+        "significant": false,
+        "walk_forward": {
+         "folds_above_base": 3,
+         "folds_significant": 0,
+         "hit_rate_max_pct": 78.57,
+         "hit_rate_min_pct": 57.14,
+         "n_folds": 3,
+         "n_partial": 1
+        },
+        "warnings": [
+         "OVERLAPPING_SIGNALS"
+        ]
+       },
+       "variant_b": {
+        "base_hit_rate_pct": 52.51,
+        "below_money_market": false,
+        "false_positive_rate_pct": 43.75,
+        "hit_rate_pct": 56.25,
+        "low_sample": true,
+        "mean_net_return_pct": 3.4,
+        "median_net_return_pct": 1.34,
+        "n": 16,
+        "n_signals": 16,
+        "p_holm": 0.9168,
+        "p_value": 0.4821,
+        "portfolio": {
+         "annual_pct": 40.39,
+         "cumulative_pct": 50.16,
+         "excess_vs_money_market_pp": 1.9,
+         "excess_vs_xu100_pp": 5.83,
+         "max_drawdown_pct": -1.44,
+         "money_market_cumulative_pct": 48.26,
+         "sharpe": 0.5306
+        },
+        "significant": false,
+        "walk_forward": {
+         "folds_above_base": 1,
+         "folds_significant": 0,
+         "hit_rate_max_pct": 63.64,
+         "hit_rate_min_pct": 0.0,
+         "n_folds": 3,
+         "n_partial": 1
+        },
+        "warnings": [
+         "LOW_SAMPLE",
+         "OVERLAPPING_SIGNALS"
+        ]
+       },
+       "variant_c": {
+        "base_hit_rate_pct": 52.51,
+        "below_money_market": false,
+        "false_positive_rate_pct": 33.33,
+        "hit_rate_pct": 66.67,
+        "low_sample": true,
+        "mean_net_return_pct": 5.13,
+        "median_net_return_pct": 1.49,
+        "n": 9,
+        "n_signals": 9,
+        "p_holm": 0.9168,
+        "p_value": 0.3056,
+        "portfolio": {
+         "annual_pct": 40.48,
+         "cumulative_pct": 50.29,
+         "excess_vs_money_market_pp": 2.03,
+         "excess_vs_xu100_pp": 5.96,
+         "max_drawdown_pct": -0.66,
+         "money_market_cumulative_pct": 48.26,
+         "sharpe": 0.8183
+        },
+        "significant": false,
+        "walk_forward": {
+         "folds_above_base": 2,
+         "folds_significant": 0,
+         "hit_rate_max_pct": 100.0,
+         "hit_rate_min_pct": 0.0,
+         "n_folds": 3,
+         "n_partial": 1
+        },
+        "warnings": [
+         "LOW_SAMPLE",
+         "OVERLAPPING_SIGNALS"
+        ]
+       },
+       "variant_d": {
+        "base_hit_rate_pct": 52.51,
+        "below_money_market": false,
+        "false_positive_rate_pct": 33.33,
+        "hit_rate_pct": 66.67,
+        "low_sample": true,
+        "mean_net_return_pct": 5.13,
+        "median_net_return_pct": 1.49,
+        "n": 9,
+        "n_signals": 9,
+        "p_holm": 0.9168,
+        "p_value": 0.3056,
+        "portfolio": {
+         "annual_pct": 40.48,
+         "cumulative_pct": 50.29,
+         "excess_vs_money_market_pp": 2.03,
+         "excess_vs_xu100_pp": 5.96,
+         "max_drawdown_pct": -0.66,
+         "money_market_cumulative_pct": 48.26,
+         "sharpe": 0.8183
+        },
+        "significant": false,
+        "walk_forward": {
+         "folds_above_base": 2,
+         "folds_significant": 0,
+         "hit_rate_max_pct": 100.0,
+         "hit_rate_min_pct": 0.0,
+         "n_folds": 3,
+         "n_partial": 1
+        },
+        "warnings": [
+         "LOW_SAMPLE",
+         "OVERLAPPING_SIGNALS"
+        ]
+       }
+      }
+     },
+     "universe_tickers": [
+      "AKBNK",
+      "KCHOL",
+      "BIMAS",
+      "MGROS",
+      "MAVI",
+      "TUPRS",
+      "PETKM",
+      "SASA",
+      "GUBRF",
+      "FROTO",
+      "TOASO",
+      "ARCLK",
+      "THYAO",
+      "PGSUS",
+      "EREGL",
+      "KRDMD",
+      "TCELL",
+      "TTKOM",
+      "ENJSA",
+      "AKSEN",
+      "MPARK",
+      "ECILC"
+     ]
+    },
+    "tool": "compare_strategies",
+    "version": "strategies_v1",
+    "warnings": []
+   }
+  },
+  {
+   "source": "model",
+   "state": "RUN_SECTOR_RELATIVE_ANALYSIS",
+   "tool": "rank_sector_relative_strength",
+   "arguments": {
+    "group": "PERAKENDE",
+    "window": 20,
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "group": "PERAKENDE",
+    "window": 20
+   },
+   "date_range": {
+    "as_of": "2026-09-10"
+   },
+   "eid": "E2",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T12:49:12.293+00:00",
+   "finished_at": "2026-11-30T12:49:12.318+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-09-10",
+     "start": "2026-06-17"
+    },
+    "gate": "PASS_WITH_WARNINGS",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 61,
+    "params": {
+     "as_of": "2026-09-10",
+     "group": "PERAKENDE",
+     "market": "XU100",
+     "sector_benchmark": "XU100",
+     "ticker": null,
+     "tickers": null,
+     "window": 20,
+     "windows": [
+      5,
+      10,
+      20,
+      60
+     ]
+    },
+    "result": {
+     "date": "2026-09-10",
+     "focus_ticker": null,
+     "gap_pp": 19.27,
+     "group": "PERAKENDE",
+     "group_median_pct": {
+      "10": -3.16,
+      "20": -1.81,
+      "5": 4.18,
+      "60": -12.67
+     },
+     "laggard": {
+      "history_n": 652,
+      "lag_percentile_pct": 14.11,
+      "lag_pp": -11.26,
+      "lag_zscore": -1.0033,
+      "peer_only": false,
+      "return_pct": -5.06,
+      "ticker": "MAVI"
+     },
+     "leader": {
+      "lag_pp": 17.64,
+      "return_pct": 14.21,
+      "ticker": "BIMAS"
+     },
+     "main_window": 20,
+     "market": {
+      "returns_pct": {
+       "10": -1.25,
+       "20": 1.85,
+       "5": 3.31,
+       "60": -0.19
+      },
+      "symbol": "XU100"
+     },
+     "members": [
+      {
+       "lag_percentile_pct": 98.93,
+       "lag_zscore": 2.271,
+       "lags_pp": {
+        "10": 7.37,
+        "20": 17.64,
+        "5": 0.69,
+        "60": 28.96
+       },
+       "peer_only": false,
+       "rank": 1,
+       "returns_pct": {
+        "10": 3.93,
+        "20": 14.21,
+        "5": 4.18,
+        "60": 12.42
+       },
+       "ticker": "BIMAS"
+      },
+      {
+       "lag_percentile_pct": 23.93,
+       "lag_zscore": -0.7137,
+       "lags_pp": {
+        "10": -4.11,
+        "20": -6.39,
+        "5": 1.98,
+        "60": -20.28
+       },
+       "peer_only": false,
+       "rank": 2,
+       "returns_pct": {
+        "10": -3.73,
+        "20": -1.81,
+        "5": 5.04,
+        "60": -20.41
+       },
+       "ticker": "MGROS"
+      },
+      {
+       "lag_percentile_pct": 14.11,
+       "lag_zscore": -1.0033,
+       "lags_pp": {
+        "10": -3.26,
+        "20": -11.26,
+        "5": -2.67,
+        "60": -8.68
+       },
+       "peer_only": false,
+       "rank": 3,
+       "returns_pct": {
+        "10": -3.16,
+        "20": -5.06,
+        "5": 1.94,
+        "60": -12.67
+       },
+       "ticker": "MAVI"
+      }
+     ],
+     "mode": "group",
+     "return_basis": "adj_close",
+     "sector_benchmark": {
+      "returns_pct": {
+       "10": -1.25,
+       "20": 1.85,
+       "5": 3.31,
+       "60": -0.19
+      },
+      "rule": "PERAKENDE grubunun sektör endeksi yok; XU100 kullanıldı.",
+      "symbol": "XU100"
+     },
+     "sector_return": {
+      "returns_pct": {
+       "10": -3.16,
+       "20": -1.81,
+       "5": 4.18,
+       "60": -12.67
+      },
+      "source": "group_median",
+      "symbol": null
+     },
+     "sector_strong": false,
+     "sector_vs_market_pp": {
+      "10": -1.91,
+      "20": -3.66,
+      "5": 0.87,
+      "60": -12.48
+     }
+    },
+    "sources": [
+     {
+      "dataset": "prices",
+      "key": "BIMAS",
+      "manifest_sha256": "451c86db71ed9ebd86da6c2c5b72dd74abf703b9432dad1dbb84e0774f5d62b8"
+     },
+     {
+      "dataset": "prices",
+      "key": "MGROS",
+      "manifest_sha256": "bd14a2463b2c9845846bbf7f2790fe9ce24a217d6263c11000c174b6d6a46f63"
+     },
+     {
+      "dataset": "prices",
+      "key": "MAVI",
+      "manifest_sha256": "5b93a904afa189b6729d11ad8ca6b3e74b6b4c8e05b6da8e20f53f816c70984f"
+     },
+     {
+      "dataset": "prices",
+      "key": "XU100",
+      "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+     }
+    ],
+    "tool": "rank_sector_relative_strength",
+    "version": "1.0",
+    "warnings": [
+     {
+      "code": "RETURN_BASIS_MISMATCH",
+      "message_en": "Stock returns include dividends, index returns are price returns (dividends excluded).",
+      "message_tr": "Hisse getirisi temettü dahil, XU100 fiyat endeksi (temettü hariç)."
+     }
+    ]
+   }
+  },
+  {
+   "source": "model",
+   "state": "LOAD_FUNDAMENTALS",
+   "tool": "get_fundamental_metrics",
+   "arguments": {
+    "ticker": "MAVI",
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "metrics": [
+     "ebitda_margin",
+     "revenue_growth",
+     "net_income_growth",
+     "net_debt_to_ebitda"
+    ],
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "ticker": "MAVI",
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "metrics": [
+     "ebitda_margin",
+     "revenue_growth",
+     "net_income_growth",
+     "net_debt_to_ebitda"
+    ]
+   },
+   "date_range": {
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "as_of": "2026-09-10"
+   },
+   "eid": "E3",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T12:49:14.906+00:00",
+   "finished_at": "2026-11-30T12:49:15.096+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-06-10",
+     "start": "2024-03-15"
+    },
+    "gate": "PASS_WITH_WARNINGS",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 10,
+    "params": {
+     "as_of": "2026-09-10",
+     "end": "2026-09-10",
+     "metrics": [
+      "ebitda_margin",
+      "revenue_growth",
+      "net_income_growth",
+      "net_debt_to_ebitda"
+     ],
+     "start": "2024-01-01",
+     "ticker": "MAVI"
+    },
+    "result": {
+     "ias29": "inflation_adjusted",
+     "margin_basis_note": "FAVÖK marjı: 1Ç çeyreklik, 2Ç–3Ç yıl başından kümülatif, 4Ç yıllık, ebitda_margin_prev_year aynı raporun önceki yılı.",
+     "metrics": [
+      "ebitda_margin",
+      "revenue_growth",
+      "net_income_growth",
+      "net_debt_to_ebitda"
+     ],
+     "periods": [
+      {
+       "announced": "2024-03-15",
+       "ebitda_margin_pct": 19.24,
+       "ebitda_margin_prev_year_pct": 20.34,
+       "flags": [
+        "q4_approx"
+       ],
+       "margin_basis": "annual",
+       "net_debt_to_ebitda": -0.4987,
+       "net_income_growth_q_pct": null,
+       "net_income_growth_ytd_pct": -6.39,
+       "period": "2023_4",
+       "period_end": "2024-01-31",
+       "revenue_growth_q_pct": null,
+       "revenue_growth_ytd_pct": 24.98
+      },
+      {
+       "announced": "2024-06-14",
+       "ebitda_margin_pct": 25.49,
+       "ebitda_margin_prev_year_pct": 19.01,
+       "flags": [],
+       "margin_basis": "quarter",
+       "net_debt_to_ebitda": -0.6152,
+       "net_income_growth_q_pct": 127.83,
+       "net_income_growth_ytd_pct": 127.83,
+       "period": "2024_1",
+       "period_end": "2024-04-30",
+       "revenue_growth_q_pct": 19.59,
+       "revenue_growth_ytd_pct": 19.59
+      },
+      {
+       "announced": "2024-09-18",
+       "ebitda_margin_pct": 21.16,
+       "ebitda_margin_prev_year_pct": 18.94,
+       "flags": [],
+       "margin_basis": "ytd",
+       "net_debt_to_ebitda": -0.5433,
+       "net_income_growth_q_pct": -30.7,
+       "net_income_growth_ytd_pct": 29.92,
+       "period": "2024_2",
+       "period_end": "2024-07-31",
+       "revenue_growth_q_pct": -6.69,
+       "revenue_growth_ytd_pct": 6.06
+      },
+      {
+       "announced": "2024-12-10",
+       "ebitda_margin_pct": 20.48,
+       "ebitda_margin_prev_year_pct": 21.47,
+       "flags": [],
+       "margin_basis": "ytd",
+       "net_debt_to_ebitda": -0.2876,
+       "net_income_growth_q_pct": -26.33,
+       "net_income_growth_ytd_pct": 5.42,
+       "period": "2024_3",
+       "period_end": "2024-10-31",
+       "revenue_growth_q_pct": 1.42,
+       "revenue_growth_ytd_pct": 4.43
+      },
+      {
+       "announced": "2025-03-19",
+       "ebitda_margin_pct": 18.66,
+       "ebitda_margin_prev_year_pct": 19.46,
+       "flags": [
+        "q4_approx"
+       ],
+       "margin_basis": "annual",
+       "net_debt_to_ebitda": -0.55,
+       "net_income_growth_q_pct": 27.13,
+       "net_income_growth_ytd_pct": 7.44,
+       "period": "2024_4",
+       "period_end": "2025-01-31",
+       "revenue_growth_q_pct": 0.03,
+       "revenue_growth_ytd_pct": 3.08
+      },
+      {
+       "announced": "2025-06-11",
+       "ebitda_margin_pct": 22.29,
+       "ebitda_margin_prev_year_pct": 25.49,
+       "flags": [],
+       "margin_basis": "quarter",
+       "net_debt_to_ebitda": -0.599,
+       "net_income_growth_q_pct": -36.74,
+       "net_income_growth_ytd_pct": -36.74,
+       "period": "2025_1",
+       "period_end": "2025-04-30",
+       "revenue_growth_q_pct": -14.28,
+       "revenue_growth_ytd_pct": -14.28
+      },
+      {
+       "announced": "2025-09-18",
+       "ebitda_margin_pct": 18.41,
+       "ebitda_margin_prev_year_pct": 21.16,
+       "flags": [],
+       "margin_basis": "ytd",
+       "net_debt_to_ebitda": -0.3557,
+       "net_income_growth_q_pct": -66.17,
+       "net_income_growth_ytd_pct": -46.43,
+       "period": "2025_2",
+       "period_end": "2025-07-31",
+       "revenue_growth_q_pct": -3.56,
+       "revenue_growth_ytd_pct": -9.42
+      },
+      {
+       "announced": "2025-12-11",
+       "ebitda_margin_pct": 20.0,
+       "ebitda_margin_prev_year_pct": 20.48,
+       "flags": [],
+       "margin_basis": "ytd",
+       "net_debt_to_ebitda": -0.2532,
+       "net_income_growth_q_pct": 2.67,
+       "net_income_growth_ytd_pct": -31.49,
+       "period": "2025_3",
+       "period_end": "2025-10-31",
+       "revenue_growth_q_pct": -1.3,
+       "revenue_growth_ytd_pct": -6.64
+      },
+      {
+       "announced": "2026-03-18",
+       "ebitda_margin_pct": 19.03,
+       "ebitda_margin_prev_year_pct": 18.66,
+       "flags": [
+        "q4_approx"
+       ],
+       "margin_basis": "annual",
+       "net_debt_to_ebitda": -0.4453,
+       "net_income_growth_q_pct": -74.23,
+       "net_income_growth_ytd_pct": -35.56,
+       "period": "2025_4",
+       "period_end": "2026-01-31",
+       "revenue_growth_q_pct": -1.45,
+       "revenue_growth_ytd_pct": -5.16
+      },
+      {
+       "announced": "2026-06-10",
+       "ebitda_margin_pct": 20.99,
+       "ebitda_margin_prev_year_pct": 22.29,
+       "flags": [],
+       "margin_basis": "quarter",
+       "net_debt_to_ebitda": -0.3979,
+       "net_income_growth_q_pct": -38.11,
+       "net_income_growth_ytd_pct": -38.11,
+       "period": "2026_1",
+       "period_end": "2026-04-30",
+       "revenue_growth_q_pct": -1.85,
+       "revenue_growth_ytd_pct": -1.85
+      }
+     ],
+     "template": "general",
+     "ticker": "MAVI",
+     "unit": "milyar TL (_bn_try), yüzde (_pct)"
+    },
+    "sources": [
+     {
+      "dataset": "kap",
+      "key": "2023_4/MAVI_1258959_2023_4.xls",
+      "manifest_sha256": "e924d2920d8ceb6638c06202828d55503dd3bd655fd02422c855f5aa57878f97"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_1/MAVI_1299055_2024_1.xls",
+      "manifest_sha256": "07771a5d03eb17725bd4db301f3274c78759a66ae657292c417c61ffdc86ff9e"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_2/MAVI_1335063_2024_2.xls",
+      "manifest_sha256": "568d26fa5c4bc1f17f2d96ede56c8611ed5b00d42d63af356db160efe2ad7518"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_3/MAVI_1364287_2024_3.xls",
+      "manifest_sha256": "92c5239b6160e43d8d248f7a3f2ddbc9dcc10a474f09abb8913e0904377363d7"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_4/MAVI_1408001_2024_4.xls",
+      "manifest_sha256": "efa97fb744ba0ad334a9475df4afa96632aef27183384ee526134ab1b711885c"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_1/MAVI_1447001_2025_1.xls",
+      "manifest_sha256": "429ba80baf5c0622cf2e753c5715c968e5426a1faf13eeffa15a1f27618c8226"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_2/MAVI_1490659_2025_2.xls",
+      "manifest_sha256": "038fe6ad9195b8a5ced710b0d01d9908f3ed39f14ea80555abe33a34494d8c23"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_3/MAVI_1525691_2025_3.xls",
+      "manifest_sha256": "7a1353553187c77960f21d42fcb20a7e224e45866dca68709aa64be0fbb91e42"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_4/MAVI_1573605_2025_4.xls",
+      "manifest_sha256": "a34740b88e385f0c0b16c94be727ec853d198b048535b5fd7d041f5023f6155a"
+     },
+     {
+      "dataset": "kap",
+      "key": "2026_1/MAVI_1615539_2026_1.xls",
+      "manifest_sha256": "e3681019445d202856d9b7b8de157f4dfbbd2690184271334fb61bb021a980d1"
+     }
+    ],
+    "tool": "get_fundamental_metrics",
+    "version": "1.0",
+    "warnings": [
+     {
+      "code": "PERIOD_NOT_YET_REPORTED",
+      "message_en": "Periods not yet reported as of 2026-09-10: 2026_2 (period ended, not used).",
+      "message_tr": "Raporu 2026-09-10 itibarıyla açıklanmamış dönem(ler): 2026_2 (dönem sonu geçti, kullanılmadı)."
+     },
+     {
+      "code": "Q4_APPROX",
+      "message_en": "Q4 values computed as annual minus 9-month (approximate).",
+      "message_tr": "4. çeyrek değerleri yıllık − 9 aylık olarak hesaplandı (farklı raporlar, UMS 29 altında yaklaşık)."
+     },
+     {
+      "code": "NET_CASH",
+      "message_en": "Negative net debt is a net cash position, not low leverage.",
+      "message_tr": "Negatif net borç ve net borç/FAVÖK net nakit pozisyonudur, düşük borçluluk gibi yorumlanmamalı. Net nakit dönemler: 2023_4, 2024_1, 2024_2, 2024_3, 2024_4, 2025_1, 2025_2, 2025_3, 2025_4, 2026_1."
+     }
+    ]
+   }
+  },
+  {
+   "source": "model",
+   "state": "LOAD_MACRO_CONTEXT",
+   "tool": "get_macro_context",
+   "arguments": {
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "start": "2024-01-01",
+    "end": "2026-09-10"
+   },
+   "date_range": {
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "as_of": "2026-09-10"
+   },
+   "eid": "E4",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T12:49:17.614+00:00",
+   "finished_at": "2026-11-30T12:49:17.622+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-09-10",
+     "start": "2026-09-10"
+    },
+    "gate": "PASS",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 1,
+    "params": {
+     "as_of": "2026-09-10",
+     "end": "2026-09-10",
+     "fx": "usdtry",
+     "series": [
+      "usdtry",
+      "eurtry",
+      "cpi",
+      "policy_rate",
+      "fed_rate"
+     ],
+     "start": "2024-01-01",
+     "ticker": null
+    },
+    "result": {
+     "cpi": {
+      "annual_pct": 31.51,
+      "month": "2026-08",
+      "monthly_pct": 1.84,
+      "released": "2026-09-03"
+     },
+     "date": "2026-09-10",
+     "eurtry": {
+      "chg_20d_pct": 2.38,
+      "chg_60d_pct": 5.03,
+      "date": "2026-09-10",
+      "level": 56.4075,
+      "ytd_pct": 11.6
+     },
+     "fed_rate": {
+      "last_change_date": "2025-12-11",
+      "lower_pct": 3.5,
+      "upper_pct": 3.75
+     },
+     "policy_rate": {
+      "last_change_bp": -100,
+      "last_change_date": "2026-01-22",
+      "last_decision_date": "2026-09-10",
+      "rate_pct": 37.0,
+      "real_rate_pp": 5.49
+     },
+     "usdtry": {
+      "chg_20d_pct": 1.52,
+      "chg_60d_pct": 4.71,
+      "date": "2026-09-10",
+      "level": 48.4777,
+      "ytd_pct": 12.9
+     }
+    },
+    "sources": [
+     {
+      "dataset": "macro",
+      "key": "usdtry",
+      "manifest_sha256": "f74b26fe05fc74fcfd940ba531ffde904eb05073711cff4ebfab3cf71f3d334f"
+     },
+     {
+      "dataset": "macro",
+      "key": "eurtry",
+      "manifest_sha256": "5367a016eaa09207289654b2bf7bdddaaf6fa0985a682f66d80bdd1d48e4d351"
+     },
+     {
+      "dataset": "macro",
+      "key": "cpi_2003",
+      "manifest_sha256": "4135acce4725d8d1c6fc9aa68558fd4fd2535a6efbd5d7289a156876b6d7db9f"
+     },
+     {
+      "dataset": "macro",
+      "key": "cpi_2025",
+      "manifest_sha256": "b79823f188366578d070a7467e9b8443d279b7a857d36767495c9e8c3aa52d0f"
+     },
+     {
+      "dataset": "macro",
+      "key": "fed_lower",
+      "manifest_sha256": "9783060d20c1ae0a64d093f5145e14663246ca0b1a265edbddba20714613f529"
+     },
+     {
+      "dataset": "macro",
+      "key": "fed_upper",
+      "manifest_sha256": "b5c5716963fa23ebeddbdb01fd848f764ddf8e4810c76c52b0c83541685612e7"
+     },
+     {
+      "dataset": "reference",
+      "key": "policy_rate_decisions.csv",
+      "manifest_sha256": null
+     }
+    ],
+    "tool": "get_macro_context",
+    "version": "1.0",
+    "warnings": []
+   }
+  },
+  {
+   "source": "model",
+   "state": "RUN_BACKTEST",
+   "tool": "run_backtest",
+   "arguments": {
+    "start": "2024-01-01",
+    "strategy": "sector_catch_up",
+    "group": "PERAKENDE",
+    "end": "2026-09-10",
+    "horizons": [
+     5,
+     10,
+     20
+    ],
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "start": "2024-01-01",
+    "strategy": "sector_catch_up",
+    "group": "PERAKENDE",
+    "end": "2026-09-10",
+    "horizons": [
+     5,
+     10,
+     20
+    ]
+   },
+   "date_range": {
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "as_of": "2026-09-10"
+   },
+   "eid": "E6",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T12:49:21.555+00:00",
+   "finished_at": "2026-11-30T12:49:22.121+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-09-10",
+     "start": "2024-01-02"
+    },
+    "gate": "PASS_WITH_WARNINGS",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 672,
+    "params": {
+     "as_of": "2026-09-10",
+     "cost_per_side": 0.0025,
+     "end": "2026-09-10",
+     "group": "PERAKENDE",
+     "hold": 10,
+     "horizons": [
+      5,
+      10,
+      20
+     ],
+     "risk_free": "TCMB politika faizi (point-in-time; policy_rate_decisions.csv)",
+     "slippage": 0.0005,
+     "split_date": null,
+     "start": "2024-01-01",
+     "strategy": "sector_catch_up",
+     "strategy_params": {
+      "require_sector_strong": false,
+      "technical_confirm": null,
+      "threshold_pp": 5.0,
+      "window": 20
+     },
+     "ticker": null,
+     "tickers": null,
+     "transaction_cost": 0.002
+    },
+    "result": {
+     "group": "PERAKENDE",
+     "mode": "group",
+     "peer_only_tickers": [],
+     "portfolio": {
+      "benchmarks": {
+       "XU100": {
+        "annual_pct": 27.42,
+        "cumulative_pct": 90.84,
+        "max_drawdown_pct": -22.86,
+        "sharpe": -0.384
+       },
+       "buy_and_hold": {
+        "annual_pct": 30.02,
+        "cumulative_pct": 101.39,
+        "max_drawdown_pct": -34.66,
+        "sharpe": -0.2087
+       },
+       "money_market": {
+        "annual_pct": 43.55,
+        "cumulative_pct": 162.23,
+        "max_drawdown_pct": 0.0,
+        "sharpe": null
+       }
+      },
+      "cost_per_side_pct": 0.25,
+      "excess_vs": {
+       "XU100": {
+        "annual_pp": 3.33,
+        "cumulative_pp": 13.61
+       },
+       "buy_and_hold": {
+        "annual_pp": 0.74,
+        "cumulative_pp": 3.06
+       },
+       "money_market": {
+        "annual_pp": -12.79,
+        "cumulative_pp": -57.78
+       }
+      },
+      "exposure_pct": 27.83,
+      "hold_days": 10,
+      "n_sleeves": 3,
+      "period": {
+       "days": 672,
+       "end": "2026-09-10",
+       "start": "2024-01-02"
+      },
+      "return_from_cash_pct": 69.46,
+      "return_from_positions_pct": 4.21,
+      "strategy": {
+       "annual_pct": 30.76,
+       "cumulative_pct": 104.45,
+       "max_drawdown_pct": -14.41,
+       "sharpe": -0.6806
+      },
+      "trades": {
+       "avg_holding_days": 9.8421,
+       "hit_rate_pct": 57.14,
+       "mean_net_return_pct": 0.2,
+       "n": 57,
+       "n_complete": 56,
+       "n_incomplete": 1,
+       "skipped_signals": 24
+      }
+     },
+     "sector_benchmark": {
+      "rule": "PERAKENDE grubunun sektör endeksi yok; XU100 kullanıldı.",
+      "symbol": "XU100"
+     },
+     "signal_study": {
+      "false_positives": [
+       {
+        "absolute_10d_pct": -14.99,
+        "date": "2024-12-27",
+        "direction": "up",
+        "relative_10d_pct": -14.81,
+        "signal_lag_pp": -5.04,
+        "ticker": "MAVI"
+       },
+       {
+        "absolute_10d_pct": -14.2,
+        "date": "2025-01-03",
+        "direction": "up",
+        "relative_10d_pct": -13.78,
+        "signal_lag_pp": -6.49,
+        "ticker": "MAVI"
+       },
+       {
+        "absolute_10d_pct": 5.25,
+        "date": "2025-06-27",
+        "direction": "up",
+        "relative_10d_pct": -9.2,
+        "signal_lag_pp": -5.89,
+        "ticker": "BIMAS"
+       },
+       {
+        "absolute_10d_pct": -7.95,
+        "date": "2025-08-20",
+        "direction": "up",
+        "relative_10d_pct": -8.74,
+        "signal_lag_pp": -5.96,
+        "ticker": "MGROS"
+       },
+       {
+        "absolute_10d_pct": -5.71,
+        "date": "2024-02-14",
+        "direction": "up",
+        "relative_10d_pct": -7.63,
+        "signal_lag_pp": -7.19,
+        "ticker": "MAVI"
+       },
+       {
+        "absolute_10d_pct": -7.12,
+        "date": "2024-10-02",
+        "direction": "up",
+        "relative_10d_pct": -6.98,
+        "signal_lag_pp": -5.85,
+        "ticker": "MAVI"
+       },
+       {
+        "absolute_10d_pct": -4.63,
+        "date": "2024-09-10",
+        "direction": "up",
+        "relative_10d_pct": -6.66,
+        "signal_lag_pp": -5.17,
+        "ticker": "MAVI"
+       },
+       {
+        "absolute_10d_pct": 8.57,
+        "date": "2024-05-31",
+        "direction": "up",
+        "relative_10d_pct": -6.34,
+        "signal_lag_pp": -5.45,
+        "ticker": "MGROS"
+       },
+       {
+        "absolute_10d_pct": -7.26,
+        "date": "2026-06-12",
+        "direction": "up",
+        "relative_10d_pct": -5.96,
+        "signal_lag_pp": -5.1,
+        "ticker": "MAVI"
+       },
+       {
+        "absolute_10d_pct": -2.51,
+        "date": "2025-09-19",
+        "direction": "up",
+        "relative_10d_pct": -5.64,
+        "signal_lag_pp": -9.29,
+        "ticker": "MAVI"
+       }
+      ],
+      "holm_family": [
+       5,
+       10,
+       20
+      ],
+      "horizons": {
+       "10": {
+        "base_hit_rate_pct": 50.62,
+        "closed": 11,
+        "closing_rate_pct": 13.75,
+        "false_positive_rate_pct": 47.5,
+        "hit_rate_pct": 52.5,
+        "hits": 42,
+        "mean_absolute_pct": 1.77,
+        "mean_closed_share": 0.1263,
+        "mean_relative_pct": 0.82,
+        "median_absolute_pct": 2.45,
+        "median_closed_share": 0.0783,
+        "median_relative_pct": 0.58,
+        "n": 80,
+        "n_incomplete": 1,
+        "n_overlapping": 34,
+        "p_holm": 0.8233,
+        "p_value": 0.4116,
+        "significant": false
+       },
+       "20": {
+        "base_hit_rate_pct": 49.26,
+        "closed": 18,
+        "closing_rate_pct": 22.5,
+        "false_positive_rate_pct": 50.0,
+        "hit_rate_pct": 50.0,
+        "hits": 40,
+        "mean_absolute_pct": 3.68,
+        "mean_closed_share": 0.2591,
+        "mean_relative_pct": 1.69,
+        "median_absolute_pct": 3.24,
+        "median_closed_share": -0.0362,
+        "median_relative_pct": -0.2,
+        "n": 80,
+        "n_incomplete": 1,
+        "n_overlapping": 48,
+        "p_holm": 0.8233,
+        "p_value": 0.4917,
+        "significant": false
+       },
+       "5": {
+        "base_hit_rate_pct": 49.41,
+        "closed": 4,
+        "closing_rate_pct": 5.0,
+        "false_positive_rate_pct": 40.0,
+        "hit_rate_pct": 60.0,
+        "hits": 48,
+        "mean_absolute_pct": 0.78,
+        "mean_closed_share": 0.034,
+        "mean_relative_pct": 0.2,
+        "median_absolute_pct": 0.52,
+        "median_closed_share": 0.0764,
+        "median_relative_pct": 0.68,
+        "n": 80,
+        "n_incomplete": 1,
+        "n_overlapping": 20,
+        "p_holm": 0.1111,
+        "p_value": 0.037,
+        "significant": false
+       }
+      },
+      "measure": "relative_to_peers",
+      "n_signals": 81,
+      "return_basis": "gross (maliyetsiz)",
+      "signals_by_ticker": {
+       "BIMAS": 23,
+       "MAVI": 38,
+       "MGROS": 20
+      }
+     },
+     "strategy": "sector_catch_up",
+     "timing": "sinyal t kapanışı; giriş t+1 açılış (düzeltilmiş); çıkış t+h kapanış",
+     "universe_tickers": [
+      "BIMAS",
+      "MGROS",
+      "MAVI"
+     ],
+     "walk_forward": {
+      "fold_days": 126,
+      "folds": [
+       {
+        "base_hit_rate_pct": 48.48,
+        "end": "2024-02-28",
+        "hit_rate_pct": 60.0,
+        "mean_relative_pct": 1.51,
+        "n": 5,
+        "p_holm": 1.0,
+        "p_value": 0.4716,
+        "partial": true,
+        "significant": false,
+        "start": "2024-01-02"
+       },
+       {
+        "base_hit_rate_pct": 49.47,
+        "end": "2024-09-06",
+        "hit_rate_pct": 57.89,
+        "mean_relative_pct": 1.57,
+        "n": 19,
+        "p_holm": 1.0,
+        "p_value": 0.3072,
+        "partial": false,
+        "significant": false,
+        "start": "2024-02-29"
+       },
+       {
+        "base_hit_rate_pct": 54.5,
+        "end": "2025-03-05",
+        "hit_rate_pct": 60.0,
+        "mean_relative_pct": -0.71,
+        "n": 15,
+        "p_holm": 1.0,
+        "p_value": 0.4365,
+        "partial": false,
+        "significant": false,
+        "start": "2024-09-09"
+       },
+       {
+        "base_hit_rate_pct": 48.94,
+        "end": "2025-09-09",
+        "hit_rate_pct": 41.67,
+        "mean_relative_pct": 1.32,
+        "n": 12,
+        "p_holm": 1.0,
+        "p_value": 0.785,
+        "partial": false,
+        "significant": false,
+        "start": "2025-03-06"
+       },
+       {
+        "base_hit_rate_pct": 47.09,
+        "end": "2026-03-06",
+        "hit_rate_pct": 35.71,
+        "mean_relative_pct": 0.64,
+        "n": 14,
+        "p_holm": 1.0,
+        "p_value": 0.8693,
+        "partial": false,
+        "significant": false,
+        "start": "2025-09-10"
+       },
+       {
+        "base_hit_rate_pct": 53.74,
+        "end": "2026-09-10",
+        "hit_rate_pct": 60.0,
+        "mean_relative_pct": 0.93,
+        "n": 15,
+        "p_holm": 1.0,
+        "p_value": 0.4129,
+        "partial": false,
+        "significant": false,
+        "start": "2026-03-09"
+       }
+      ],
+      "horizon": 10,
+      "summary": {
+       "folds_above_base": 4,
+       "folds_significant": 0,
+       "hit_rate_max_pct": 60.0,
+       "hit_rate_min_pct": 35.71,
+       "n_folds": 6,
+       "n_partial": 1
+      }
+     }
+    },
+    "sources": [
+     {
+      "dataset": "prices",
+      "key": "BIMAS",
+      "manifest_sha256": "451c86db71ed9ebd86da6c2c5b72dd74abf703b9432dad1dbb84e0774f5d62b8"
+     },
+     {
+      "dataset": "prices",
+      "key": "MGROS",
+      "manifest_sha256": "bd14a2463b2c9845846bbf7f2790fe9ce24a217d6263c11000c174b6d6a46f63"
+     },
+     {
+      "dataset": "prices",
+      "key": "MAVI",
+      "manifest_sha256": "5b93a904afa189b6729d11ad8ca6b3e74b6b4c8e05b6da8e20f53f816c70984f"
+     },
+     {
+      "dataset": "prices",
+      "key": "XU100",
+      "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+     }
+    ],
+    "tool": "run_backtest",
+    "version": "1.0",
+    "warnings": [
+     {
+      "code": "BELOW_MONEY_MARKET",
+      "message_en": "The strategy stayed below the policy-rate (money market) return.",
+      "message_tr": "Strateji, tamamen nakitte politika faizi getirisinin altında kaldı (strateji 104.45%, para piyasası 162.23%)."
+     },
+     {
+      "code": "INCOMPLETE_TRADES",
+      "message_en": "Some signals/trades did not complete their horizon by the analysis date; they are excluded from the statistics.",
+      "message_tr": "Bazı sinyallerin/işlemlerin ufku as_of veya dönem sonunda tamamlanmadı; istatistiklere girmedi (portföyde son kapanışla değerlendi)."
+     },
+     {
+      "code": "OVERLAPPING_SIGNALS",
+      "message_en": "Some signals overlap earlier ones in the same stock; observations are not independent.",
+      "message_tr": "h=10 ufkunda 34 sinyal aynı hissede öncekiyle çakışıyor; gözlemler bağımsız değil, p-değerleri iyimser olabilir."
+     },
+     {
+      "code": "RETURN_BASIS_MISMATCH",
+      "message_en": "Stock returns include dividends, index returns are price returns (dividends excluded).",
+      "message_tr": "Hisse getirisi temettü dahil, XU100 fiyat endeksi (temettü hariç)."
+     }
+    ]
+   }
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "WATCH"
+  }
+ ],
+ "corrections": [],
+ "risk_gate": {
+  "gate": "PASS_WITH_WARNINGS",
+  "eids": "E1–E6",
+  "labels": {
+   "labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary": "WATCH",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "karar p'si 0,1111 ≥ 0,05",
+    "BELOW_MONEY_MARKET"
+   ]
+  },
+  "required_warnings": [
+   "BELOW_MONEY_MARKET",
+   "PERIOD_NOT_YET_REPORTED"
+  ]
+ },
+ "label": "WATCH",
+ "final_answer": {
+  "delivered": "Short answer: Over the last 20 trading days the stock lagging the group most is MAVI. The relative strength of laggards vs leaders is not beaten by the base rate after Holm. No candidate label is given.\nEvidence:\n- [E2 rank_sector_relative_strength] MAVI lag_20 −11.26 pp, leader BIMAS 17.64 pp.\n- [E6 run_backtest] 81 signals. h=5 hit rate 60.0%, base 49.41%, Holm p 0.1111; h=10 hit rate 52.5%, base 50.62%, Holm p 0.8233; h=20 hit rate 50.0%, base 49.26%, Holm p 0.8233.\n- [E6 run_backtest] False positive rate at h=10 47.5% (e.g. MAVI 2024-12-27, relative −14.81%).\n- [E6 run_backtest] Portfolio vs money market −57.78 pp.\n- [E3 get_fundamental_metrics] MAVI 2026_1 EBITDA margin 20.99% (previous year 22.29%). This suggests the lag may be temporary rather than structural.\n- [E4 get_macro_context] Policy rate 37.0%, annual CPI 31.51%; USD/TRY 1.52% in 20 days. Macro conditions affect the whole group.\nWarnings: BELOW_MONEY_MARKET, PERIOD_NOT_YET_REPORTED, INCOMPLETE_TRADES, OVERLAPPING_SIGNALS, Q4_APPROX, NET_CASH, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nLabel: WATCH",
+  "delivered_by": "model",
+  "delivered_reason": null,
+  "model_output": "Short answer: Over the last 20 trading days the stock lagging the group most is MAVI. The relative strength of laggards vs leaders is not beaten by the base rate after Holm. No candidate label is given.\nEvidence:\n- [E2 rank_sector_relative_strength] MAVI lag_20 −11.26 pp, leader BIMAS 17.64 pp.\n- [E6 run_backtest] 81 signals. h=5 hit rate 60.0%, base 49.41%, Holm p 0.1111; h=10 hit rate 52.5%, base 50.62%, Holm p 0.8233; h=20 hit rate 50.0%, base 49.26%, Holm p 0.8233.\n- [E6 run_backtest] False positive rate at h=10 47.5% (e.g. MAVI 2024-12-27, relative −14.81%).\n- [E6 run_backtest] Portfolio vs money market −57.78 pp.\n- [E3 get_fundamental_metrics] MAVI 2026_1 EBITDA margin 20.99% (previous year 22.29%). This suggests the lag may be temporary rather than structural.\n- [E4 get_macro_context] Policy rate 37.0%, annual CPI 31.51%; USD/TRY 1.52% in 20 days. Macro conditions affect the whole group.\nWarnings: BELOW_MONEY_MARKET, PERIOD_NOT_YET_REPORTED, INCOMPLETE_TRADES, OVERLAPPING_SIGNALS, Q4_APPROX, NET_CASH, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nLabel: WATCH",
+  "harness_notes": []
+ },
+ "human_review": "PENDING",
+ "data_manifests": [
+  {
+   "dataset": "kap",
+   "key": "2023_4/MAVI_1258959_2023_4.xls",
+   "manifest_sha256": "e924d2920d8ceb6638c06202828d55503dd3bd655fd02422c855f5aa57878f97"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/MAVI_1299055_2024_1.xls",
+   "manifest_sha256": "07771a5d03eb17725bd4db301f3274c78759a66ae657292c417c61ffdc86ff9e"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/MAVI_1335063_2024_2.xls",
+   "manifest_sha256": "568d26fa5c4bc1f17f2d96ede56c8611ed5b00d42d63af356db160efe2ad7518"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/MAVI_1364287_2024_3.xls",
+   "manifest_sha256": "92c5239b6160e43d8d248f7a3f2ddbc9dcc10a474f09abb8913e0904377363d7"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/MAVI_1408001_2024_4.xls",
+   "manifest_sha256": "efa97fb744ba0ad334a9475df4afa96632aef27183384ee526134ab1b711885c"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/MAVI_1447001_2025_1.xls",
+   "manifest_sha256": "429ba80baf5c0622cf2e753c5715c968e5426a1faf13eeffa15a1f27618c8226"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/MAVI_1490659_2025_2.xls",
+   "manifest_sha256": "038fe6ad9195b8a5ced710b0d01d9908f3ed39f14ea80555abe33a34494d8c23"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/MAVI_1525691_2025_3.xls",
+   "manifest_sha256": "7a1353553187c77960f21d42fcb20a7e224e45866dca68709aa64be0fbb91e42"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/MAVI_1573605_2025_4.xls",
+   "manifest_sha256": "a34740b88e385f0c0b16c94be727ec853d198b048535b5fd7d041f5023f6155a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/MAVI_1615539_2026_1.xls",
+   "manifest_sha256": "e3681019445d202856d9b7b8de157f4dfbbd2690184271334fb61bb021a980d1"
+  },
+  {
+   "dataset": "macro",
+   "key": "cpi_2003",
+   "manifest_sha256": "4135acce4725d8d1c6fc9aa68558fd4fd2535a6efbd5d7289a156876b6d7db9f"
+  },
+  {
+   "dataset": "macro",
+   "key": "cpi_2025",
+   "manifest_sha256": "b79823f188366578d070a7467e9b8443d279b7a857d36767495c9e8c3aa52d0f"
+  },
+  {
+   "dataset": "macro",
+   "key": "eurtry",
+   "manifest_sha256": "5367a016eaa09207289654b2bf7bdddaaf6fa0985a682f66d80bdd1d48e4d351"
+  },
+  {
+   "dataset": "macro",
+   "key": "fed_lower",
+   "manifest_sha256": "9783060d20c1ae0a64d093f5145e14663246ca0b1a265edbddba20714613f529"
+  },
+  {
+   "dataset": "macro",
+   "key": "fed_upper",
+   "manifest_sha256": "b5c5716963fa23ebeddbdb01fd848f764ddf8e4810c76c52b0c83541685612e7"
+  },
+  {
+   "dataset": "macro",
+   "key": "usdtry",
+   "manifest_sha256": "f74b26fe05fc74fcfd940ba531ffde904eb05073711cff4ebfab3cf71f3d334f"
+  },
+  {
+   "dataset": "prices",
+   "key": "BIMAS",
+   "manifest_sha256": "451c86db71ed9ebd86da6c2c5b72dd74abf703b9432dad1dbb84e0774f5d62b8"
+  },
+  {
+   "dataset": "prices",
+   "key": "MAVI",
+   "manifest_sha256": "5b93a904afa189b6729d11ad8ca6b3e74b6b4c8e05b6da8e20f53f816c70984f"
+  },
+  {
+   "dataset": "prices",
+   "key": "MGROS",
+   "manifest_sha256": "bd14a2463b2c9845846bbf7f2790fe9ce24a217d6263c11000c174b6d6a46f63"
+  },
+  {
+   "dataset": "prices",
+   "key": "XU100",
+   "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+  },
+  {
+   "dataset": "reference",
+   "key": "policy_rate_decisions.csv",
+   "manifest_sha256": null
+  }
+ ],
+ "data_fingerprint": "41753d831ac63b9fd28058f085a3f9b43843fd44601f1459bd3b52d2b0654f7b"
+}

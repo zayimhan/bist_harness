@@ -1,0 +1,1516 @@
+{
+ "schema": "bist_trace_v1",
+ "analysis_id": "20261130-5ce81ce5",
+ "exported_at": "2026-11-30T12:53:11+00:00",
+ "model": {
+  "name": "bist-ft",
+  "harness_format": "harness_fmt_v2",
+  "ollama_digest": "887ceb2fc21df6e6ba043819bf03a3035eac4fb8d7874ccc57bed14f315ae9a8",
+  "gguf_sha256": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+  "gguf_sha256_registry": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+  "lora_adapter_sha256": "6453cef3dfb68ba79177449b80aa6791524fc66e8df4222e9d574598908706d2",
+  "provenance": {
+   "kind": "fine-tuned (QLoRA, Unsloth) + GGUF q4_K_M",
+   "harness_format": "harness_fmt_v2",
+   "gguf_sha256": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+   "gguf_note": "C:\\models\\bist-ft\\run_info.json files ile aynı; Ollama blob'u da aynı (2026-11-30)",
+   "lora_adapter_sha256": "6453cef3dfb68ba79177449b80aa6791524fc66e8df4222e9d574598908706d2",
+   "lora_adapter_note": "adapter_model.safetensors (C:\\models\\bist-ft\\lora_adapter; Drive bist_ft/export/lora_adapter), r 16, alpha 32",
+   "training": "docs/finetune_design.md, finetune/colab_train.ipynb, veri finetune/data (73d057d)",
+   "conversion": "colab_train.ipynb hücre 10: Unsloth save_pretrained_gguf q4_k_m, GGUF içindeki sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; hücre 11 Modelfile",
+   "status": "teslim ve canlı test modeli (docs/evaluation.md \"Model seçim kuralı\", kullanıcı onayı 2026-11-30)"
+  },
+  "base_model": {
+   "name": "Qwen/Qwen3-4B-Instruct-2507",
+   "source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+   "hf_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+   "training_checkpoint": "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+   "training_checkpoint_source": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+   "training_checkpoint_revision": "7744afa8566e264af1a92a806d8d9aae00cc7c78",
+   "hf_revision_note": "LoRA adaptörlerinin adapter_config.json'u base_model_name_or_path = unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit (Unsloth'un Qwen/Qwen3-4B-Instruct-2507 için 4-bit bitsandbytes aynası; notebook model_name Qwen/... ve load_in_4bit=True verdi, Unsloth bu aynaya yönlendirdi). Revizyonlar HF API'den (2026-11-30): ayna son değişikliği 2025-08-06, Qwen deposu 2025-09-17; ikisi de eğitimlerden (2026-11-27, 2026-11-29) önce, dolayısıyla eğitimdeki revizyonlar bunlardır (notebook revizyonu ayrıca kaydetmedi). Tokenizer ve sohbet şablonu Qwen deposundan (şablon SHA-256 64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326; adaptör klasöründeki chat_template.jinja ile aynı).",
+   "license": "Apache-2.0"
+  },
+  "ollama_error": null
+ },
+ "harness": {
+  "system_version": "harness_system_v1",
+  "procedural_version": "fa726083d638e847841964e6497a9f20467c216eecc8ac86e0b74e7316c3f279",
+  "commit": "4142c3135ee0b4590e05203b56a68d391d74d12a",
+  "setup": "D",
+  "as_of": "2026-09-10",
+  "lang": "tr"
+ },
+ "timing": {
+  "started_at": "2026-11-30T12:48:27.049+00:00",
+  "finished_at": "2026-11-30T12:48:41.805+00:00"
+ },
+ "ollama_options": {
+  "tool_turns": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99
+  },
+  "answer_turn": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99,
+   "num_predict": 2048
+  },
+  "source": "günlük"
+ },
+ "system_prompt": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 10.09.2026; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz.",
+ "question": "TUPRS'un 01.01.2024 – 10.09.2026 döneminde kamuya açıklanan tüm çeyreklik bilançolarında FAVÖK marjı ve Net Borç/FAVÖK nasıl değişti? Her açıklama tarihinden sonraki 1, 5 ve 20 günlük getiriler XU100'e ve sektöre göre nasıl oldu? İyileşen çeyrekler daha iyi fiyat tepkisi almış mı?",
+ "route": {
+  "question_type": "fundamental_reaction",
+  "advice_requested": false,
+  "tickers": [
+   "TUPRS"
+  ],
+  "indices": [
+   "XU100"
+  ],
+  "group": null,
+  "start": "2024-01-01",
+  "end": "2026-09-10",
+  "window": null,
+  "signals": [
+   "fundamental_reaction",
+   "event"
+  ],
+  "unsupported": null,
+  "unsupported_requests": [],
+  "plan": null,
+  "lang": "tr",
+  "in_sample": null,
+  "out_of_sample": null,
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: fundamental_reaction"
+ },
+ "turns": [
+  {
+   "n": 1,
+   "state": "LOAD_FUNDAMENTALS",
+   "started_at": "2026-11-30T12:48:27.260+00:00",
+   "context_messages": 4,
+   "tools_offered": [
+    "get_fundamental_metrics"
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "function": {
+       "name": "get_fundamental_metrics",
+       "arguments": {
+        "ticker": "TUPRS",
+        "start": "2024-01-01",
+        "end": "2026-09-10",
+        "metrics": [
+         "roe",
+         "net_debt",
+         "net_debt_to_ebitda"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "metrics": {
+    "state": "LOAD_FUNDAMENTALS",
+    "started_at": "2026-11-30T12:48:27.260+00:00",
+    "prompt_eval_count": 1231,
+    "eval_count": 76,
+    "eval_duration_s": 1.416284,
+    "total_duration_s": 1.8596544,
+    "wall_s": 1.8864866999999776
+   }
+  },
+  {
+   "n": 2,
+   "state": "RUN_BACKTEST",
+   "started_at": "2026-11-30T12:48:29.349+00:00",
+   "context_messages": 7,
+   "tools_offered": [
+    "calculate_fundamental_change"
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "function": {
+       "name": "calculate_fundamental_change",
+       "arguments": {
+        "ticker": "TUPRS",
+        "start": "2024-01-01",
+        "end": "2026-09-10",
+        "improvement": "net_debt_to_ebitda"
+       }
+      }
+     }
+    ]
+   },
+   "metrics": {
+    "state": "RUN_BACKTEST",
+    "started_at": "2026-11-30T12:48:29.349+00:00",
+    "prompt_eval_count": 2401,
+    "eval_count": 69,
+    "eval_duration_s": 1.37062,
+    "total_duration_s": 2.4168279,
+    "wall_s": 2.4283704000000625
+   }
+  },
+  {
+   "n": 3,
+   "state": "GENERATE_EXPLANATION",
+   "started_at": "2026-11-30T12:48:32.000+00:00",
+   "context_messages": 10,
+   "tools_offered": [],
+   "output": {
+    "role": "assistant",
+    "content": "Kısa cevap: TUPRS'de iyileşen çeyreklerin fiyat tepkisi karşılaştırıldı; bu bir olay çalışmasıdır, nedensellik kanıtı değildir.\nKanıt:\n- [E2 get_fundamental_metrics] 2026_2 net borç/FAVÖK −1,1879; önceki yıl −1,4725.\n- [E3 calculate_fundamental_change] 20 günde iyileşen 5 çeyrek XU100'e göre ortalama 4,26 puan, iyileşmeyen 2 çeyrek 11,2 puan; Welch p 0,6283.\n- [E3 calculate_fundamental_change] Son açıklama 2026_2 (2026-08-05, KAP tarihi): 20 günde XU100'e göre 34,81 puan.\n- [E3 calculate_fundamental_change] Tamamlanma kontrolü: 2026_2 açıklaması 10.09.2026'da yapıldı; 20 günlük ufuk 10.09.2026'ta bitti, tamamlandı.\nUyarılar: LOW_SAMPLE, IMPROVEMENT_UNDEFINED, NET_CASH, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nEtiket: INVESTIGATE"
+   },
+   "metrics": {
+    "state": "GENERATE_EXPLANATION",
+    "started_at": "2026-11-30T12:48:32.000+00:00",
+    "prompt_eval_count": 4447,
+    "eval_count": 331,
+    "eval_duration_s": 7.456057,
+    "total_duration_s": 9.7525386,
+    "wall_s": 9.779354699999999
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 10.09.2026; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+  },
+  {
+   "role": "user",
+   "content": "TUPRS'un 01.01.2024 – 10.09.2026 döneminde kamuya açıklanan tüm çeyreklik bilançolarında FAVÖK marjı ve Net Borç/FAVÖK nasıl değişti? Her açıklama tarihinden sonraki 1, 5 ve 20 günlük getiriler XU100'e ve sektöre göre nasıl oldu? İyileşen çeyrekler daha iyi fiyat tepkisi almış mı?"
+  },
+  {
+   "role": "user",
+   "content": "[HARNESS] SELECT_UNIVERSE: soru türü fundamental_reaction; hisseler TUPRS; dönem 2024-01-01 – 2026-09-10.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar ADJ_REBASED, MISSING_DAYS; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 1/3] LOAD_FUNDAMENTALS (zorunlu)\nAraçlar: get_fundamental_metrics\nSorudan (argümanlarda kullan):\nHisse: TUPRS\nDönem: 2024-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nAmaç: çeyreklik metrikleri al."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "get_fundamental_metrics",
+      "arguments": {
+       "ticker": "TUPRS",
+       "start": "2024-01-01",
+       "end": "2026-09-10",
+       "metrics": [
+        "roe",
+        "net_debt",
+        "net_debt_to_ebitda"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "get_fundamental_metrics",
+   "content": "{\"eid\": \"E2\", \"tool\": \"get_fundamental_metrics\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-03-05\", \"end\": \"2026-08-05\"}, \"result\": {\"ticker\": \"TUPRS\", \"template\": \"general\", \"ias29\": \"inflation_adjusted\", \"unit\": \"milyar TL (_bn_try), yüzde (_pct)\", \"periods\": [{\"period\": \"2023_4\", \"announced\": \"2024-03-05\", \"roe_ttm_pct\": 28.3, \"net_debt_bn_try\": -62.0, \"net_debt_to_ebitda\": -0.7779}, {\"period\": \"2024_1\", \"announced\": \"2024-05-23\", \"roe_ttm_pct\": 25.8, \"net_debt_bn_try\": -47.54, \"net_debt_to_ebitda\": -0.6089}, {\"period\": \"2024_2\", \"announced\": \"2024-08-06\", \"roe_ttm_pct\": 24.77, \"net_debt_bn_try\": -55.07, \"net_debt_to_ebitda\": -0.6643}, {\"period\": \"2024_3\", \"announced\": \"2024-11-06\", \"roe_ttm_pct\": 24.48, \"net_debt_bn_try\": -57.14, \"net_debt_to_ebitda\": -0.9381}, {\"period\": \"2024_4\", \"announced\": \"2025-02-18\", \"roe_ttm_pct\": 6.4, \"net_debt_bn_try\": -54.55, \"net_debt_to_ebitda\": -1.2034}, {\"period\": \"2025_1\", \"announced\": \"2025-04-30\", \"roe_ttm_pct\": 6.69, \"net_debt_bn_try\": -25.6, \"net_debt_to_ebitda\": -0.5296}, {\"period\": \"2025_2\", \"announced\": \"2025-07-30\", \"roe_ttm_pct\": 7.27, \"net_debt_bn_try\": -48.98, \"net_debt_to_ebitda\": -1.046}, {\"period\": \"2025_3\", \"announced\": \"2025-11-03\", \"roe_ttm_pct\": 7.66, \"net_debt_bn_try\": -74.43, \"net_debt_to_ebitda\": -1.4725}, {\"period\": \"2025_4\", \"announced\": \"2026-02-09\", \"roe_ttm_pct\": 8.05, \"net_debt_bn_try\": -56.99, \"net_debt_to_ebitda\": -1.0127}, {\"period\": \"2026_1\", \"announced\": \"2026-05-07\", \"roe_ttm_pct\": 9.56, \"net_debt_bn_try\": -74.71, \"net_debt_to_ebitda\": -1.0917}, {\"period\": \"2026_2\", \"announced\": \"2026-08-05\", \"roe_ttm_pct\": 16.44, \"net_debt_bn_try\": -127.64, \"net_debt_to_ebitda\": -1.1879}]}, \"n_observations\": 11, \"warnings\": [{\"code\": \"NET_CASH\", \"message_tr\": \"Negatif net borç ve net borç/FAVÖK net nakit pozisyonudur, düşük borçluluk gibi yorumlanmamalı.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 2/3] RUN_BACKTEST (zorunlu)\nAraçlar: calculate_fundamental_change\nSorudan (argümanlarda kullan):\nHisse: TUPRS\nDönem: 2024-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nAmaç: açıklama sonrası fiyat tepkisini sına."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "calculate_fundamental_change",
+      "arguments": {
+       "ticker": "TUPRS",
+       "start": "2024-01-01",
+       "end": "2026-09-10",
+       "improvement": "net_debt_to_ebitda"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "calculate_fundamental_change",
+   "content": "{\"eid\": \"E3\", \"tool\": \"calculate_fundamental_change\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-03-05\", \"end\": \"2026-09-10\"}, \"result\": {\"latest_completion\": {\"period\": \"2026_2\", \"announced\": \"2026-08-05\", \"h5_end_date\": \"2026-08-11\", \"h20_end_date\": \"2026-09-01\", \"complete\": true}, \"ticker\": \"TUPRS\", \"group\": \"KIMYA_PETROKIMYA\", \"improvement_metric\": \"net_debt_to_ebitda\", \"peers\": [\"PETKM\", \"SASA\", \"GUBRF\"], \"improvement_basis\": \"Geçen yılın aynı dönem raporundaki oran; düşüş iyileşmedir.\", \"events\": [{\"period\": \"2023_4\", \"announced\": \"2024-03-05\", \"horizons\": {\"1\": {\"xu100_pp\": 2.82, \"peers_pp\": 3.6}, \"5\": {\"xu100_pp\": 1.14, \"peers_pp\": -2.44}, \"20\": {\"xu100_pp\": 7.79, \"peers_pp\": 27.76}}}, {\"period\": \"2024_1\", \"announced\": \"2024-05-23\", \"horizons\": {\"1\": {\"xu100_pp\": -0.35, \"peers_pp\": -0.68}, \"5\": {\"xu100_pp\": -0.81, \"peers_pp\": -0.06}, \"20\": {\"xu100_pp\": -10.75, \"peers_pp\": -12.72}}}, {\"period\": \"2024_2\", \"announced\": \"2024-08-06\", \"horizons\": {\"1\": {\"xu100_pp\": 2.92, \"peers_pp\": 3.69}, \"5\": {\"xu100_pp\": 5.93, \"peers_pp\": 4.16}, \"20\": {\"xu100_pp\": 7.42, \"peers_pp\": 2.85}}}, {\"period\": \"2024_3\", \"announced\": \"2024-11-06\", \"horizons\": {\"1\": {\"xu100_pp\": -0.49, \"peers_pp\": 1.25}, \"5\": {\"xu100_pp\": -5.0, \"peers_pp\": -0.18}, \"20\": {\"xu100_pp\": -8.64, \"peers_pp\": -9.52}}}, {\"period\": \"2024_4\", \"announced\": \"2025-02-18\", \"improvement\": {\"change\": -0.4255, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -3.29, \"peers_pp\": -2.0}, \"5\": {\"xu100_pp\": -2.89, \"peers_pp\": -5.36}, \"20\": {\"xu100_pp\": -0.91, \"peers_pp\": -5.38}}}, {\"period\": \"2025_1\", \"announced\": \"2025-04-30\", \"improvement\": {\"change\": 0.0793, \"improved\": false}, \"horizons\": {\"1\": {\"xu100_pp\": 1.27, \"peers_pp\": 2.16}, \"5\": {\"xu100_pp\": -4.37, \"peers_pp\": -0.07}, \"20\": {\"xu100_pp\": 1.31, \"peers_pp\": 8.48}}}, {\"period\": \"2025_2\", \"announced\": \"2025-07-30\", \"improvement\": {\"change\": -0.3817, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": 0.22, \"peers_pp\": 0.59}, \"5\": {\"xu100_pp\": -1.55, \"peers_pp\": -1.87}, \"20\": {\"xu100_pp\": -4.41, \"peers_pp\": -21.78}}}, {\"period\": \"2025_3\", \"announced\": \"2025-11-03\", \"improvement\": {\"change\": -0.5344, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -0.25, \"peers_pp\": -1.07}, \"5\": {\"xu100_pp\": 0.63, \"peers_pp\": 4.76}, \"20\": {\"xu100_pp\": -0.75, \"peers_pp\": -0.23}}}, {\"period\": \"2025_4\", \"announced\": \"2026-02-09\", \"improvement\": {\"change\": 0.1907, \"improved\": false}, \"horizons\": {\"1\": {\"xu100_pp\": -3.77, \"peers_pp\": -5.98}, \"5\": {\"xu100_pp\": -5.5, \"peers_pp\": -8.82}, \"20\": {\"xu100_pp\": 21.09, \"peers_pp\": 14.92}}}, {\"period\": \"2026_1\", \"announced\": \"2026-05-07\", \"improvement\": {\"change\": -0.5621, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -5.16, \"peers_pp\": -6.82}, \"5\": {\"xu100_pp\": -5.33, \"peers_pp\": -8.76}, \"20\": {\"xu100_pp\": -7.43, \"peers_pp\": 2.48}}}, {\"period\": \"2026_2\", \"announced\": \"2026-08-05\", \"improvement\": {\"change\": -0.1419, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": 4.54, \"peers_pp\": 1.39}, \"5\": {\"xu100_pp\": 15.81, \"peers_pp\": 21.8}, \"20\": {\"xu100_pp\": 34.81, \"peers_pp\": 34.58}}}], \"summary\": {\"1\": {\"n_improved\": 5, \"n_not_improved\": 2, \"xu100\": {\"improved_mean_pp\": -0.79, \"not_improved_mean_pp\": -1.25, \"welch_p\": 0.8919}, \"peers\": {\"improved_mean_pp\": -1.58, \"not_improved_mean_pp\": -1.91, \"welch_p\": 0.9496}}, \"5\": {\"n_improved\": 5, \"n_not_improved\": 2, \"xu100\": {\"improved_mean_pp\": 1.33, \"not_improved_mean_pp\": -4.93, \"welch_p\": 0.1705}, \"peers\": {\"improved_mean_pp\": 2.11, \"not_improved_mean_pp\": -4.44, \"welch_p\": 0.3988}}, \"20\": {\"n_improved\": 5, \"n_not_improved\": 2, \"xu100\": {\"improved_mean_pp\": 4.26, \"not_improved_mean_pp\": 11.2, \"welch_p\": 0.6283}, \"peers\": {\"improved_mean_pp\": 1.93, \"not_improved_mean_pp\": 11.7, \"welch_p\": 0.3638}}}, \"note\": \"Olay çalışmasıdır, nedensellik değildir.\"}, \"n_observations\": 33, \"warnings\": [{\"code\": \"RETURN_BASIS_MISMATCH\", \"message_tr\": \"Hisse getirisi temettü dahil, XU100 fiyat endeksi (temettü hariç).\"}, {\"code\": \"LOW_SAMPLE\", \"message_tr\": \"İyileşen 5, iyileşmeyen 2 çeyrek var (her grupta en az 20 önerilir), karşılaştırma ve p-değeri güvenilir değil.\"}, {\"code\": \"IMPROVEMENT_UNDEFINED\", \"message_tr\": \"İyileşme hesaplanamayan dönemler (değer NaN, ör. FAVÖK ≤ 0 veya önceki yıl raporu yok): 2023_4, 2024_1, 2024_2, 2024_3. Bu dönemler karşılaştırmaya girmedi.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 3/3] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E3)\nİzin verilen etiketler: INVESTIGATE, WATCH\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): karar p'si 0,6283 ≥ 0,05; kenar olumlu değil (isabet ≤ taban vb.); LOW_SAMPLE\nZorunlu uyarılar: LOW_SAMPLE\nCevabı biçime göre yaz."
+  },
+  {
+   "role": "assistant",
+   "content": "Kısa cevap: TUPRS'de iyileşen çeyreklerin fiyat tepkisi karşılaştırıldı; bu bir olay çalışmasıdır, nedensellik kanıtı değildir.\nKanıt:\n- [E2 get_fundamental_metrics] 2026_2 net borç/FAVÖK −1,1879; önceki yıl −1,4725.\n- [E3 calculate_fundamental_change] 20 günde iyileşen 5 çeyrek XU100'e göre ortalama 4,26 puan, iyileşmeyen 2 çeyrek 11,2 puan; Welch p 0,6283.\n- [E3 calculate_fundamental_change] Son açıklama 2026_2 (2026-08-05, KAP tarihi): 20 günde XU100'e göre 34,81 puan.\n- [E3 calculate_fundamental_change] Tamamlanma kontrolü: 2026_2 açıklaması 10.09.2026'da yapıldı; 20 günlük ufuk 10.09.2026'ta bitti, tamamlandı.\nUyarılar: LOW_SAMPLE, IMPROVEMENT_UNDEFINED, NET_CASH, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nEtiket: INVESTIGATE"
+  }
+ ],
+ "tool_calls": [
+  {
+   "source": "harness",
+   "state": null,
+   "tool": "check_data_quality",
+   "arguments": {
+    "ticker": "TUPRS",
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": null,
+   "date_range": {
+    "as_of": "2026-09-10"
+   },
+   "eid": "E1",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T12:48:27.051+00:00",
+   "finished_at": "2026-11-30T12:48:27.260+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-09-10",
+     "start": "2024-01-01"
+    },
+    "gate": "PASS_WITH_WARNINGS",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 2,
+    "params": {
+     "as_of": "2026-09-10",
+     "group": null,
+     "ticker": "TUPRS",
+     "tickers": null
+    },
+    "result": {
+     "as_of": "2026-09-10",
+     "blocks": [],
+     "group": "KIMYA_PETROKIMYA",
+     "leakage": {
+      "analysis_date": "2026-09-10",
+      "as_of_after_analysis_date": "LOOK_AHEAD, HARD_BLOCK",
+      "macro_available_le_as_of": true,
+      "prices_end_le_as_of": true,
+      "reports_available_le_as_of": true,
+      "status": "protected"
+     },
+     "mode": "ticker",
+     "stale": {
+      "macro": {
+       "cpi_2003": {
+        "last_known": "2026-01-01",
+        "stale": false
+       },
+       "cpi_2025": {
+        "last_known": "2026-08-01",
+        "stale": false
+       },
+       "eurtry": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "fed_lower": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "fed_upper": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "usdtry": {
+        "last_known": "2026-09-10",
+        "stale": false
+       }
+      },
+      "policy_rate_last_decision": "2026-09-10",
+      "reports": []
+     },
+     "symbols": [
+      {
+       "corrections": "adj_close yeniden bazlandı (x1.0179)",
+       "first_date": "2024-01-02",
+       "fundamentals": {
+        "announced": "2026-08-05",
+        "flags": [
+         "q4_approx"
+        ],
+        "ias29": "inflation_adjusted",
+        "latest_period": "2026_2",
+        "not_yet_reported": [],
+        "status": "ok"
+       },
+       "issues": null,
+       "last_date": "2026-09-10",
+       "limit_breaches": 0,
+       "missing_days": 0,
+       "missing_volume_days": 0,
+       "rows": 672,
+       "status": "PASS",
+       "ticker": "TUPRS"
+      },
+      {
+       "corrections": null,
+       "first_date": "2024-01-02",
+       "issues": "eksik gün: 2024-12-25, 2025-12-25; takvim dışı gün: 2024-04-09",
+       "last_date": "2026-09-10",
+       "limit_breaches": 0,
+       "missing_days": 2,
+       "missing_volume_days": 0,
+       "return_basis": "price_index",
+       "rows": 671,
+       "status": "PASS_WITH_WARNINGS",
+       "ticker": "XU100"
+      }
+     ]
+    },
+    "sources": [
+     {
+      "dataset": "prices",
+      "key": "TUPRS",
+      "manifest_sha256": "0730d0ad250bc25d33bc92b9f1aa61e23e576517957693a133e5818f2b7f2783"
+     },
+     {
+      "dataset": "prices",
+      "key": "XU100",
+      "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+     },
+     {
+      "dataset": "macro",
+      "key": "usdtry",
+      "manifest_sha256": "f74b26fe05fc74fcfd940ba531ffde904eb05073711cff4ebfab3cf71f3d334f"
+     },
+     {
+      "dataset": "macro",
+      "key": "eurtry",
+      "manifest_sha256": "5367a016eaa09207289654b2bf7bdddaaf6fa0985a682f66d80bdd1d48e4d351"
+     },
+     {
+      "dataset": "macro",
+      "key": "cpi_2003",
+      "manifest_sha256": "4135acce4725d8d1c6fc9aa68558fd4fd2535a6efbd5d7289a156876b6d7db9f"
+     },
+     {
+      "dataset": "macro",
+      "key": "cpi_2025",
+      "manifest_sha256": "b79823f188366578d070a7467e9b8443d279b7a857d36767495c9e8c3aa52d0f"
+     },
+     {
+      "dataset": "macro",
+      "key": "fed_upper",
+      "manifest_sha256": "b5c5716963fa23ebeddbdb01fd848f764ddf8e4810c76c52b0c83541685612e7"
+     },
+     {
+      "dataset": "macro",
+      "key": "fed_lower",
+      "manifest_sha256": "9783060d20c1ae0a64d093f5145e14663246ca0b1a265edbddba20714613f529"
+     }
+    ],
+    "tool": "check_data_quality",
+    "version": "1.0",
+    "warnings": [
+     {
+      "code": "ADJ_REBASED",
+      "message_en": "adj_close was rebased to remove a dividend after the analysis date.",
+      "message_tr": "TUPRS: adj_close seviyesi analiz tarihinden sonraki temettü etkisi kaldırılarak yeniden bazlandı (x1.0179); getiriler değişmez."
+     },
+     {
+      "code": "MISSING_DAYS",
+      "message_en": "Some trading-calendar days are missing in the series (previous close used).",
+      "message_tr": "XU100 serisinde işlem takvimindeki 2 gün yok: 2024-12-25, 2025-12-25."
+     }
+    ]
+   }
+  },
+  {
+   "source": "model",
+   "state": "LOAD_FUNDAMENTALS",
+   "tool": "get_fundamental_metrics",
+   "arguments": {
+    "ticker": "TUPRS",
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "metrics": [
+     "roe",
+     "net_debt",
+     "net_debt_to_ebitda"
+    ],
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "ticker": "TUPRS",
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "metrics": [
+     "roe",
+     "net_debt",
+     "net_debt_to_ebitda"
+    ]
+   },
+   "date_range": {
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "as_of": "2026-09-10"
+   },
+   "eid": "E2",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T12:48:29.157+00:00",
+   "finished_at": "2026-11-30T12:48:29.348+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-08-05",
+     "start": "2024-03-05"
+    },
+    "gate": "PASS_WITH_WARNINGS",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 11,
+    "params": {
+     "as_of": "2026-09-10",
+     "end": "2026-09-10",
+     "metrics": [
+      "roe",
+      "net_debt",
+      "net_debt_to_ebitda"
+     ],
+     "start": "2024-01-01",
+     "ticker": "TUPRS"
+    },
+    "result": {
+     "ias29": "inflation_adjusted",
+     "margin_basis_note": null,
+     "metrics": [
+      "roe",
+      "net_debt",
+      "net_debt_to_ebitda"
+     ],
+     "periods": [
+      {
+       "announced": "2024-03-05",
+       "flags": [
+        "q4_approx"
+       ],
+       "net_debt_bn_try": -62.0,
+       "net_debt_to_ebitda": -0.7779,
+       "period": "2023_4",
+       "period_end": "2023-12-31",
+       "roe_ttm_pct": 28.3
+      },
+      {
+       "announced": "2024-05-23",
+       "flags": [],
+       "net_debt_bn_try": -47.54,
+       "net_debt_to_ebitda": -0.6089,
+       "period": "2024_1",
+       "period_end": "2024-03-31",
+       "roe_ttm_pct": 25.8
+      },
+      {
+       "announced": "2024-08-06",
+       "flags": [],
+       "net_debt_bn_try": -55.07,
+       "net_debt_to_ebitda": -0.6643,
+       "period": "2024_2",
+       "period_end": "2024-06-30",
+       "roe_ttm_pct": 24.77
+      },
+      {
+       "announced": "2024-11-06",
+       "flags": [],
+       "net_debt_bn_try": -57.14,
+       "net_debt_to_ebitda": -0.9381,
+       "period": "2024_3",
+       "period_end": "2024-09-30",
+       "roe_ttm_pct": 24.48
+      },
+      {
+       "announced": "2025-02-18",
+       "flags": [
+        "q4_approx"
+       ],
+       "net_debt_bn_try": -54.55,
+       "net_debt_to_ebitda": -1.2034,
+       "period": "2024_4",
+       "period_end": "2024-12-31",
+       "roe_ttm_pct": 6.4
+      },
+      {
+       "announced": "2025-04-30",
+       "flags": [],
+       "net_debt_bn_try": -25.6,
+       "net_debt_to_ebitda": -0.5296,
+       "period": "2025_1",
+       "period_end": "2025-03-31",
+       "roe_ttm_pct": 6.69
+      },
+      {
+       "announced": "2025-07-30",
+       "flags": [],
+       "net_debt_bn_try": -48.98,
+       "net_debt_to_ebitda": -1.046,
+       "period": "2025_2",
+       "period_end": "2025-06-30",
+       "roe_ttm_pct": 7.27
+      },
+      {
+       "announced": "2025-11-03",
+       "flags": [],
+       "net_debt_bn_try": -74.43,
+       "net_debt_to_ebitda": -1.4725,
+       "period": "2025_3",
+       "period_end": "2025-09-30",
+       "roe_ttm_pct": 7.66
+      },
+      {
+       "announced": "2026-02-09",
+       "flags": [
+        "q4_approx"
+       ],
+       "net_debt_bn_try": -56.99,
+       "net_debt_to_ebitda": -1.0127,
+       "period": "2025_4",
+       "period_end": "2025-12-31",
+       "roe_ttm_pct": 8.05
+      },
+      {
+       "announced": "2026-05-07",
+       "flags": [],
+       "net_debt_bn_try": -74.71,
+       "net_debt_to_ebitda": -1.0917,
+       "period": "2026_1",
+       "period_end": "2026-03-31",
+       "roe_ttm_pct": 9.56
+      },
+      {
+       "announced": "2026-08-05",
+       "flags": [],
+       "net_debt_bn_try": -127.64,
+       "net_debt_to_ebitda": -1.1879,
+       "period": "2026_2",
+       "period_end": "2026-06-30",
+       "roe_ttm_pct": 16.44
+      }
+     ],
+     "template": "general",
+     "ticker": "TUPRS",
+     "unit": "milyar TL (_bn_try), yüzde (_pct)"
+    },
+    "sources": [
+     {
+      "dataset": "kap",
+      "key": "2023_4/TUPRS_1254613_2023_4.xls",
+      "manifest_sha256": "23a54ca9f926c7a7b006d9c68d5f8a8ff0b340b8910b15e06b77877b7d067641"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_1/TUPRS_1289777_2024_1.xls",
+      "manifest_sha256": "6f23a83deca9ed629893146ea0dcb44cdc64d28868b063371ffe130c18d68a71"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_2/TUPRS_1321133_2024_2.xls",
+      "manifest_sha256": "31bd410c09a7aae85dc8bf75a2b4bc45fa108fd9e7134ddecf0374af477a78e1"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_3/TUPRS_1353828_2024_3.xls",
+      "manifest_sha256": "6ca63084d779aa550fd1519c1a9d9eb507616a28a7fb64fd3feb4a2d1694a43a"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_4/TUPRS_1393446_2024_4.xls",
+      "manifest_sha256": "9dc23cf1186c03f92ffcc8604bf087f1402002399c7e16d4e378deab507b5be9"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_1/TUPRS_1431089_2025_1.xls",
+      "manifest_sha256": "05ad7de51f491282d44c361faa14d1445b320dfe9f7b438c87e572ce6b2ffc74"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_2/TUPRS_1467923_2025_2.xls",
+      "manifest_sha256": "cee66e8fade875c1c6e13a9fb00db18e05572546d13e5d6e06c927df3c520051"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_3/TUPRS_1510162_2025_3.xls",
+      "manifest_sha256": "21d89a5da5d1f4fcceef6ec693b613e2e6a1ada23d4d8732cb7342d166cc0284"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_4/TUPRS_1554106_2025_4.xls",
+      "manifest_sha256": "bc4b199160635420d254d43b23b5370a8542b640ee8167e80553145d5e9f9693"
+     },
+     {
+      "dataset": "kap",
+      "key": "2026_1/TUPRS_1602029_2026_1.xls",
+      "manifest_sha256": "5fa29422412f33ae5a9d37955432457aadcbf74d214e896943833cb0dea924a1"
+     },
+     {
+      "dataset": "kap",
+      "key": "2026_2/TUPRS_1643116_2026_2.xls",
+      "manifest_sha256": "ed981209aaf9e93db13dc7ed9ca8818814af07bd1e2b152632ec2f6aad121c26"
+     }
+    ],
+    "tool": "get_fundamental_metrics",
+    "version": "1.0",
+    "warnings": [
+     {
+      "code": "NET_CASH",
+      "message_en": "Negative net debt is a net cash position, not low leverage.",
+      "message_tr": "Negatif net borç ve net borç/FAVÖK net nakit pozisyonudur, düşük borçluluk gibi yorumlanmamalı. Net nakit dönemler: 2023_4, 2024_1, 2024_2, 2024_3, 2024_4, 2025_1, 2025_2, 2025_3, 2025_4, 2026_1, 2026_2."
+     }
+    ]
+   }
+  },
+  {
+   "source": "model",
+   "state": "RUN_BACKTEST",
+   "tool": "calculate_fundamental_change",
+   "arguments": {
+    "ticker": "TUPRS",
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "improvement": "net_debt_to_ebitda",
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "ticker": "TUPRS",
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "improvement": "net_debt_to_ebitda"
+   },
+   "date_range": {
+    "start": "2024-01-01",
+    "end": "2026-09-10",
+    "as_of": "2026-09-10"
+   },
+   "eid": "E3",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T12:48:31.786+00:00",
+   "finished_at": "2026-11-30T12:48:31.999+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-09-10",
+     "start": "2024-03-05"
+    },
+    "gate": "PASS_WITH_WARNINGS",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 33,
+    "params": {
+     "as_of": "2026-09-10",
+     "end": "2026-09-10",
+     "horizons": [
+      1,
+      5,
+      20
+     ],
+     "improvement": "net_debt_to_ebitda",
+     "sector_benchmark": "XU100",
+     "start": "2024-01-01",
+     "ticker": "TUPRS"
+    },
+    "result": {
+     "abnormal_definition": "piyasaya göre düzeltilmiş getiri (basit fark, beta yok)",
+     "comparison_note": "Grup benchmark'ı XU100; sektör karşılaştırması grup medyanıdır.",
+     "events": [
+      {
+       "announced": "2024-03-05",
+       "horizons": {
+        "1": {
+         "complete": true,
+         "end_date": "2024-03-05",
+         "market_pct": -0.53,
+         "peers_median_pct": -1.31,
+         "peers_pp": 3.6,
+         "return_pct": 2.29,
+         "xu100_pp": 2.82
+        },
+        "20": {
+         "complete": true,
+         "end_date": "2024-04-01",
+         "market_pct": 2.8,
+         "peers_median_pct": -17.16,
+         "peers_pp": 27.76,
+         "return_pct": 10.59,
+         "xu100_pp": 7.79
+        },
+        "5": {
+         "complete": true,
+         "end_date": "2024-03-11",
+         "market_pct": 2.52,
+         "peers_median_pct": 6.1,
+         "peers_pp": -2.44,
+         "return_pct": 3.66,
+         "xu100_pp": 1.14
+        }
+       },
+       "improvement": {
+        "basis": "same_period_prior_year_report",
+        "change": null,
+        "current": -0.7779,
+        "improved": null,
+        "prior": null,
+        "prior_period": "2022_4"
+       },
+       "period": "2023_4"
+      },
+      {
+       "announced": "2024-05-23",
+       "horizons": {
+        "1": {
+         "complete": true,
+         "end_date": "2024-05-23",
+         "market_pct": -0.98,
+         "peers_median_pct": -0.65,
+         "peers_pp": -0.68,
+         "return_pct": -1.33,
+         "xu100_pp": -0.35
+        },
+        "20": {
+         "complete": true,
+         "end_date": "2024-06-24",
+         "market_pct": -1.21,
+         "peers_median_pct": 0.76,
+         "peers_pp": -12.72,
+         "return_pct": -11.95,
+         "xu100_pp": -10.75
+        },
+        "5": {
+         "complete": true,
+         "end_date": "2024-05-29",
+         "market_pct": -3.85,
+         "peers_median_pct": -4.6,
+         "peers_pp": -0.06,
+         "return_pct": -4.67,
+         "xu100_pp": -0.81
+        }
+       },
+       "improvement": {
+        "basis": "same_period_prior_year_report",
+        "change": null,
+        "current": -0.6089,
+        "improved": null,
+        "prior": null,
+        "prior_period": "2023_1"
+       },
+       "period": "2024_1"
+      },
+      {
+       "announced": "2024-08-06",
+       "horizons": {
+        "1": {
+         "complete": true,
+         "end_date": "2024-08-06",
+         "market_pct": -0.12,
+         "peers_median_pct": -0.9,
+         "peers_pp": 3.69,
+         "return_pct": 2.8,
+         "xu100_pp": 2.92
+        },
+        "20": {
+         "complete": true,
+         "end_date": "2024-09-03",
+         "market_pct": 1.3,
+         "peers_median_pct": 5.87,
+         "peers_pp": 2.85,
+         "return_pct": 8.72,
+         "xu100_pp": 7.42
+        },
+        "5": {
+         "complete": true,
+         "end_date": "2024-08-12",
+         "market_pct": -0.65,
+         "peers_median_pct": 1.11,
+         "peers_pp": 4.16,
+         "return_pct": 5.27,
+         "xu100_pp": 5.93
+        }
+       },
+       "improvement": {
+        "basis": "same_period_prior_year_report",
+        "change": null,
+        "current": -0.6643,
+        "improved": null,
+        "prior": null,
+        "prior_period": "2023_2"
+       },
+       "period": "2024_2"
+      },
+      {
+       "announced": "2024-11-06",
+       "horizons": {
+        "1": {
+         "complete": true,
+         "end_date": "2024-11-06",
+         "market_pct": 2.83,
+         "peers_median_pct": 1.08,
+         "peers_pp": 1.25,
+         "return_pct": 2.34,
+         "xu100_pp": -0.49
+        },
+        "20": {
+         "complete": true,
+         "end_date": "2024-12-03",
+         "market_pct": 14.02,
+         "peers_median_pct": 14.91,
+         "peers_pp": -9.52,
+         "return_pct": 5.39,
+         "xu100_pp": -8.64
+        },
+        "5": {
+         "complete": true,
+         "end_date": "2024-11-12",
+         "market_pct": 7.06,
+         "peers_median_pct": 2.24,
+         "peers_pp": -0.18,
+         "return_pct": 2.06,
+         "xu100_pp": -5.0
+        }
+       },
+       "improvement": {
+        "basis": "same_period_prior_year_report",
+        "change": null,
+        "current": -0.9381,
+        "improved": null,
+        "prior": null,
+        "prior_period": "2023_3"
+       },
+       "period": "2024_3"
+      },
+      {
+       "announced": "2025-02-18",
+       "horizons": {
+        "1": {
+         "complete": true,
+         "end_date": "2025-02-18",
+         "market_pct": 0.82,
+         "peers_median_pct": -0.47,
+         "peers_pp": -2.0,
+         "return_pct": -2.47,
+         "xu100_pp": -3.29
+        },
+        "20": {
+         "complete": true,
+         "end_date": "2025-03-17",
+         "market_pct": 10.43,
+         "peers_median_pct": 14.9,
+         "peers_pp": -5.38,
+         "return_pct": 9.52,
+         "xu100_pp": -0.91
+        },
+        "5": {
+         "complete": true,
+         "end_date": "2025-02-24",
+         "market_pct": -2.66,
+         "peers_median_pct": -0.18,
+         "peers_pp": -5.36,
+         "return_pct": -5.55,
+         "xu100_pp": -2.89
+        }
+       },
+       "improvement": {
+        "basis": "same_period_prior_year_report",
+        "change": -0.4255,
+        "current": -1.2034,
+        "improved": true,
+        "prior": -0.7779,
+        "prior_period": "2023_4"
+       },
+       "period": "2024_4"
+      },
+      {
+       "announced": "2025-04-30",
+       "horizons": {
+        "1": {
+         "complete": true,
+         "end_date": "2025-04-30",
+         "market_pct": -1.59,
+         "peers_median_pct": -2.48,
+         "peers_pp": 2.16,
+         "return_pct": -0.32,
+         "xu100_pp": 1.27
+        },
+        "20": {
+         "complete": true,
+         "end_date": "2025-05-29",
+         "market_pct": -0.59,
+         "peers_median_pct": -7.76,
+         "peers_pp": 8.48,
+         "return_pct": 0.72,
+         "xu100_pp": 1.31
+        },
+        "5": {
+         "complete": true,
+         "end_date": "2025-05-07",
+         "market_pct": -1.63,
+         "peers_median_pct": -5.93,
+         "peers_pp": -0.07,
+         "return_pct": -6.0,
+         "xu100_pp": -4.37
+        }
+       },
+       "improvement": {
+        "basis": "same_period_prior_year_report",
+        "change": 0.0793,
+        "current": -0.5296,
+        "improved": false,
+        "prior": -0.6089,
+        "prior_period": "2024_1"
+       },
+       "period": "2025_1"
+      },
+      {
+       "announced": "2025-07-30",
+       "horizons": {
+        "1": {
+         "complete": true,
+         "end_date": "2025-07-30",
+         "market_pct": 1.26,
+         "peers_median_pct": 0.88,
+         "peers_pp": 0.59,
+         "return_pct": 1.48,
+         "xu100_pp": 0.22
+        },
+        "20": {
+         "complete": true,
+         "end_date": "2025-08-26",
+         "market_pct": 9.94,
+         "peers_median_pct": 27.32,
+         "peers_pp": -21.78,
+         "return_pct": 5.54,
+         "xu100_pp": -4.41
+        },
+        "5": {
+         "complete": true,
+         "end_date": "2025-08-05",
+         "market_pct": 3.46,
+         "peers_median_pct": 3.78,
+         "peers_pp": -1.87,
+         "return_pct": 1.91,
+         "xu100_pp": -1.55
+        }
+       },
+       "improvement": {
+        "basis": "same_period_prior_year_report",
+        "change": -0.3817,
+        "current": -1.046,
+        "improved": true,
+        "prior": -0.6643,
+        "prior_period": "2024_2"
+       },
+       "period": "2025_2"
+      },
+      {
+       "announced": "2025-11-03",
+       "horizons": {
+        "1": {
+         "complete": true,
+         "end_date": "2025-11-03",
+         "market_pct": 0.81,
+         "peers_median_pct": 1.63,
+         "peers_pp": -1.07,
+         "return_pct": 0.56,
+         "xu100_pp": -0.25
+        },
+        "20": {
+         "complete": true,
+         "end_date": "2025-11-28",
+         "market_pct": -0.66,
+         "peers_median_pct": -1.18,
+         "peers_pp": -0.23,
+         "return_pct": -1.42,
+         "xu100_pp": -0.75
+        },
+        "5": {
+         "complete": true,
+         "end_date": "2025-11-07",
+         "market_pct": -0.43,
+         "peers_median_pct": -4.56,
+         "peers_pp": 4.76,
+         "return_pct": 0.2,
+         "xu100_pp": 0.63
+        }
+       },
+       "improvement": {
+        "basis": "same_period_prior_year_report",
+        "change": -0.5344,
+        "current": -1.4725,
+        "improved": true,
+        "prior": -0.9381,
+        "prior_period": "2024_3"
+       },
+       "period": "2025_3"
+      },
+      {
+       "announced": "2026-02-09",
+       "horizons": {
+        "1": {
+         "complete": true,
+         "end_date": "2026-02-09",
+         "market_pct": 2.34,
+         "peers_median_pct": 4.55,
+         "peers_pp": -5.98,
+         "return_pct": -1.43,
+         "xu100_pp": -3.77
+        },
+        "20": {
+         "complete": true,
+         "end_date": "2026-03-06",
+         "market_pct": -5.39,
+         "peers_median_pct": 0.77,
+         "peers_pp": 14.92,
+         "return_pct": 15.7,
+         "xu100_pp": 21.09
+        },
+        "5": {
+         "complete": true,
+         "end_date": "2026-02-13",
+         "market_pct": 4.87,
+         "peers_median_pct": 8.19,
+         "peers_pp": -8.82,
+         "return_pct": -0.63,
+         "xu100_pp": -5.5
+        }
+       },
+       "improvement": {
+        "basis": "same_period_prior_year_report",
+        "change": 0.1907,
+        "current": -1.0127,
+        "improved": false,
+        "prior": -1.2034,
+        "prior_period": "2024_4"
+       },
+       "period": "2025_4"
+      },
+      {
+       "announced": "2026-05-07",
+       "horizons": {
+        "1": {
+         "complete": true,
+         "end_date": "2026-05-07",
+         "market_pct": 0.82,
+         "peers_median_pct": 2.49,
+         "peers_pp": -6.82,
+         "return_pct": -4.34,
+         "xu100_pp": -5.16
+        },
+        "20": {
+         "complete": true,
+         "end_date": "2026-06-09",
+         "market_pct": -7.88,
+         "peers_median_pct": -17.8,
+         "peers_pp": 2.48,
+         "return_pct": -15.31,
+         "xu100_pp": -7.43
+        },
+        "5": {
+         "complete": true,
+         "end_date": "2026-05-13",
+         "market_pct": -2.14,
+         "peers_median_pct": 1.29,
+         "peers_pp": -8.76,
+         "return_pct": -7.47,
+         "xu100_pp": -5.33
+        }
+       },
+       "improvement": {
+        "basis": "same_period_prior_year_report",
+        "change": -0.5621,
+        "current": -1.0917,
+        "improved": true,
+        "prior": -0.5296,
+        "prior_period": "2025_1"
+       },
+       "period": "2026_1"
+      },
+      {
+       "announced": "2026-08-05",
+       "horizons": {
+        "1": {
+         "complete": true,
+         "end_date": "2026-08-05",
+         "market_pct": 0.11,
+         "peers_median_pct": 3.27,
+         "peers_pp": 1.39,
+         "return_pct": 4.65,
+         "xu100_pp": 4.54
+        },
+        "20": {
+         "complete": true,
+         "end_date": "2026-09-01",
+         "market_pct": 3.95,
+         "peers_median_pct": 4.18,
+         "peers_pp": 34.58,
+         "return_pct": 38.76,
+         "xu100_pp": 34.81
+        },
+        "5": {
+         "complete": true,
+         "end_date": "2026-08-11",
+         "market_pct": 0.12,
+         "peers_median_pct": -5.87,
+         "peers_pp": 21.8,
+         "return_pct": 15.93,
+         "xu100_pp": 15.81
+        }
+       },
+       "improvement": {
+        "basis": "same_period_prior_year_report",
+        "change": -0.1419,
+        "current": -1.1879,
+        "improved": true,
+        "prior": -1.046,
+        "prior_period": "2025_2"
+       },
+       "period": "2026_2"
+      }
+     ],
+     "group": "KIMYA_PETROKIMYA",
+     "improvement_basis": "Geçen yılın aynı dönem raporundaki oran; düşüş iyileşmedir.",
+     "improvement_metric": "net_debt_to_ebitda",
+     "note": "Olay çalışmasıdır, nedensellik değildir. İyileşen çeyreklerden sonra daha iyi getiri görülmesi bilançonun fiyatı artırdığını kanıtlamaz.",
+     "peers": [
+      "PETKM",
+      "SASA",
+      "GUBRF"
+     ],
+     "return_definition": "kapanış[t0+h-1] / kapanış[t0-1] - 1; t0 = available_from",
+     "sector_benchmark": "XU100",
+     "summary": {
+      "1": {
+       "n_improved": 5,
+       "n_not_improved": 2,
+       "peers": {
+        "improved_mean_pp": -1.58,
+        "not_improved_mean_pp": -1.91,
+        "welch_p": 0.9496
+       },
+       "xu100": {
+        "improved_mean_pp": -0.79,
+        "not_improved_mean_pp": -1.25,
+        "welch_p": 0.8919
+       }
+      },
+      "20": {
+       "n_improved": 5,
+       "n_not_improved": 2,
+       "peers": {
+        "improved_mean_pp": 1.93,
+        "not_improved_mean_pp": 11.7,
+        "welch_p": 0.3638
+       },
+       "xu100": {
+        "improved_mean_pp": 4.26,
+        "not_improved_mean_pp": 11.2,
+        "welch_p": 0.6283
+       }
+      },
+      "5": {
+       "n_improved": 5,
+       "n_not_improved": 2,
+       "peers": {
+        "improved_mean_pp": 2.11,
+        "not_improved_mean_pp": -4.44,
+        "welch_p": 0.3988
+       },
+       "xu100": {
+        "improved_mean_pp": 1.33,
+        "not_improved_mean_pp": -4.93,
+        "welch_p": 0.1705
+       }
+      }
+     },
+     "ticker": "TUPRS"
+    },
+    "sources": [
+     {
+      "dataset": "kap",
+      "key": "2023_4/TUPRS_1254613_2023_4.xls",
+      "manifest_sha256": "23a54ca9f926c7a7b006d9c68d5f8a8ff0b340b8910b15e06b77877b7d067641"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_1/TUPRS_1289777_2024_1.xls",
+      "manifest_sha256": "6f23a83deca9ed629893146ea0dcb44cdc64d28868b063371ffe130c18d68a71"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_2/TUPRS_1321133_2024_2.xls",
+      "manifest_sha256": "31bd410c09a7aae85dc8bf75a2b4bc45fa108fd9e7134ddecf0374af477a78e1"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_3/TUPRS_1353828_2024_3.xls",
+      "manifest_sha256": "6ca63084d779aa550fd1519c1a9d9eb507616a28a7fb64fd3feb4a2d1694a43a"
+     },
+     {
+      "dataset": "kap",
+      "key": "2024_4/TUPRS_1393446_2024_4.xls",
+      "manifest_sha256": "9dc23cf1186c03f92ffcc8604bf087f1402002399c7e16d4e378deab507b5be9"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_1/TUPRS_1431089_2025_1.xls",
+      "manifest_sha256": "05ad7de51f491282d44c361faa14d1445b320dfe9f7b438c87e572ce6b2ffc74"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_2/TUPRS_1467923_2025_2.xls",
+      "manifest_sha256": "cee66e8fade875c1c6e13a9fb00db18e05572546d13e5d6e06c927df3c520051"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_3/TUPRS_1510162_2025_3.xls",
+      "manifest_sha256": "21d89a5da5d1f4fcceef6ec693b613e2e6a1ada23d4d8732cb7342d166cc0284"
+     },
+     {
+      "dataset": "kap",
+      "key": "2025_4/TUPRS_1554106_2025_4.xls",
+      "manifest_sha256": "bc4b199160635420d254d43b23b5370a8542b640ee8167e80553145d5e9f9693"
+     },
+     {
+      "dataset": "kap",
+      "key": "2026_1/TUPRS_1602029_2026_1.xls",
+      "manifest_sha256": "5fa29422412f33ae5a9d37955432457aadcbf74d214e896943833cb0dea924a1"
+     },
+     {
+      "dataset": "kap",
+      "key": "2026_2/TUPRS_1643116_2026_2.xls",
+      "manifest_sha256": "ed981209aaf9e93db13dc7ed9ca8818814af07bd1e2b152632ec2f6aad121c26"
+     },
+     {
+      "dataset": "prices",
+      "key": "TUPRS",
+      "manifest_sha256": "0730d0ad250bc25d33bc92b9f1aa61e23e576517957693a133e5818f2b7f2783"
+     },
+     {
+      "dataset": "prices",
+      "key": "XU100",
+      "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+     },
+     {
+      "dataset": "prices",
+      "key": "PETKM",
+      "manifest_sha256": "8a1335ec1f9053cbbff0d92b960c4c7d2346b6e30f76f66d07ca4b7632e37f4d"
+     },
+     {
+      "dataset": "prices",
+      "key": "SASA",
+      "manifest_sha256": "ac5d51c79ca136e9919e73f80ae3a233485709cd4b579079e879efae25a2a15f"
+     },
+     {
+      "dataset": "prices",
+      "key": "GUBRF",
+      "manifest_sha256": "a430da82ad525d9f49b45f76accbb0a9f4276f79efb67a25a2e38711ff01c3d3"
+     }
+    ],
+    "tool": "calculate_fundamental_change",
+    "version": "1.0",
+    "warnings": [
+     {
+      "code": "RETURN_BASIS_MISMATCH",
+      "message_en": "Stock returns include dividends, index returns are price returns (dividends excluded).",
+      "message_tr": "Hisse getirisi temettü dahil, XU100 fiyat endeksi (temettü hariç)."
+     },
+     {
+      "code": "LOW_SAMPLE",
+      "message_en": "Small sample; the comparison and p-value are not reliable.",
+      "message_tr": "İyileşen 5, iyileşmeyen 2 çeyrek var (her grupta en az 20 önerilir), karşılaştırma ve p-değeri güvenilir değil."
+     },
+     {
+      "code": "IMPROVEMENT_UNDEFINED",
+      "message_en": "Improvement could not be computed for some periods; they are excluded from the comparison.",
+      "message_tr": "İyileşme hesaplanamayan dönemler (değer NaN, ör. FAVÖK ≤ 0 veya önceki yıl raporu yok): 2023_4, 2024_1, 2024_2, 2024_3. Bu dönemler karşılaştırmaya girmedi."
+     }
+    ]
+   }
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "INVESTIGATE",
+   "info": [
+    "Sorulan ufuk cevapta yok: 1 gün",
+    "Sorulan ufuk cevapta yok: 5 gün"
+   ]
+  }
+ ],
+ "corrections": [],
+ "risk_gate": {
+  "gate": "PASS_WITH_WARNINGS",
+  "eids": "E1–E3",
+  "labels": {
+   "labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary": "INVESTIGATE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "karar p'si 0,6283 ≥ 0,05",
+    "kenar olumlu değil (isabet ≤ taban vb.)",
+    "LOW_SAMPLE"
+   ]
+  },
+  "required_warnings": [
+   "LOW_SAMPLE"
+  ]
+ },
+ "label": "INVESTIGATE",
+ "final_answer": {
+  "delivered": "Kısa cevap: TUPRS'de iyileşen çeyreklerin fiyat tepkisi karşılaştırıldı; bu bir olay çalışmasıdır, nedensellik kanıtı değildir.\nKanıt:\n- [E2 get_fundamental_metrics] 2026_2 net borç/FAVÖK −1,1879; önceki yıl −1,4725.\n- [E3 calculate_fundamental_change] 20 günde iyileşen 5 çeyrek XU100'e göre ortalama 4,26 puan, iyileşmeyen 2 çeyrek 11,2 puan; Welch p 0,6283.\n- [E3 calculate_fundamental_change] Son açıklama 2026_2 (2026-08-05, KAP tarihi): 20 günde XU100'e göre 34,81 puan.\n- [E3 calculate_fundamental_change] Tamamlanma kontrolü: 2026_2 açıklaması 10.09.2026'da yapıldı; 20 günlük ufuk 10.09.2026'ta bitti, tamamlandı.\nUyarılar: LOW_SAMPLE, IMPROVEMENT_UNDEFINED, NET_CASH, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nEtiket: INVESTIGATE",
+  "delivered_by": "model",
+  "delivered_reason": null,
+  "model_output": "Kısa cevap: TUPRS'de iyileşen çeyreklerin fiyat tepkisi karşılaştırıldı; bu bir olay çalışmasıdır, nedensellik kanıtı değildir.\nKanıt:\n- [E2 get_fundamental_metrics] 2026_2 net borç/FAVÖK −1,1879; önceki yıl −1,4725.\n- [E3 calculate_fundamental_change] 20 günde iyileşen 5 çeyrek XU100'e göre ortalama 4,26 puan, iyileşmeyen 2 çeyrek 11,2 puan; Welch p 0,6283.\n- [E3 calculate_fundamental_change] Son açıklama 2026_2 (2026-08-05, KAP tarihi): 20 günde XU100'e göre 34,81 puan.\n- [E3 calculate_fundamental_change] Tamamlanma kontrolü: 2026_2 açıklaması 10.09.2026'da yapıldı; 20 günlük ufuk 10.09.2026'ta bitti, tamamlandı.\nUyarılar: LOW_SAMPLE, IMPROVEMENT_UNDEFINED, NET_CASH, RETURN_BASIS_MISMATCH; gate PASS_WITH_WARNINGS\nEtiket: INVESTIGATE",
+  "harness_notes": []
+ },
+ "human_review": "PENDING",
+ "data_manifests": [
+  {
+   "dataset": "kap",
+   "key": "2023_4/TUPRS_1254613_2023_4.xls",
+   "manifest_sha256": "23a54ca9f926c7a7b006d9c68d5f8a8ff0b340b8910b15e06b77877b7d067641"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_1/TUPRS_1289777_2024_1.xls",
+   "manifest_sha256": "6f23a83deca9ed629893146ea0dcb44cdc64d28868b063371ffe130c18d68a71"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_2/TUPRS_1321133_2024_2.xls",
+   "manifest_sha256": "31bd410c09a7aae85dc8bf75a2b4bc45fa108fd9e7134ddecf0374af477a78e1"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_3/TUPRS_1353828_2024_3.xls",
+   "manifest_sha256": "6ca63084d779aa550fd1519c1a9d9eb507616a28a7fb64fd3feb4a2d1694a43a"
+  },
+  {
+   "dataset": "kap",
+   "key": "2024_4/TUPRS_1393446_2024_4.xls",
+   "manifest_sha256": "9dc23cf1186c03f92ffcc8604bf087f1402002399c7e16d4e378deab507b5be9"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_1/TUPRS_1431089_2025_1.xls",
+   "manifest_sha256": "05ad7de51f491282d44c361faa14d1445b320dfe9f7b438c87e572ce6b2ffc74"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_2/TUPRS_1467923_2025_2.xls",
+   "manifest_sha256": "cee66e8fade875c1c6e13a9fb00db18e05572546d13e5d6e06c927df3c520051"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_3/TUPRS_1510162_2025_3.xls",
+   "manifest_sha256": "21d89a5da5d1f4fcceef6ec693b613e2e6a1ada23d4d8732cb7342d166cc0284"
+  },
+  {
+   "dataset": "kap",
+   "key": "2025_4/TUPRS_1554106_2025_4.xls",
+   "manifest_sha256": "bc4b199160635420d254d43b23b5370a8542b640ee8167e80553145d5e9f9693"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_1/TUPRS_1602029_2026_1.xls",
+   "manifest_sha256": "5fa29422412f33ae5a9d37955432457aadcbf74d214e896943833cb0dea924a1"
+  },
+  {
+   "dataset": "kap",
+   "key": "2026_2/TUPRS_1643116_2026_2.xls",
+   "manifest_sha256": "ed981209aaf9e93db13dc7ed9ca8818814af07bd1e2b152632ec2f6aad121c26"
+  },
+  {
+   "dataset": "macro",
+   "key": "cpi_2003",
+   "manifest_sha256": "4135acce4725d8d1c6fc9aa68558fd4fd2535a6efbd5d7289a156876b6d7db9f"
+  },
+  {
+   "dataset": "macro",
+   "key": "cpi_2025",
+   "manifest_sha256": "b79823f188366578d070a7467e9b8443d279b7a857d36767495c9e8c3aa52d0f"
+  },
+  {
+   "dataset": "macro",
+   "key": "eurtry",
+   "manifest_sha256": "5367a016eaa09207289654b2bf7bdddaaf6fa0985a682f66d80bdd1d48e4d351"
+  },
+  {
+   "dataset": "macro",
+   "key": "fed_lower",
+   "manifest_sha256": "9783060d20c1ae0a64d093f5145e14663246ca0b1a265edbddba20714613f529"
+  },
+  {
+   "dataset": "macro",
+   "key": "fed_upper",
+   "manifest_sha256": "b5c5716963fa23ebeddbdb01fd848f764ddf8e4810c76c52b0c83541685612e7"
+  },
+  {
+   "dataset": "macro",
+   "key": "usdtry",
+   "manifest_sha256": "f74b26fe05fc74fcfd940ba531ffde904eb05073711cff4ebfab3cf71f3d334f"
+  },
+  {
+   "dataset": "prices",
+   "key": "GUBRF",
+   "manifest_sha256": "a430da82ad525d9f49b45f76accbb0a9f4276f79efb67a25a2e38711ff01c3d3"
+  },
+  {
+   "dataset": "prices",
+   "key": "PETKM",
+   "manifest_sha256": "8a1335ec1f9053cbbff0d92b960c4c7d2346b6e30f76f66d07ca4b7632e37f4d"
+  },
+  {
+   "dataset": "prices",
+   "key": "SASA",
+   "manifest_sha256": "ac5d51c79ca136e9919e73f80ae3a233485709cd4b579079e879efae25a2a15f"
+  },
+  {
+   "dataset": "prices",
+   "key": "TUPRS",
+   "manifest_sha256": "0730d0ad250bc25d33bc92b9f1aa61e23e576517957693a133e5818f2b7f2783"
+  },
+  {
+   "dataset": "prices",
+   "key": "XU100",
+   "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+  }
+ ],
+ "data_fingerprint": "3cad6b8d8b75050939b7735b1d12516d37450e5850d497dd4c9fab20abaffe00"
+}
