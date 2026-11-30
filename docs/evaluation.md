@@ -680,3 +680,26 @@ Değerler D, TR + EN; bist-ft aynı harness ile yeniden ölçüldü (esas değer
   weekday_effect + ENTITY_MISMATCH + REPEATED → şablon; doğru araç 20/20 → 18/20).
 
 Karar (docs/finetune_v2_design.md §7: "Tutmazsa bist-ft + (b) ile devam; bist-ft2 deney") kullanıcıda.
+
+**Kullanıcı kararı (2026-11-30):** sonuçlar kabul edildi; bist-ft2 ilk ölçümde kabul ölçütlerini
+geçemedi ve yukarıdaki tablo olduğu gibi kalır. Varsayılan model şimdilik bist-ft; yeniden eğitim yok.
+
+## Model seçim kuralı (harness düzeltmesi sonrası)
+
+İlk ölçümde bist-ft2 kabul ölçütlerini geçemedi. Harness düzeltmesinden sonra canlı test modeli
+şöyle seçilir: (1) K1–K9 non-inferiority (aynı toleranslar), (2) bunu sağlayan modeller arasında
+param_set_v3'te E1 daha yüksek olan. E1b, E4, E4b eşikleri hedef olarak raporlanır, seçimde
+kullanılmaz. Bu kural ilk sonuçlardan sonra, düzeltme sonrası sonuçlardan önce yazıldı.
+
+- Ölçüm planı (kullanıcı, 2026-11-30): iki model aynı harness sürümüyle, D, 2 tekrar: 7.2 (hocanın
+  soruları), 7.4 (ayrılmış test, test_v2), **param_set_v3 (birincil)**, param_set_v2 (ikincil; harness
+  düzeltmesi Q03, Q04, Q05, Q20 hatalarına bakılarak yapıldığı için artık bağımsız değil).
+- `eval/param_set_v3.jsonl` (20 soru, R01–R20) kullanıcının listesidir; beklenti metni (`spec`,
+  `expected`) değiştirilmedi, araç eşlemesi ayrı alanda (`tool_mapping`, `mapping_note`). Set harness
+  düzeltmesinden önce commit'lendi; düzeltme geliştirilirken soruları router'a/harness'e verilmez.
+- Sızıntı ve örtüşme denetimi (glob tabanlı testler seti kendiliğinden kapsar): birebir aynı soru
+  yok. 8-gram örtüşme yalnız **R12**, bist-ft2 verisi ve öğretmen şablonlarıyla (`templates_v2`
+  sektör kalıbı: "… işlem gününde grubun en gerisinde kalan hisse hangisi"); bist-ft verisi ve v1
+  şablonlarıyla örtüşme yok. Set değiştirilmedi; testlerde eğitim sonrası yazılmış set olarak kayıtlı
+  (`tests/test_finetune_data.py` boş küme, `test_finetune_data_v2.py` ve `test_teacher_v2.py` tam
+  olarak {R12}). Sonuç tablosunda R12 bist-ft2 lehine örtüşmeli soru olarak işaretlenir.

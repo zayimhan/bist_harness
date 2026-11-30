@@ -55,10 +55,27 @@ def _grams(text: str, n: int = 8) -> set[tuple[str, ...]]:
     return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
 
 
+# bist-ft2 eğitiminden sonra yazılan setler -> bilinen örtüşme (2026-11-30: param_set_v3 R12, 8-gram
+# "işlem gününde grubun en gerisinde kalan hisse hangisi"; set değiştirilmedi, rapora yazılır).
+POST_TRAINING_SETS = {"param_set_v3.jsonl": {"R12"}}
+
+
+@has_data
+def test_post_training_sets_known_overlap():
+    data = [r for name in ("train", "val", "test") for r in _rows(name)]
+    questions = {r["question"].strip().lower() for r in data}
+    grams = set().union(*(_grams(r["question"]) for r in data))
+    for name, known in POST_TRAINING_SETS.items():
+        rows = [json.loads(x) for x in (ROOT / "eval" / name).read_text("utf-8").splitlines()]
+        assert not any(r["question"].strip().lower() in questions for r in rows), name
+        assert {r["id"] for r in rows if _grams(r["question"]) & grams} == known, name
+
+
 @has_data
 def test_questions_do_not_overlap_evaluation_sets():
     paths = [p for p in ROOT.glob("eval/questions/*.jsonl") if not p.name.startswith("test_")]
-    paths += list(ROOT.glob("eval/router_set_*.jsonl")) + list(ROOT.glob("eval/param_set_*.jsonl"))
+    paths += list(ROOT.glob("eval/router_set_*.jsonl"))
+    paths += [p for p in ROOT.glob("eval/param_set_*.jsonl") if p.name not in POST_TRAINING_SETS]
     paths += [ROOT / "eval" / "scan_set_v1.jsonl"]
     evaluation = [json.loads(line)["question"] for path in paths
                   for line in path.read_text("utf-8").splitlines() if line]  # fmt: skip

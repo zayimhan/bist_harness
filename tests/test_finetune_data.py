@@ -136,7 +136,8 @@ def test_file_rows_render_to_stored_token_counts():
 # set mevcut veriden sonra yazıldı). param_set_v2 (2026-11-28, bist-ft2 kabul ölçümü) de
 # denetlenir; v2 Q14 ("over the last 20 trading days, and did", genel ifade) bist-ft verisiyle
 # örtüşüyor, set veriden sonra yazıldı. Yeni veri (bist-ft2) bu kümeleri büyütemez.
-PARAM_SET_KNOWN_OVERLAP = {"param_set_v1.jsonl": {"P14"}, "param_set_v2.jsonl": {"Q14"}}
+PARAM_SET_KNOWN_OVERLAP = {"param_set_v1.jsonl": {"P14"}, "param_set_v2.jsonl": {"Q14"},
+                           "param_set_v3.jsonl": set()}  # fmt: skip
 
 
 def _grams8(text: str) -> set[tuple[str, ...]]:

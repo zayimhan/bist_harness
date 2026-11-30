@@ -144,7 +144,8 @@ def test_v2_templates_do_not_overlap_evaluation_questions():
     """Değerlendirme setleri (router setleri, param_set_v1/v2, tarama seti, hocanın soruları)
     ile aynı soru ya da 8-gram örtüşmesi yok."""
     paths = [p for p in ROOT.glob("eval/questions/*.jsonl") if not p.name.startswith("test_")]
-    paths += list(ROOT.glob("eval/router_set_*.jsonl")) + list(ROOT.glob("eval/param_set_*.jsonl"))
+    paths += list(ROOT.glob("eval/router_set_*.jsonl"))
+    paths += [p for p in ROOT.glob("eval/param_set_*.jsonl") if p.name not in POST_TRAINING_SETS]
     paths += [ROOT / "eval" / "scan_set_v1.jsonl"]
     evaluation = [json.loads(line)["question"] for path in paths
                   for line in path.read_text("utf-8").splitlines() if line]  # fmt: skip
@@ -155,3 +156,16 @@ def test_v2_templates_do_not_overlap_evaluation_questions():
         if q.strip().lower() in eval_set or _grams(q) & eval_grams:
             hits.append((q, sorted(_grams(q) & eval_grams)[:1]))
     assert hits == [], hits[:5]
+
+
+# bist-ft2 eğitiminden sonra yazılan setler: kalıplarla bilinen örtüşme (docs/evaluation.md).
+POST_TRAINING_SETS = {"param_set_v3.jsonl": {"R12"}}
+
+
+def test_v2_templates_known_overlap_with_post_training_sets():
+    template_grams = set().union(*(_grams(q) for q in _v2_questions()))
+    templates = {q.strip().lower() for q in _v2_questions()}
+    for name, known in POST_TRAINING_SETS.items():
+        rows = [json.loads(x) for x in (ROOT / "eval" / name).read_text("utf-8").splitlines()]
+        assert not any(r["question"].strip().lower() in templates for r in rows), name
+        assert {r["id"] for r in rows if _grams(r["question"]) & template_grams} == known, name
