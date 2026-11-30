@@ -760,3 +760,65 @@ başına `[Harness şablonu: model çıktısı değildir]`, not satırlarına `[
 değildir]` yazar. İz kaydı için ayrıca: `model_options` (Ollama seçenekleri: araç turları ve cevap
 turu, `OllamaModel.run_options`) ve her turun `started_at` zaman damgası (`turns`). Koşu ve araç çağrısı zamanları (2026-11-30, duyuru: zaman damgaları): sonuçta `_timing` (altın konuşmaların dışında, saat değeri deterministik değil), günlükte `timing`: koşunun `started_at`/`finished_at`'i ve her zarfın (eid) çalıştırma başlangıç/bitişi; iz kaydında `timing` ve `tool_calls[].started_at/finished_at`. Eski günlükler
 (`delivered_by` = harness_template / validator_fallback / cancelled, alan yok) okunurken korunur.
+
+## Harness düzeltmesi H1–H3: örüntü ve kur çıkarımı, geçersiz örüntüde düzeltme turu (2026-11-30, kullanıcı kararı; kod öncesi)
+
+Kaynak: bist-ft2 param_set_v2 koşusu (`eval/results/2026-11-29_param_v2_ft2`) Q03, Q04, Q05, Q20
+hataları. **param_set_v3 geliştirmede kullanılmaz** (sorular router'a/harness'e verilmez; set bu
+kurallardan önce commit'lendi). Not: param_set_v3'ün metni kullanıcının mesajında bana ulaştı; o
+yüzden yeni sözcük kuralları yalnız (1) bu dört sorudan, (2) kullanıcının saydığı biçimlerden
+("hafta başı/sonu N gün", gün aralığı + yön dizileri, sonraki gün sayısı m, Euro/TL, EUR/TL, EUR/TRY,
+avro) ve (3) önceden var olan sözcük dağarcığından (öğretmen şablonları `templates_v2`, router)
+alınır; v3'e özgü kalıp eklenmez. Kurallar soruya değil sözcük sınıflarına bağlıdır.
+
+Teşhis (günlüklerden):
+
+| Soru | Çıkarım (Sorudan satırı) | Model | Sonuç |
+|---|---|---|---|
+| Q03 "hafta başı üç gün yükseliş, perşembe ve cuma düşüş" | örüntü yok ("hafta başı N gün" tanınmıyor) | `weekday_effect {days:[3]}` → INVALID_PARAMS, sonra `weekday_effect` | yanlış örüntü çalıştı |
+| Q04 "rises on Monday … give it back on Tuesday" | örüntü yok ("give it back" yön sözcüğü değil) | `weekday_effect {day:"Mon"}` → INVALID_PARAMS, aynı argüman | REPEATED → şablon |
+| Q05 "iki gün üst üste düştüğünde ertesi gün" | `streak_reversal n=2`, m yok ("ertesi gün" yalnız yükseliş serisi dalında) | m'siz (araç varsayılanı 2) | m yanlış |
+| Q20 "Euro/TL yükseliyor" | **Kur: eurtry çıkarıldı** (satır vardı) | fx vermedi → ENTITY_MISMATCH, aynı argüman | REPEATED → ANALYSIS_UNSAFE |
+
+Q20'de çıkarım doğruydu (önceki özetteki "Euro/TL çıkarılamıyor" yanlıştı); hata modelin "Kur"
+satırını argümana koymaması. H2 yazım çeşitlerini genişletir ama Q20'nin kendisini düzeltmez.
+
+**H1. Örüntü çıkarımı (`harness/params.py`).**
+- **Hafta başı/sonu N gün:** "hafta başı N gün", "haftanın ilk N günü" → ilk N gün (Pzt'den);
+  "hafta sonu N gün", "haftanın son N günü" → son N gün (Cum'a kadar); EN "first N days of the week",
+  "last N days of the week". N 1–4 (bir–dört / one–four; "hafta sonu" sayısız ise hafta sonu tatili
+  anlamına gelebilir, gün grubu sayılmaz).
+- **Gün aralığı + yön dizileri:** gün adları, aralıklar ("Pazartesi–Çarşamba", "Monday to
+  Wednesday") ve yukarıdaki bloklar yön sözcükleriyle eşleşir (mevcut en yakın grup kuralı). Yön
+  sözcüğü sınıfı genişler: geri ver-, geri çekil-, "give (it/them/gains) back", "pull back" → D
+  (öğretmen şablonlarındaki "kazancı geri veriyor", "geri çekilme" ve Q04'ten). Bağlaçla ayrılmış atama: yön sözcüğü ile gün grubu arasındaki metinde bağlaç ya da
+  noktalama varsa (and, but, then, while, ve, ama, sonra, ardından, virgül, noktalı virgül) o atama
+  ancak başka aday yoksa geçerli olur ("rise in the first three days of the week and fall in the
+  last two days": "fall" ilk gruba değil ikinciye). Yön alamayan grup
+  varsa örüntü çıkarılmaz (tutucu ilke değişmez).
+- **Sonraki gün sayısı m (seri):** düşüş ve yükseliş serisinde aynı kural: "sonraki / izleyen /
+  takip eden M gün", "next / following M (trading) days" → M; "ertesi gün", "bir sonraki gün", "next
+  day", "following day", sıra sözcüğü ("üçüncü gün") → 1. Önce seri ifadesinden sonra, yoksa sorunun
+  tamamında aranır (pencere ve tutma ifadeleri hariç kuralı aynı).
+
+**H2. Kur yazımları (`router.FX_EUR`, `FX_USD`; router `MACRO` sinyali ve `fx_of` aynı deseni
+kullanır).** EUR: euro, avro (Türkçe ekleriyle: avronun, avroya), EUR/TL, EUR/TRY, EUR-TRY, EURTRY,
+EUR TL, €. USD: dolar, dollar, USD/TL, USD/TRY, USD-TRY, USDTRY, $ yalnız kur bağlamında değil
+(tutar olabilir) → eklenmez. "European", "Europe" EUR sayılmaz.
+
+**H3. Sorudan örüntü yokken geçersiz örüntü: açık düzeltme turu.** Koşul: durumun aracı
+`test_weekday_pattern`, sorudan örüntü çıkarılmamış (`expected["pattern"]` yok, dolayısıyla
+ENTITY_MISMATCH denetlenemez) ve araç zarfı INVALID_PARAMS hatası `pattern` alanında. Bu durumda
+tekrar mesajı genel "hata mesajındaki düzeltmeyle" satırının yerine açık düzeltme satırı taşır:
+geçersiz alan (zarftaki hata metni) ve şemadaki geçerli biçimler, yer tutucularla (somut değer
+yok; şemadan örnek kaldırma kararı korunur):
+`weekday_effect` (alan yok; tüm günler raporlanır, soru tek gün sorsa da) | `week_sequence` signs
+(Pzt..Cum 5 harf U/D/A), condition_days (1–4) | `streak_reversal` n, m, direction (down/up) |
+`large_move_reversal` threshold_pct, horizons. Tekrar hakkı 1 (değişmedi); ikinci çağrı da geçersiz
+ya da aynıysa durum başarısız olur ve A2 deterministik şablonu gider (mevcut yol). Örüntü
+çıkarılmışsa (Sorudan satırı dolu) davranış değişmez (ENTITY_MISMATCH somut değeri verir).
+
+**Doğrulama:** çıkarım birim testleri yalnız param_set_v2 Q03/Q04/Q05/Q20 ve kural başına sentetik
+cümlelerle (v3 cümlesi kullanılmaz); FT verisi SHA'ları (bist-ft `ft_cmp`, data_v2 `cmp`) ve altın
+konuşmalar aynı kalmalı, değişirse durulur ve kullanıcıya sorulur. Önceki router/param setlerinde
+çıkarım ham raporlanır (`run_params_eval`); gerileme varsa bildirilir.
