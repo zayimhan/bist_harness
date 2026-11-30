@@ -795,3 +795,9 @@ Koşular `eval/results/2026-11-30_ft_h4` (7.2), `test_ft_h4` (7.4, 2 tekrar), `p
   güncel harness'le yeniden kurar ve donmuş dosyayla bayt eşitliği yerine aynı satır sayısı ve
   kimliklerini şart koşar; farklı satırlar `rebuilt.json`'a ve rapor başlığına yazılır. Seçenek
   verilmezse eski davranış (birebir eşitlik) değişmez; donmuş data_v2 dosyaları değişmez.
+- **K7 (2026-11-30, `step_v2_ft_h4`, `--rebuilt`):** bist-ft anahtar argüman (normalize) 76/96,
+  cevapta doğrulayıcı 55/56; 375f7b1 ile birebir aynı → geçti. Koşu bilgisayarın kapanması ve GPU
+  sürücüsü çökmesiyle (nvidia-smi "GPU is lost") iki kez kesildi; Ollama zaman aşımına düşen 5 kayıt
+  (model çıktısı değil) silinip `--resume` ile tamamlandı. **H4 kalır.**
+- H4 seçimden sonra eklendi ve yalnız seçilen modelle (bist-ft) ölçüldü; bist-ft2 H4 ile ölçülmedi,
+  seçim önceden kayıtlı kuralla o anki harness sürümüyle yapıldı.
