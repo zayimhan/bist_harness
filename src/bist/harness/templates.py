@@ -240,6 +240,36 @@ def failure_answer(
     return "\n".join(lines)
 
 
+def rejected_answer(calls: list[dict], gate: dict, validation: dict, unsupported: list[str],
+                    lang: str = "tr") -> str:  # fmt: skip
+    """Doğrulayıcının reddettiği cevap yerine (sert ihlal ya da desteksiz sayı): yalnız çalışan
+    araçlar, gate ve uyarılar. İhlalin içeriği (desteksiz sayı, analiz sonrası tarih, yasak
+    ifade) tekrar edilmez; yalnız türü ve sayısı."""
+    en = lang == "en"
+    short, head, warnings, label = fm.WORDS[lang].sections
+    text = ("The model answer could not be verified and was not delivered; below is only the "
+            "tool output summary, left to human review." if en else
+            "Model cevabı doğrulanamadı ve teslim edilmedi; aşağıdakiler yalnız araç çıktısının "
+            "özetidir, insan incelemesine bırakıldı.")  # fmt: skip
+    lines = [f"{short} {text}", head]
+    ran = [f"[{c['eid']} {c['name']}]" for c in calls if c.get("eid")]
+    if ran:
+        lines.append(f"- Tools that ran: {', '.join(ran)}; see the envelopes." if en
+                     else f"- Çalışan araçlar: {', '.join(ran)}; ayrıntı zarflarda.")  # fmt: skip
+    kinds = []
+    if unsupported:
+        kinds.append(f"{len(unsupported)} unsupported number(s)" if en
+                     else f"{len(unsupported)} desteksiz sayı")  # fmt: skip
+    if validation.get("hard"):
+        kinds.append(f"{len(validation['hard'])} hard violation(s)" if en
+                     else f"{len(validation['hard'])} sert ihlal")  # fmt: skip
+    lines.append(f"- Validator: {', '.join(kinds)}." if en
+                 else f"- Doğrulayıcı: {', '.join(kinds)}.")  # fmt: skip
+    lines += [f"{warnings} {', '.join(gate['required_warnings']) or '—'}; gate {gate['gate']}",
+              f"{label} {gate['labels']['primary']}"]  # fmt: skip
+    return "\n".join(lines)
+
+
 def unsupported_note(route, unsupported: tuple[str, ...], calls: list[dict], lang: str) -> str:
     """A3: analiz yapıldıysa desteklenmeyen istek için not satırı (Kanıt bölümünün sonuna)."""
     names = UNSUPPORTED_NAMES[lang]

@@ -141,6 +141,33 @@ def test_correction_numbers_do_not_become_allowed():
     first, second = result["validations"]
     assert any("7,7731" in p for p in first["soft"])
     assert any("7,7731" in p for p in second["soft"])  # muaf kalmaz
+    # Dürüstlük (2026-11-30): düzeltmeden sonra hâlâ desteksiz sayı -> teslim edilmez
+    assert result["rejected"] and result["delivered_by"] == "validator_fallback"
+    assert "7,7731" not in result["delivered"] and "Çalışan araçlar: [E2" in result["delivered"]
+    assert "1 desteksiz sayı" in result["delivered"] and result["human_review"] == "REQUIRED"
+
+
+@needs_data
+def test_unsupported_number_never_delivered_in_c_setup():
+    """C kurulumunda düzeltme turu yok; desteksiz sayılı cevap doğrudan şablonla değişir."""
+    good = {"ticker": "THYAO", "pattern": {"type": "weekday_effect"}, "in_sample": PERIOD}
+    answer = "Kısa cevap: salı ortalaması %7,7731.\nKanıt:\n- x\nUyarılar: —\nEtiket: WATCH"
+    turns = [Turn(tool="test_weekday_pattern", arguments=good), Turn(text=answer)]
+    result = engine.run(QUESTION, Scripted(turns), "C", "t", "2026-09-10")
+    assert len(result["answers"]) == 1 and result["rejected"]
+    assert "7,7731" not in result["delivered"]
+
+
+@needs_data
+def test_rejected_template_does_not_repeat_violation_content():
+    """Sert ihlal (analiz sonrası tarih) kalan cevap: şablon tarihi tekrar etmez."""
+    good = {"ticker": "THYAO", "pattern": {"type": "weekday_effect"}, "in_sample": PERIOD}
+    answer = "Kısa cevap: 17.09.2026'da tamamlandı.\nKanıt:\n- x\nUyarılar: —\nEtiket: WATCH"
+    turns = [Turn(tool="test_weekday_pattern", arguments=good), Turn(text=answer),
+             Turn(text=answer)]  # fmt: skip
+    result = engine.run(QUESTION, Scripted(turns), "D", "t", "2026-09-10")
+    assert result["rejected"] and "17.09.2026" not in result["delivered"]
+    assert "sert ihlal" in result["delivered"]
 
 
 # --- A1: iptal --------------------------------------------------------------------------------

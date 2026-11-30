@@ -735,3 +735,17 @@ olduğundan (`tools`, `prompt_tokens`, `tokens`) bunlar hariç her örnek eski F
   düşüş ufuklarını yalnız olay ifadesinden **sonra** arıyordu; İngilizcede doğal sıra "over the next
   2 days after 3 consecutive up days" (önce ufuk). Sonrasında bulunmazsa sorunun tamamında aranır
   (pencere ve tutma ifadeleri hariç kuralı aynı).
+
+## Dürüstlük sertleştirmesi (2026-11-30, kullanıcı kararı)
+
+**(a) Desteksiz sayı sert ihlal (teslim kuralı).** Desteksiz sayı (hiçbir zarfta olmayan, soruda
+ve harness mesajlarında da geçmeyen; [DÜZELT] metni izinli değildir) içeren cevap **hiçbir
+kurulumda teslim edilmez**: D'de tek [DÜZELT] turundan sonra hâlâ varsa, C'de (düzeltme turu yok)
+doğrudan. D'de sert ihlal kalan cevap da teslim edilmez (önceki kural). Yerine
+`templates.rejected_answer` gider: yalnız çalışan araçların kimlikleri, gate, zorunlu uyarılar ve
+RISK_GATE'in birincil etiketi; ihlalin içeriği (desteksiz sayı, analiz sonrası tarih, yasak ifade)
+tekrar edilmez, yalnız türü ve sayısı ("1 desteksiz sayı", "1 sert ihlal"). Önceki şablon
+(`engine.fallback_answer`) ihlal metnini, dolayısıyla desteksiz sayıyı ve analiz sonrası tarihi
+olduğu gibi yazıyordu; kaldırıldı. `rejected` ve `human_review: REQUIRED` bu durumda işaretlenir.
+Doğrulayıcının sert/yumuşak listeleri ve [DÜZELT] metni değişmedi (öğretmen konuşmaları ve FT
+verisi aynı kalır; sınıflama değil teslim kuralı değişti). Test `tests/test_harness_fallbacks.py`.

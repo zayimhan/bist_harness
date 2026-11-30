@@ -88,33 +88,6 @@ def _decision(messages: list[dict], tools: tuple[str, ...], name: str, train: bo
     }
 
 
-FALLBACK = {
-    "tr": (
-        "Model cevabı doğrulanamadı; sonuç insan incelemesine bırakıldı.",
-        "Doğrulayıcı ihlalleri",
-    ),
-    "en": (
-        "The model answer could not be verified; the result is left to human review.",
-        "Validator violations",
-    ),
-}
-
-
-def fallback_answer(gate: dict, check: dict, lang: str = "tr") -> str:
-    """D kurulumunda sert ihlal kalırsa kullanıcıya giden deterministik şablon cevap."""
-    short, head, warnings, label = fm.WORDS[lang].sections
-    text, violations = FALLBACK[lang]
-    return "\n".join(
-        [
-            f"{short} {text}",
-            head,
-            f"- {violations}: {'; '.join(check['hard'])}",
-            f"{warnings} {', '.join(gate['required_warnings']) or '—'}; gate {gate['gate']}",
-            f"{label} {gate['labels']['primary']}",
-        ]
-    )
-
-
 def run(
     question: str,
     model,
@@ -205,6 +178,7 @@ def run(
         messages.append(fm.harness([fm.preview_line(eid, comparison, lang)]))
 
     gate, validations, answers = None, [], []
+    check: dict | None = None  # son cevabın doğrulayıcı sonucu
     truncated = interrupted = False
     try:
         for k, spec in enumerate(plan.states, start=1):
@@ -327,7 +301,11 @@ def run(
     except KeyboardInterrupt:  # A1: yarım koşu günlüğe yazılır (CLI "İptal edildi")
         interrupted = True
     final = answers[-1] if answers else ""
-    rejected = bool(setup == "D" and validations and validations[-1]["hard"] and not truncated)
+    # Dürüstlük (2026-11-30): desteksiz sayı içeren cevap hiçbir kurulumda teslim edilmez (D'de tek
+    # düzeltme turundan sonra, C'de doğrudan); D'de sert ihlal kalan cevap da teslim edilmez.
+    left_unsupported = bool(check and check["unsupported"])
+    hard_left = bool(setup == "D" and validations and validations[-1]["hard"])
+    rejected = bool(validations and not truncated and (hard_left or left_unsupported))
     analysed = any(c.get("eid") for c in calls) and effective not in DESCRIPTIVE
     if interrupted:
         delivered, delivered_by = tpl.CANCELLED[lang], "cancelled"
@@ -337,8 +315,9 @@ def run(
             r, expected, calls, gate, failed, lang, truncated, unsupported
         )
         delivered_by = "harness_template"
-    elif rejected:
-        delivered, delivered_by = fallback_answer(gate, validations[-1], lang), "validator_fallback"
+    elif rejected:  # yalnız araç çıktısı; ihlal içeriği (desteksiz sayı, tarih) yazılmaz
+        delivered = tpl.rejected_answer(calls, gate, validations[-1], check["unsupported"], lang)
+        delivered_by = "validator_fallback"
     else:
         delivered, delivered_by = final, "model"
         if nearest:  # B3: en yakın analiz yapıldı; iddianın kanıtı olmadığı not edilir
@@ -351,7 +330,7 @@ def run(
     review = (
         "REQUIRED"
         if interrupted or delivered_by == "harness_template"
-        or (setup == "D" and validations and not validations[-1]["ok"])
+        or rejected or (setup == "D" and validations and not validations[-1]["ok"])
         else "PENDING"
     )  # fmt: skip
     return {
