@@ -75,6 +75,13 @@ def test_valuation_question_runs_fundamentals_and_adds_note():
     assert [c["name"] for c in result["calls"]] == ["get_fundamental_metrics"]
     assert result["delivered_by"] == "model"
     assert "- Not: Araçlar değerleme oranlarını" in result["delivered"]
+    # 1b: harness notu modelin çıktısından ayrı tutulur
+    assert result["model_output"] == answer and "Not:" not in result["model_output"]
+    assert len(result["harness_notes"]) == 1 and "değerleme" in result["harness_notes"][0]
+    from bist.harness import cli
+
+    shown = cli.report(result, "x", 1.0, False)
+    assert cli.NOTE_LABEL in shown and cli.HARNESS_LABEL not in shown
     assert "POTENTIAL" not in " ".join(result["gate"]["labels"]["labels"])  # aday etiket yok
 
 

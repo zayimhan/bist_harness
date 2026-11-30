@@ -28,6 +28,8 @@ from bist.harness.models import UnknownModelError, resolve_format
 EXIT_OK, EXIT_REPLAY_MISMATCH, EXIT_ENVIRONMENT = 0, 1, 2
 EXIT_CANCELLED = 130  # Ctrl+C (A1)
 LINE = "─" * 78
+HARNESS_LABEL = "[Harness şablonu: model çıktısı değildir]"
+NOTE_LABEL = "[Harness notu, model çıktısı değildir]"
 
 
 class OllamaUnavailableError(RuntimeError):
@@ -64,6 +66,7 @@ class Progress:
     def __init__(self, inner, out) -> None:
         self.inner = inner
         self.model = inner.model  # karar günlüğündeki model adı
+        self.run_options = getattr(inner, "run_options", None)  # iz kaydı
         self.out = out
         self.state = None
 
@@ -146,13 +149,17 @@ def report(result: dict, aid: str, seconds: float, verbose: bool) -> str:
     for i, v in enumerate(result["validations"], start=1):
         problems = "; ".join([*v["hard"], *v["soft"]]) or "—"
         lines.append(f"Doğrulayıcı {i}: {'geçti' if v['ok'] else 'geçmedi'} ({problems})")
-    by = result.get("delivered_by")
     title = "Cevap" + {
-        "validator_fallback": " (şablon cevap: sert ihlal kaldı)",
-        "harness_template": " (harness şablonu: analiz yapılamadı)",
+        "validator_fallback": " (doğrulanamadı: desteksiz sayı ya da sert ihlal)",
+        "template": " (analiz yapılamadı)",
         "cancelled": " (iptal edildi)",
-    }.get(by, " (şablon cevap: sert ihlal kaldı)" if result["rejected"] else "")
-    lines += ["", LINE, title, LINE, result["delivered"] or "—", LINE]
+    }.get(result.get("delivered_reason") or "", "")
+    body = [result["delivered"] or "—"]
+    if result.get("delivered_by") == "harness":
+        body.insert(0, HARNESS_LABEL)
+    for note in result.get("harness_notes") or []:
+        body.append(f"{NOTE_LABEL} {note.lstrip('- ').strip()}")
+    lines += ["", LINE, title, LINE, *body, LINE]
     label = result["validations"][-1]["label"] if result["validations"] else None
     lines += [
         f"{words.sections[3].rstrip(':')}: {label or '—'}   İnsan incelemesi: "

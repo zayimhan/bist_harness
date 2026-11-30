@@ -97,8 +97,9 @@ def test_failed_state_answer_comes_from_template():
     turns = [weekday(), weekday(), Turn(text="Kısa cevap: model metni çelişiyor.")]
     result = engine.run(QUESTION, Scripted(turns), "D", "t", "2026-09-10")
     assert result["failed_states"] == ["RUN_BACKTEST"]
-    assert result["delivered_by"] == "harness_template"
+    assert result["delivered_by"] == "harness" and result["delivered_reason"] == "template"
     assert result["answers"] == ["Kısa cevap: model metni çelişiyor."]  # günlükte kalır
+    assert result["model_output"] == "Kısa cevap: model metni çelişiyor."
     text = result["delivered"]
     assert text.startswith(
         "Kısa cevap: Analiz tamamlanamadı: sorudaki istek (takvim örüntüsü; THYAO"
@@ -108,6 +109,8 @@ def test_failed_state_answer_comes_from_template():
     assert "çalıştırılmadı (REPEATED_ARGUMENTS)" in text and "düzeltmeye uymadı" in text
     assert text.splitlines()[-1] == "Etiket: ANALYSIS_UNSAFE"
     assert result["human_review"] == "REQUIRED"
+    shown = cli.report(result, "x", 1.0, False)
+    assert cli.HARNESS_LABEL in shown  # CLI'da görünür etiket
 
 
 @needs_data
@@ -126,7 +129,7 @@ def test_truncated_answer_gets_template_without_correction():
              Turn(text="Kısa cevap: sonsuz…", metrics={"truncated": True})]  # fmt: skip
     result = engine.run(QUESTION, Scripted(turns), "D", "t", "2026-09-10")
     assert result["truncated"] and len(result["answers"]) == 1  # [DÜZELT] turu yok
-    assert result["delivered_by"] == "harness_template"
+    assert result["delivered_by"] == "harness" and result["delivered_reason"] == "template"
     assert "ANSWER_TRUNCATED" in result["delivered"]
 
 
@@ -142,7 +145,8 @@ def test_correction_numbers_do_not_become_allowed():
     assert any("7,7731" in p for p in first["soft"])
     assert any("7,7731" in p for p in second["soft"])  # muaf kalmaz
     # Dürüstlük (2026-11-30): düzeltmeden sonra hâlâ desteksiz sayı -> teslim edilmez
-    assert result["rejected"] and result["delivered_by"] == "validator_fallback"
+    assert result["rejected"] and result["delivered_by"] == "harness"
+    assert result["delivered_reason"] == "validator_fallback" and "7,7731" in result["model_output"]
     assert "7,7731" not in result["delivered"] and "Çalışan araçlar: [E2" in result["delivered"]
     assert "1 desteksiz sayı" in result["delivered"] and result["human_review"] == "REQUIRED"
 

@@ -18,6 +18,7 @@ takılan ya da zaman aşımına uğrayan cevap `metrics["truncated"]` (motor: AN
 from __future__ import annotations
 
 import time
+from datetime import UTC, datetime
 
 from bist.harness.engine import Turn, schemas
 
@@ -65,6 +66,12 @@ class OllamaModel:
         self.model = model
         self.options = {**DEFAULT_OPTIONS, **(options or {})}
         self.answer_options = answer_options or {}
+        # İz kaydı (docs/trace_schema.md): koşunun gerçek Ollama seçenekleri.
+        self.run_options = {
+            "tool_turns": dict(self.options),
+            "answer_turn": {**self.options, **self.answer_options,
+                            "num_predict": ANSWER_NUM_PREDICT},
+        }  # fmt: skip
         self.fresh_answer = fresh_answer
 
     def act(self, messages, tools, state, ctx) -> Turn:
@@ -76,6 +83,7 @@ class OllamaModel:
             options.setdefault("num_predict", ANSWER_NUM_PREDICT)
         client = self.answer_client if answer else self.client
         started = time.perf_counter()
+        started_at = datetime.now(UTC).isoformat(timespec="milliseconds")
         retried = None
         for attempt in (1,) if answer else (1, 2):
             try:
@@ -87,18 +95,24 @@ class OllamaModel:
                 )
                 break
             except self.response_error as error:  # bağlam taşması vb.: ölçüm olarak kaydedilir
-                return Turn(text="", metrics={"llm_error": str(error), "state": state})
+                return Turn(
+                    text="",
+                    metrics={"llm_error": str(error), "state": state, "started_at": started_at},
+                )
             except Exception as error:  # zaman aşımı / bağlantı: bir kez yeniden
                 if not _transport_error(error):
                     raise
                 retried = f"{type(error).__name__}: {error}"
                 if answer:  # cevap turu: yeniden deneme yok, şablon cevaba düşer (A1)
-                    metrics = {"llm_error": retried, "state": state, "truncated": True}
+                    metrics = {"llm_error": retried, "state": state, "truncated": True,
+                               "started_at": started_at}  # fmt: skip
                     return Turn(text="", metrics=metrics)
                 if attempt == 2:
-                    return Turn(text="", metrics={"llm_error": retried, "state": state})
+                    return Turn(text="", metrics={"llm_error": retried, "state": state,
+                                                  "started_at": started_at})  # fmt: skip
         message = response.message
         metrics = {
+            "started_at": started_at,
             "prompt_eval_count": response.prompt_eval_count,
             "eval_count": response.eval_count,
             "eval_duration_s": (response.eval_duration or 0) / 1e9,

@@ -307,29 +307,33 @@ def run(
     hard_left = bool(setup == "D" and validations and validations[-1]["hard"])
     rejected = bool(validations and not truncated and (hard_left or left_unsupported))
     analysed = any(c.get("eid") for c in calls) and effective not in DESCRIPTIVE
+    # Teslim edilen metnin kaynağı (2026-11-30): "harness" (deterministik şablon; neden
+    # delivered_reason) ya da "model" (modelin son cevabı; harness'in eklediği not satırları
+    # harness_notes'ta ayrıca). Modelin metni her durumda model_output'ta saklanır.
+    reason, notes = None, []
     if interrupted:
-        delivered, delivered_by = tpl.CANCELLED[lang], "cancelled"
+        delivered, reason = tpl.CANCELLED[lang], "cancelled"
     elif failed or truncated or (unsupported and not analysed and not nearest):
         # A2/A3: analiz yapılamadı ya da sınanabilir analiz yok -> harness şablonu.
         delivered = tpl.failure_answer(
             r, expected, calls, gate, failed, lang, truncated, unsupported
         )
-        delivered_by = "harness_template"
+        reason = "template"
     elif rejected:  # yalnız araç çıktısı; ihlal içeriği (desteksiz sayı, tarih) yazılmaz
         delivered = tpl.rejected_answer(calls, gate, validations[-1], check["unsupported"], lang)
-        delivered_by = "validator_fallback"
+        reason = "validator_fallback"
     else:
-        delivered, delivered_by = final, "model"
+        delivered = final
         if nearest:  # B3: en yakın analiz yapıldı; iddianın kanıtı olmadığı not edilir
-            delivered = tpl.insert_after_evidence_head(
-                delivered, tpl.nearest_note(nearest, lang), lang
-            )
+            notes = [tpl.nearest_note(nearest, lang)]
+            delivered = tpl.insert_after_evidence_head(delivered, notes[0], lang)
         elif unsupported:  # A3: analiz yapıldı, sorudaki desteklenmeyen kısım not edilir
-            note = tpl.unsupported_note(r, unsupported, calls, lang)
-            delivered = tpl.insert_note(delivered, note, lang)
+            notes = [tpl.unsupported_note(r, unsupported, calls, lang)]
+            delivered = tpl.insert_note(delivered, notes[0], lang)
+    delivered_by = "harness" if reason else "model"
     review = (
         "REQUIRED"
-        if interrupted or delivered_by == "harness_template"
+        if interrupted or reason == "template"
         or rejected or (setup == "D" and validations and not validations[-1]["ok"])
         else "PENDING"
     )  # fmt: skip
@@ -357,6 +361,10 @@ def run(
         "final": final,
         "delivered": delivered,
         "delivered_by": delivered_by,
+        "delivered_reason": reason,
+        "model_output": final if answers else None,
+        "harness_notes": notes,
+        "model_options": getattr(model, "run_options", None),
         "rejected": rejected,
         "truncated": truncated,
         "interrupted": interrupted,

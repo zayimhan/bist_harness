@@ -749,3 +749,14 @@ tekrar edilmez, yalnız türü ve sayısı ("1 desteksiz sayı", "1 sert ihlal")
 olduğu gibi yazıyordu; kaldırıldı. `rejected` ve `human_review: REQUIRED` bu durumda işaretlenir.
 Doğrulayıcının sert/yumuşak listeleri ve [DÜZELT] metni değişmedi (öğretmen konuşmaları ve FT
 verisi aynı kalır; sınıflama değil teslim kuralı değişti). Test `tests/test_harness_fallbacks.py`.
+
+**(b) Harness metni model çıktısından ayrı.** Sonuçta ve günlükte (`log.json`):
+`delivered_by` artık yalnız `"harness"` ya da `"model"`; harness ise neden `delivered_reason`:
+`template` (A2/A3: analiz yapılamadı), `validator_fallback` (doğrulayıcı reddetti), `cancelled`.
+`model_output`: modelin son cevabı, harness teslim ettiğinde de saklanır (yoksa null).
+`harness_notes`: model cevabına harness'in eklediği satırlar (B3 en yakın analiz notu, A3
+desteklenmeyen istek notu) ayrıca; `delivered` bunların birleşimidir. CLI teslim edilen metnin
+başına `[Harness şablonu: model çıktısı değildir]`, not satırlarına `[Harness notu, model çıktısı
+değildir]` yazar. İz kaydı için ayrıca: `model_options` (Ollama seçenekleri: araç turları ve cevap
+turu, `OllamaModel.run_options`) ve her turun `started_at` zaman damgası (`turns`). Eski günlükler
+(`delivered_by` = harness_template / validator_fallback / cancelled, alan yok) okunurken korunur.
