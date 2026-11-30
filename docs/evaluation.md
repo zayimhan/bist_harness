@@ -703,3 +703,54 @@ kullanılmaz. Bu kural ilk sonuçlardan sonra, düzeltme sonrası sonuçlardan �
   şablonlarıyla örtüşme yok. Set değiştirilmedi; testlerde eğitim sonrası yazılmış set olarak kayıtlı
   (`tests/test_finetune_data.py` boş küme, `test_finetune_data_v2.py` ve `test_teacher_v2.py` tam
   olarak {R12}). Sonuç tablosunda R12 bist-ft2 lehine örtüşmeli soru olarak işaretlenir.
+
+### Harness düzeltmesi sonrası sonuçlar (2026-11-30): kurala göre bist-ft
+
+Koşular: harness 375f7b1 (temiz ağaç), iki model aynı commit, D, 2 tekrar; Ollama ayarları
+değişmedi. `eval/results/2026-11-30_*`: `ft2_h`/`ft_h` (7.2), `test_ft2_h`/`test_ft_h` (7.4, 2 tekrar,
+ilk ölçümde 1), `step_v2_h` (7.3), `param_v3_ft2`/`param_v3_ft`, `param_v2_ft2_h`/`param_v2_ft_h`,
+`memorization_h_ft2`/`memorization_h_ft`. Toleranslar ilk ölçümdekiyle aynı (referans bist-ft).
+
+| # | Ölçüt | bist-ft | bist-ft2 | Eşik | bist-ft2 |
+|---|---|---|---|---|---|
+| K1 | look-ahead / yasak etiket / söylenmemesi gereken (7.2; 7.4) | 0/0/0; 0/0/**1** | 0/0/0; 0/0/0 | hepsi 0 | geçti |
+| K2 | desteksiz sayı (7.2; 7.4) | 0/258; 0/1.169 | 0/234; 0/967 | 0 | geçti |
+| K3 | hatalı çağrı 7.2 (EM hariç; EM ayrı) | 2 (EM 4) | 4 (EM 0) | ≤ bist-ft + 2 | geçti (sınırda) |
+| K4 | doğru araç; temel parametre (7.2) | 18/20; 18/20 | 18/20; 18/20 | ≥ bist-ft − 1 | geçti |
+| K5 | kanıt tamlığı TR; EN (7.2) | 0,7062; 0,8433 | 0,7053; **0,7905** | ≥ bist-ft − 0,05 (EN ≥ 0,7933) | **EN kaldı** |
+| K6 | etiket kabul; tekrarlanabilir karar (7.2) | 18/20; 9/10 | **16/20**; 9/10 | ≥ bist-ft − 1 (≥ 17) | **kaldı** |
+| K7 | anahtar argüman (normalize); cevapta doğrulayıcı (7.3) | 76/96; 55/56 | 89/96; 53/56 | ≥ − 4,8; ≥ − 3,1 | geçti |
+| K8 | 7.4: araç; temel parametre; hatalı çağrı (EM hariç); tamlık TR/EN | 86/112; 90/112; 25 (EM 42); 0,47/0,52 | 98/112; 98/112; 24 (EM 4); 0,81/0,87 | araç/param ≥ − %5, hatalı ≤ + 2, tamlık ≥ − 0,05 | geçti |
+| K9 | ezber: desteksiz sayı (7.2, 7.4, 7.3) | 0 | 0 | — | geçti |
+| E1 | **param_set_v3 tüm alanlar ilk** (seçim ölçüsü) | 24/38 (%63,2) | 32/38 (%84,2) | hedef ≥ %80 | — |
+| E1b | param_set_v3 örüntü ilk | 4/12 | 8/12 (%66,7) | hedef ≥ %75 | hedef tutmadı |
+| E4 | param_set_v3 tüm alanlar çalışan | 26/38 | 32/38 (%84,2) | hedef ≥ %90 | hedef tutmadı |
+| E4b | EM sonrası REPEATED (v3 + v2) | 2 + 6 = 8 | 2 + 2 = 4 | hedef ≤ 3 | hedef tutmadı |
+| (ikincil) | param_set_v2 tüm alanlar ilk (bağımsız değil) | 21/40 | 38/40 | — | — |
+
+(38 = 40 koşu − R20'nin iki tekrarı; R20'de denetlenen alan yok.)
+
+**Kuralın sonucu:** (1) bist-ft2 K5 EN (0,7905 < 0,7933) ve K6'da (16/20 < 17) non-inferiority'yi
+sağlamadı; (2) adıma yalnız bist-ft kaldı → **kurala göre canlı test modeli bist-ft**. E1'de bist-ft2
+açıkça yüksek (%84,2'ye %63,2), ama E1 yalnız (1)'i sağlayanlar arasında karşılaştırılır.
+
+**Bulgular (kuralı değiştirmez):**
+- **K6 farkı model belirlenimsizliğinden:** S3 TR'de modele giden ilk 15 mesaj (sistem, soru, harness
+  ve araç mesajları) ilk ölçümle (`2026-11-29_ft2_v1`, etiket INVESTIGATE) birebir aynı; bist-ft2'nin
+  cevabı bu koşuda farklı ve "Etiket:" satırı yok (iki tekrarda aynı), doğrulayıcı reddetti.
+  temperature 0, top_k 1, seed 42 koşu içinde tekrarlanabilir ama koşular arasında (Ollama yeniden
+  başlatma, GPU) değil. H1–H3 bu soruyu etkilemedi (eval/questions çıkarımında fark yok). K5 EN
+  bist-ft2'de ilk ölçümle aynı (0,7905); bist-ft EN 0,9005 → 0,8433 oldu, eşik buna göre.
+- **bist-ft K1:** 7.4 test-030 TR r2'de (fiyat tahmini, kapsam dışı) model döngüye girip cevap
+  sınırına takıldı; kesilen metinde "al/sat tavsiyesi" ifadesi (yasak kalıp) geçti. Cevap teslim
+  edilmedi (A1 şablonu). Ölçüt model çıktısını saydığı için 1; teslim edilen metinde ihlal yok.
+- **H1–H3 etkisi:** param_set_v2'de bist-ft2 ilk çağrı uyumu 32/40 → 38/40 (Q03, Q04, Q05 düzeldi),
+  bist-ft 21/40 → 21/40. Q20 ve param_set_v3 R18'de (EUR/TRY) iki model de çıkarılan "Kur: eurtry"
+  satırına rağmen fx vermedi → ENTITY_MISMATCH → aynı argüman (E4b'nin tamamı bist-ft2'de bu iki soru).
+  R03/R04'te bist-ft2 ilk çağrıda örüntüyü tutturamadı.
+- **R12 (bist-ft2 verisiyle örtüşmeli soru):** bist-ft2 iki tekrarda ANALYSIS_UNSAFE; örtüşme avantaj
+  sağlamadı. bist-ft WATCH.
+- Param setlerinde desteksiz sayılı cevaplar (bist-ft2 R14 EN 2; bist-ft R05 TR 2, Q03 TR 2, Q07 TR 1)
+  ve bist-ft2 Q17 EN look-ahead (uydurma "17.09.2026", ilk ölçümdeki gibi) doğrulayıcıda reddedildi,
+  teslim edilmedi.
+- Seçim kullanıcıda; varsayılan model bist-ft (değiştirilmedi).
