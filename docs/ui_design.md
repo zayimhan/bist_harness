@@ -405,6 +405,6 @@ sorulmadan önce): rozetler (StatusPill: yerel model, analiz tarihi), başlık v
 PromptBar (hero: kart başlığı yok, 150 px metin alanı); altta iki sütun: harness akışı
 (Beautiful UI **Flowchart**: soru → router + veri kalitesi → durumlar ve izinli araçlar → RISK_GATE +
 doğrulayıcı → cevap ve karar günlüğü; kartlar sürüklenir, tıklanan kartın bağlantıları vurgulanır;
-iconoir ikonları) ve sorulabilecek analiz türleri (araç adları Chip ile). Örnek soru metni yok.
+iconoir ikonları) ve sorulabilecek analiz türleri (yalnız açıklama: araç adları arayüz kodunda sabit yazılmaz, test). Örnek soru metni yok.
 Flowchart uyarlaması: `edges` ve düğüm `icon` (ADAPTED.md). Soru sorulunca soru kutusu normal
 kartıyla üstte kalır, sonuçlar altında.

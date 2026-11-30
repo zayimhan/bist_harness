@@ -1,9 +1,8 @@
 // Ana ekran (soru sorulmadan önce): üstte başlık + geniş PromptBar, altta harness akışı (Flowchart,
-// sürüklenebilir kartlar) ve sorulabilecek analiz türleri (araç adlarıyla). Örnek soru metni yok:
+// sürüklenebilir kartlar) ve sorulabilecek analiz türleri (araç adları veriden gelir, burada yok). Örnek soru metni yok:
 // değerlendirme sorularıyla karışmasın (dürüstlük testi), yalnız tür açıklamaları.
 import { ChatBubbleQuestion, CheckCircle, DatabaseCheck, GitFork, Journal, ShieldCheck, Tools } from "iconoir-react";
 
-import { Chip } from "@/components/atoms/Chip";
 import { StatusPill } from "@/components/atoms/StatusPill";
 import Flowchart, { type StepNode } from "@/components/primitives/Flowchart";
 
@@ -88,11 +87,6 @@ export default function Home({
               <div key={c.title} className="rounded-[14px] bg-surface p-3.5 shadow-card transition-shadow duration-150 hover:shadow-raised">
                 <div className="text-[13px] font-semibold text-ink">{c.title}</div>
                 <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2">{c.text}</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {c.tools.map((t) => (
-                    <Chip key={t}>{t}</Chip>
-                  ))}
-                </div>
               </div>
             ))}
           </div>
