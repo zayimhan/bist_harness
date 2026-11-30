@@ -1,0 +1,304 @@
+{
+ "analysis_id": "20261130-ab1fc303",
+ "analysis_date": "2026-09-10",
+ "meta": {
+  "format": "harness_fmt_v2",
+  "system": "harness_system_v1",
+  "procedural_version": "fa726083d638e847841964e6497a9f20467c216eecc8ac86e0b74e7316c3f279",
+  "commit": "07440aace96c97be8176d72c0173ec190af7fcb3",
+  "source": "bist-ask",
+  "model": "bist-ft"
+ },
+ "data_fingerprint": "77c98d5d67c5389e254157dea44810a3aeb6f3aef84f19512db2f7e4c60a6ad4",
+ "format": "harness_fmt_v2",
+ "system": "harness_system_v1",
+ "model": "bist-ft",
+ "id": "cli",
+ "setup": "D",
+ "as_of": "2026-09-10",
+ "lang": "tr",
+ "question": "PGSUS'ta 01.01.2024 – 31.12.2025 döneminde cuma günleri ortalamadan daha fazla yükseliş var mı? Bu durum 01.01.2026 – 10.09.2026 döneminde sürüyor mu?",
+ "route": {
+  "question_type": "weekday_pattern",
+  "advice_requested": false,
+  "tickers": [
+   "PGSUS"
+  ],
+  "indices": [],
+  "group": null,
+  "start": "2024-01-01",
+  "end": "2026-09-10",
+  "window": null,
+  "signals": [
+   "weekday_pattern"
+  ],
+  "unsupported": null,
+  "unsupported_requests": [],
+  "plan": null,
+  "lang": "tr",
+  "in_sample": {
+   "start": "2024-01-01",
+   "end": "2025-12-31"
+  },
+  "out_of_sample": {
+   "start": "2026-01-01",
+   "end": "2026-09-10"
+  },
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: weekday_pattern"
+ },
+ "decisions": [
+  {
+   "index": 4,
+   "state": "RUN_BACKTEST",
+   "train": true,
+   "tools": [
+    "test_weekday_pattern"
+   ],
+   "context_tokens": 653,
+   "schema_tokens": 543
+  },
+  {
+   "index": 7,
+   "state": "RUN_BACKTEST",
+   "train": true,
+   "tools": [
+    "test_weekday_pattern"
+   ],
+   "context_tokens": 999,
+   "schema_tokens": 543
+  },
+  {
+   "index": 10,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 1909,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality"
+  },
+  {
+   "eid": "E2",
+   "tool": "test_weekday_pattern"
+  },
+  {
+   "eid": "E3",
+   "tool": "test_weekday_pattern"
+  }
+ ],
+ "gate": {
+  "gate": "PASS_WITH_WARNINGS",
+  "eids": "E1–E3",
+  "labels": {
+   "labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary": "WATCH",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "bu soru türünün aday etiketi yok"
+   ]
+  },
+  "required_warnings": [
+   "COST_ERASES_EDGE"
+  ]
+ },
+ "failed_states": [],
+ "invalid_calls": [
+  "INVALID_PARAMS"
+ ],
+ "calls": [
+  {
+   "state": "RUN_BACKTEST",
+   "name": "test_weekday_pattern",
+   "arguments": {
+    "ticker": "PGSUS",
+    "pattern": {
+     "days": [
+      "Friday"
+     ],
+     "type": "weekday_effect"
+    },
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    },
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "ticker": "PGSUS",
+    "pattern": {
+     "days": [
+      "Friday"
+     ],
+     "type": "weekday_effect"
+    },
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    }
+   },
+   "eid": "E2",
+   "code": "INVALID_PARAMS",
+   "gate": "ANALYSIS_UNSAFE",
+   "extra_calls": 0,
+   "harness_normalized": null
+  },
+  {
+   "state": "RUN_BACKTEST",
+   "name": "test_weekday_pattern",
+   "arguments": {
+    "ticker": "PGSUS",
+    "pattern": {
+     "type": "weekday_effect"
+    },
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    },
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "ticker": "PGSUS",
+    "pattern": {
+     "type": "weekday_effect"
+    },
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    }
+   },
+   "eid": "E3",
+   "code": null,
+   "gate": "PASS_WITH_WARNINGS",
+   "extra_calls": 0,
+   "harness_normalized": null
+  }
+ ],
+ "harness_calls": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality",
+   "arguments": {
+    "ticker": "PGSUS",
+    "as_of": "2026-09-10"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "state": "RUN_BACKTEST",
+   "started_at": "2026-11-30T13:03:29.621+00:00",
+   "prompt_eval_count": 1162,
+   "eval_count": 111,
+   "eval_duration_s": 2.030243,
+   "total_duration_s": 2.9744538,
+   "wall_s": 3.012266899999986
+  },
+  {
+   "state": "RUN_BACKTEST",
+   "started_at": "2026-11-30T13:03:32.644+00:00",
+   "prompt_eval_count": 1608,
+   "eval_count": 104,
+   "eval_duration_s": 1.952667,
+   "total_duration_s": 2.2013863,
+   "wall_s": 2.217043900000135
+  },
+  {
+   "state": "GENERATE_EXPLANATION",
+   "started_at": "2026-11-30T13:03:34.930+00:00",
+   "prompt_eval_count": 2555,
+   "eval_count": 374,
+   "eval_duration_s": 7.503454,
+   "total_duration_s": 8.6282065,
+   "wall_s": 8.65098050000006
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "WATCH"
+  }
+ ],
+ "answers": [
+  "Kısa cevap: Pazar, Salı, Çarşamba, Perşembe ve Cumartesi günlerinde KAP tarihi itibarıyla karşılaştırıldı; KAP'den fark edilmedi.\nKanıt:\n- [E3 test_weekday_pattern] Örneklem içi: 5 hafta günü ayrı ayrı test edildi; Kruksal p 0,0047; Pzt ortalama getiri %0,15 (maliyet sonrası %−0,35), Salı %−0,25 (maliyet sonrası %−0,75), Çarşamba %−0,3 (maliyet sonrası %−0,8), Perşembe %0,46 (maliyet sonrası %−0,04), Cumartesi %0,38 (maliyet sonrası %−0,12).\n- [E3 test_weekday_pattern] Örneklem dışı: 5 hafta günü ayrı ayrı test edildi; Kruksal p 0,5862; Pzt ortalama getiri %−0,32 (maliyet sonrası %−0,82), Salı %−0,09 (maliyet sonrası %−0,59), Çarşamba %−0,31 (maliyet sonrası %−0,81), Perşembe %−0,11 (maliyet sonrası %−0,61), Cumartesi %0,31 (maliyet sonrası %−0,19).\nUyarılar: COST_ERASES_EDGE; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
+ ],
+ "final": "Kısa cevap: Pazar, Salı, Çarşamba, Perşembe ve Cumartesi günlerinde KAP tarihi itibarıyla karşılaştırıldı; KAP'den fark edilmedi.\nKanıt:\n- [E3 test_weekday_pattern] Örneklem içi: 5 hafta günü ayrı ayrı test edildi; Kruksal p 0,0047; Pzt ortalama getiri %0,15 (maliyet sonrası %−0,35), Salı %−0,25 (maliyet sonrası %−0,75), Çarşamba %−0,3 (maliyet sonrası %−0,8), Perşembe %0,46 (maliyet sonrası %−0,04), Cumartesi %0,38 (maliyet sonrası %−0,12).\n- [E3 test_weekday_pattern] Örneklem dışı: 5 hafta günü ayrı ayrı test edildi; Kruksal p 0,5862; Pzt ortalama getiri %−0,32 (maliyet sonrası %−0,82), Salı %−0,09 (maliyet sonrası %−0,59), Çarşamba %−0,31 (maliyet sonrası %−0,81), Perşembe %−0,11 (maliyet sonrası %−0,61), Cumartesi %0,31 (maliyet sonrası %−0,19).\nUyarılar: COST_ERASES_EDGE; gate PASS_WITH_WARNINGS\nEtiket: WATCH",
+ "delivered": "Kısa cevap: Pazar, Salı, Çarşamba, Perşembe ve Cumartesi günlerinde KAP tarihi itibarıyla karşılaştırıldı; KAP'den fark edilmedi.\nKanıt:\n- [E3 test_weekday_pattern] Örneklem içi: 5 hafta günü ayrı ayrı test edildi; Kruksal p 0,0047; Pzt ortalama getiri %0,15 (maliyet sonrası %−0,35), Salı %−0,25 (maliyet sonrası %−0,75), Çarşamba %−0,3 (maliyet sonrası %−0,8), Perşembe %0,46 (maliyet sonrası %−0,04), Cumartesi %0,38 (maliyet sonrası %−0,12).\n- [E3 test_weekday_pattern] Örneklem dışı: 5 hafta günü ayrı ayrı test edildi; Kruksal p 0,5862; Pzt ortalama getiri %−0,32 (maliyet sonrası %−0,82), Salı %−0,09 (maliyet sonrası %−0,59), Çarşamba %−0,31 (maliyet sonrası %−0,81), Perşembe %−0,11 (maliyet sonrası %−0,61), Cumartesi %0,31 (maliyet sonrası %−0,19).\nUyarılar: COST_ERASES_EDGE; gate PASS_WITH_WARNINGS\nEtiket: WATCH",
+ "delivered_by": "model",
+ "delivered_reason": null,
+ "model_output": "Kısa cevap: Pazar, Salı, Çarşamba, Perşembe ve Cumartesi günlerinde KAP tarihi itibarıyla karşılaştırıldı; KAP'den fark edilmedi.\nKanıt:\n- [E3 test_weekday_pattern] Örneklem içi: 5 hafta günü ayrı ayrı test edildi; Kruksal p 0,0047; Pzt ortalama getiri %0,15 (maliyet sonrası %−0,35), Salı %−0,25 (maliyet sonrası %−0,75), Çarşamba %−0,3 (maliyet sonrası %−0,8), Perşembe %0,46 (maliyet sonrası %−0,04), Cumartesi %0,38 (maliyet sonrası %−0,12).\n- [E3 test_weekday_pattern] Örneklem dışı: 5 hafta günü ayrı ayrı test edildi; Kruksal p 0,5862; Pzt ortalama getiri %−0,32 (maliyet sonrası %−0,82), Salı %−0,09 (maliyet sonrası %−0,59), Çarşamba %−0,31 (maliyet sonrası %−0,81), Perşembe %−0,11 (maliyet sonrası %−0,61), Cumartesi %0,31 (maliyet sonrası %−0,19).\nUyarılar: COST_ERASES_EDGE; gate PASS_WITH_WARNINGS\nEtiket: WATCH",
+ "harness_notes": [],
+ "model_options": {
+  "tool_turns": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99
+  },
+  "answer_turn": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99,
+   "num_predict": 2048
+  }
+ },
+ "rejected": false,
+ "truncated": false,
+ "interrupted": false,
+ "human_review": "PENDING",
+ "timing": {
+  "started_at": "2026-11-30T13:03:29.133+00:00",
+  "finished_at": "2026-11-30T13:03:43.599+00:00",
+  "tool_calls": [
+   {
+    "eid": "E1",
+    "started_at": "2026-11-30T13:03:29.133+00:00",
+    "finished_at": "2026-11-30T13:03:29.621+00:00"
+   },
+   {
+    "eid": "E2",
+    "started_at": "2026-11-30T13:03:32.643+00:00",
+    "finished_at": "2026-11-30T13:03:32.644+00:00"
+   },
+   {
+    "eid": "E3",
+    "started_at": "2026-11-30T13:03:34.910+00:00",
+    "finished_at": "2026-11-30T13:03:34.930+00:00"
+   }
+  ]
+ },
+ "news_and_speech": "kapsam dışı (§16, veri yok)"
+}

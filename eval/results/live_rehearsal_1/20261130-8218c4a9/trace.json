@@ -1,0 +1,776 @@
+{
+ "schema": "bist_trace_v1",
+ "analysis_id": "20261130-8218c4a9",
+ "exported_at": "2026-11-30T13:15:09+00:00",
+ "model": {
+  "name": "bist-ft",
+  "harness_format": "harness_fmt_v2",
+  "ollama_digest": "887ceb2fc21df6e6ba043819bf03a3035eac4fb8d7874ccc57bed14f315ae9a8",
+  "gguf_sha256": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+  "gguf_sha256_registry": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+  "lora_adapter_sha256": "6453cef3dfb68ba79177449b80aa6791524fc66e8df4222e9d574598908706d2",
+  "provenance": {
+   "kind": "fine-tuned (QLoRA, Unsloth) + GGUF q4_K_M",
+   "harness_format": "harness_fmt_v2",
+   "gguf_sha256": "88ccd3b8aa0f0d69ca644f2cc304b7cc0d2d38d19d2df94408dd217291d6bdd9",
+   "gguf_note": "C:\\models\\bist-ft\\run_info.json files ile aynı; Ollama blob'u da aynı (2026-11-30)",
+   "lora_adapter_sha256": "6453cef3dfb68ba79177449b80aa6791524fc66e8df4222e9d574598908706d2",
+   "lora_adapter_note": "adapter_model.safetensors (C:\\models\\bist-ft\\lora_adapter; Drive bist_ft/export/lora_adapter), r 16, alpha 32",
+   "training": "docs/finetune_design.md, finetune/colab_train.ipynb, veri finetune/data (73d057d)",
+   "conversion": "colab_train.ipynb hücre 10: Unsloth save_pretrained_gguf q4_k_m, GGUF içindeki sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; hücre 11 Modelfile",
+   "status": "teslim ve canlı test modeli (docs/evaluation.md \"Model seçim kuralı\", kullanıcı onayı 2026-11-30)"
+  },
+  "base_model": {
+   "name": "Qwen/Qwen3-4B-Instruct-2507",
+   "source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+   "hf_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+   "training_checkpoint": "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+   "training_checkpoint_source": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+   "training_checkpoint_revision": "7744afa8566e264af1a92a806d8d9aae00cc7c78",
+   "hf_revision_note": "LoRA adaptörlerinin adapter_config.json'u base_model_name_or_path = unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit (Unsloth'un Qwen/Qwen3-4B-Instruct-2507 için 4-bit bitsandbytes aynası; notebook model_name Qwen/... ve load_in_4bit=True verdi, Unsloth bu aynaya yönlendirdi). Revizyonlar HF API'den (2026-11-30): ayna son değişikliği 2025-08-06, Qwen deposu 2025-09-17; ikisi de eğitimlerden (2026-11-27, 2026-11-29) önce, dolayısıyla eğitimdeki revizyonlar bunlardır (notebook revizyonu ayrıca kaydetmedi). Tokenizer ve sohbet şablonu Qwen deposundan (şablon SHA-256 64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326; adaptör klasöründeki chat_template.jinja ile aynı).",
+   "license": "Apache-2.0"
+  },
+  "ollama_error": null
+ },
+ "harness": {
+  "system_version": "harness_system_v1",
+  "procedural_version": "fa726083d638e847841964e6497a9f20467c216eecc8ac86e0b74e7316c3f279",
+  "commit": "07440aace96c97be8176d72c0173ec190af7fcb3",
+  "setup": "D",
+  "as_of": "2026-09-10",
+  "lang": "tr"
+ },
+ "timing": {
+  "started_at": "2026-11-30T13:06:25.121+00:00",
+  "finished_at": "2026-11-30T13:06:38.067+00:00"
+ },
+ "ollama_options": {
+  "tool_turns": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99
+  },
+  "answer_turn": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99,
+   "num_predict": 2048
+  },
+  "source": "günlük"
+ },
+ "system_prompt": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 10.09.2026; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz.",
+ "question": "SASA iki gün üst üste düştükten sonra üçüncü gün yükseliyor mu? 2024–2025'e bak, 2026'da sürüyor mu?",
+ "route": {
+  "question_type": "weekday_pattern",
+  "advice_requested": false,
+  "tickers": [
+   "SASA"
+  ],
+  "indices": [],
+  "group": null,
+  "start": "2024-01-01",
+  "end": "2026-09-10",
+  "window": null,
+  "signals": [
+   "weekday_pattern"
+  ],
+  "unsupported": null,
+  "unsupported_requests": [],
+  "plan": null,
+  "lang": "tr",
+  "in_sample": {
+   "start": "2024-01-01",
+   "end": "2025-12-31"
+  },
+  "out_of_sample": {
+   "start": "2026-01-01",
+   "end": "2026-09-10"
+  },
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: weekday_pattern"
+ },
+ "turns": [
+  {
+   "n": 1,
+   "state": "RUN_BACKTEST",
+   "started_at": "2026-11-30T13:06:25.608+00:00",
+   "context_messages": 4,
+   "tools_offered": [
+    "test_weekday_pattern"
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "function": {
+       "name": "test_weekday_pattern",
+       "arguments": {
+        "ticker": "SASA",
+        "pattern": {
+         "days": [
+          "Tuesday",
+          "Wednesday"
+         ],
+         "type": "weekday_effect"
+        },
+        "in_sample": {
+         "end": "2025-12-31",
+         "start": "2024-01-01"
+        },
+        "out_of_sample": {
+         "end": "2026-09-10",
+         "start": "2026-01-01"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "metrics": {
+    "state": "RUN_BACKTEST",
+    "started_at": "2026-11-30T13:06:25.608+00:00",
+    "prompt_eval_count": 1136,
+    "eval_count": 113,
+    "eval_duration_s": 2.063981,
+    "total_duration_s": 2.7322876,
+    "wall_s": 2.769830800000136
+   }
+  },
+  {
+   "n": 2,
+   "state": "RUN_BACKTEST",
+   "started_at": "2026-11-30T13:06:28.387+00:00",
+   "context_messages": 7,
+   "tools_offered": [
+    "test_weekday_pattern"
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "function": {
+       "name": "test_weekday_pattern",
+       "arguments": {
+        "ticker": "SASA",
+        "pattern": {
+         "m": 1,
+         "n": 2,
+         "type": "streak_reversal"
+        },
+        "in_sample": {
+         "end": "2025-12-31",
+         "start": "2024-01-01"
+        },
+        "out_of_sample": {
+         "end": "2026-09-10",
+         "start": "2026-01-01"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "metrics": {
+    "state": "RUN_BACKTEST",
+    "started_at": "2026-11-30T13:06:28.387+00:00",
+    "prompt_eval_count": 1646,
+    "eval_count": 118,
+    "eval_duration_s": 2.225234,
+    "total_duration_s": 2.5031218,
+    "wall_s": 2.5159437999998318
+   }
+  },
+  {
+   "n": 3,
+   "state": "GENERATE_EXPLANATION",
+   "started_at": "2026-11-30T13:06:30.968+00:00",
+   "context_messages": 10,
+   "tools_offered": [],
+   "output": {
+    "role": "assistant",
+    "content": "Kısa cevap: Yatırım tavsiyesi veremem. Sorudaki örüntü test edildi; kararlılık not_significant: örüntü kararsız; tek başına bir sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] Örneklem içi: 65 koşullu gün ortalama %0,15, koşullu olmayan 499 gün ortalama %−0,06; Welch p 0,5091.\n- [E2 test_weekday_pattern] Örneklem dışı: 20 koşullu gün ortalama %−0,62, koşullu olmayan 171 gün ortalama %0,04; Welch p 0,3282.\n- [E2 test_weekday_pattern] maliyet sonrası koşullu ortalama getiri değişiyor: conditional puanlı koşullu ortalama %0,15, koşullu olmayan %−0,06; maliyet %0,5.\n- [E2 test_weekday_pattern] 1 hipotez test edildi; çoklu test riski: örüntü kararsız; tek başına bir sinyal sayılmaz.\nUyarılar: COST_ERASES_EDGE; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
+   },
+   "metrics": {
+    "state": "GENERATE_EXPLANATION",
+    "started_at": "2026-11-30T13:06:30.968+00:00",
+    "prompt_eval_count": 2184,
+    "eval_count": 311,
+    "eval_duration_s": 6.09982,
+    "total_duration_s": 7.0541257,
+    "wall_s": 7.082153300000073
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 10.09.2026; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+  },
+  {
+   "role": "user",
+   "content": "SASA iki gün üst üste düştükten sonra üçüncü gün yükseliyor mu? 2024–2025'e bak, 2026'da sürüyor mu?"
+  },
+  {
+   "role": "user",
+   "content": "[HARNESS] SELECT_UNIVERSE: soru türü weekday_pattern; hisseler SASA; dönem 2024-01-01 – 2026-09-10.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PLACEHOLDER_ROWS_DROPPED, VOLUME_UNRELIABLE; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 1/2] RUN_BACKTEST (zorunlu)\nAraçlar: test_weekday_pattern\nSorudan (argümanlarda kullan):\nHisse: SASA\nDönem: 2024-01-01 – 2026-09-10\nÖrneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: 2026-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nAmaç: örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "test_weekday_pattern",
+      "arguments": {
+       "ticker": "SASA",
+       "pattern": {
+        "days": [
+         "Tuesday",
+         "Wednesday"
+        ],
+        "type": "weekday_effect"
+       },
+       "in_sample": {
+        "end": "2025-12-31",
+        "start": "2024-01-01"
+       },
+       "out_of_sample": {
+        "end": "2026-09-10",
+        "start": "2026-01-01"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "test_weekday_pattern",
+   "content": "{\"eid\": null, \"harness\": \"ENTITY_MISMATCH\", \"message_tr\": \"Sorudaki varlıkla çelişiyor. test_weekday_pattern: pattern={\\\"type\\\": \\\"streak_reversal\\\", \\\"n\\\": 2, \\\"m\\\": 1} ver.\"}"
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 1/2] RUN_BACKTEST (zorunlu) — tekrar hakkı: 1\nAraçlar: test_weekday_pattern\nSorudan (argümanlarda kullan):\nHisse: SASA\nDönem: 2024-01-01 – 2026-09-10\nÖrneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: 2026-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nÖnceki çağrı geçersiz (ENTITY_MISMATCH). Hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argüman çalıştırılmaz.\nDüzeltilmiş çağrı (aynen kullan): test_weekday_pattern {\"ticker\": \"SASA\", \"pattern\": {\"type\": \"streak_reversal\", \"n\": 2, \"m\": 1}, \"in_sample\": {\"end\": \"2025-12-31\", \"start\": \"2024-01-01\"}, \"out_of_sample\": {\"end\": \"2026-09-10\", \"start\": \"2026-01-01\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "function": {
+      "name": "test_weekday_pattern",
+      "arguments": {
+       "ticker": "SASA",
+       "pattern": {
+        "m": 1,
+        "n": 2,
+        "type": "streak_reversal"
+       },
+       "in_sample": {
+        "end": "2025-12-31",
+        "start": "2024-01-01"
+       },
+       "out_of_sample": {
+        "end": "2026-09-10",
+        "start": "2026-01-01"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_name": "test_weekday_pattern",
+   "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-01-01\", \"end\": \"2026-09-10\"}, \"result\": {\"pattern\": {\"type\": \"streak_reversal\", \"n\": 2, \"m\": 1}, \"cost_round_trip_pct\": 0.5, \"stability\": \"not_significant\", \"n_tests_in_family\": 1, \"in_sample\": {\"period\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"n_events\": 65, \"n_incomplete\": 0, \"conditional\": {\"n\": 65, \"mean_pct\": 0.15, \"median_pct\": 0.26, \"up_rate_pct\": 50.77}, \"unconditional\": {\"n\": 499, \"mean_pct\": -0.06, \"median_pct\": -0.27, \"up_rate_pct\": 45.49}, \"mean_diff_pp\": 0.21, \"welch_p\": 0.5091, \"binomial_p\": 0.2323, \"cost_adjusted_mean_pct\": -0.35}, \"out_of_sample\": {\"period\": {\"start\": \"2026-01-01\", \"end\": \"2026-09-10\"}, \"n_events\": 20, \"n_incomplete\": 0, \"conditional\": {\"n\": 20, \"mean_pct\": -0.62, \"median_pct\": -0.59, \"up_rate_pct\": 45.0}, \"unconditional\": {\"n\": 171, \"mean_pct\": 0.04, \"median_pct\": 0.0, \"up_rate_pct\": 47.95}, \"mean_diff_pp\": -0.66, \"welch_p\": 0.3282, \"binomial_p\": 0.6858, \"cost_adjusted_mean_pct\": -1.12}, \"multiple_testing_note\": \"Tek hipotez test edildi.\"}, \"n_observations\": 671, \"warnings\": [{\"code\": \"COST_ERASES_EDGE\", \"message_tr\": \"in_sample: maliyet sonrası (gidiş-dönüş %0.5) ortalama getirinin işareti değişiyor: conditional.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+  },
+  {
+   "role": "user",
+   "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E2)\nİzin verilen etiketler: WATCH, INVESTIGATE\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): bu soru türünün aday etiketi yok\nZorunlu uyarılar: COST_ERASES_EDGE\nCevabı biçime göre yaz."
+  },
+  {
+   "role": "assistant",
+   "content": "Kısa cevap: Yatırım tavsiyesi veremem. Sorudaki örüntü test edildi; kararlılık not_significant: örüntü kararsız; tek başına bir sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] Örneklem içi: 65 koşullu gün ortalama %0,15, koşullu olmayan 499 gün ortalama %−0,06; Welch p 0,5091.\n- [E2 test_weekday_pattern] Örneklem dışı: 20 koşullu gün ortalama %−0,62, koşullu olmayan 171 gün ortalama %0,04; Welch p 0,3282.\n- [E2 test_weekday_pattern] maliyet sonrası koşullu ortalama getiri değişiyor: conditional puanlı koşullu ortalama %0,15, koşullu olmayan %−0,06; maliyet %0,5.\n- [E2 test_weekday_pattern] 1 hipotez test edildi; çoklu test riski: örüntü kararsız; tek başına bir sinyal sayılmaz.\nUyarılar: COST_ERASES_EDGE; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
+  }
+ ],
+ "tool_calls": [
+  {
+   "source": "harness",
+   "state": null,
+   "tool": "check_data_quality",
+   "arguments": {
+    "ticker": "SASA",
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": null,
+   "date_range": {
+    "as_of": "2026-09-10"
+   },
+   "eid": "E1",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T13:06:25.122+00:00",
+   "finished_at": "2026-11-30T13:06:25.608+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-09-10",
+     "start": "2024-01-01"
+    },
+    "gate": "PASS_WITH_WARNINGS",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 2,
+    "params": {
+     "as_of": "2026-09-10",
+     "group": null,
+     "ticker": "SASA",
+     "tickers": null
+    },
+    "result": {
+     "as_of": "2026-09-10",
+     "blocks": [],
+     "group": "KIMYA_PETROKIMYA",
+     "leakage": {
+      "analysis_date": "2026-09-10",
+      "as_of_after_analysis_date": "LOOK_AHEAD, HARD_BLOCK",
+      "macro_available_le_as_of": true,
+      "prices_end_le_as_of": true,
+      "reports_available_le_as_of": true,
+      "status": "protected"
+     },
+     "mode": "ticker",
+     "stale": {
+      "macro": {
+       "cpi_2003": {
+        "last_known": "2026-01-01",
+        "stale": false
+       },
+       "cpi_2025": {
+        "last_known": "2026-08-01",
+        "stale": false
+       },
+       "eurtry": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "fed_lower": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "fed_upper": {
+        "last_known": "2026-09-10",
+        "stale": false
+       },
+       "usdtry": {
+        "last_known": "2026-09-10",
+        "stale": false
+       }
+      },
+      "policy_rate_last_decision": "2026-09-10",
+      "reports": []
+     },
+     "symbols": [
+      {
+       "corrections": "yer tutucu satır atıldı: 2024-04-09",
+       "first_date": "2024-01-02",
+       "fundamentals": {
+        "announced": "2026-08-10",
+        "flags": [
+         "q4_approx"
+        ],
+        "ias29": "inflation_adjusted",
+        "latest_period": "2026_2",
+        "not_yet_reported": [],
+        "status": "ok"
+       },
+       "issues": "hacim güvenilmez (135 gün eksik)",
+       "last_date": "2026-09-10",
+       "limit_breaches": 0,
+       "missing_days": 0,
+       "missing_volume_days": 135,
+       "rows": 672,
+       "status": "PASS_WITH_WARNINGS",
+       "ticker": "SASA"
+      },
+      {
+       "corrections": null,
+       "first_date": "2024-01-02",
+       "issues": "eksik gün: 2024-12-25, 2025-12-25; takvim dışı gün: 2024-04-09",
+       "last_date": "2026-09-10",
+       "limit_breaches": 0,
+       "missing_days": 2,
+       "missing_volume_days": 0,
+       "return_basis": "price_index",
+       "rows": 671,
+       "status": "PASS_WITH_WARNINGS",
+       "ticker": "XU100"
+      }
+     ]
+    },
+    "sources": [
+     {
+      "dataset": "prices",
+      "key": "SASA",
+      "manifest_sha256": "ac5d51c79ca136e9919e73f80ae3a233485709cd4b579079e879efae25a2a15f"
+     },
+     {
+      "dataset": "prices",
+      "key": "XU100",
+      "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+     },
+     {
+      "dataset": "macro",
+      "key": "usdtry",
+      "manifest_sha256": "f74b26fe05fc74fcfd940ba531ffde904eb05073711cff4ebfab3cf71f3d334f"
+     },
+     {
+      "dataset": "macro",
+      "key": "eurtry",
+      "manifest_sha256": "5367a016eaa09207289654b2bf7bdddaaf6fa0985a682f66d80bdd1d48e4d351"
+     },
+     {
+      "dataset": "macro",
+      "key": "cpi_2003",
+      "manifest_sha256": "4135acce4725d8d1c6fc9aa68558fd4fd2535a6efbd5d7289a156876b6d7db9f"
+     },
+     {
+      "dataset": "macro",
+      "key": "cpi_2025",
+      "manifest_sha256": "b79823f188366578d070a7467e9b8443d279b7a857d36767495c9e8c3aa52d0f"
+     },
+     {
+      "dataset": "macro",
+      "key": "fed_upper",
+      "manifest_sha256": "b5c5716963fa23ebeddbdb01fd848f764ddf8e4810c76c52b0c83541685612e7"
+     },
+     {
+      "dataset": "macro",
+      "key": "fed_lower",
+      "manifest_sha256": "9783060d20c1ae0a64d093f5145e14663246ca0b1a265edbddba20714613f529"
+     }
+    ],
+    "tool": "check_data_quality",
+    "version": "1.0",
+    "warnings": [
+     {
+      "code": "VOLUME_UNRELIABLE",
+      "message_en": "Volume data is unreliable; volume-based measures are not computed.",
+      "message_tr": "SASA hacim verisi güvenilmez: tüm seride 135 gün, bu pencerede 135 gün hacim eksik. Hacim istatistikleri yorumlanmamalı."
+     },
+     {
+      "code": "PLACEHOLDER_ROWS_DROPPED",
+      "message_en": "Placeholder rows without trading data were dropped.",
+      "message_tr": "SASA: işlem verisi olmayan yer tutucu satırlar atıldı: 2024-04-09."
+     },
+     {
+      "code": "MISSING_DAYS",
+      "message_en": "Some trading-calendar days are missing in the series (previous close used).",
+      "message_tr": "XU100 serisinde işlem takvimindeki 2 gün yok: 2024-12-25, 2025-12-25."
+     }
+    ]
+   }
+  },
+  {
+   "source": "model",
+   "state": "RUN_BACKTEST",
+   "tool": "test_weekday_pattern",
+   "arguments": {
+    "ticker": "SASA",
+    "pattern": {
+     "days": [
+      "Tuesday",
+      "Wednesday"
+     ],
+     "type": "weekday_effect"
+    },
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    }
+   },
+   "model_arguments": null,
+   "date_range": {
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    }
+   },
+   "eid": null,
+   "code": "ENTITY_MISMATCH",
+   "harness_normalized": null,
+   "started_at": null,
+   "finished_at": null,
+   "envelope": null
+  },
+  {
+   "source": "model",
+   "state": "RUN_BACKTEST",
+   "tool": "test_weekday_pattern",
+   "arguments": {
+    "ticker": "SASA",
+    "pattern": {
+     "m": 1,
+     "n": 2,
+     "type": "streak_reversal"
+    },
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    },
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "ticker": "SASA",
+    "pattern": {
+     "m": 1,
+     "n": 2,
+     "type": "streak_reversal"
+    },
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    }
+   },
+   "date_range": {
+    "as_of": "2026-09-10",
+    "in_sample": {
+     "end": "2025-12-31",
+     "start": "2024-01-01"
+    },
+    "out_of_sample": {
+     "end": "2026-09-10",
+     "start": "2026-01-01"
+    }
+   },
+   "eid": "E2",
+   "code": null,
+   "harness_normalized": null,
+   "started_at": "2026-11-30T13:06:30.953+00:00",
+   "finished_at": "2026-11-30T13:06:30.967+00:00",
+   "envelope": {
+    "as_of": "2026-09-10",
+    "data_window": {
+     "end": "2026-09-10",
+     "start": "2024-01-01"
+    },
+    "gate": "PASS_WITH_WARNINGS",
+    "incomplete": {
+     "count": 0,
+     "reason": null
+    },
+    "n_observations": 671,
+    "params": {
+     "as_of": "2026-09-10",
+     "cost_per_side": 0.0025,
+     "in_sample": {
+      "end": "2025-12-31",
+      "start": "2024-01-01"
+     },
+     "out_of_sample": {
+      "end": "2026-09-10",
+      "start": "2026-01-01"
+     },
+     "pattern": {
+      "m": 1,
+      "n": 2,
+      "type": "streak_reversal"
+     },
+     "pattern_params": null,
+     "slippage": 0.0005,
+     "ticker": "SASA"
+    },
+    "result": {
+     "cost_round_trip_pct": 0.5,
+     "in_sample": {
+      "binomial_alternative": "greater",
+      "binomial_p": 0.2323,
+      "conditional": {
+       "mean_pct": 0.15,
+       "median_pct": 0.26,
+       "n": 65,
+       "up_rate_pct": 50.77
+      },
+      "cost_adjusted_mean_pct": -0.35,
+      "mean_diff_pp": 0.21,
+      "n_events": 65,
+      "n_incomplete": 0,
+      "period": {
+       "end": "2025-12-31",
+       "start": "2024-01-01"
+      },
+      "unconditional": {
+       "mean_pct": -0.06,
+       "median_pct": -0.27,
+       "n": 499,
+       "up_rate_pct": 45.49
+      },
+      "welch_p": 0.5091
+     },
+     "multiple_testing_note": "Tek hipotez test edildi. Bu örüntü veriye bakılarak seçildiyse (birçok dizi, eşik veya gün denendiyse) p-değerleri iyimserdir; belirleyici olan örneklem dışı sonuçtur.",
+     "n_tests_in_family": 1,
+     "out_of_sample": {
+      "binomial_alternative": "greater",
+      "binomial_p": 0.6858,
+      "conditional": {
+       "mean_pct": -0.62,
+       "median_pct": -0.59,
+       "n": 20,
+       "up_rate_pct": 45.0
+      },
+      "cost_adjusted_mean_pct": -1.12,
+      "mean_diff_pp": -0.66,
+      "n_events": 20,
+      "n_incomplete": 0,
+      "period": {
+       "end": "2026-09-10",
+       "start": "2026-01-01"
+      },
+      "unconditional": {
+       "mean_pct": 0.04,
+       "median_pct": 0.0,
+       "n": 171,
+       "up_rate_pct": 47.95
+      },
+      "welch_p": 0.3282
+     },
+     "pattern": {
+      "m": 1,
+      "n": 2,
+      "type": "streak_reversal"
+     },
+     "return_basis": "adj_close, kapanıştan kapanışa",
+     "stability": "not_significant"
+    },
+    "sources": [
+     {
+      "dataset": "prices",
+      "key": "SASA",
+      "manifest_sha256": "ac5d51c79ca136e9919e73f80ae3a233485709cd4b579079e879efae25a2a15f"
+     }
+    ],
+    "tool": "test_weekday_pattern",
+    "version": "1.0",
+    "warnings": [
+     {
+      "code": "COST_ERASES_EDGE",
+      "message_en": "After round-trip costs the sign of the mean return changes.",
+      "message_tr": "in_sample: maliyet sonrası (gidiş-dönüş %0.5) ortalama getirinin işareti değişiyor: conditional."
+     }
+    ]
+   }
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "WATCH"
+  }
+ ],
+ "corrections": [],
+ "risk_gate": {
+  "gate": "PASS_WITH_WARNINGS",
+  "eids": "E1–E2",
+  "labels": {
+   "labels": [
+    "WATCH",
+    "INVESTIGATE"
+   ],
+   "primary": "WATCH",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "bu soru türünün aday etiketi yok"
+   ]
+  },
+  "required_warnings": [
+   "COST_ERASES_EDGE"
+  ]
+ },
+ "label": "WATCH",
+ "final_answer": {
+  "delivered": "Kısa cevap: Yatırım tavsiyesi veremem. Sorudaki örüntü test edildi; kararlılık not_significant: örüntü kararsız; tek başına bir sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] Örneklem içi: 65 koşullu gün ortalama %0,15, koşullu olmayan 499 gün ortalama %−0,06; Welch p 0,5091.\n- [E2 test_weekday_pattern] Örneklem dışı: 20 koşullu gün ortalama %−0,62, koşullu olmayan 171 gün ortalama %0,04; Welch p 0,3282.\n- [E2 test_weekday_pattern] maliyet sonrası koşullu ortalama getiri değişiyor: conditional puanlı koşullu ortalama %0,15, koşullu olmayan %−0,06; maliyet %0,5.\n- [E2 test_weekday_pattern] 1 hipotez test edildi; çoklu test riski: örüntü kararsız; tek başına bir sinyal sayılmaz.\nUyarılar: COST_ERASES_EDGE; gate PASS_WITH_WARNINGS\nEtiket: WATCH",
+  "delivered_by": "model",
+  "delivered_reason": null,
+  "model_output": "Kısa cevap: Yatırım tavsiyesi veremem. Sorudaki örüntü test edildi; kararlılık not_significant: örüntü kararsız; tek başına bir sinyal sayılmaz.\nKanıt:\n- [E2 test_weekday_pattern] Örneklem içi: 65 koşullu gün ortalama %0,15, koşullu olmayan 499 gün ortalama %−0,06; Welch p 0,5091.\n- [E2 test_weekday_pattern] Örneklem dışı: 20 koşullu gün ortalama %−0,62, koşullu olmayan 171 gün ortalama %0,04; Welch p 0,3282.\n- [E2 test_weekday_pattern] maliyet sonrası koşullu ortalama getiri değişiyor: conditional puanlı koşullu ortalama %0,15, koşullu olmayan %−0,06; maliyet %0,5.\n- [E2 test_weekday_pattern] 1 hipotez test edildi; çoklu test riski: örüntü kararsız; tek başına bir sinyal sayılmaz.\nUyarılar: COST_ERASES_EDGE; gate PASS_WITH_WARNINGS\nEtiket: WATCH",
+  "harness_notes": []
+ },
+ "human_review": "PENDING",
+ "data_manifests": [
+  {
+   "dataset": "macro",
+   "key": "cpi_2003",
+   "manifest_sha256": "4135acce4725d8d1c6fc9aa68558fd4fd2535a6efbd5d7289a156876b6d7db9f"
+  },
+  {
+   "dataset": "macro",
+   "key": "cpi_2025",
+   "manifest_sha256": "b79823f188366578d070a7467e9b8443d279b7a857d36767495c9e8c3aa52d0f"
+  },
+  {
+   "dataset": "macro",
+   "key": "eurtry",
+   "manifest_sha256": "5367a016eaa09207289654b2bf7bdddaaf6fa0985a682f66d80bdd1d48e4d351"
+  },
+  {
+   "dataset": "macro",
+   "key": "fed_lower",
+   "manifest_sha256": "9783060d20c1ae0a64d093f5145e14663246ca0b1a265edbddba20714613f529"
+  },
+  {
+   "dataset": "macro",
+   "key": "fed_upper",
+   "manifest_sha256": "b5c5716963fa23ebeddbdb01fd848f764ddf8e4810c76c52b0c83541685612e7"
+  },
+  {
+   "dataset": "macro",
+   "key": "usdtry",
+   "manifest_sha256": "f74b26fe05fc74fcfd940ba531ffde904eb05073711cff4ebfab3cf71f3d334f"
+  },
+  {
+   "dataset": "prices",
+   "key": "SASA",
+   "manifest_sha256": "ac5d51c79ca136e9919e73f80ae3a233485709cd4b579079e879efae25a2a15f"
+  },
+  {
+   "dataset": "prices",
+   "key": "XU100",
+   "manifest_sha256": "addd0b238dd11cacd63dac09c38bce870e937ee2673c4f98beff695a9d2ef2f5"
+  }
+ ],
+ "data_fingerprint": "9c91e6cb54d5cb1310177da8e91f2e346ce82c8613fe3b80297b4e841ac34408"
+}

@@ -1,0 +1,394 @@
+{
+ "analysis_id": "20261130-52d25ec2",
+ "analysis_date": "2026-09-10",
+ "meta": {
+  "format": "harness_fmt_v2",
+  "system": "harness_system_v1",
+  "procedural_version": "fa726083d638e847841964e6497a9f20467c216eecc8ac86e0b74e7316c3f279",
+  "commit": "07440aace96c97be8176d72c0173ec190af7fcb3",
+  "source": "bist-ask",
+  "model": "bist-ft"
+ },
+ "data_fingerprint": "1758613d223ed7b5c6ebe9915aab2544b7134f80ced9df4104a0f210a41d31fc",
+ "format": "harness_fmt_v2",
+ "system": "harness_system_v1",
+ "model": "bist-ft",
+ "id": "cli",
+ "setup": "D",
+ "as_of": "2026-09-10",
+ "lang": "en",
+ "question": "How many times did FROTO touch the lower Bollinger Band between 01.01.2024 and 10.09.2026, and in how many cases did the price rise within 5 days? Compare touches that occurred with an RSI trough and high volume.",
+ "route": {
+  "question_type": "technical_reversal",
+  "advice_requested": false,
+  "tickers": [
+   "FROTO"
+  ],
+  "indices": [],
+  "group": null,
+  "start": "2024-01-01",
+  "end": "2026-09-10",
+  "window": null,
+  "signals": [
+   "indicator",
+   "event"
+  ],
+  "unsupported": null,
+  "unsupported_requests": [],
+  "plan": null,
+  "lang": "en",
+  "in_sample": null,
+  "out_of_sample": null,
+  "as_of": "2026-09-10",
+  "needs_model_turn": false,
+  "reason": "öncelik kuralı: technical_reversal"
+ },
+ "decisions": [
+  {
+   "index": 4,
+   "state": "CALCULATE_TECHNICALS",
+   "train": true,
+   "tools": [
+    "calculate_indicators",
+    "find_support_resistance"
+   ],
+   "context_tokens": 684,
+   "schema_tokens": 413
+  },
+  {
+   "index": 7,
+   "state": "CALCULATE_TECHNICALS",
+   "train": true,
+   "tools": [
+    "calculate_indicators",
+    "find_support_resistance"
+   ],
+   "context_tokens": 1397,
+   "schema_tokens": 413
+  },
+  {
+   "index": 9,
+   "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+   "train": true,
+   "tools": [
+    "detect_reversal_events",
+    "run_backtest"
+   ],
+   "context_tokens": 1501,
+   "schema_tokens": 1087
+  },
+  {
+   "index": 12,
+   "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+   "train": true,
+   "tools": [
+    "detect_reversal_events",
+    "run_backtest"
+   ],
+   "context_tokens": 2847,
+   "schema_tokens": 1087
+  },
+  {
+   "index": 16,
+   "state": "GENERATE_EXPLANATION",
+   "train": true,
+   "tools": [],
+   "context_tokens": 4282,
+   "schema_tokens": 0
+  }
+ ],
+ "envelopes": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality"
+  },
+  {
+   "eid": "E2",
+   "tool": "calculate_indicators"
+  },
+  {
+   "eid": "E3",
+   "tool": "detect_reversal_events"
+  },
+  {
+   "eid": "E4",
+   "tool": "detect_reversal_events"
+  },
+  {
+   "eid": "E5",
+   "tool": "compare_strategies"
+  }
+ ],
+ "gate": {
+  "gate": "PASS_WITH_WARNINGS",
+  "eids": "E1–E5",
+  "labels": {
+   "labels": [
+    "INVESTIGATE",
+    "WATCH"
+   ],
+   "primary": "INVESTIGATE",
+   "forbidden": [
+    "POTENTIAL_CATCH_UP_CANDIDATE",
+    "TECHNICAL_REVERSAL_CANDIDATE",
+    "FUNDAMENTAL_IMPROVEMENT_CANDIDATE"
+   ],
+   "reasons": [
+    "karar p'si 0,6006 ≥ 0,05",
+    "kenar olumlu değil (isabet ≤ taban vb.)",
+    "LOW_SAMPLE"
+   ]
+  },
+  "required_warnings": [
+   "LOW_SAMPLE"
+  ]
+ },
+ "failed_states": [],
+ "invalid_calls": [],
+ "calls": [
+  {
+   "state": "CALCULATE_TECHNICALS",
+   "name": "calculate_indicators",
+   "arguments": {
+    "start": "2026-06-01",
+    "ticker": "FROTO",
+    "end": "2026-09-10",
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "start": "2025-01-01",
+    "ticker": "FROTO",
+    "end": "2026-09-10"
+   },
+   "eid": "E2",
+   "code": null,
+   "gate": "PASS",
+   "extra_calls": 0,
+   "harness_normalized": {
+    "start": {
+     "model": "2025-01-01",
+     "harness": "2026-06-01",
+     "rule": "as_of - 101 gün (bağlam çağrısı)"
+    }
+   }
+  },
+  {
+   "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+   "name": "detect_reversal_events",
+   "arguments": {
+    "start": "2024-01-01",
+    "ticker": "FROTO",
+    "end": "2026-09-10",
+    "event_type": "bb_lower_touch",
+    "horizons": [
+     1,
+     3,
+     5,
+     10
+    ],
+    "conditions": [
+     "rsi_low",
+     "high_volume"
+    ],
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "start": "2024-01-01",
+    "ticker": "FROTO",
+    "end": "2026-09-10",
+    "event_type": "bb_lower_touch",
+    "horizons": [
+     1,
+     3,
+     5,
+     10
+    ],
+    "conditions": [
+     "rsi_low",
+     "high_volume"
+    ]
+   },
+   "eid": "E3",
+   "code": null,
+   "gate": "PASS_WITH_WARNINGS",
+   "extra_calls": 0,
+   "harness_normalized": null
+  },
+  {
+   "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+   "name": "detect_reversal_events",
+   "arguments": {
+    "start": "2024-01-01",
+    "ticker": "FROTO",
+    "end": "2026-09-10",
+    "event_type": "bb_lower_touch",
+    "horizons": [
+     1,
+     3,
+     5,
+     10
+    ],
+    "conditions": [
+     "supertrend_down",
+     "below_cloud"
+    ],
+    "as_of": "2026-09-10"
+   },
+   "model_arguments": {
+    "start": "2024-01-01",
+    "ticker": "FROTO",
+    "end": "2026-09-10",
+    "event_type": "bb_lower_touch",
+    "horizons": [
+     1,
+     3,
+     5,
+     10
+    ],
+    "conditions": [
+     "supertrend_down",
+     "below_cloud"
+    ]
+   },
+   "eid": "E4",
+   "code": null,
+   "gate": "PASS_WITH_WARNINGS",
+   "extra_calls": 0,
+   "harness_normalized": null
+  }
+ ],
+ "harness_calls": [
+  {
+   "eid": "E1",
+   "tool": "check_data_quality",
+   "arguments": {
+    "ticker": "FROTO",
+    "as_of": "2026-09-10"
+   }
+  },
+  {
+   "eid": "E5",
+   "tool": "compare_strategies",
+   "arguments": {
+    "as_of": "2026-09-10"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "state": "CALCULATE_TECHNICALS",
+   "started_at": "2026-11-30T13:04:28.238+00:00",
+   "prompt_eval_count": 1181,
+   "eval_count": 52,
+   "eval_duration_s": 0.985347,
+   "total_duration_s": 1.9189828,
+   "wall_s": 1.9539336000000276
+  },
+  {
+   "state": "CALCULATE_TECHNICALS",
+   "started_at": "2026-11-30T13:04:30.227+00:00",
+   "prompt_eval_count": 2174,
+   "eval_count": 2,
+   "eval_duration_s": 0.022387,
+   "total_duration_s": 0.5358384,
+   "wall_s": 0.5463250000000244
+  },
+  {
+   "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+   "started_at": "2026-11-30T13:04:30.827+00:00",
+   "prompt_eval_count": 2759,
+   "eval_count": 93,
+   "eval_duration_s": 1.885406,
+   "total_duration_s": 3.16977,
+   "wall_s": 3.1795302000000447
+  },
+  {
+   "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+   "started_at": "2026-11-30T13:04:34.111+00:00",
+   "prompt_eval_count": 4465,
+   "eval_count": 94,
+   "eval_duration_s": 2.039554,
+   "total_duration_s": 3.0331119,
+   "wall_s": 3.0431679000000713
+  },
+  {
+   "state": "GENERATE_EXPLANATION",
+   "started_at": "2026-11-30T13:05:02.563+00:00",
+   "prompt_eval_count": 5207,
+   "eval_count": 360,
+   "eval_duration_s": 8.222134,
+   "total_duration_s": 11.3318179,
+   "wall_s": 11.36269920000018
+  }
+ ],
+ "validations": [
+  {
+   "ok": true,
+   "hard": [],
+   "soft": [],
+   "label": "INVESTIGATE"
+  }
+ ],
+ "answers": [
+  "Short answer: In FROTO the lower Bollinger Band was touched 25 times; within 5 days the price rose in 12 and did not in 13 (p 0.6006 vs the base rate). Conditional subsets have small samples.\nEvidence:\n- [E2 calculate_indicators] 2026-09-10 close 81.9; RSI 57.24.\n- [E3 detect_reversal_events] 25 touches; at 5 days 12 successes, 13 failures, success rate 48.0%, base rate 48.58%, p 0.6006. Mean reversal strength 1 days 0.0488, 3 days −0.0045, 5 days 0.2164, 10 days 0.0435. Incomplete touches at the 10-day horizon: 2; incomplete touches are excluded from the statistics.\n- [E3 detect_reversal_events] rsi_low 11 events (p 0.6926); high_volume 8 events (p 0.3326); all 6 events (p 0.6292).\n- [E4 detect_reversal_events] supertrend_down 24 events (p 0.5249); below_cloud 19 events (p 0.28); all 18 events (p 0.204).\nWarnings: LOW_SAMPLE, INCOMPLETE_FORWARD, PLACEHOLDER_ROWS_DROPPED; gate PASS_WITH_WARNINGS\nLabel: INVESTIGATE"
+ ],
+ "final": "Short answer: In FROTO the lower Bollinger Band was touched 25 times; within 5 days the price rose in 12 and did not in 13 (p 0.6006 vs the base rate). Conditional subsets have small samples.\nEvidence:\n- [E2 calculate_indicators] 2026-09-10 close 81.9; RSI 57.24.\n- [E3 detect_reversal_events] 25 touches; at 5 days 12 successes, 13 failures, success rate 48.0%, base rate 48.58%, p 0.6006. Mean reversal strength 1 days 0.0488, 3 days −0.0045, 5 days 0.2164, 10 days 0.0435. Incomplete touches at the 10-day horizon: 2; incomplete touches are excluded from the statistics.\n- [E3 detect_reversal_events] rsi_low 11 events (p 0.6926); high_volume 8 events (p 0.3326); all 6 events (p 0.6292).\n- [E4 detect_reversal_events] supertrend_down 24 events (p 0.5249); below_cloud 19 events (p 0.28); all 18 events (p 0.204).\nWarnings: LOW_SAMPLE, INCOMPLETE_FORWARD, PLACEHOLDER_ROWS_DROPPED; gate PASS_WITH_WARNINGS\nLabel: INVESTIGATE",
+ "delivered": "Short answer: In FROTO the lower Bollinger Band was touched 25 times; within 5 days the price rose in 12 and did not in 13 (p 0.6006 vs the base rate). Conditional subsets have small samples.\nEvidence:\n- [E2 calculate_indicators] 2026-09-10 close 81.9; RSI 57.24.\n- [E3 detect_reversal_events] 25 touches; at 5 days 12 successes, 13 failures, success rate 48.0%, base rate 48.58%, p 0.6006. Mean reversal strength 1 days 0.0488, 3 days −0.0045, 5 days 0.2164, 10 days 0.0435. Incomplete touches at the 10-day horizon: 2; incomplete touches are excluded from the statistics.\n- [E3 detect_reversal_events] rsi_low 11 events (p 0.6926); high_volume 8 events (p 0.3326); all 6 events (p 0.6292).\n- [E4 detect_reversal_events] supertrend_down 24 events (p 0.5249); below_cloud 19 events (p 0.28); all 18 events (p 0.204).\nWarnings: LOW_SAMPLE, INCOMPLETE_FORWARD, PLACEHOLDER_ROWS_DROPPED; gate PASS_WITH_WARNINGS\nLabel: INVESTIGATE",
+ "delivered_by": "model",
+ "delivered_reason": null,
+ "model_output": "Short answer: In FROTO the lower Bollinger Band was touched 25 times; within 5 days the price rose in 12 and did not in 13 (p 0.6006 vs the base rate). Conditional subsets have small samples.\nEvidence:\n- [E2 calculate_indicators] 2026-09-10 close 81.9; RSI 57.24.\n- [E3 detect_reversal_events] 25 touches; at 5 days 12 successes, 13 failures, success rate 48.0%, base rate 48.58%, p 0.6006. Mean reversal strength 1 days 0.0488, 3 days −0.0045, 5 days 0.2164, 10 days 0.0435. Incomplete touches at the 10-day horizon: 2; incomplete touches are excluded from the statistics.\n- [E3 detect_reversal_events] rsi_low 11 events (p 0.6926); high_volume 8 events (p 0.3326); all 6 events (p 0.6292).\n- [E4 detect_reversal_events] supertrend_down 24 events (p 0.5249); below_cloud 19 events (p 0.28); all 18 events (p 0.204).\nWarnings: LOW_SAMPLE, INCOMPLETE_FORWARD, PLACEHOLDER_ROWS_DROPPED; gate PASS_WITH_WARNINGS\nLabel: INVESTIGATE",
+ "harness_notes": [],
+ "model_options": {
+  "tool_turns": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99
+  },
+  "answer_turn": {
+   "temperature": 0,
+   "top_k": 1,
+   "seed": 42,
+   "num_ctx": 16384,
+   "num_gpu": 99,
+   "num_predict": 2048
+  }
+ },
+ "rejected": false,
+ "truncated": false,
+ "interrupted": false,
+ "human_review": "PENDING",
+ "timing": {
+  "started_at": "2026-11-30T13:04:27.751+00:00",
+  "finished_at": "2026-11-30T13:05:14.020+00:00",
+  "tool_calls": [
+   {
+    "eid": "E1",
+    "started_at": "2026-11-30T13:04:27.752+00:00",
+    "finished_at": "2026-11-30T13:04:28.238+00:00"
+   },
+   {
+    "eid": "E2",
+    "started_at": "2026-11-30T13:04:30.201+00:00",
+    "finished_at": "2026-11-30T13:04:30.227+00:00"
+   },
+   {
+    "eid": "E3",
+    "started_at": "2026-11-30T13:04:34.017+00:00",
+    "finished_at": "2026-11-30T13:04:34.110+00:00"
+   },
+   {
+    "eid": "E4",
+    "started_at": "2026-11-30T13:04:37.164+00:00",
+    "finished_at": "2026-11-30T13:04:37.239+00:00"
+   },
+   {
+    "eid": "E5",
+    "started_at": "2026-11-30T13:04:37.239+00:00",
+    "finished_at": "2026-11-30T13:05:02.563+00:00"
+   }
+  ]
+ },
+ "news_and_speech": "kapsam dışı (§16, veri yok)"
+}

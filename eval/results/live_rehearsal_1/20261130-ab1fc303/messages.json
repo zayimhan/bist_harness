@@ -1,0 +1,93 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 10.09.2026; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "PGSUS'ta 01.01.2024 – 31.12.2025 döneminde cuma günleri ortalamadan daha fazla yükseliş var mı? Bu durum 01.01.2026 – 10.09.2026 döneminde sürüyor mu?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü weekday_pattern; hisseler PGSUS; dönem 2024-01-01 – 2026-09-10.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS, PLACEHOLDER_ROWS_DROPPED; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/2] RUN_BACKTEST (zorunlu)\nAraçlar: test_weekday_pattern\nSorudan (argümanlarda kullan):\nHisse: PGSUS\nDönem: 2024-01-01 – 2026-09-10\nÖrneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: 2026-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nAmaç: örüntüyü sorunun örneklem içi ve dışı dönemleriyle sına."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "test_weekday_pattern",
+     "arguments": {
+      "ticker": "PGSUS",
+      "pattern": {
+       "days": [
+        "Friday"
+       ],
+       "type": "weekday_effect"
+      },
+      "in_sample": {
+       "end": "2025-12-31",
+       "start": "2024-01-01"
+      },
+      "out_of_sample": {
+       "end": "2026-09-10",
+       "start": "2026-01-01"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "test_weekday_pattern",
+  "content": "{\"eid\": \"E2\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": null, \"end\": null}, \"result\": null, \"n_observations\": 0, \"incomplete\": {\"count\": 0, \"reason\": null}, \"warnings\": [{\"code\": \"INVALID_PARAMS\", \"message_tr\": \"Geçersiz parametre: pattern.weekday_effect.days: Extra inputs are not permitted\"}], \"gate\": \"ANALYSIS_UNSAFE\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/2] RUN_BACKTEST (zorunlu) — tekrar hakkı: 1\nAraçlar: test_weekday_pattern\nSorudan (argümanlarda kullan):\nHisse: PGSUS\nDönem: 2024-01-01 – 2026-09-10\nÖrneklem içi: 2024-01-01 – 2025-12-31 / Örneklem dışı: 2026-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nE2 geçersiz (INVALID_PARAMS). Hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argüman çalıştırılmaz."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "test_weekday_pattern",
+     "arguments": {
+      "ticker": "PGSUS",
+      "pattern": {
+       "type": "weekday_effect"
+      },
+      "in_sample": {
+       "end": "2025-12-31",
+       "start": "2024-01-01"
+      },
+      "out_of_sample": {
+       "end": "2026-09-10",
+       "start": "2026-01-01"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "test_weekday_pattern",
+  "content": "{\"eid\": \"E3\", \"tool\": \"test_weekday_pattern\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-01-01\", \"end\": \"2026-09-10\"}, \"result\": {\"pattern\": {\"type\": \"weekday_effect\"}, \"cost_round_trip_pct\": 0.5, \"stability\": {\"Pzt\": \"not_significant\", \"Sal\": \"not_significant\", \"Çar\": \"not_significant\", \"Per\": \"not_significant\", \"Cum\": \"not_significant\"}, \"n_tests_in_family\": 5, \"in_sample\": {\"period\": {\"start\": \"2024-01-01\", \"end\": \"2025-12-31\"}, \"days\": {\"Pzt\": {\"n\": 99, \"mean_pct\": 0.15, \"diff_vs_others_pp\": 0.08, \"welch_p_holm\": 0.7784, \"cost_adjusted_mean_pct\": -0.35}, \"Sal\": {\"n\": 98, \"mean_pct\": -0.25, \"diff_vs_others_pp\": -0.42, \"welch_p_holm\": 0.2627, \"cost_adjusted_mean_pct\": -0.75}, \"Çar\": {\"n\": 99, \"mean_pct\": -0.3, \"diff_vs_others_pp\": -0.5, \"welch_p_holm\": 0.2493, \"cost_adjusted_mean_pct\": -0.8}, \"Per\": {\"n\": 102, \"mean_pct\": 0.46, \"diff_vs_others_pp\": 0.46, \"welch_p_holm\": 0.1764, \"cost_adjusted_mean_pct\": -0.04}, \"Cum\": {\"n\": 101, \"mean_pct\": 0.38, \"diff_vs_others_pp\": 0.36, \"welch_p_holm\": 0.3072, \"cost_adjusted_mean_pct\": -0.12}}, \"kruskal_p\": 0.0047}, \"out_of_sample\": {\"period\": {\"start\": \"2026-01-01\", \"end\": \"2026-09-10\"}, \"days\": {\"Pzt\": {\"n\": 36, \"mean_pct\": -0.32, \"diff_vs_others_pp\": -0.27, \"welch_p_holm\": 1.0, \"cost_adjusted_mean_pct\": -0.82}, \"Sal\": {\"n\": 35, \"mean_pct\": -0.09, \"diff_vs_others_pp\": 0.02, \"welch_p_holm\": 1.0, \"cost_adjusted_mean_pct\": -0.59}, \"Çar\": {\"n\": 34, \"mean_pct\": -0.31, \"diff_vs_others_pp\": -0.25, \"welch_p_holm\": 1.0, \"cost_adjusted_mean_pct\": -0.81}, \"Per\": {\"n\": 34, \"mean_pct\": -0.11, \"diff_vs_others_pp\": 0.0, \"welch_p_holm\": 1.0, \"cost_adjusted_mean_pct\": -0.61}, \"Cum\": {\"n\": 33, \"mean_pct\": 0.31, \"diff_vs_others_pp\": 0.51, \"welch_p_holm\": 0.7696, \"cost_adjusted_mean_pct\": -0.19}}, \"kruskal_p\": 0.5862}, \"multiple_testing_note\": \"5 hafta günü ayrı ayrı test edildi.\"}, \"n_observations\": 671, \"warnings\": [{\"code\": \"COST_ERASES_EDGE\", \"message_tr\": \"in_sample: maliyet sonrası (gidiş-dönüş %0.5) ortalama getirinin işareti değişiyor: Pzt, Per, Cum.\"}, {\"code\": \"COST_ERASES_EDGE\", \"message_tr\": \"out_of_sample: maliyet sonrası (gidiş-dönüş %0.5) ortalama getirinin işareti değişiyor: Cum.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/2] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E3)\nİzin verilen etiketler: WATCH, INVESTIGATE\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): bu soru türünün aday etiketi yok\nZorunlu uyarılar: COST_ERASES_EDGE\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: Pazar, Salı, Çarşamba, Perşembe ve Cumartesi günlerinde KAP tarihi itibarıyla karşılaştırıldı; KAP'den fark edilmedi.\nKanıt:\n- [E3 test_weekday_pattern] Örneklem içi: 5 hafta günü ayrı ayrı test edildi; Kruksal p 0,0047; Pzt ortalama getiri %0,15 (maliyet sonrası %−0,35), Salı %−0,25 (maliyet sonrası %−0,75), Çarşamba %−0,3 (maliyet sonrası %−0,8), Perşembe %0,46 (maliyet sonrası %−0,04), Cumartesi %0,38 (maliyet sonrası %−0,12).\n- [E3 test_weekday_pattern] Örneklem dışı: 5 hafta günü ayrı ayrı test edildi; Kruksal p 0,5862; Pzt ortalama getiri %−0,32 (maliyet sonrası %−0,82), Salı %−0,09 (maliyet sonrası %−0,59), Çarşamba %−0,31 (maliyet sonrası %−0,81), Perşembe %−0,11 (maliyet sonrası %−0,61), Cumartesi %0,31 (maliyet sonrası %−0,19).\nUyarılar: COST_ERASES_EDGE; gate PASS_WITH_WARNINGS\nEtiket: WATCH"
+ }
+]

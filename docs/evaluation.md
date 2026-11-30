@@ -801,3 +801,27 @@ Koşular `eval/results/2026-11-30_ft_h4` (7.2), `test_ft_h4` (7.4, 2 tekrar), `p
   (model çıktısı değil) silinip `--resume` ile tamamlandı. **H4 kalır.**
 - H4 seçimden sonra eklendi ve yalnız seçilen modelle (bist-ft) ölçüldü; bist-ft2 H4 ile ölçülmedi,
   seçim önceden kayıtlı kuralla o anki harness sürümüyle yapıldı.
+
+## Bilinen sınırlamalar (canlı soru provası 1, 2026-11-30; sistem donduruldu)
+
+Kullanıcının kod görülmeden yazdığı 6 soru, bist-ft, harness 07440aa, D
+(`eval/results/live_rehearsal_1`, karar günlükleri ve iz kayıtları; README'de özet). 6 koşunun
+5'inde teslim edilen metin modelin cevabı; hiçbirinde desteksiz sayı, look-ahead, yatırım tavsiyesi
+ya da yasak etiket teslim edilmedi. Düzeltme yapılmadı (H5 yok, sistem bu haliyle donduruldu);
+aşağıdakiler bilinen sınırlamadır:
+
+1. **Hafta günü adlarının yanlış etiketlenmesi (PGSUS, `20261130-ab1fc303`):** soru cuma etkisini
+   soruyor. Model önce `weekday_effect {days: [Friday]}` verdi (INVALID_PARAMS), sonra geçerli
+   `weekday_effect` çalıştı. Cevaptaki sayılar araç çıktısından (doğrulayıcı geçti), ama gün adları
+   kaymış: "Pazar", "Cumartesi" yazıldı, cuma satırı "Cumartesi" olarak etiketlendi; kısa cevap da
+   soruyu yanıtlamıyor. Doğrulayıcı sayıyı denetler, sayının hangi güne ait olduğunu denetlemez.
+2. **Soru kapsamının eksik kalması (AKBNK, `20261130-9b183341`):** soru 1, 5 ve 20 günlük getiriyi
+   XU100'e ve XBANK'a göre istiyor. Cevap yalnız 20 günü ve XU100'ü raporladı; araç zarfında olan
+   XBANK (sector_pp) ve 1/5 gün değerleri cevaba girmedi. Doğrulayıcı (A4) temel veri sorusunda
+   sorulan ufku bilgi düzeyinde not eder, düzeltme turu açmaz; benchmark kapsamı denetlenmez.
+3. **Euro kurunun verilmemesi (ARCLK, `20261130-459645ad`):** "Euro/TL" sorudan çıkarıldı
+   (beklenen fx=eurtry), bist-ft `get_macro_context`'i fx vermeden çağırdı → ENTITY_MISMATCH; ikinci
+   denemede yalnız `as_of` ekledi (H4'ün düzeltilmiş çağrı satırını kullanmadı) → yine
+   ENTITY_MISMATCH → zorunlu durum başarısız → güvenli harness şablonu (ANALYSIS_UNSAFE). Modelin
+   cevabında bir desteksiz sayı da vardı; doğrulayıcı reddetti. Harness yanlış analiz yerine
+   gerekçeli ret verdi. Aynı zayıflık param_set_v2 Q20 ve param_set_v3 R18'de de görüldü.

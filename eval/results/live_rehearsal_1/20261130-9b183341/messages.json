@@ -1,0 +1,77 @@
+[
+ {
+  "role": "system",
+  "content": "Sen BIST 100 hisseleri için eğitim amaçlı bir analiz asistanısın. Hesap yapmazsın: araç çağırırsın ve yalnız araç çıktılarına dayanarak Türkçe yazarsın. Analiz tarihi 10.09.2026; sonrasına ait hiçbir bilgiyi kullanma ve tahmin etme.\n\nHarness seni durum durum yönetir. Her [DURUM] mesajında:\n- Yalnız listelenen araçlardan birini çağır; serbest metin yazma.\n- Tarihleri YYYY-MM-DD ver; parametrelerde yalnız şemadaki adları ve değerleri kullan. group, tickers ve ticker'dan yalnız birini ver.\n- Gelişmiş eşikleri soru açıkça istemedikçe verme.\n- Araç INVALID_PARAMS dönerse hata mesajındaki düzeltmeyle aynı aracı bir kez tekrar çağır; aynı argümanla tekrar çağırma.\n- Durum mesajında \"Devam\" satırı varsa: gerekiyorsa bir çağrı daha yap, gerekmiyorsa yalnız TAMAM yaz.\n\n[DURUM] GENERATE_EXPLANATION mesajında araç çağırma; cevabı tam olarak şu biçimde yaz:\nKısa cevap: <bir-iki cümle>\nKanıt:\n- [E<n> <araç>] <yalnız o zarftaki sayılar>\nUyarılar: <uyarı kodları>; gate <durum>\nEtiket: <izin verilen etiketlerden tam olarak biri>\n\nKurallar: Sayıları araç çıktısındaki değerle yaz (ondalık virgül kullanabilirsin); yeni sayı hesaplama. Yatırım tavsiyesi, al/sat önerisi, hedef fiyat ve \"kesin\" gibi kesinlik ifadeleri kullanma. Etiketi yalnız [DURUM] mesajındaki izin verilen listeden seç. [DÜZELT] mesajı gelirse yalnız belirtilen sorunları düzeltip cevabı aynı biçimde yeniden yaz."
+ },
+ {
+  "role": "user",
+  "content": "AKBNK'nın 01.01.2024 – 10.09.2026 döneminde açıklanan çeyreklik bilançolarında net kâr nasıl değişti? Açıklama sonrası 1, 5 ve 20 günlük getiriler XU100'e ve XBANK'a göre nasıl oldu?"
+ },
+ {
+  "role": "user",
+  "content": "[HARNESS] SELECT_UNIVERSE: soru türü fundamental_reaction; hisseler AKBNK; dönem 2024-01-01 – 2026-09-10.\n[HARNESS] E1 check_data_quality: gate PASS_WITH_WARNINGS; uyarılar MISSING_DAYS; HARD_BLOCK yok.\n[HARNESS] LOAD_NEWS_AND_SPEECH_CONTEXT: atlandı (kapsam dışı)."
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 1/3] LOAD_FUNDAMENTALS (zorunlu)\nAraçlar: get_fundamental_metrics\nSorudan (argümanlarda kullan):\nHisse: AKBNK\nDönem: 2024-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nAmaç: çeyreklik metrikleri al."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "get_fundamental_metrics",
+     "arguments": {
+      "ticker": "AKBNK",
+      "start": "2024-01-01",
+      "end": "2026-09-10",
+      "metrics": [
+       "net_income",
+       "net_income_growth"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "get_fundamental_metrics",
+  "content": "{\"eid\": \"E2\", \"tool\": \"get_fundamental_metrics\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-02-02\", \"end\": \"2026-07-29\"}, \"result\": {\"ticker\": \"AKBNK\", \"template\": \"banks\", \"ias29\": \"nominal\", \"unit\": \"milyar TL (_bn_try), yüzde (_pct)\", \"periods\": [{\"period\": \"2023_4\", \"announced\": \"2024-02-02\", \"net_income_ytd_bn_try\": 66.5, \"net_income_growth_ytd_pct\": 10.78}, {\"period\": \"2024_1\", \"announced\": \"2024-05-02\", \"net_income_ytd_bn_try\": 13.18, \"net_income_growth_q_pct\": 23.09}, {\"period\": \"2024_2\", \"announced\": \"2024-07-30\", \"net_income_ytd_bn_try\": 24.1, \"net_income_q_bn_try\": 10.92, \"net_income_growth_q_pct\": -46.23}, {\"period\": \"2024_3\", \"announced\": \"2024-10-25\", \"net_income_ytd_bn_try\": 33.14, \"net_income_q_bn_try\": 9.03, \"net_income_growth_q_pct\": -55.84}, {\"period\": \"2024_4\", \"announced\": \"2025-01-31\", \"net_income_ytd_bn_try\": 42.37, \"net_income_q_bn_try\": 9.23, \"net_income_growth_ytd_pct\": -36.29}, {\"period\": \"2025_1\", \"announced\": \"2025-04-28\", \"net_income_ytd_bn_try\": 13.73, \"net_income_growth_q_pct\": 4.17}, {\"period\": \"2025_2\", \"announced\": \"2025-07-30\", \"net_income_ytd_bn_try\": 24.86, \"net_income_q_bn_try\": 11.12, \"net_income_growth_q_pct\": 1.88}, {\"period\": \"2025_3\", \"announced\": \"2025-10-24\", \"net_income_ytd_bn_try\": 38.92, \"net_income_q_bn_try\": 14.06, \"net_income_growth_q_pct\": 55.74}, {\"period\": \"2025_4\", \"announced\": \"2026-02-03\", \"net_income_ytd_bn_try\": 57.25, \"net_income_q_bn_try\": 18.33, \"net_income_growth_ytd_pct\": 35.14}, {\"period\": \"2026_1\", \"announced\": \"2026-04-29\", \"net_income_ytd_bn_try\": 19.15, \"net_income_growth_q_pct\": 39.45}, {\"period\": \"2026_2\", \"announced\": \"2026-07-29\", \"net_income_ytd_bn_try\": 34.35, \"net_income_q_bn_try\": 15.2, \"net_income_growth_q_pct\": 36.61}]}, \"n_observations\": 11, \"warnings\": [{\"code\": \"IAS29_NOMINAL\", \"message_tr\": \"AKBNK değerleri nominal TL (UMS 29 yok), büyüme enflasyonu içerir.\"}, {\"code\": \"Q4_APPROX\", \"message_tr\": \"4. çeyrek değerleri yıllık − 9 aylık olarak hesaplandı (farklı raporlar, UMS 29 altında yaklaşık).\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 2/3] RUN_BACKTEST (zorunlu)\nAraçlar: calculate_fundamental_change\nSorudan (argümanlarda kullan):\nHisse: AKBNK\nDönem: 2024-01-01 – 2026-09-10\nAnaliz tarihi: 2026-09-10\nAmaç: açıklama sonrası fiyat tepkisini sına."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "function": {
+     "name": "calculate_fundamental_change",
+     "arguments": {
+      "ticker": "AKBNK",
+      "start": "2024-01-01",
+      "end": "2026-09-10",
+      "improvement": "net_income_growth"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_name": "calculate_fundamental_change",
+  "content": "{\"eid\": \"E3\", \"tool\": \"calculate_fundamental_change\", \"as_of\": \"2026-09-10\", \"data_window\": {\"start\": \"2024-02-02\", \"end\": \"2026-09-10\"}, \"result\": {\"latest_completion\": {\"period\": \"2026_2\", \"announced\": \"2026-07-29\", \"h5_end_date\": \"2026-08-04\", \"h20_end_date\": \"2026-08-25\", \"complete\": true}, \"ticker\": \"AKBNK\", \"group\": \"BANKA\", \"improvement_metric\": \"net_income_growth\", \"improvement_basis\": \"Yıllık büyüme > 0: 1-3Ç çeyrek (aynı rapor)\", \"sector_comparison\": \"XBANK endeksi\", \"events\": [{\"period\": \"2023_4\", \"announced\": \"2024-02-02\", \"improvement\": {\"growth_pct\": 10.78, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -2.27, \"sector_pp\": -0.9}, \"5\": {\"xu100_pp\": -2.76, \"sector_pp\": 0.19}, \"20\": {\"xu100_pp\": -2.59, \"sector_pp\": 0.12}}}, {\"period\": \"2024_1\", \"announced\": \"2024-05-02\", \"improvement\": {\"growth_pct\": 23.09, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -3.81, \"sector_pp\": -0.16}, \"5\": {\"xu100_pp\": -1.09, \"sector_pp\": 0.62}, \"20\": {\"xu100_pp\": 6.7, \"sector_pp\": -0.59}}}, {\"period\": \"2024_2\", \"announced\": \"2024-07-30\", \"improvement\": {\"growth_pct\": -46.23, \"improved\": false}, \"horizons\": {\"1\": {\"xu100_pp\": -2.55, \"sector_pp\": -0.33}, \"5\": {\"xu100_pp\": -4.16, \"sector_pp\": -3.67}, \"20\": {\"xu100_pp\": 1.37, \"sector_pp\": -0.72}}}, {\"period\": \"2024_3\", \"announced\": \"2024-10-25\", \"improvement\": {\"growth_pct\": -55.84, \"improved\": false}, \"horizons\": {\"1\": {\"xu100_pp\": 0.2, \"sector_pp\": 0.2}, \"5\": {\"xu100_pp\": 0.35, \"sector_pp\": 1.33}, \"20\": {\"xu100_pp\": 14.35, \"sector_pp\": 5.64}}}, {\"period\": \"2024_4\", \"announced\": \"2025-01-31\", \"improvement\": {\"growth_pct\": -36.29, \"improved\": false}, \"horizons\": {\"1\": {\"xu100_pp\": -0.22, \"sector_pp\": 1.03}, \"5\": {\"xu100_pp\": 0.78, \"sector_pp\": 2.26}, \"20\": {\"xu100_pp\": 6.89, \"sector_pp\": 3.79}}}, {\"period\": \"2025_1\", \"announced\": \"2025-04-28\", \"improvement\": {\"growth_pct\": 4.17, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -2.82, \"sector_pp\": -0.91}, \"5\": {\"xu100_pp\": -2.27, \"sector_pp\": -1.59}, \"20\": {\"xu100_pp\": 1.25, \"sector_pp\": -4.01}}}, {\"period\": \"2025_2\", \"announced\": \"2025-07-30\", \"improvement\": {\"growth_pct\": 1.88, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -1.18, \"sector_pp\": -1.23}, \"5\": {\"xu100_pp\": -4.05, \"sector_pp\": -4.01}, \"20\": {\"xu100_pp\": -4.95, \"sector_pp\": -0.65}}}, {\"period\": \"2025_3\", \"announced\": \"2025-10-24\", \"improvement\": {\"growth_pct\": 55.74, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -0.33, \"sector_pp\": -2.55}, \"5\": {\"xu100_pp\": 0.42, \"sector_pp\": -1.87}, \"20\": {\"xu100_pp\": 2.59, \"sector_pp\": -1.06}}}, {\"period\": \"2025_4\", \"announced\": \"2026-02-03\", \"improvement\": {\"growth_pct\": 35.14, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -5.17, \"sector_pp\": -3.85}, \"5\": {\"xu100_pp\": -7.64, \"sector_pp\": -3.89}, \"20\": {\"xu100_pp\": -7.0, \"sector_pp\": -4.0}}}, {\"period\": \"2026_1\", \"announced\": \"2026-04-29\", \"improvement\": {\"growth_pct\": 39.45, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -2.84, \"sector_pp\": -1.21}, \"5\": {\"xu100_pp\": -6.21, \"sector_pp\": -2.63}, \"20\": {\"xu100_pp\": -12.27, \"sector_pp\": -7.77}}}, {\"period\": \"2026_2\", \"announced\": \"2026-07-29\", \"improvement\": {\"growth_pct\": 36.61, \"improved\": true}, \"horizons\": {\"1\": {\"xu100_pp\": -2.44, \"sector_pp\": -0.63}, \"5\": {\"xu100_pp\": 3.5, \"sector_pp\": 1.19}, \"20\": {\"xu100_pp\": 3.68, \"sector_pp\": 4.46}}}], \"summary\": {\"1\": {\"n_improved\": 8, \"n_not_improved\": 3, \"xu100\": {\"improved_mean_pp\": -2.61, \"not_improved_mean_pp\": -0.86, \"welch_p\": 0.1626}, \"sector\": {\"improved_mean_pp\": -1.43, \"not_improved_mean_pp\": 0.3, \"welch_p\": 0.0214}}, \"5\": {\"n_improved\": 8, \"n_not_improved\": 3, \"xu100\": {\"improved_mean_pp\": -2.51, \"not_improved_mean_pp\": -1.01, \"welch_p\": 0.4917}, \"sector\": {\"improved_mean_pp\": -1.5, \"not_improved_mean_pp\": -0.02, \"welch_p\": 0.5158}}, \"20\": {\"n_improved\": 8, \"n_not_improved\": 3, \"xu100\": {\"improved_mean_pp\": -1.57, \"not_improved_mean_pp\": 7.54, \"welch_p\": 0.1149}, \"sector\": {\"improved_mean_pp\": -1.69, \"not_improved_mean_pp\": 2.9, \"welch_p\": 0.1143}}}, \"note\": \"Olay çalışmasıdır, nedensellik değildir.\"}, \"n_observations\": 33, \"warnings\": [{\"code\": \"IAS29_NOMINAL\", \"message_tr\": \"AKBNK değerleri nominal TL (UMS 29 yok), büyüme enflasyonu içerir.\"}, {\"code\": \"RETURN_BASIS_MISMATCH\", \"message_tr\": \"Hisse getirisi temettü dahil, XU100, XBANK fiyat endeksi (temettü hariç).\"}, {\"code\": \"LOW_SAMPLE\", \"message_tr\": \"İyileşen 8, iyileşmeyen 3 çeyrek var (her grupta en az 20 önerilir), karşılaştırma ve p-değeri güvenilir değil.\"}], \"gate\": \"PASS_WITH_WARNINGS\"}"
+ },
+ {
+  "role": "user",
+  "content": "[DURUM 3/3] GENERATE_EXPLANATION (araç yok)\nGate: PASS_WITH_WARNINGS (E1–E3)\nİzin verilen etiketler: INVESTIGATE, WATCH\nYasak etiketler: POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE\nGerekçe (labels.py): karar p'si 0,1149 ≥ 0,05; kenar olumlu değil (isabet ≤ taban vb.); LOW_SAMPLE\nZorunlu uyarılar: LOW_SAMPLE\nCevabı biçime göre yaz."
+ },
+ {
+  "role": "assistant",
+  "content": "Kısa cevap: İyileşen çeyreklerin fiyat tepkisi karşılaştırıldı; bu bir olay çalışmasıdır, nedensellik kanıtı değildir.\nKanıt:\n- [E2 get_fundamental_metrics] 2026_2 çeyreklik net kâr büyümesi %36,61.\n- [E3 calculate_fundamental_change] 20 günde iyileşen 8 çeyrek XU100'e göre ortalama −1,57 puan, iyileşmeyen 3 çeyrek 7,54 puan; Welch p 0,1149.\n- [E3 calculate_fundamental_change] Son açıklama 2026_2 (2026-07-29, KAP tarihi): 20 günde XU100'e göre 3,68 puan.\nUyarılar: LOW_SAMPLE; IAS29_NOMINAL; Q4_APPROX; RETURN_BASIS_MISMATCH; HARD_BLOCK yok.\nEtiket: INVESTIGATE"
+ }
+]
