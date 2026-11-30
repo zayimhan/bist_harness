@@ -19,17 +19,19 @@
    "lora_adapter_sha256": "6453cef3dfb68ba79177449b80aa6791524fc66e8df4222e9d574598908706d2",
    "lora_adapter_note": "adapter_model.safetensors (C:\\models\\bist-ft\\lora_adapter; Drive bist_ft/export/lora_adapter), r 16, alpha 32",
    "training": "docs/finetune_design.md, finetune/colab_train.ipynb, veri finetune/data (73d057d)",
-   "conversion": "colab_train.ipynb hücre 10: Unsloth save_pretrained_gguf q4_k_m, GGUF içindeki sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; hücre 11 Modelfile"
+   "conversion": "colab_train.ipynb hücre 10: Unsloth save_pretrained_gguf q4_k_m, GGUF içindeki sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; hücre 11 Modelfile",
+   "status": "teslim ve canlı test modeli (docs/evaluation.md \"Model seçim kuralı\", kullanıcı onayı 2026-11-30)"
   },
   "bist-ft2": {
    "kind": "fine-tuned (QLoRA, Unsloth) + GGUF q4_K_M",
    "harness_format": "harness_fmt_v3",
    "gguf_sha256": "b24b15ccc23cb454e0ce7cbb3e157a1bb2dbd3618b66fef9483a72b97d024ecb",
    "gguf_note": "C:\\models\\bist_ft2\\run_info.json ile aynı (kullanıcı ve Ollama blob'u doğruladı)",
-   "lora_adapter_sha256": "6ea6dceb4e13b6496d0c3e3e74693dfeb3dd151be9ed44c316923e4b645b9659",
-   "lora_adapter_note": "adapter_model.safetensors (C:\\models\\bist_ft2\\lora_adapter; Drive bist_ft2/export/lora_adapter), r 16, alpha 32",
+   "lora_adapter_sha256": null,
+   "lora_adapter_note": "deney kaydı: SHA-256 docs/finetune_v2_design.md §9'da; adaptör teslim paketinde yok",
    "training": "docs/finetune_v2_design.md, finetune/colab_train_v2.ipynb, veri finetune/data_v2 (97b8405)",
-   "conversion": "colab_train_v2.ipynb bölüm 11: Unsloth save_pretrained_gguf q4_k_m, GGUF sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; bölüm 12 Modelfile"
+   "conversion": "colab_train_v2.ipynb bölüm 11: Unsloth save_pretrained_gguf q4_k_m, GGUF sohbet şablonu base GGUF Jinja şablonuyla değiştirilip bayt bayt doğrulanır; bölüm 12 Modelfile",
+   "status": "deney (teslim edilmedi; docs/evaluation.md \"Harness düzeltmesi sonrası sonuçlar\")"
   },
   "qwen3:4b-instruct-2507-q4_K_M": {
    "kind": "temel model, Ollama kütüphanesi GGUF q4_K_M (ince ayar yok)",
@@ -38,7 +40,8 @@
    "gguf_note": "Ollama blob'u (modelfile FROM), 2026-11-30",
    "lora_adapter_sha256": null,
    "lora_adapter_note": "yok (ince ayar yok)",
-   "source": "https://ollama.com/library/qwen3:4b-instruct-2507-q4_K_M"
+   "source": "https://ollama.com/library/qwen3:4b-instruct-2507-q4_K_M",
+   "status": "temel model (yalnız karşılaştırma)"
   }
  }
 }

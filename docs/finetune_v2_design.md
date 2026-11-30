@@ -346,3 +346,14 @@ sonra, bist-ft2'den önce).
 3. Veri üretimi, veri raporu, sızıntı testleri; şablon testi (HF = Ollama).
 4. Colab (ya da Kaggle) eğitimi, GGUF, `ollama create bist-ft2`, FT şablon testi.
 5. Değerlendirme: Faz 7 koşuları + param setleri; kabul ölçütleri; rapor.
+
+## 9. Deney kaydı: bist-ft2 adaptörü (2026-11-30)
+
+bist-ft2 teslim edilmedi (docs/evaluation.md "Harness düzeltmesi sonrası sonuçlar": kurala göre canlı
+test ve teslim modeli bist-ft; kullanıcı onayı 2026-11-30). Adaptör yalnız deney kaydıdır, teslim
+paketine girmez: `adapter_model.safetensors` SHA-256
+`6ea6dceb4e13b6496d0c3e3e74693dfeb3dd151be9ed44c316923e4b645b9659` (`C:\models\bist_ft2\lora_adapter`,
+Drive `bist_ft2/export/lora_adapter`; r 16, alpha 32; taban kontrol noktası
+unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit, revizyon 7744afa8). GGUF SHA-256 köken tablosunda
+(`data/reference/model_provenance.json`, iz kayıtları için). bist-ft adaptörünün SHA-256'sı
+(6453cef3…706d2) köken tablosunda ve teslim manifestindedir.
