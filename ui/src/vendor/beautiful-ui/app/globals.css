@@ -536,6 +536,8 @@ a:focus-visible .animated-underline::after {
 .records-shell.is-fill .records-scroll {
   max-height: none;
   flex: 1;
+  /* bist-ui: fill modunda dikey kaydırma yok; tekerlek sayfaya geçsin (none tabloda sayfayı kilitliyordu) */
+  overscroll-behavior: auto;
 }
 
 .records-toolbar {

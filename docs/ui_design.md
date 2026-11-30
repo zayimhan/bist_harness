@@ -468,3 +468,6 @@ kartıyla üstte kalır, sonuçlar altında.
 - Flowchart uyarlaması `compact`: satır aralığı 64 → 34, kenar 24 → 14, küçük hap, kart, ikon ve
   yazı; düğüm genişlikleri 210 (soru 240, araçlar/cevap 250). Ana ekranda ve canlı akışta kullanılır.
 - Ana ekran ve soru ekranında şema, 1280 px ve üzeri ekranlarda yan sütunda (önceden 1536 px).
+- Düzeltme: Geçmiş → Tüm analizler tablosunun üzerinde fare tekerleği sayfayı kaydırmıyordu
+  (RecordsTable kaydırma kutusunda `overscroll-behavior: none`; fill modunda dikey kaydırma yok).
+  Fill modunda `auto`; CDP tekerlek denemesi tablo ortası ve kenarda aynı kaydırma.
