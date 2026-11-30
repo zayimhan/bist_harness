@@ -69,6 +69,8 @@ bist-ask "<soru>" --model bist-ft2       # harness biçimi modelden (bilinmeyen 
 bist-ask --replay <analysis_id>          # kayıtlı analizi tekrar oynat (model çağrılmaz)
 ```
 
+Sunum ve canlı soru adımları, hazır soru-cevap örnekleri ve teslim eşlemesi: [docs/live_demo.md](docs/live_demo.md).
+
 `<soru>` ve `<analysis_id>` yer tutucudur; kendi sorunuzla ve çıktıdaki kimlikle değiştirin.
 Kurulum gerektirmeyen eşdeğeri: `python -m bist.harness.cli …`.
 
