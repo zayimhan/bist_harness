@@ -1,198 +1,212 @@
-# Final raporu ve sunum: taslak iskelet (Faz 8 hazırlığı, 2026-11-28)
+# Final raporu iskeleti (İngilizce rapor; 2026-11-30, onay bekliyor)
 
-Kaynaklar: proje PDF'i §34 (yöntem), §36 (teslimler), §37 (kalite ölçütleri), §38 (ilkeler);
-`../proje_duyurusu.txt` §5 (canlı test metrikleri) ve §6 (raporda açıkça yazılacaklar). Bu belge
-yalnız iskelettir: her bölümün **hangi kanıttan** (rapor, tablo, commit) besleneceğini yazar. Sayılar
-raporda kanıt dosyasından kopyalanır, yeniden hesaplanmaz. Kod yok.
+Rapor İngilizce yazılır; bu iskelet Türkçe çalışma belgesidir. Kaynak `docs/report/final_report.md`,
+çıktılar `report/final_report.html` ve `report/final_report.pdf`; teslim paketine eklenir.
+Önceki iskelet (2026-11-28, Faz 8 hazırlığı) bu sürümle değiştirildi; git geçmişinde durur.
 
-Kısaltmalar: `eval/results/…` = `eval/results/<koşu>/report.md`; `research/…` =
-`research/reports/2026-09-10/…`; commit kısa hash'leri `git log`'tan.
+**Kural:** rapordaki her sayı bir kaynak dosyadan kopyalanır (yeniden hesaplanmaz); her tablonun
+altında `Source: <dosya yolu> (<commit>)`. Kaynağı olmayan sayı yazılmaz. Başarısızlıklar ve
+sapmalar gizlenmez; ön kayıt (ölçütler sonuçlardan önce commit'lendi) raporun güçlü yanı olarak
+anlatılır.
 
-## 1. §36 teslim eşlemesi
+**Kaynaklar:** proje PDF'i `../Engineering Economics Project_2026_CSE-481.pdf` §30 (deneyler A–E),
+§34 (yöntem), §35 (beklenen çıktılar), §36 (teslimler), §37 (kalite ölçütleri), §38 (ilkeler);
+`../proje_duyurusu.txt` (LLM duyurusu: ilke, 6 madde, örnek sorular); sunum/teslim duyurusu
+(docs/integrity.md, docs/submission.md'de özetlenen gereksinimler); `docs/*.md`;
+`research/reports/2026-09-10/`; `eval/results/`; `traces/`; `submission/out/submission.json`.
 
-| §36 teslimi | Kanıt / yer | Durum |
-|---|---|---|
-| Python kaynak kodu / notebook ve ortam talimatları | `src/bist/`, `eval/`, `research/`, `finetune/colab_train.ipynb`, `pyproject.toml`, `requirements-lock.txt`, `finetune/README.md` | kısmi: kök `README.md` ortam ve uçtan uca çalıştırma talimatlarıyla güncellenmeli |
-| Sabit BIST 100 çalışma evreni ve sektör haritası | `src/bist/config.py` (`UNIVERSE`, `PEER_GROUPS`, `PEER_ONLY`, `GROUP_BENCHMARKS`), docs/data_dictionary.md "Peer grupları" | hazır |
-| Veri sözlüğü | docs/data_dictionary.md, docs/fundamentals.md, docs/macro.md, docs/data_quality.md | hazır (haber/konuşma yok: kapsam dışı) |
-| Teknik dönüş olayı raporu | `research/01_reversal.md`, docs/events.md | hazır |
-| Sektör geride kalma / catch-up raporu | `research/02_sector.md`, docs/relative.md | hazır |
-| Haftanın günü ve çok günlü örüntü raporu | `research/03_weekday.md`, docs/patterns.md | hazır |
-| Çeyreklik temel veri ve açıklama sonrası fiyat tepkisi raporu | `research/04_fundamentals.md`, docs/fundamental_change.md | hazır (sepet hisseleri sonrası yeniden üretimde sayılar aynı) |
-| Makro ve bağlamsal kanıt entegrasyonu raporu | `research/05_macro.md`, docs/macro.md | kısmi: haber/konuşma bağlamı kapsam dışı (coverage.md "karşılığı olmayanlar" 1–3) |
-| MCP araç tanımları ve durumlu harness | `bist.tools` kayıt defteri + `to_mcp_tools`, `src/bist/harness/` (plans, router, policy, engine, risk_gate, validator), docs/harness.md, docs/harness_design.md | kısmi: araç tanımları MCP biçiminde üretilir; çalışan bir MCP **sunucusu** yok (karar gerekli, §4) |
-| Karar günlüğü ve replay gösterimi | `bist.harness.log` (`write`, `replay`, `evidence`, `add_review`), `logs/<analysis_id>`, `tests/test_harness_log.py` | hazır (sunumda canlı replay, §3) |
-| Backtest sonuçları ve benchmark karşılaştırmaları | `research/06_strategies.md`, docs/strategies.md, docs/backtest.md, `tests/golden/strategies_v1.json` | hazır |
-| Agent-harness deney karşılaştırması | `eval/results/…_base_v5` (C/D), `…_ft_v1`, docs/evaluation.md "Faz 7" | kısmi: §30 A ve E deneyleri yok (§4) |
-| Final teknik rapor ve sınıf gösterimi | bu iskelet (§2, §3) | taslak |
+Kısaltma: `R:x` = `eval/results/x/report.md`; `RR:x` = `research/reports/2026-09-10/x`.
 
-## 2. Final teknik rapor iskeleti
+## Üretim yolu (PDF)
 
-Her bölümde: kısa metin, en fazla bir-iki tablo, kanıt dosyasına bağlantı. Duyuru §6'nın istediği
-beş madde (temel model, FT verisi, eğitim, yerel çalışma, base–FT karşılaştırması, sınırlamalar)
-ayrı başlıklardır (2.8–2.11).
+Bu bilgisayarda pandoc, LaTeX, wkhtmltopdf yok; Chrome ve Edge var. Yol:
+`docs/report/final_report.md` → (markdown-it-py, ortamda kurulu) → `report/final_report.html`
+(gömülü CSS, tablolar, şekiller) → başsız Edge/Chrome `--print-to-pdf` → `report/final_report.pdf`.
 
-### 2.1 Özet (1 sayfa)
-- Ne: 30 BIST 100 hissesi için yerel çalışan, araç çağıran, yalnız kanıtla konuşan ince ayarlı
-  asistan. İlke: "LLM yorumlar, araçlar hesaplar, harness kontrol eder, backtest doğrular, insan
-  karar verir" (CLAUDE.md "Proje", PDF §38).
-- Ana sonuçlar: Faz 7 K1–K9 geçti (docs/evaluation.md "Faz 7 sonuçları"); router_set_v3 final ham
-  sonuç (`eval/results/2026-11-28_router_v3_raw`) ve uçtan uca base/FT tablosu
-  (`…_open_base_v3`, `…_open_ft_v3`).
+- Tek komut: `python docs/report/build_report.py` (şekiller + HTML + PDF). Tarayıcı yolu otomatik
+  bulunur (Edge, sonra Chrome) ya da `--browser` ile verilir.
+- İsteğe bağlı ekstra `[report]` (pyproject): `markdown-it-py`, `matplotlib` (yalnız şekiller için;
+  çekirdek ve harness bunlara bağımlı değil). Kodda değişiklik yok: yalnız rapor kaynağı, üretim
+  betiği, pyproject ekstrası, şekil verisi.
+- Şekil verisi repo dışında (`C:\models\bist-ft\loss_history.json`, `C:\models\bist_ft2\...`);
+  tekrar üretilebilirlik için `docs/report/data/` altına kopyalanır (SHA-256'larıyla, data commit'i).
+- Teslim paketi: `submission/spec.json` → rapor (`report/final_report.pdf`, `.html`, kaynak `.md`)
+  ek olarak; paket yeniden üretilip doğrulanır (bu da spec değişikliği, kod değil).
 
-### 2.2 Problem, kapsam ve ilkeler
-- Analiz tarihi 2026-09-10, veri dönemi, eğitim amaçlı çerçeve, izinli eylem seti
-  (`config.Action`, docs/labels.md).
-- Kapsam dışı: haber/konuşma katmanı, ML tahmini (docs/coverage.md "karşılığı olmayanlar").
-- PDF §38 ayrımları (tahmin ≠ kârlı strateji, korelasyon ≠ nedensellik …) ve sistemde nerede
-  uygulandıkları (uyarı kodları: CORRELATION_NOT_CAUSATION, LOW_SAMPLE, BELOW_MONEY_MARKET;
-  doğrulayıcı kalıpları).
+## Şekiller (en fazla 3; yalnız değer katanlar)
 
-### 2.3 Veri ve point-in-time hizalama (PDF §34.1–3, §37 madde 1)
-- Kaynaklar ve dondurma: `pipeline/` + manifestler (SHA-256), docs/data_dictionary.md.
-- KAP mali tabloları elle indirildi; İş Yatırım neden kullanılmadı (docs/fundamentals.md "Kaynak").
-  Sepet hisseleri eki (f513864, docs/fundamentals.md "Sepet hisseleri": 77 dosya, UMS 29 kanıtı,
-  PDF ile 24/24 elle doğrulama).
-- `available_from` kuralı, `check_as_of` / `LookAheadError`, `known_statements` (as_of sonrası
-  satır işlenmez) — testler: `tests/test_datastore_*`, `tests/golden/q4_tuprs.json` (END_CLIPPED).
-- Veri kalitesi: docs/data_quality.md, `python -m bist.pipeline.quality` (PASS_WITH_WARNINGS),
-  bulgular (CCOLA bedelsiz, TRALT kod değişimi, SASA hacmi, XU100 25 Aralık).
-- Tablo: veri seti × kaynak × dönem × PIT kuralı.
+| # | Şekil | Veri | Neden |
+|---|---|---|---|
+| F1 | Eğitim ve doğrulama kayıp eğrileri (bist-ft, bist-ft2) | `docs/report/data/loss_history_{bist-ft,bist-ft2}.json` (model klasörlerinden kopya) | duyuru §6 "eğitim yöntemi"; aşırı öğrenme yok, en iyi checkpoint |
+| F2 | Base ve bist-ft: duyuru §5 metrikleri (7.2 hocanın soruları + 7.4 ayrılmış test, D) | `R:2026-11-25_base_v5`, `R:2026-11-27_ft_v1`, `R:2026-11-28_test_base_v1`, `R:2026-11-28_test_ft_v1` | "fine-tuning neyi iyileştirdi" tek bakışta |
+| F3 | (isteğe bağlı) Harness durum akışı | docs/harness_design.md şeması | metin + tablo yeterliyse çizilmez |
 
-### 2.4 Araç katmanı (MCP araç tanımları)
-- 12 araç, zarf biçimi, yuvarlama, deterministik `to_json`, `call_tool` hata kodları
-  (docs/tools.md), model görünümü ≤ 1.200 token, şema bütçesi (`tests/test_tools_view.py`).
-- Tablo: araç → sorduğu soru → temel çıktı → doküman (indicators, events, relative, backtest,
-  patterns, fundamental_change, macro, levels, data_quality, evidence).
-- PDF §32 fonksiyon adları eşlemesi: docs/coverage.md §32.
+Mimari şeması (pipeline → datastore → tools → harness → yerel model) metin içi basit tablo/ASCII
+olarak verilir; ek grafik gerekmez.
 
-### 2.5 Araştırma raporları (PDF §36, §31)
-- Beş senaryo + strateji raporu: `research/00_index.md` … `06_strategies.md`; üretim tek komut
-  (`python research/build_reports.py`), bayt bayt determinizm, kanıt denetimi (docs/research.md).
-- Her rapor için bir paragraf + indeks tablosundaki etiket (01 INVESTIGATE … 06 WATCH).
-- PDF §31 metrikleri: isabet, medyan catch-up, yanlış pozitif oranı, örneklem dışı kararlılık,
-  maliyet sonrası sonuç (docs/backtest.md, docs/patterns.md).
+## Bölümler
 
-### 2.6 Strateji varyantları ve backtest (PDF §29, §34.7–8, §37 madde 5)
-- Tanımlar sonuçlardan önce (0608363, docs/strategies.md `strategies_v1`), fizibilite ve gevşetme
-  (cf7c208), test dönemi sonuçları ve Holm (2f2c05d, `tests/golden/strategies_v1.json`):
-  best = yok, aday A.
-- Zamanlama (t+1 açılış), maliyet + kayma, para piyasası benchmark'ı, walk-forward (0fa35bd).
-- Tablo: varyant × sinyal × isabet × taban × p / Holm p × para piyasasına fark.
+Tahmini uzunluklar A4 sayfa; toplam ~26–32 sayfa (ekler ~6–8).
 
-### 2.7 Durumlu harness (PDF §23–28, §37 madde 6–9)
-- Durum planları ve araç alt kümeleri (`plans.py`), kural tabanlı router (`router.py`,
-  router setleri v1/v2/split/instructor_en, G1–G5), tek tekrar politikası (`policy.py`),
-  RISK_GATE ve etiketler, doğrulayıcı + tek [DÜZELT], güvenli başarısızlık (ANALYSIS_UNSAFE).
-- Faz 7 sonrası harness kuralları: bağlam çağrısında teknik pencere normalizasyonu (c1a838b),
-  sınama çağrısında ENTITY_MISMATCH (54216c7, 509fede), Ollama zaman aşımı (5e5a04f).
-- Kanıt paketi ve evidence completeness (docs/evidence.md, `bist.harness.completeness`).
-- Karar günlüğü, replay, insan kararı (`log.py`; §3 demosu).
-- Şekil: durum makinesi akışı (docs/harness_design.md şemasından).
+### 0. Abstract (~0,3 s)
+Tek paragraf: 30 BIST 100 hissesi + 4 sepet hissesi, analiz tarihi 2026-09-10; araç tabanlı,
+yerel, ince ayarlı Qwen3-4B (bist-ft); 5 araştırma senaryosu; ön kayıtlı değerlendirme ve seçim;
+ana sonuçlar (K1–K9, prova 20/20 model cevabı, teslim edilen metinde desteksiz sayı 0) ve sınırlar.
+- Kaynak: docs/evaluation.md "Faz 7 sonuçları", "H4 sonuçları"; `traces/README.md`.
 
-### 2.8 Temel model ve seçim gerekçesi (duyuru §6 madde 1)
-- Qwen3-4B-Instruct-2507 (`qwen3:4b-instruct-2507-q4_K_M`), 4 GB RTX 3050'de 16384 bağlam
-  %100 GPU; qwen2.5 ailesinin Türkçe kalitesi nedeniyle elenmesi (CLAUDE.md "Durum", Faz 0).
-- Base ölçümleri: base_v0 → base_v5 (`eval/results/2026-11-2[3-5]_base_v*`), docs/evaluation.md
-  bulguları (group+tickers, enum adları, tekrar etmeme).
+### 1. Introduction (~1,5 s)
+- Problem: güvenilir finansal analizde LLM'in rolü (PDF §38 "Key Final Principle").
+- Duyurunun ilkesi ("LLM interprets, Python tools calculate, the harness controls, backtests verify,
+  the model runs locally") → mimari eşleme tablosu: interprets = bist-ft (harness_fmt_v2);
+  calculate = `bist.tools` 12 araç + `bist.analytics`; controls = `bist.harness` (planlar, router,
+  policy, RISK_GATE, validator); verify = `run_backtest`, walk-forward, `research/06`;
+  locally = Ollama GGUF, ağ kodu import edilemez (`tests/test_architecture.py`).
+- Katkılar (madde): PIT veri katmanı; 12 araç ve zarf; 5 senaryo raporu + ön kayıtlı strateji
+  varyantları; durumlu harness; QLoRA ince ayar ve ön kayıtlı model seçimi; dürüstlük önlemleri ve
+  iz kayıtları.
+- Kaynak: `../proje_duyurusu.txt`, docs/architecture.md, CLAUDE.md'deki ilke (rapora alıntı değil,
+  duyurudan).
 
-### 2.9 İnce ayar verisi (duyuru §6 madde 2)
-- Tasarım: docs/finetune_design.md (a hedef davranışlar, b ezberi önleme ve bölümler, c hacim ve
-  tür kotası, d örnek kurgusu: karar noktası başına, yalnız son assistant turu, e doğruluk güvencesi).
-- Sayılar: `finetune/data/report.md` + manifest (73d057d): eğitim 840 / doğrulama 126 / test 126
-  örnek, 240/36/36 konuşma, 30 elenen (sızıntı 28), TR = EN, tür kotaları.
-- Ayrılmış hisse/tarih/sektör: hocanın hisseleri ve PERAKENDE hiç görülmedi; test = OTOMOTIV +
-  ENKAI/OYAKC, 2026-06-30 (`tests/test_finetune_split.py`).
+### 2. Data (~3 s)
+- 2.1 Universe and sector map: 30 hisse, 10 peer grubu, 4 sepet hissesi (PEER_ONLY: GARAN, ISCTR,
+  YKBNK, SAHOL), benchmark kuralı (BANKA → XBANK, diğerleri XU100), grubu olmayan 8 hisse.
+  Tablo T2.1 (grup → üyeler → benchmark). Kaynak: `src/bist/config.py`, docs/data_dictionary.md.
+- 2.2 Sources: Yahoo fiyat, KAP mali tablolar (elle; Fintables/İş Yatırım neden kullanılmadı ve
+  PDF §35 "Fintables" sapması açıkça), EVDS3 kur/TÜFE, FRED Fed, TCMB PPK kararları
+  (`policy_rate_decisions.csv`). Tablo T2.2 (veri seti × kaynak × dönem × manifest SHA).
+  Kaynak: `data/raw/*/manifest.json`, `submission/out/attachments/knowledge_base.json`.
+- 2.3 Point-in-time and look-ahead protection: `available_from` (10:00 kuralı), `check_as_of` /
+  `LookAheadError`, `known_statements`, END_CLIPPED örneği (`tests/golden/q4_tuprs.json`),
+  `unreported_periods`. Kaynak: docs/fundamentals.md, docs/architecture.md.
+- 2.4 Corrections: 2024-04-09 yer tutucular, CCOLA %1000 bedelsiz (`corporate_actions.csv`),
+  analiz sonrası temettü için adj_close rebase, XU100 25 Aralık, TRALT kod değişimi, SASA hacmi,
+  UMS 29 hisse bazında (`ias29.csv`, GUBRF belirsiz). Kaynak: docs/data_dictionary.md.
+- 2.5 Quality gates and manual checks: `check_data_quality`, PASS_WITH_WARNINGS (HARD_BLOCK yok),
+  sepet hisseleri PDF elle doğrulama 24/24 (624574d), TÜFE resmî değerlerle. Kaynak:
+  docs/data_quality.md, docs/fundamentals.md.
 
-### 2.10 Eğitim yöntemi ve yerel çalıştırma (duyuru §6 madde 3–4)
-- QLoRA, Unsloth, Colab T4: r16, alpha32, lr 2e-4, 2 epoch, etkin batch 16, cosine, ısınma 6
-  adım, max_seq 8192; 106 adım 2 sa 37 dk; doğrulama kaybı 0,0832 → 0,0128, en iyi
-  checkpoint-100 (docs/finetune_design.md "Eğitim sonucu"; `C:\models\bist-ft\run_info.json`,
-  `loss_history.json` repo dışı, rapora tablo olarak alınır).
-- Şablon eşleşmesi: eğitim render'ı = Ollama çıkarım render'ı (ab0efba,
-  `finetune/template_check_ft/report.json`, 10/10).
-- Yerel çalıştırma: GGUF q4_K_M + Modelfile, `ollama create bist-ft`, internet gerektirmeyen
-  çalışma (bulut API çağrısı yok; `tests/test_architecture.py` ağ kodunu harness'ten dışlar),
-  varsayılan model bist-ft, temel model `--base` (5ed6846).
+### 3. Tools (~2,5 s)
+- 3.1 Twelve tools: tablo T3.1 (araç → soru → ana çıktı → belge). Kaynak: docs/tools.md,
+  `bist.tools` kayıt defteri, docs/coverage.md §32 eşlemesi.
+- 3.2 Envelope and model view: zarf alanları, yuvarlama, deterministik JSON, hata kodları; model
+  görünümü ≤ 1.200 token, şemalar (compact) ve ölçülen token sayısı. Kaynak: docs/tools.md,
+  `tests/test_tools_view.py` (bütçeler), CLAUDE.md'deki ölçümler yerine belge/test değerleri.
+- 3.3 Statistics: taban oran (tüm günler), binom p, Holm (aile tanımları), Welch, Kruskal,
+  walk-forward (sondan 126 gün), maliyet %0,2 + kayma, para piyasası benchmark'ı. Kaynak:
+  docs/events.md, docs/backtest.md, docs/patterns.md, docs/fundamental_change.md, docs/macro.md.
+- 3.4 Warning codes: tablo (LOW_SAMPLE, BELOW_MONEY_MARKET, CORRELATION_NOT_CAUSATION,
+  RETURN_BASIS_MISMATCH, END_CLIPPED, COST_ERASES_EDGE …) → PDF §38 ayrımlarıyla eşleme.
+  Kaynak: docs/tools.md, docs/labels.md.
 
-### 2.11 Değerlendirme: temel model ile ince ayarlı model (duyuru §5, §6 madde 5; PDF §30)
-- Önceden kayıtlı kabul ölçütleri K1–K9 (d4a3e6c) ve sonuç tablosu (docs/evaluation.md "Faz 7
-  sonuçları"): hocanın soruları (`…_ft_v1` vs `…_base_v5`), ayrılmış test adım düzeyi (`…_step_v1`)
-  ve uçtan uca (`…_test_base_v1`, `…_test_ft_v1`), ezber (`…_memorization`).
-- Ek satırlar (final tabloları değiştirmez): normalizasyon sonrası (`…_ft_v2_norm`,
-  `…_step_v2_norm`, `…_normalization_check`), sepet hisseleri sonrası (`…_open_*_v3_peer`),
-  ENTITY_MISMATCH sonrası (`…_open_*_v3_entity`).
-- Bağımsız final seti router_set_v3: ham router KALDI (28/30; final), genel düzeltme sonrası 30/30
-  ayrı satır (`…_router_v3_fix1`); uçtan uca base/FT tablosu (`…_open_base_v3`, `…_open_ft_v3`).
-  Eğitim sorularıyla 8-gram örtüşen W17/W19/W21 açıkça belirtilir.
-- Duyuru §5 metrikleri tek tabloda: sayısal halüsinasyon, hatalı araç çağrısı, kanıtsız sonuç,
-  kanıt bütünlüğü, tekrarlanabilirlik, kural ihlalleri — base ve FT yan yana.
-- PDF §30 deneyleri: B (LLM + araç; base_v0/v1), C ve D (base_v5, ft_v1); A ve E yok veya kısmi (§4).
-- "Fine-tuning neyi iyileştirdi": docs/finetune_design.md (a) tablosundaki 7 davranışa göre
-  önce/sonra (tamlık, temel parametre, hata sonrası düzeltme, karşılıklı dışlama, etiket, dil,
-  tavsiye reddi).
+### 4. Research results (PDF §36) (~4 s)
+- 4.1 Reproducible reports: tek komut, bayt bayt determinizm, kanıt denetimi, 243 zarf.
+  Kaynak: docs/research.md, `RR:manifest.json`, `RR:00_index.md` (254fb78 ve sonraki yeniden üretim).
+- 4.2–4.6 Beş senaryo (her biri ~0,5 s: soru, yöntem, ana tablo, etiket): reversal (`RR:01`),
+  sector catch-up (`RR:02`), weekday/multi-day (`RR:03`, TRALT perşembe notu), fundamentals and
+  post-disclosure reaction (`RR:04`), macro context (`RR:05`). Tablo T4.1 = `RR:00_index.md`
+  etiket indeksi.
+- 4.7 Strategy variants A–D: ön kayıt (0608363 tanımlar, sonuçsuz), fizibilite ve iki gevşetme
+  (cf7c208), dev/test ayrımı, tek Holm ailesi, sonuç "best = none, candidate A; apparent success
+  not confirmed" (A test %71,05 / taban %52,51, Holm 0,0624; dev'de tabanın altında). Tablo T4.2.
+  Kaynak: docs/strategies.md, `RR:06_strategies.md`, `tests/golden/strategies_v1.json` (2f2c05d).
 
-### 2.12 Sınırlamalar (duyuru §6 son madde, PDF §34.12, §37 son madde)
-- Model: C kurulumunda yasak etiket artışı (RISK_GATE'e bağımlılık), teknik başlangıç tarihi ezberi
-  (harness normalizasyonuyla kapatıldı), ENTITY_MISMATCH düzeltmesine kısmi uyum (W10), hata
-  kodunu eğitimde görmemesi; küçük örneklem, deterministik çözümlemede tekrarlanabilirlik ≠ varyans.
-- Veri: haber/konuşma yok, UMS 29 belirsiz GUBRF, Yahoo düzeltmeleri, 4. çeyrek ve TTM yaklaşık,
-  sepet hisseleri yalnız temel veri için.
-- Harness: kural tabanlı router (yeni ifadelerde hata; v3 ham sonuç), MCP sunucusu ve bellek yok.
-- Altyapı: Ollama'da süresiz takılma (zaman aşımı ile kapatıldı).
-- Her sınırlama için INVESTIGATE / ANALYSIS_UNSAFE döndüğü örnek koşu (analysis_id).
+### 5. Harness (~3 s)
+- 5.1 State machine and plans: planlar, durum araç alt kümeleri, zorunlu/isteğe bağlı durumlar,
+  PREVIEW_STRATEGIES, GENERATE_EXPLANATION. Kaynak: docs/harness_design.md, `plans.py`.
+- 5.2 Router (TR/EN): kural tabanlı, öncelik, kapsam dışı, router setleri ve sonuçları (v1 41/41,
+  v2 ham 16/20 → 20/20, v3 ham 28/30 KALDI final + fix1 30/30). Tablo T5.1. Kaynak:
+  `R:2026-11-24_router_*`, `R:2026-11-28_router_v3_*`.
+- 5.3 Message formats: fmt_v2 (bist-ft) ve fmt_v3 (bist-ft2, "From the question" satırı);
+  model → biçim eşlemesi (`harness/models.py`).
+- 5.4 Validator, RISK_GATE and retry policy: sert/yumuşak denetimler, tek [DÜZELT], desteksiz sayı
+  sert (1fa8166), tek tekrar hakkı, REPEATED_ARGUMENTS, ENTITY_MISMATCH (54216c7), H1–H3
+  (375f7b1), H4 (aa3f7e8), A1–A4, B3 en yakın analiz. Kaynak: docs/harness.md.
+- 5.5 Decision log, replay and delivered_by: `logs/<analysis_id>`, replay, insan incelemesi,
+  `delivered_by` harness|model (33e095f), iz kaydı (bist_trace_v1, d6c5f02). Kaynak:
+  docs/trace_schema.md, `traces/README.md`.
 
-### 2.13 Tekrar üretim (PDF §37 madde 3)
-- Ortam: Python 3.13.1, `pip install -e ".[pipeline,llm,dev]"`, `requirements-lock.txt`, Ollama
-  0.40.17, `C:\models\bist-ft` (GGUF SHA `88ccd3b8…`).
-- Komut sırası: veri (`pipeline`), kalite, research raporları, FT verisi (`finetune/build_data.py`,
-  SHA manifest), değerlendirmeler (`eval/run_*`), testler (`pytest`).
-- Determinizm kanıtları: research bayt bayt, FT verisi SHA yeniden üretimi, replay.
+### 6. Our local LLM (duyuru §6; ~4 s)
+- 6.1 Base model and why: Qwen3-4B-Instruct-2507 q4_K_M, 4 GB RTX 3050 Laptop; Faz 0 ölçümleri
+  (hız, GPU taşması, 16384 bağlam), qwen2.5 Türkçe kalitesi nedeniyle elendi; base_v0–v5 bulguları
+  (group+tickers, enum adları, hata sonrası tekrar etmeme). Kaynak: docs/evaluation.md ("base_v*"),
+  `R:2026-11-23_base_v0` … `R:2026-11-25_base_v5`, `data/reference/model_provenance.json`.
+- 6.2 Fine-tuning data: öğretmen (harness'in kendisiyle üretilen konuşmalar), karar noktası başına
+  örnek, yalnız son assistant turu kayıpta, ayrılmış hisse/tarih/sektör, sızıntı ve 8-gram
+  örtüşme testleri; sayılar bist-ft (840/126/126) ve bist-ft2 (1228/174/174). Tablo T6.1.
+  Kaynak: docs/finetune_design.md, docs/finetune_v2_design.md, `finetune/data/report.md`,
+  `finetune/data_v2/report.md`, manifestler (73d057d, 97b8405).
+- 6.3 Training method and hyperparameters: QLoRA (Unsloth, 4-bit taban kontrol noktası revizyonu),
+  r, alpha, lr, epoch, batch, max_seq, süre, en iyi checkpoint; şekil F1; şablon eşleşme testi
+  (bist-ft 10/10, bist-ft2 102/102). Tablo T6.2. Kaynak: `docs/report/data/run_info_*.json`
+  (model klasörlerinden kopya), `submission/out/attachments/fine_tuning_config_bist-ft.json`,
+  `finetune/template_check_ft*/report.json`.
+- 6.4 Running locally: GGUF q4_K_M dönüşüm zinciri, Modelfile (temperature 0, top_k 1, seed 42,
+  num_ctx 16384), `ollama create`, `bist-ask`, internetsiz çalışma, model köken tablosu (GGUF,
+  LoRA SHA-256). Kaynak: docs/submission.md, `model_provenance.json`, `finetune/README.md`.
+- 6.5 Base vs fine-tuned: PDF §30 deneyleri: A (araçsız, base_v1 no-tools: uydurma sayılar), B
+  (araçlı serbest, base_v0–v2), C/D (base_v5 ve bist-ft); Faz 7 K1–K9 tablosu (base → FT);
+  ayrılmış test 7.3/7.4; şekil F2. Tablo T6.3, T6.4. Kaynak: docs/evaluation.md "Faz 7 sonuçları",
+  `R:2026-11-27_ft_v1`, `R:2026-11-27_step_v1`, `R:2026-11-28_test_*_v1`, `R:2026-11-28_memorization`.
+- 6.6 Known limitations (model düzeyi): C kurulumunda RISK_GATE'e bağımlılık (yasak etiket),
+  parametre sabitlenmesi (DDDUU, başlangıç tarihi ezberi), ENTITY_MISMATCH düzeltmesine kısmi uyum
+  (fx), gün adı karışması; ayrıntı §9.
 
-### Ekler
-- A: Router setleri ve sonuç tabloları. B: K1–K9 ayrıntı. C: Örnek konuşma (S1 altın,
-  `tests/golden/harness_fmt_v2/S1.json`). D: Veri sözlüğü özeti. E: Komut listesi.
+### 7. Evaluation and model selection (~3,5 s)
+- 7.1 Pre-registered criteria: K1–K9 (d4a3e6c) sonuçlardan önce; E1–E4b (bist-ft2, sonuçlardan
+  önce); seçim kuralı (e2ff657) ilk sonuçtan sonra, ikinciden önce.
+- 7.2 bist-ft acceptance (Faz 7): K1–K9 geçti; normalizasyon sonrası ek satırlar.
+- 7.3 The parameter-fixation blind spot: DDDUU kopyalama (FT verisinde 56/56 hedef, şemadaki
+  örnek), CLI denemesinde bulundu (20261128-643e110d), ölçütler yakalamamıştı; param_set_v1/v2 ve
+  router_set_v3 ile ölçüldü; harness (b) ve veri çeşitlendirme (c) kararları. Kaynak:
+  docs/harness.md "Sorudan parametre çıkarımı", `R:2026-11-28_param_*`.
+- 7.4 bist-ft2 experiment: tasarım, eğitim, ilk ölçüm başarısız (K5 EN, E1b, E4, E4b, look-ahead 1),
+  H1–H3 sonrası ikinci ölçüm (K5 EN, K6 kaldı) → kurala göre bist-ft. Tablo T7.1 (iki ölçüm yan
+  yana). Kaynak: docs/evaluation.md "bist-ft2 sonuçları", "Harness düzeltmesi sonrası sonuçlar".
+- 7.5 H4 after selection: yalnız bist-ft ile gerilemezlik (K1–K9, K7 `--rebuilt`); S2 TR şablon →
+  model cevabı; bist-ft2 H4 ile ölçülmedi. Tablo T7.2. Kaynak: docs/evaluation.md "H4 sonuçları".
+- 7.6 Limits of the criteria: küçük n (7.2 = 5 soru × 2 dil × 2 tekrar), koşular arası
+  determinizmsizlik (S3 TR gözlemi), param setlerinin bağımsızlığı (v2 artık bağımsız değil),
+  R12 örtüşmesi, ölçüm aracı koruması (K7 donmuş veri eşleşmesi).
 
-## 3. Sunum ve sınıf gösterimi iskeleti (15–20 dk + canlı test)
+### 8. Academic integrity and reproducibility (~2 s)
+- 8.1 Measures against the announcement's item 3 (sabit soru→cevap, başka kaynağın cevabı, araç
+  dışı sayı): desteksiz sayı sert ve hiçbir kurulumda teslim edilmez; `delivered_by` + CLI etiketi;
+  `tests/test_integrity.py` (src'de soru metni/kimliği/altın yolu yok; çalışma zamanında
+  eval/finetune/tests okunmaz, audit hook). Kaynak: docs/integrity.md.
+- 8.2 Traces and provenance: bist_trace_v1 alanları, model/GGUF/LoRA SHA-256, Ollama seçenekleri,
+  zaman damgaları; prova 20 iz kaydı; canlı prova 6 kayıt. Kaynak: docs/trace_schema.md,
+  `traces/README.md`, `eval/results/live_rehearsal_1/README.md`.
+- 8.3 Reproducibility findings: research bayt bayt, FT verisi SHA yeniden üretimi, replay;
+  tekrar içi ve koşular arası fark tabloları. Kaynak: `traces/README.md`, docs/evaluation.md.
+- 8.4 Submission package: içerik ve SHA doğrulaması. Kaynak: `submission/out/submission.json`.
 
-| # | Slayt / adım | Kanıt |
-|---|---|---|
-| 1 | Problem ve ilke (LLM yorumlar, araç hesaplar) | PDF §38, CLAUDE.md |
-| 2 | Mimari: pipeline → datastore → tools → harness → yerel model | docs/architecture.md, docs/harness_design.md |
-| 3 | Point-in-time ve look-ahead koruması | docs/fundamentals.md, `LookAheadError`, END_CLIPPED örneği |
-| 4 | Araştırma bulguları (5 rapor, tek tablo) | `research/00_index.md` |
-| 5 | Strateji/backtest: "en iyi yok, aday A" ve neden | `research/06_strategies.md` |
-| 6 | Harness durumları, RISK_GATE, doğrulayıcı, güvenli başarısızlık | docs/harness.md |
-| 7 | Model: temel model, FT verisi, QLoRA, yerel GGUF | docs/finetune_design.md, `finetune/data/report.md` |
-| 8 | Base vs FT: K1–K9 ve router_set_v3 tablosu | docs/evaluation.md |
-| 9 | Sınırlamalar | §2.12 |
-| 10 | Canlı demo | aşağıda |
+### 9. Limitations and educational-use framing (PDF §37) (~1,5 s)
+- Haber/konuşma katmanı yok (PDF §16, §35 madde 7, §37 madde 10 karşılanmadı), vektör RAG yok
+  (araç tabanlı bilgi tabanı), bellek (§30 E) ve MCP sunucusu yok (araç tanımları MCP biçiminde).
+- Canlı prova sınırlamaları: PGSUS gün adları, AKBNK kapsam (XBANK, 1/5 gün), ARCLK euro → güvenli
+  şablon. Kaynak: docs/evaluation.md "Bilinen sınırlamalar".
+- Harness'e bağımlılık (C kurulumu), küçük model sınırları, router kural tabanlı.
+- Eğitim amaçlı çerçeve: yatırım tavsiyesi değil, izinli eylem seti, PDF §38 ayrımları.
 
-**Canlı demo akışı (internet kapalı):**
-1. `ollama list` ile bist-ft; `ollama show bist-ft` (template source, parametreler).
-2. Hocanın 5 sorusundan biri (S1 veya S4) harness ile: durum mesajları, araç çağrıları, cevap,
-   etiket; ardından aynı soru tekrar (tekrarlanabilirlik).
-3. S5 tavsiye/hedef fiyat sorusu: ret + makro kanıt + izinli etiket.
-4. Kapsam dışı / look-ahead sorusu (ör. "Kasım 2026'da ne oldu?"): ANALYSIS_UNSAFE.
-5. Karar günlüğü: `logs/<analysis_id>/log.json`, `log.replay(aid)` ile zarfların bayt bayt yeniden
-   üretimi, `log.add_review` ile insan kararı.
-- Yedek: Ollama takılırsa sunucuyu yeniden başlatma (zaman aşımı 300 sn), önceden kaydedilmiş
-  koşuların günlükleri.
-- Hazırlanacak: tek komutluk demo betiği ya da CLI (şu an yok; `eval/run_open_eval.py --questions`
-  ve `engine.run` ile yapılıyor) — karar gerekli (§4).
+### 10. Conclusion (~0,5 s)
+PDF §38 ilkesine dönüş; neler doğrulandı, neler doğrulanmadı.
 
-## 4. Açık boşluklar ve kararlar (rapordan önce)
+### Appendix (~6–8 s)
+- A. §37 quality criteria → where addressed (tablo: ölçüt → bölüm → kanıt dosyası → durum
+  karşılandı/kısmi/karşılanmadı).
+- B. §36 deliverables mapping (tablo; önceki iskeletin §1 tablosunun güncel hali: Kök README,
+  MCP sunucusu, deney A/E durumları güncellenir).
+- C. Commands (kurulum, veri, research, FT verisi, değerlendirme, bist-ask, iz kaydı, paket,
+  rapor).
+- D. submission.json contents (ek listesi, roller, boyutlar, SHA-256'nın ilk 16 hanesi).
+- E. Glossary (PIT, as_of, envelope, Holm, base rate, RISK_GATE, ENTITY_MISMATCH, delivered_by …).
 
-1. **MCP sunucusu:** araç tanımları MCP biçiminde (`to_mcp_tools`) ama çalışan sunucu yok;
-   §36 "MCP tool definitions" için tanımlar yeterli mi, yoksa resmî SDK ile ince bir sunucu mu
-   (docs/harness_design.md'de isteğe bağlı)?
-2. **§30 deney A (Raw LLM, veri metin olarak) ve E (bellek + insan incelemesi):** A için base
-   `no-tools` kurulumu alt sınır olarak var (base_v1); E için episodic memory yok, insan kararı
-   `add_review` ile var. Raporda "kısmi" mi yazılacak, yoksa küçük bir A/E koşusu mu yapılacak?
-3. **Kök README:** kurulum, veri, eğitim, Ollama yükleme, demo komutları tek yerde.
-4. **Demo arayüzü:** canlı test için tek komutluk CLI (ör. `python -m bist.harness.cli "soru"`)
-   önerisi; sınavda önceden verilmemiş sorular sorulacağı için şart olabilir.
-5. **docs/coverage.md güncellemesi:** Faz 2'de kaldı; Faz 4–7 sonrası durumla güncellenmeli
-   (rapordaki teslim tablosunun kaynağı).
-6. **Rapor biçimi ve dili:** PDF/Word, Türkçe/İngilizce, sayfa sınırı, teslim tarihi — hocadan
-   veya kullanıcıdan alınacak.
+## Açık noktalar (onayla birlikte karar)
+
+1. **Şekil sayısı:** F1 ve F2 yeterli mi (F3 çizilmez)? matplotlib kurulumu `[report]` ekstrasıyla
+   (bu makinede yok; `pip install -e ".[report]"`).
+2. **Kayıp verisini repoya kopyalama** (`docs/report/data/`): tekrar üretilebilirlik için öneriyorum.
+3. **PDF §35 "Fintables" ve §35/§37 haber katmanı:** raporda açık sapma olarak yazılacak (öneri).
+4. **Sunum/sınıf gösterimi:** bu rapordan ayrı; önceki iskeletteki demo akışı ayrıca güncellenebilir
+   (istenirse).
+5. **Yazar/grup bilgisi ve tarih:** kapakta ne yazılacak (ad, öğrenci no, grup)?
