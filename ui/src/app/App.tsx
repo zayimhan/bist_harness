@@ -97,13 +97,15 @@ export default function App() {
       if (page === "compare") {
         // İki koşu da hemen gönderilir; sunucu tek GPU için sırayla koşar.
         runA.run(question, options);
-        runB.run(question, { ...options, model: modelB });
+        // İkinci model birinciyle aynı olamaz (ör. sol panelde model değişti): ilk farklı model.
+        const others = (health?.models ?? []).filter((m) => m.format && m.name !== options.model).map((m) => m.name);
+        runB.run(question, { ...options, model: others.includes(modelB) ? modelB : others[0] ?? modelB });
         return;
       }
       setPage("ask");
       main.run(question, options);
     },
-    [page, options, modelB, main, runA, runB],
+    [page, options, modelB, main, runA, runB, health],
   );
 
   const showEnvelope = useCallback(async (load: () => Promise<unknown>, eid: string) => {

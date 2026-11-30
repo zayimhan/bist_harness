@@ -471,3 +471,14 @@ kartıyla üstte kalır, sonuçlar altında.
 - Düzeltme: Geçmiş → Tüm analizler tablosunun üzerinde fare tekerleği sayfayı kaydırmıyordu
   (RecordsTable kaydırma kutusunda `overscroll-behavior: none`; fill modunda dikey kaydırma yok).
   Fill modunda `auto`; CDP tekerlek denemesi tablo ortası ve kenarda aynı kaydırma.
+
+### 15.9 Yan yana cevap kartları ve son gözden geçirme (2026-11-30)
+
+- Yan yana: her sütunun başında cevap kartı (kısa cevap, etiket, risk kapısı, cevabı veren); iki
+  modelin kısa cevabı üstte yan yana okunur. İkinci model listesinde birinci model yok; sol panelde
+  model değişip ikisi aynı olursa ikinci koşu ilk farklı modelle yapılır.
+- Gözden geçirme (CDP; 390, 1024, 1440, 1600, 1920 px; TR/EN, açık/koyu; konsol hatası ve yatay
+  taşma yok). Düzeltmeler: 1024–1279 px'te ayar paneli 300 px (ana alan 537 → 637 px); telefonda
+  soru önce, ayarlar sonra; kanıt bölümündeki kapı/etiket/cevabı veren/inceleme sabit 4 sütun yerine
+  sarılır (dar sütunda kapı adı kesiliyordu); iz bilgisinde zaman damgası "YYYY-MM-DD HH:MM:SS"
+  (etiket UTC) ve yalnız boşlukta bölünür; telefonda akış şeması ipucu gizli.

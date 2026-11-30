@@ -39,7 +39,7 @@ export default function Home({
         <section className="flex flex-col gap-2.5">
           <div className="flex items-baseline justify-between">
             <h2 className="text-[14px] font-semibold text-ink">{T.introTitle}</h2>
-            <span className="text-[11.5px] text-ink-3">{T.flowHint}</span>
+            <span className="hidden text-[11.5px] text-ink-3 sm:inline">{T.flowHint}</span>
           </div>
           <StaticFlow />
         </section>

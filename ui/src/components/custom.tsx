@@ -29,10 +29,11 @@ export function AppLayout({
       <header className="sticky top-0 z-30 border-b border-line bg-canvas px-6 py-3">{header}</header>
       <div
         className={`mx-auto grid w-full max-w-[2200px] grid-cols-1 gap-6 px-6 py-6 ${
-          collapsed ? "lg:grid-cols-[40px_1fr]" : "lg:grid-cols-[minmax(320px,400px)_1fr]"
+          collapsed ? "lg:grid-cols-[40px_1fr]" : "lg:grid-cols-[300px_1fr] xl:grid-cols-[minmax(320px,400px)_1fr]"
         }`}
       >
-        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px] lg:self-start">
+        {/* dar ekranda (telefon) soru önce, ayarlar sonra; geniş ekranda solda */}
+        <aside className="order-last flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px] lg:order-none lg:self-start">
           {onToggle && (
             <button
               type="button"

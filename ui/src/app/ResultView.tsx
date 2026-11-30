@@ -22,6 +22,12 @@ export function gateTone(gate: string | null | undefined): Tone {
 }
 
 
+/** Zaman damgası okunur biçimde (etiket zaten UTC der): "2026-11-30 18:01:19"; ayrıştırılamazsa aynen. */
+function utc(x: string | null): string | null {
+  const m = x?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})/);
+  return m ? `${m[1]} ${m[2]}` : x;
+}
+
 function seconds(a: string | null, b: string | null): string {
   if (!a || !b) return "—";
   const d = (Date.parse(b) - Date.parse(a)) / 1000;
@@ -45,8 +51,8 @@ function RunInfo({ view }: { view: AnalysisView }) {
     ["seed", v(opt.seed)],
     ["num_ctx", v(opt.num_ctx)],
     ["num_predict", v(ans.num_predict)],
-    [T.startedAt, v(run.started_at)],
-    [T.finishedAt, v(run.finished_at)],
+    [T.startedAt, v(utc(run.started_at))],
+    [T.finishedAt, v(utc(run.finished_at))],
     [T.duration, seconds(run.started_at, run.finished_at)],
     ["harness commit", v(run.commit ? String(run.commit).slice(0, 12) : null)],
   ];
@@ -56,7 +62,7 @@ function RunInfo({ view }: { view: AnalysisView }) {
         {items.map(([k, val]) => (
           <div key={k} className="flex flex-col">
             <span className="text-[11px] font-medium text-ink-3">{k}</span>
-            <span className="break-all font-mono text-[12px] text-ink">{val}</span>
+            <span className="break-words font-mono text-[12px] text-ink">{val}</span>
           </div>
         ))}
       </div>
@@ -120,7 +126,8 @@ export default function ResultView({ view, onOpenEnvelope }: { view: AnalysisVie
         ) : (
           <CodeBlock lines={view.answer.raw.split("\n")} filename={T.raw} />
         )}
-        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3 text-[12px] md:grid-cols-4">
+        {/* sabit sütun yerine sarma: dar sütunda (yan yana) uzun kapı adı kesilmez */}
+        <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t border-line pt-3 text-[12px]">
           <Fact name={T.gate}>
             <StatusPill tone={gateTone(String(gate.gate ?? ""))}>{String(gate.gate ?? "—")}</StatusPill>
           </Fact>
