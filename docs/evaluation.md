@@ -791,3 +791,7 @@ Koşular `eval/results/2026-11-30_ft_h4` (7.2), `test_ft_h4` (7.4, 2 tekrar), `p
 - **param_set_v3 R18 (EUR/TRY):** önce EM → aynı argüman → şablon; H4 ile düzeltilmiş çağrı
   (fx eurtry) çalıştı, ama bist-ft'nin cevabında desteksiz sayı vardı (iki tekrar) → doğrulayıcı
   reddetti, teslim edilmedi. R05 TR (önceki desteksiz) bu koşuda temiz.
+- **K7 ölçümü için araç seçeneği (2026-11-30):** `run_step_eval.py --rebuilt` karar noktalarını
+  güncel harness'le yeniden kurar ve donmuş dosyayla bayt eşitliği yerine aynı satır sayısı ve
+  kimliklerini şart koşar; farklı satırlar `rebuilt.json`'a ve rapor başlığına yazılır. Seçenek
+  verilmezse eski davranış (birebir eşitlik) değişmez; donmuş data_v2 dosyaları değişmez.

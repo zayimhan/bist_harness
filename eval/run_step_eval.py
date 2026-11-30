@@ -61,8 +61,14 @@ def load_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
-def rebuild_conversations(split: str = "v1") -> tuple[list[dict], dict]:
-    """(test satırları, konuşma kimliği -> tam konuşma); satırlar dosyayla birebir aynı olmalı."""
+def rebuild_conversations(
+    split: str = "v1", rebuilt: bool = False
+) -> tuple[list[dict], dict, list]:
+    """(test satırları, konuşma kimliği -> tam konuşma, dosyadan farklı satır kimlikleri).
+
+    Varsayılan: satırlar donmuş dosyayla birebir aynı olmalı. `rebuilt` (2026-11-30, H4): harness
+    mesajları değiştiyse yeniden kurulan satırlarla ölçülür; satır sayısı ve kimlikleri yine aynı
+    olmalı, farklı satırlar rapora yazılır (donmuş dosya değişmez)."""
     keep: dict = {}
     if split == "v2":
         import build_data_v2 as b2  # noqa: PLC0415
@@ -75,9 +81,13 @@ def rebuild_conversations(split: str = "v1") -> tuple[list[dict], dict]:
                                     keep)  # fmt: skip
         data = DATA
     stored = data.read_text(encoding="utf-8").splitlines()
-    if [bd.serialize(r) for r in rows] != stored:
+    serialized = [bd.serialize(r) for r in rows]
+    if serialized == stored:
+        return rows, keep, []
+    ids = [json.loads(x)["id"] for x in stored]
+    if not rebuilt or [r["id"] for r in rows] != ids:
         raise RuntimeError(f"yeniden kurulan {SPLIT} satırları {data} ile aynı değil")
-    return rows, keep
+    return rows, keep, [i for i, a, b in zip(ids, serialized, stored, strict=True) if a != b]
 
 
 def target_type(row: dict) -> str:
@@ -188,7 +198,9 @@ def rows_in_format(rows: list[dict], convs: dict, fmt: str) -> tuple[list[dict],
 
 
 def run_all(args: argparse.Namespace) -> list[dict]:
-    base_rows, base_convs = rebuild_conversations(args.split)
+    base_rows, base_convs, changed = rebuild_conversations(args.split, args.rebuilt)
+    if args.rebuilt:  # rapor için: donmuş dosyadan farklı karar noktaları
+        (args.out / "rebuilt.json").write_text(json.dumps(changed) + "\n", encoding="utf-8")
     by_format: dict[str, tuple[list[dict], dict]] = {}
     for name in args.models:
         fmt = format_for(name)
@@ -283,10 +295,18 @@ def report(records: list[dict], out: Path, models: list[str], split: str = "v1")
     order = [m for m in models if m in by] + [m for m in by if m not in models]
     folder = "data_v2" if split == "v2" else "data"
     formats = ", ".join(sorted({f"{r['model']}={r.get('format', '—')}" for r in records}))
+    rebuilt = out / "rebuilt.json"
+    changed = json.loads(rebuilt.read_text(encoding="utf-8")) if rebuilt.exists() else None
+    same = (
+        "yeniden kurulan konuşmalarla birebir aynı"
+        if changed is None
+        else f"--rebuilt: güncel harness'le yeniden kurulan karar noktaları; donmuş dosyadan "
+        f"farklı {len(changed)}: {', '.join(changed) or '—'}"
+    )
     lines = [
         f"# {out.name}: ayrılmış test, adım düzeyi ({SPLIT}, {len(by[order[0]])} karar noktası)",
         "",
-        f"Veri: `finetune/{folder}/{SPLIT}.jsonl` (yeniden kurulan konuşmalarla birebir aynı; "
+        f"Veri: `finetune/{folder}/{SPLIT}.jsonl` ({same}; "
         f"her model kendi harness biçimiyle: {formats}). Ollama "
         f"seçenekleri: `{json.dumps(DEFAULT_OPTIONS, sort_keys=True)}`. Tanımlar: "
         '`eval/run_step_eval.py` ve docs/evaluation.md "Faz 7" (K7: anahtar argüman oranı ve '
@@ -330,6 +350,9 @@ def main() -> int:
     parser.add_argument("--resume", action="store_true", help="raw.jsonl'deki kayıtları atla")
     parser.add_argument("--split", choices=["v1", "v2"], default="v1",
                         help="v1: finetune/data test; v2: finetune/data_v2 test")  # fmt: skip
+    parser.add_argument(
+        "--rebuilt", action="store_true", help="yeniden kurulan karar noktalarıyla ölç (H4)"
+    )
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     records = load_jsonl(args.out / "raw.jsonl") if args.rebuild else run_all(args)

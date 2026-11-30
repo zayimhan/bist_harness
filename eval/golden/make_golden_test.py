@@ -113,7 +113,7 @@ def main() -> None:
     )
     VERSION, FORMAT, DATA_DIR = SPLITS[split]
     QUESTIONS, OUT = paths(VERSION)
-    rows, convs = rebuild_conversations(split)
+    rows, convs, _ = rebuild_conversations(split)
     as_of = {r["id"].split("#")[0]: r["as_of"] for r in rows}
     sids = sorted({cid.rsplit("-", 1)[0] for cid in convs})
     golden = {"version": VERSION, "format": FORMAT, "split": "test",
