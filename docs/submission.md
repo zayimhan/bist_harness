@@ -19,6 +19,7 @@ Girdi `submission/spec.json`, kod `src/bist/submission.py`, test `tests/test_sub
 | `attachments/knowledge_base.json` | Bilgi tabanı envanteri (aşağıda) |
 | `attachments/knowledge_base_documents.zip` | Bilgi tabanı belgeleri: envanterdeki referans tablolar, sözlükler ve docs (her birinin SHA-256'sı `knowledge_base.json`'da; `documents_archive` bu zip'i gösterir) |
 | `attachments/traces/README.md` | İz kayıtlarının özeti (`traces/README.md`: senaryo, etiket, delivered_by, süre, tekrar farkları, koşular arası karşılaştırma); rol `trace_index` |
+| `attachments/report/final_report.{pdf,html,md}` | Final teknik rapor (İngilizce; `python docs/report/build_report.py`), rol `report` |
 | `attachments/traces/*.json` | `traces/` altındaki iz kayıtları (`bist-export-trace`, docs/trace_schema.md) |
 
 **Model alanı:** ad, harness biçimi, çıkarım (Ollama, **GGUF q4_K_M**), GGUF SHA-256 (köken

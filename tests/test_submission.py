@@ -35,6 +35,8 @@ def test_build_submission(tmp_path):
         assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], item["path"]
         assert path.stat().st_size == item["bytes"]
     roles = {a["role"] for a in sub["attachments"]}
+    if (ROOT / "report" / "final_report.pdf").exists():  # final rapor pakette
+        assert (out / "attachments/report/final_report.pdf").exists() and "report" in roles
     if (ROOT / "traces" / "README.md").exists():  # özet paketin traces/ klasöründe
         assert (out / "attachments/traces/README.md").exists() and "trace_index" in roles
     assert {"source_code", "fine_tuning", "fine_tuning_config", "lora_adapter", "knowledge_base",

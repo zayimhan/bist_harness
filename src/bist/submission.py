@@ -239,6 +239,16 @@ def build(model: str, lora: Path | None, out: Path = OUT, allow_dirty: bool = Fa
             "iz kayıtları özeti: senaryolar, etiket, teslim kaynağı, tekrar farkları",
         )
 
+    # 8. Final teknik rapor (docs/report/build_report.py çıktıları ve Markdown kaynağı)
+    for src, name in (("report/final_report.pdf", "final_report.pdf"),
+                      ("report/final_report.html", "final_report.html"),
+                      ("docs/report/final_report.md", "final_report.md")):  # fmt: skip
+        if (ROOT / src).exists():
+            dst = att / "report" / name
+            dst.parent.mkdir(exist_ok=True)
+            shutil.copy2(ROOT / src, dst)
+            add(dst, "report", f"final teknik rapor ({src})")
+
     submission = {
         "schema": SCHEMA_VERSION,
         "project": spec["project"],
