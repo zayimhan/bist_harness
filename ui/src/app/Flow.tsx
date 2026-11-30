@@ -86,7 +86,7 @@ export function liveFlow(live: LiveState): { status: Record<FlowId, StepStatus>;
     captions.tools = `${current}${T.callsHeader(live.calls.length)} · ${T.sources(live.envelopes.length)}`;
   }
   if (done) {
-    captions.gate = [str(gate.gate), str(labels.primary)].filter(Boolean).join(" → ");
+    captions.gate = [...new Set([str(gate.gate), str(labels.primary)].filter(Boolean))].join(" → "); // aynıysa tek
     const v = view.validations.at(-1);
     if (v) captions.validator = `${v.ok ? T.ok : T.failed}${view.validations.length > 1 ? ` · ${T.validation(view.validations.length)}` : ""}`;
     captions.answer = `${T.deliveredBy}: ${view.delivered_by}`;

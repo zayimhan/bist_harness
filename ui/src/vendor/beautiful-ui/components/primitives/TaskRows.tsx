@@ -199,7 +199,8 @@ export default function TaskRows({
       }${className ? ` ${className}` : ""}`}
     >
       {rows.map((row, i) => {
-        const open = manualOpen[row.key] ?? (row.key === "index" && tick === 2);
+        const expandable = row.details.length > 0; // bist-ui: ayrıntı yoksa açılmaz
+        const open = expandable && (manualOpen[row.key] ?? (row.key === "index" && tick === 2));
         return (
           <div
             key={row.key}
@@ -213,12 +214,13 @@ export default function TaskRows({
           >
             <button
               type="button"
-              aria-expanded={open}
+              aria-expanded={expandable ? open : undefined}
               onClick={() => {
+                if (!expandable) return;
                 setManualOpen((current) => ({ ...current, [row.key]: !open }));
                 onToggleRow?.(row.key, !open);
               }}
-              className="flex h-11 w-full items-center gap-2.5 px-2.5 text-left"
+              className={`flex h-11 w-full items-center gap-2.5 px-2.5 text-left ${expandable ? "" : "cursor-default"}`}
             >
               <span className="flex size-6 shrink-0 items-center justify-center">
                 {badgeFor(row)}
@@ -230,7 +232,7 @@ export default function TaskRows({
               {pillFor(row)}
               <span
                 aria-hidden="true"
-                className="-ml-2 flex size-7 shrink-0 items-center justify-center rounded-full text-ink-3"
+                className={`-ml-2 flex size-7 shrink-0 items-center justify-center rounded-full text-ink-3 ${expandable ? "" : "invisible"}`}
               >
                 <svg
                   width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"

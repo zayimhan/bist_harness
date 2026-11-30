@@ -35,8 +35,14 @@ export default function AnswerCard({ live }: { live: LiveState }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[12px] font-medium text-ink-3">{T.answerTitle}</span>
         <span className="ml-auto flex flex-wrap items-center gap-1.5">
-          <StatusPill tone="accent">{label}</StatusPill>
-          <StatusPill tone={gateTone(String(gate.gate ?? ""))}>{String(gate.gate ?? "—")}</StatusPill>
+          <StatusPill tone="accent">
+            {T.label}: {label}
+          </StatusPill>
+          {gate.gate && String(gate.gate) !== label && (
+            <StatusPill tone={gateTone(String(gate.gate))}>
+              {T.gate}: {String(gate.gate)}
+            </StatusPill>
+          )}
           <ValuePill tone={harness ? "orange" : "neutral"}>
             {T.deliveredBy}: {view.delivered_by}
           </ValuePill>

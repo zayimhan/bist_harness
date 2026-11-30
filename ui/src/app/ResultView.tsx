@@ -28,6 +28,18 @@ function monogram(text: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
+/** Kanıt satırının başı: "[E2 araç_adı] …" (araç adı veriden, sabit değil). */
+const EVIDENCE_HEAD = /^\[(E\d+)\s+([^\]]+)\]\s*/;
+
+function Fact({ name, children }: { name: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span className="text-[11px] font-medium text-ink-3">{name}</span>
+      {children}
+    </div>
+  );
+}
+
 export function answerTokens(view: AnalysisView): StreamingToken[] {
   const index = new Map(view.envelopes.map((e, i) => [e.eid, i]));
   const words = (text: string) => text.split(/\s+/).filter(Boolean).map((w) => ({ text: w }));
@@ -47,25 +59,53 @@ export default function ResultView({ view, onOpenEnvelope }: { view: AnalysisVie
   const sources: StreamingSource[] = view.envelopes.map((e) => ({ name: e.tool ?? e.eid, domain: e.eid, href: "", image: monogram(e.tool ?? e.eid) }));
   return (
     <div className="flex flex-col gap-4">
-      <Section title={T.result} aside={view.header.analysis_id ?? undefined}>
+      <Section title={T.evidence} aside={view.header.analysis_id ?? undefined}>
         {view.answer.parsed ? (
-          <StreamingText instant fill loop={false} content={answerTokens(view)} sources={sources} followUps={[]} labels={{ sources: T.sources(sources.length) }} onSource={(i) => onOpenEnvelope(view.envelopes[i].eid)} />
+          <ul className="flex flex-col divide-y divide-line">
+            {view.answer.evidence.map((line, k) => {
+              const m = line.text.match(EVIDENCE_HEAD);
+              const text = m ? line.text.slice(m[0].length) : line.text;
+              return (
+                <li key={`${k}${line.text}`} className="flex gap-3 py-2 first:pt-0 last:pb-0">
+                  <span className="flex shrink-0 flex-wrap items-start gap-1 pt-0.5">
+                    {(line.eids.length ? line.eids : m ? [m[1]] : []).map((eid) => (
+                      <button
+                        key={eid}
+                        type="button"
+                        onClick={() => onOpenEnvelope(eid)}
+                        className="rounded-md bg-accent-tint px-1.5 py-0.5 font-mono text-[11.5px] text-accent-ink hover:brightness-95"
+                        title={T.envelope}
+                      >
+                        {eid}
+                      </button>
+                    ))}
+                    {m?.[2] && <span className="pt-0.5 font-mono text-[11px] text-ink-3">{m[2]}</span>}
+                  </span>
+                  <span className="text-[13px] leading-relaxed text-ink">{text}</span>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
           <CodeBlock lines={view.answer.raw.split("\n")} filename={T.raw} />
         )}
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-2">
-          <span className="font-medium">{T.gate}</span>
-          <StatusPill tone={gateTone(String(gate.gate ?? ""))}>{String(gate.gate ?? "—")}</StatusPill>
-          <span className="ml-2 font-medium">{T.label}</span>
-          <ValuePill tone="accent">{String(labels.primary ?? view.answer.label ?? "—")}</ValuePill>
-          <span className="ml-2 font-medium">{T.deliveredBy}</span>
-          <ValuePill>{view.delivered_by}</ValuePill>
-          <span className="ml-2 font-medium">{T.review}</span>
-          <ValuePill tone="orange">{view.review.status}</ValuePill>
+        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3 text-[12px] md:grid-cols-4">
+          <Fact name={T.gate}>
+            <StatusPill tone={gateTone(String(gate.gate ?? ""))}>{String(gate.gate ?? "—")}</StatusPill>
+          </Fact>
+          <Fact name={T.label}>
+            <StatusPill tone="accent">{String(labels.primary ?? view.answer.label ?? "—")}</StatusPill>
+          </Fact>
+          <Fact name={T.deliveredBy}>
+            <ValuePill tone={view.delivered_by === "model" ? "neutral" : "orange"}>{view.delivered_by}</ValuePill>
+          </Fact>
+          <Fact name={T.review}>
+            <ValuePill tone="orange">{view.review.status}</ValuePill>
+          </Fact>
         </div>
         {warnings.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-1 text-[12px] text-ink-2">
-            <span className="font-medium">{T.warnings}</span>
+          <div className="mt-3 flex flex-wrap items-center gap-1 text-[12px] text-ink-2">
+            <span className="mr-1 font-medium">{T.warnings}</span>
             {warnings.map((w) => (
               <ValuePill key={w}>{w}</ValuePill>
             ))}

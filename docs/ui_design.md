@@ -422,3 +422,16 @@ kartıyla üstte kalır, sonuçlar altında.
   Durum/araç/model adı kodda yok (test_ui_static). Flowchart uyarlaması: `status` (ADAPTED.md).
 - Doğrulama: başsız Edge + CDP, EN/koyu, gerçek bir soru (`20261130-74a278bb`): koşu sırasında ve
   sonunda ekran görüntüsü.
+
+### 15.5 Sonuç ekranı sadeleştirme (2026-11-30, kullanıcı bulguları)
+
+- Cevap kartında "Etiket: X"; risk kapısı yalnız etiketten farklıysa "Risk kapısı: Y" (ör. örüntü
+  sorusunda kapı da INVESTIGATE: iki aynı hap görünüyordu). Akış şemasında da aynı değer tek.
+- Kısa cevap modelin cevabının "Kısa cevap:" satırıdır (görünüm modeli ayrıştırır, kırpılmaz;
+  `delivered == model_output`).
+- Sonuç bölümü "Kanıt": kısa cevap tekrar edilmez; her kanıt satırı tıklanır zarf kimliği + araç adı
+  (satırın kendi başından, veriden) + metin; kapı, etiket, cevabı veren, inceleme ızgarada; uyarılar
+  ayrı satırda.
+- TaskRows: ayrıntısı olmayan satır (ör. araç çağrısı olmayan açıklama turu) açılmaz, ok gizli.
+- Çalıştırılmayan çağrının chip'i yalnız kod (ENTITY_MISMATCH vb.); "çalıştırılmadı" açıklaması
+  ayrıntıda (chip kesiliyordu).

@@ -19,10 +19,10 @@ export function callSteps(calls: LiveCall[]): ToolStep[] {
   return calls.map((c) => ({
     icon: c.eid ? "run" : "think",
     label: `${c.n}. ${c.tool}`,
-    chip: c.eid ?? (c.code ? `${c.code} · ${T.notExecuted}` : "…"),
+    chip: c.eid ?? c.code ?? "…",
     mono: true,
     detailMono: true,
-    detail: argLines(c.arguments),
+    detail: c.code && !c.eid ? [{ text: `${c.code}: ${T.notExecuted}` }, ...argLines(c.arguments)] : argLines(c.arguments),
   }));
 }
 
