@@ -222,8 +222,8 @@ export function PreparedList({ onOpen }: { onOpen: (aid: string) => void }) {
 }
 
 /** Geçmiş sekmesi: hazır örnekler (5 senaryo) ve tüm analizler. */
-export function HistoryTabs({ onOpen }: { onOpen: (aid: string) => void }) {
-  const [tab, setTab] = useState<"prepared" | "all">("prepared");
+export function HistoryTabs({ onOpen, initial = "prepared" }: { onOpen: (aid: string) => void; initial?: "prepared" | "all" }) {
+  const [tab, setTab] = useState<"prepared" | "all">(initial);
   const labels = { prepared: T.prepared, all: T.allAnalyses };
   return (
     <div className="flex flex-col gap-4">

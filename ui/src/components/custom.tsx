@@ -1,18 +1,55 @@
 // Kütüphane dışı bileşenler (docs/ui_design.md §6 listesi). Beautiful UI belirteçleriyle:
 // renkler ink/line/field/surface, köşeler rounded-control/rounded-card, gölge shadow-hairline/card,
 // 11–13 px tipografi. Her birinin nedeni dosyadaki yorumda.
+import { SidebarCollapse, SidebarExpand } from "iconoir-react";
 import type { ReactNode } from "react";
 
 import type { Json } from "../data/types";
 
 /** Uygulama kabuğu: kütüphanede sayfa ızgarası yok. */
-export function AppLayout({ header, left, main }: { header: ReactNode; left: ReactNode; main: ReactNode }) {
+export function AppLayout({
+  header,
+  left,
+  main,
+  collapsed = false,
+  onToggle,
+  toggleLabel,
+}: {
+  header: ReactNode;
+  left: ReactNode;
+  main: ReactNode;
+  /** sol panel kapalı: yalnız açma düğmesi (dar şerit) */
+  collapsed?: boolean;
+  onToggle?: () => void;
+  toggleLabel?: string;
+}) {
   return (
-    // Tam genişlik (geniş ekranda ortada dar bir kutu kalmasın); soru paneli kaydırırken sabit kalır.
+    // Tam genişlik (geniş ekranda ortada dar bir kutu kalmasın); sol panel sabit ve açılır kapanır.
     <div className="min-h-screen bg-canvas text-ink">
       <header className="sticky top-0 z-30 border-b border-line bg-canvas px-6 py-3">{header}</header>
-      <div className="mx-auto grid w-full max-w-[2200px] grid-cols-1 gap-6 px-6 py-6 lg:grid-cols-[minmax(360px,460px)_1fr]">
-        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px] lg:self-start">{left}</aside>
+      <div
+        className={`mx-auto grid w-full max-w-[2200px] grid-cols-1 gap-6 px-6 py-6 ${
+          collapsed ? "lg:grid-cols-[40px_1fr]" : "lg:grid-cols-[minmax(320px,400px)_1fr]"
+        }`}
+      >
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px] lg:self-start">
+          {onToggle && (
+            <button
+              type="button"
+              onClick={onToggle}
+              title={toggleLabel}
+              aria-label={toggleLabel}
+              aria-expanded={!collapsed}
+              className={`flex h-9 items-center gap-2 rounded-[10px] bg-surface px-2.5 text-[12px] font-medium text-ink-2 shadow-hairline transition-colors hover:bg-hover hover:text-ink ${
+                collapsed ? "w-10 justify-center px-0" : "self-start"
+              }`}
+            >
+              {collapsed ? <SidebarExpand width={18} height={18} /> : <SidebarCollapse width={18} height={18} />}
+              {!collapsed && toggleLabel}
+            </button>
+          )}
+          {!collapsed && left}
+        </aside>
         <main className="flex min-w-0 flex-col gap-5">{main}</main>
       </div>
     </div>

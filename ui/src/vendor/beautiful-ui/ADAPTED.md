@@ -15,7 +15,10 @@ Tüm uyarlamalar geriye uyumludur (yeni prop verilmezse kütüphanenin davranı�
 | primitives/ApprovalCard.tsx | `onSubmitted(answers, custom)`: serbest metin cevapları da iletilir (ikinci argüman) | İnsan incelemesinin notu |
 | primitives/RecordsTable.tsx | `labels` (sütun başlıkları), `strengthLabels`, `onOpen(id)` (ad/bağlantı hücresi dış adres yerine analiz açar), `defaultSort`, `readOnly` (CRM özellik/hesap/AI menüleri ve alt bilgi kapalı); `https://<website>` bağlantısı hiç kurulmaz | Günlük listesi; demo menülerinin karşılığı yok; çevrimdışı |
 | primitives/Flowchart.tsx | `edges` (bağlantılar dışarıdan), düğümde `icon` (verilmezse demo ikonu), `status` (idle soluk / active vurgulu / failed kırmızı halka; bağlantılar ilerledikçe renklenir) | Ana ekranda ve canlı koşuda harness akış şeması (2026-11-30) |
+| primitives/InsightCards.tsx | `fill` (tam genişlik), `onPill(key)` (hap düğmesi işlevi; boş hap çizilmez) | Ana ekranda hazır örnek ve karar günlüğü özetleri (2026-11-30) |
 | primitives/SidebarNav.tsx | `@central-icons-react` (ücretli) yerine `iconoir-react` (MIT) ikonları, aynı `size` arayüzü | Kütüphane README'sinin önerdiği değişim; lisans |
 
 Kütüphane dışı bileşenler (`ui/src/components/custom.tsx`): AppLayout, Section, DateField,
 ErrorNotice, KeyValue, RateBars — gerekçeleri dosyada ve docs/ui_design.md §6'da.
+
+Kullanılmayan kopyalar (kütüphane dosyası olarak durur, arayüz çizmez): StreamingText (2026-11-30'da sonuç bölümü kanıt listesine geçti), Chip, EntityChip, StreamText, Switch, TextRow, GlideMenu, SidebarNav.

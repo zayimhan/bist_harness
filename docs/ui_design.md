@@ -448,3 +448,17 @@ kartıyla üstte kalır, sonuçlar altında.
   açılır sistem istemi (`analysis_view.run`; `model_options` ve `timing` artık `extra`'da değil).
 - Kayıtlı analizde de üstte cevap kartı.
 - Teslim paketi: `traces/index.json` iz kaydı sayılmaz, README ile birlikte `trace_index` rolüyle.
+
+### 15.7 Özet kartları, ilerleme halkası, açılır kapanır panel (2026-11-30)
+
+- Ana ekran sağ sütununda Beautiful UI **InsightCards** ("Özet"): hazır örneklerde etiket dağılımı,
+  cevabı veren (model/harness), senaryo başına ortalama süre ve karar günlüğündeki son 300 analizin
+  etiket dağılımı. Değerler `/api/prepared` ve `/api/analyses`'ten; etiket adları veriden okunur
+  (arayüz kodunda sabit ad yok). Hap Geçmiş'in ilgili alt sekmesini açar. Uyarlama: `fill`, `onPill`.
+- Cevap kartında koşu sürerken **ProgressRing**: son durum mesajının k/n adımı (veriden), ortada "k/n".
+- Sol ayar paneli açılır kapanır ("Ayarları gizle"); kapalıyken 40 px şerit. Tercih tarayıcıda
+  (`localStorage` `bist-ui-panel`).
+- StreamingText uygulama kodundan çıkarıldı (kullanılmayan kopya vendor'da kalır, ADAPTED.md).
+- Düzeltme: arayüz model sarmalayıcısı (`EventModel`) `run_options`'ı aktarmıyordu; arayüzden
+  başlatılan koşuların günlüğünde temperature/seed yoktu (İz bilgisi "—"). CLI sarmalayıcısıyla aynı
+  hale getirildi; test `test_wrapper_passes_run_options`.

@@ -1,4 +1,6 @@
 "use client";
+/* Beautiful UI (MIT, Copyright (c) 2026 Shane Levine) — slev12397/beautiful-ui@44a274e,
+ * components/primitives/InsightCards.tsx. bist-ui uyarlaması: `bist-ui:` yorumları; ADAPTED.md. */
 
 import { Liveline, type LivelinePoint, type LivelineSeries } from "liveline";
 import { useEffect, useMemo, useState } from "react";
@@ -481,10 +483,16 @@ const DEFAULT_INSIGHT_LABELS: InsightCardsLabels = {
 export default function InsightCards({
   pages = PAGES,
   labels,
+  fill = false,
+  onPill,
 }: {
   variant?: string;
   pages?: InsightPage[];
   labels?: Partial<InsightCardsLabels>;
+  /** bist-ui: kapsayıcının genişliğini doldurur (verilmezse 344 px) */
+  fill?: boolean;
+  /** bist-ui: hap düğmesine tıklanınca (sayfa anahtarıyla); verilmezse düğme işlevsiz */
+  onPill?: (key: string) => void;
 } = {}) {
   const l = { ...DEFAULT_INSIGHT_LABELS, ...labels };
   const [page, setPage] = useState(0);
@@ -493,10 +501,10 @@ export default function InsightCards({
     setPage((current) => (current + direction + pages.length) % pages.length);
   };
 
-  const { prose, Card, pill } = pages[page];
+  const { key, prose, Card, pill } = pages[page];
 
   return (
-    <div className="min-h-[408px] w-full max-w-86">
+    <div className={`w-full ${fill ? "" : "min-h-[408px] max-w-86"}`}>
       {/* pager header */}
       <div className="flex items-center justify-between">
         <span className="flex items-baseline gap-1.5">
@@ -530,12 +538,16 @@ export default function InsightCards({
         <div className="mt-2">
           <Card />
         </div>
-        <button
-          className="mt-2 rounded-full bg-surface px-3 py-1.5 text-left text-[12px] text-ink
-            shadow-btn transition-colors duration-100 hover:bg-hover"
-        >
-          {pill}
-        </button>
+        {pill && (
+          <button
+            type="button"
+            onClick={() => onPill?.(key)}
+            className="mt-2 rounded-full bg-surface px-3 py-1.5 text-left text-[12px] text-ink
+              shadow-btn transition-colors duration-100 hover:bg-hover"
+          >
+            {pill}
+          </button>
+        )}
       </div>
     </div>
   );

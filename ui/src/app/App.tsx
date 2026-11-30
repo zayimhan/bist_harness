@@ -52,8 +52,15 @@ export default function App() {
     setLang(l);
     return l;
   });
+  const [panel, setPanel] = useState<"open" | "closed">(() => stored<"open" | "closed">("bist-ui-panel", ["open", "closed"], "open"));
+  const togglePanel = () => {
+    const next = panel === "open" ? "closed" : "open";
+    remember("bist-ui-panel", next);
+    setPanel(next);
+  };
   const [theme, setTheme] = useState<Theme>(() => stored<Theme>("bist-ui-theme", ["light", "dark"], prefersDark() ? "dark" : "light"));
   const [opened, setOpened] = useState<string | null>(null);
+  const [historyTab, setHistoryTab] = useState<"prepared" | "all">("prepared");
   const [modelB, setModelB] = useState("");
   const main = useRun();
   const runA = useRun();
@@ -139,13 +146,16 @@ export default function App() {
           </span>
         </div>
       }
+      collapsed={panel === "closed"}
+      onToggle={togglePanel}
+      toggleLabel={panel === "closed" ? T.panelShow : T.panelHide}
       left={<SettingsPanel health={health} options={options} onOptions={setOptions} />}
       main={
         <>
           {(page === "compare" || (page === "ask" && main.live)) && <QuestionComposer health={health} options={options} onOptions={setOptions} onAsk={ask} running={running} />}
           {error && <ErrorNotice title={T.error}>{error}</ErrorNotice>}
           {page === "ask" && main.live?.error && <ErrorNotice title={main.live.error.error}>{main.live.error.message}</ErrorNotice>}
-          {page === "history" && !opened && <HistoryTabs onOpen={setOpened} />}
+          {page === "history" && !opened && <HistoryTabs key={historyTab} initial={historyTab} onOpen={setOpened} />}
           {page === "history" && opened && (
             <SavedAnalysis
               aid={opened}
@@ -158,7 +168,18 @@ export default function App() {
             <ComparePage health={health} modelA={options.model} modelB={modelB} onModelB={setModelB} runA={runA} runB={runB} onOpenEnvelope={showEnvelope} />
           )}
           {page === "ask" && !main.live && (
-            <Home health={health} options={options} onOptions={setOptions} onAsk={ask} running={running} />
+            <Home
+              health={health}
+              options={options}
+              onOptions={setOptions}
+              onAsk={ask}
+              running={running}
+              onOpenHistory={(tab) => {
+                setHistoryTab(tab);
+                setOpened(null);
+                setPage("history");
+              }}
+            />
           )}
           {page === "ask" && main.live && <AnswerCard live={main.live} />}
           {page === "ask" && main.live && (

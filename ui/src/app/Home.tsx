@@ -5,6 +5,7 @@ import { StatusPill } from "@/components/atoms/StatusPill";
 
 import type { Health } from "../data/types";
 import { StaticFlow } from "./Flow";
+import Insights from "./Insights";
 import { T } from "./i18n";
 import { type Options, QuestionComposer } from "./QuestionPanel";
 
@@ -14,12 +15,14 @@ export default function Home({
   onOptions,
   onAsk,
   running,
+  onOpenHistory,
 }: {
   health: Health | null;
   options: Options;
   onOptions: (o: Options) => void;
   onAsk: (question: string) => void;
   running: boolean;
+  onOpenHistory: (tab: "prepared" | "all") => void;
 }) {
   return (
     <div className="flex flex-col gap-6">
@@ -41,7 +44,8 @@ export default function Home({
           <StaticFlow />
         </section>
         <section className="flex flex-col gap-2.5">
-          <h2 className="text-[14px] font-semibold text-ink">{T.capTitle}</h2>
+          <Insights onOpen={onOpenHistory} />
+          <h2 className="pt-2 text-[14px] font-semibold text-ink">{T.capTitle}</h2>
           <div className="flex flex-col gap-2.5">
             {T.capabilities.map((c) => (
               <div key={c.title} className="rounded-[14px] bg-surface p-3.5 shadow-card transition-shadow duration-150 hover:shadow-raised">

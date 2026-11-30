@@ -1,10 +1,9 @@
-// 3. Sonuç: StreamingText (kısa cevap + kanıt; E-kimliği chip'i zarfı açar), StatusPill/ValuePill
+// 3. Sonuç: kanıt listesi (E-kimliği zarfı açar; kısa cevap üstteki AnswerCard'da), StatusPill/ValuePill
 // (RISK_GATE, etiket, uyarılar), TaskRows (doğrulayıcı), RateBars (zarftaki oranlar). Tüm adlar
 // ve sayılar görünüm modelinden (zarflardan).
 import { StatusPill } from "@/components/atoms/StatusPill";
 import { ValuePill } from "@/components/atoms/ValuePill";
 import CodeBlock from "@/components/primitives/CodeBlock";
-import StreamingText, { type StreamingSource, type StreamingToken } from "@/components/primitives/StreamingText";
 import TaskRows from "@/components/primitives/TaskRows";
 
 import { KeyValue, RateBars, Section } from "../components/custom";
@@ -22,11 +21,6 @@ export function gateTone(gate: string | null | undefined): Tone {
   return "neutral";
 }
 
-function monogram(text: string): string {
-  const letter = (text.match(/[A-Za-z0-9]/)?.[0] ?? "?").toUpperCase();
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='#6b6b78'/><text x='32' y='42' font-size='30' text-anchor='middle' fill='#fff' font-family='monospace'>${letter}</text></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
 
 function seconds(a: string | null, b: string | null): string {
   if (!a || !b) return "—";
@@ -88,23 +82,12 @@ function Fact({ name, children }: { name: string; children: React.ReactNode }) {
   );
 }
 
-export function answerTokens(view: AnalysisView): StreamingToken[] {
-  const index = new Map(view.envelopes.map((e, i) => [e.eid, i]));
-  const words = (text: string) => text.split(/\s+/).filter(Boolean).map((w) => ({ text: w }));
-  const tokens: StreamingToken[] = view.answer.short ? words(view.answer.short) : [];
-  for (const line of view.answer.evidence) {
-    tokens.push({ text: "·" }, ...words(line.text));
-    for (const eid of line.eids) if (index.has(eid)) tokens.push({ text: "", cite: true, source: index.get(eid) });
-  }
-  return tokens;
-}
 
 export default function ResultView({ view, onOpenEnvelope }: { view: AnalysisView; onOpenEnvelope: (eid: string) => void }) {
   const gate = (view.gate ?? {}) as Dict;
   const labels = (gate.labels ?? {}) as Dict;
   const required = Array.isArray(gate.required_warnings) ? (gate.required_warnings as string[]) : [];
   const warnings = [...new Set([...required, ...view.envelopes.flatMap((e) => e.warnings)])];
-  const sources: StreamingSource[] = view.envelopes.map((e) => ({ name: e.tool ?? e.eid, domain: e.eid, href: "", image: monogram(e.tool ?? e.eid) }));
   return (
     <div className="flex flex-col gap-4">
       <Section title={T.evidence} aside={view.header.analysis_id ?? undefined}>

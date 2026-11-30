@@ -1,6 +1,7 @@
 // Cevap kartı: soru kutusunun hemen altında, büyük. Koşu sürerken Shimmer ile şu anki adım; bitince
 // kısa cevap, etiket, risk kapısı ve cevabı veren (harness şablonuysa açıkça). Tüm değerler görünüm
 // modelinden (zarflar ve günlük); ayrıntılar aşağıdaki bölümlerde.
+import { ProgressRing } from "@/components/atoms/ProgressRing";
 import { Shimmer } from "@/components/atoms/Shimmer";
 import { StatusPill } from "@/components/atoms/StatusPill";
 import { ValuePill } from "@/components/atoms/ValuePill";
@@ -15,13 +16,23 @@ export default function AnswerCard({ live }: { live: LiveState }) {
   if (!view) {
     if (live.error) return null;
     const step = live.waiting ? T.waiting : live.current ?? (live.route ? T.routerDone : T.routerWorking);
+    // Durum ilerlemesi: son durum mesajının k/n adımı (veriden); durum yokken router aşaması.
+    const states = live.messages.filter((m) => m.kind === "state");
+    const last = states[states.length - 1];
+    const k = last?.step ?? 0;
+    const n = last?.steps ?? 0;
     return (
-      <div className="rounded-[18px] bg-surface p-5 shadow-card">
-        <div className="text-[12px] font-medium text-ink-3">{T.answerTitle}</div>
-        <div className="mt-2 text-[17px] font-semibold">
-          <Shimmer>{T.running}</Shimmer>
+      <div className="flex items-center gap-4 rounded-[18px] bg-surface p-5 shadow-card">
+        <ProgressRing progress={n ? Math.max(0.08, (k - (live.waiting ? 0.5 : 0)) / n) : 0.08} tone="accent" size={46}>
+          <span className="font-mono text-[11px] text-ink-2">{n ? `${k}/${n}` : "…"}</span>
+        </ProgressRing>
+        <div className="min-w-0">
+          <div className="text-[12px] font-medium text-ink-3">{T.answerTitle}</div>
+          <div className="mt-1 text-[17px] font-semibold">
+            <Shimmer>{T.running}</Shimmer>
+          </div>
+          <div className="mt-0.5 truncate font-mono text-[12px] text-ink-3">{step}</div>
         </div>
-        <div className="mt-1 font-mono text-[12px] text-ink-3">{step}</div>
       </div>
     );
   }
